@@ -124,5 +124,9 @@ com garras, rebites, asas de penas metálicas. A arte é original do Kezor, gera
   `python Art/ui/make_meta.py` cria os `.meta` que faltarem (GUID fixo por caminho). O gerador 2D antigo
   (`Art/ui/kezor_ui_premium.py`) ainda fornece o desenho dos ícones e as peças pequenas que não foram para o 3D
   (preenchimento das barras, fundo do chat, barra de rolagem).
+- **Inventário (bloco de equipamento)**: `python Art/ui/blender/equip.py` faz o slot de pedra com moldura de aço
+  (`eslot`, 9-slice 28), a laje de pedra do fundo (`equip_bg`, 9-slice 48) e as silhuetas prateadas em relevo
+  `g_s_*`, tiradas dos modelos do próprio jogo (elmo do Cavaleiro, peitoral do Marechal, grevas do Cruzado, luvas
+  do Soberano, botas do Duelista, espada, pavês, asas, lobo, diabrete; anel e amuleto modelados no script).
 - **Prévia sem Unity**: `python Art/ui/preview_mock.py` monta as telas em HTML com as mesmas peças e medidas e grava
   `Art/previews/ui_premium_*.jpg`.

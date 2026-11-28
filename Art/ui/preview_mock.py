@@ -111,6 +111,9 @@ body {{ margin:0; width:1600px; height:900px; overflow:hidden; font-family: Inte
 .slot.sel::before {{ {slice9('slot_sel', 32)} }}
 .slot.ember::before {{ {slice9('slot_ember', 32)} }}
 .slot > * {{ position:absolute; }}
+.eslot {{ position:absolute; }}
+.eslot::before {{ content:''; position:absolute; inset:0; {slice9('eslot', 28)} }}
+.eslot > * {{ position:relative; }}
 .slot .ic {{ left:6px; top:6px; }}
 .key {{ left:5px; top:3px; font-size:12px; font-weight:700; color:#ffd58a; }}
 .cnt {{ right:5px; bottom:2px; font-size:13px; font-weight:700; color:#fff3d6; }}
@@ -227,7 +230,7 @@ def bag_items():
     ]
 
 
-def inventory(x, y, sel_item=None):
+def inventory(x, y, sel_item=None, empty=()):
     C, G = 40, 2
     C1, C2, C3 = C, C * 2 + G, C * 3 + G * 2
     layout = [('Mascote', 's_pet', 0, 0, C2, C2, 'item_401'), ('Amuleto', 's_amulet', 92, 42, C1, C1, 'item_603'),
@@ -240,16 +243,18 @@ def inventory(x, y, sel_item=None):
     rar = {'item_302': '#ff8a3a', 'item_42': '#ffd36a', 'item_141': '#ffd36a', 'item_130': '#ffd36a'}
     eq = ''
     for name, guide, sx, sy, w, h, it in layout:
+        if guide in empty or empty == 'all':
+            it = None
         if it:
             inner = icon(it, w - 12, h - 12)
             bc = rar.get(it, '#8a6a3e')
-            eq += f'<div style="position:absolute;left:{sx}px;top:{sy}px;width:{w}px;height:{h}px;border:1px solid {bc};border-radius:4px">' \
-                  f'{slot(0, 0, w - 2, h - 2, inner)}</div>'
+            eq += f'<div class="eslot" style="left:{sx}px;top:{sy}px;width:{w}px;height:{h}px;border:1px solid {bc};border-radius:4px">' \
+                  f'<div class="ic" style="position:absolute;left:5px;top:5px">{inner}</div></div>'
         else:
-            gd = f'<div class="guide" style="left:18%;top:18%;right:18%;bottom:18%;background-image:url({P}/../Art/g_{guide}.png)"></div>'
-            nm = f'<div class="slotname">{name}</div>' if w > C1 else ''
-            eq += slot(sx, sy, w, h, gd + nm)
-    equip = f'<div class="rel" style="width:360px;height:304px;margin:0 auto 6px auto">{eq}<div class="t3" style="position:absolute;left:92px;right:92px;top:214px;text-align:center;font-size:10px;color:#8fe08f">Conjunto Áureo 3/5</div></div>'
+            gd = f'<div class="guide" style="position:absolute;left:12%;top:12%;right:12%;bottom:14%;opacity:.78;background-image:url({P}/g_{guide}.png)"></div>'
+            nm = ''
+            eq += f'<div class="eslot" style="left:{sx}px;top:{sy}px;width:{w}px;height:{h}px">{gd}{nm}</div>'
+    equip = f'<div class="rel" style="width:360px;height:304px;margin:0 auto 6px auto;{slice9("equip_bg", 48)}border-width:0;"><div style="position:absolute;inset:0;{slice9("equip_bg", 48)}"></div>{eq}<div class="t3" style="position:absolute;left:92px;right:92px;top:214px;text-align:center;font-size:10px;color:#8fe08f">Conjunto Áureo 3/5</div></div>'
     cells = ''.join(f'<div class="cell" style="left:{c*(C+G)}px;top:{r*(C+G)}px"></div>' for r in range(8) for c in range(8))
     items = ''
     for key, c, r, w, h, rc, lv in bag_items():
@@ -418,6 +423,7 @@ def main():
     scenes = {
         'ui_premium_hud': page(bg, frame_top() + chat() + hud('bag') + character(744, 150) + inventory(1212, 46, 'item_22') + item_tip(890, 380)),
         'ui_premium_barra': page(bg, frame_top() + chat() + hud('char')),
+        'ui_premium_inventario': page(bg2, frame_top() + chat() + hud('bag') + inventory(1212, 46, None, 'all') + inventory(760, 46, 'item_22', ('s_helm', 's_gloves', 's_boots', 's_ring', 's_mount', 's_shield'))),
         'ui_premium_lojas': page(bg2, frame_top() + chat() + hud('bag') + shop(20, 236) + vault(430, 150) + inventory(1212, 46) + options(842, 560 - 300)),
     }
     for name, html in scenes.items():
