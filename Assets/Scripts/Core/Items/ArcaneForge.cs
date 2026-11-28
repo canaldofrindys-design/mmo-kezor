@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Kezor.Core.Characters;
 
 namespace Kezor.Core.Items
 {
@@ -13,6 +14,8 @@ namespace Kezor.Core.Items
         public int RatePercent;
         public long GoldCost;
         public string RecipeName = "";
+        /// <summary>Classe de quem forja (as asas de classe saem conforme ela).</summary>
+        public CharacterClass Class;
         /// <summary>Itens que saem da máquina (vão para o inventário).</summary>
         public List<Item> Outputs = new List<Item>();
         /// <summary>Itens que foram consumidos (removidos do inventário).</summary>
@@ -227,6 +230,71 @@ namespace Kezor.Core.Items
         }
     }
 
+    /// <summary>
+    /// Asas de classe (4º nível): Asas de Brasalume +9 ou mais + 30 Penas de Brasa + 2 Cristais do Vórtice + 2 Aurora + 2 Eclipse.
+    /// Taxa 25% + 5% por nível acima de +9 (+10% Sorte), máx. 55%; 50 kk de ouro. Se falhar, as asas voltam intactas.
+    /// Sai conforme a classe: Asas Demoníacas (Guardião, Lâmina, Punho de Brasa), Asas do Grifo (Patrulheiro, Comandante),
+    /// Asas da Fada Celeste (Arcanista, Invocadora).
+    /// </summary>
+    public sealed class ClassWingsRecipe : IForgeRecipe
+    {
+        public const int Feathers = 30;
+        public const long Gold = 50_000_000;
+        public string Name => "Asas de classe";
+
+        public static ItemDefinition For(CharacterClass c) => c switch
+        {
+            CharacterClass.Ranger or CharacterClass.Commander => ItemDatabase.GriffinWings,
+            CharacterClass.Arcanist or CharacterClass.Invoker => ItemDatabase.FaeWings,
+            _ => ItemDatabase.DemonWings,
+        };
+
+        private static Item? Main(IReadOnlyList<Item> items)
+        {
+            var eq = items.Where(i => i.Def.IsUpgradable).ToList();
+            return eq.Count == 1 && eq[0].Def == ItemDatabase.BrasalumeWings && eq[0].Level >= 9 ? eq[0] : null;
+        }
+
+        private static int Count(IReadOnlyList<Item> items, RuneType r) => items.Count(i => i.Def.Rune == r);
+
+        public bool Matches(IReadOnlyList<Item> items)
+        {
+            if (Main(items) == null) return false;
+            if (items.Where(i => i.Def == ItemDatabase.EmberFeather).Sum(i => i.Quantity) < Feathers) return false;
+            if (Count(items, RuneType.Dawn) != 2 || Count(items, RuneType.Eclipse) != 2 || Count(items, RuneType.Vortex) != 2) return false;
+            return items.Count == 7 + items.Count(i => i.Def == ItemDatabase.EmberFeather);
+        }
+
+        public int SuccessRate(IReadOnlyList<Item> items)
+        {
+            var m = Main(items)!;
+            return Math.Min(55, 25 + (m.Level - 9) * 5 + (m.Luck ? 10 : 0));
+        }
+
+        public long GoldCost(IReadOnlyList<Item> items) => Gold;
+
+        public void Execute(IReadOnlyList<Item> items, bool success, ForgeResult result)
+        {
+            var main = Main(items)!;
+            int need = Feathers;
+            foreach (var f in items.Where(i => i.Def == ItemDatabase.EmberFeather))
+            {
+                int take = Math.Min(need, f.Quantity);
+                f.Quantity -= take; need -= take;
+                if (f.Quantity <= 0) result.Consumed.Add(f);
+            }
+            result.Consumed.AddRange(items.Where(i => i.Def.IsRune));
+            if (success)
+            {
+                result.Consumed.Add(main);
+                var w = new Item(For(result.Class));
+                result.Outputs.Add(w);
+                result.Message = $"sucesso! criou {w.DisplayName}";
+            }
+            else result.Message = "falhou: materiais perdidos, as asas voltaram intactas";
+        }
+    }
+
     public sealed class ArcaneForge
     {
         private readonly List<IForgeRecipe> _recipes;
@@ -235,7 +303,7 @@ namespace Kezor.Core.Items
         public ArcaneForge(IRandom rng, IEnumerable<IForgeRecipe>? recipes = null)
         {
             _rng = rng;
-            _recipes = recipes?.ToList() ?? new List<IForgeRecipe> { new SuperiorRefineRecipe(), new VortexWeaponRecipe(), new WingsRecipe(1), new WingsRecipe(2), new WingsRecipe(3) };
+            _recipes = recipes?.ToList() ?? new List<IForgeRecipe> { new SuperiorRefineRecipe(), new VortexWeaponRecipe(), new WingsRecipe(1), new WingsRecipe(2), new WingsRecipe(3), new ClassWingsRecipe() };
         }
 
         public IForgeRecipe? FindRecipe(IReadOnlyList<Item> items) => _recipes.FirstOrDefault(r => r.Matches(items));
@@ -249,7 +317,7 @@ namespace Kezor.Core.Items
         }
 
         /// <summary>Executa a mistura. Cobra o ouro; não altera nada se ouro insuficiente.</summary>
-        public ForgeResult Mix(IReadOnlyList<Item> items, ref long gold)
+        public ForgeResult Mix(IReadOnlyList<Item> items, ref long gold, CharacterClass cls = CharacterClass.Warden)
         {
             if (items.Count == 0 || items.Distinct().Count() != items.Count) return ForgeResult.Fail("itens inválidos");
             var r = FindRecipe(items);
@@ -259,7 +327,7 @@ namespace Kezor.Core.Items
             gold -= cost;
             int rate = r.SuccessRate(items);
             bool ok = _rng.Roll(rate);
-            var res = new ForgeResult { Success = ok, RatePercent = rate, GoldCost = cost, RecipeName = r.Name };
+            var res = new ForgeResult { Success = ok, RatePercent = rate, GoldCost = cost, RecipeName = r.Name, Class = cls };
             r.Execute(items, ok, res);
             return res;
         }

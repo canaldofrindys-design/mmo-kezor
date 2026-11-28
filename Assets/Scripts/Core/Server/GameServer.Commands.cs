@@ -301,7 +301,7 @@ namespace Kezor.Core.Server
             var items = CollectSlots(c, p, out var err);
             if (items == null) return "ERR " + err;
             long gold = c.Gold;
-            var r = _forge.Mix(items, ref gold);
+            var r = _forge.Mix(items, ref gold, c.Class);
             if (r.RecipeName == "") return "ERR " + r.Message;
             c.Gold = gold;
             foreach (var it in r.Consumed) c.Inventory.RemoveItem(it);

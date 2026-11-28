@@ -34,6 +34,7 @@ namespace Kezor.Client
         internal static readonly Dictionary<int, string> ExtraModels = new Dictionary<int, string>
         {
             { 300, "Wings/Asas_Cinza" }, { 301, "Wings/Asas_Crepusculo" }, { 302, "Wings/Asas_Brasalume" },
+            { 303, "Wings/Asas_Demoniacas" }, { 304, "Wings/Asas_Grifo" }, { 305, "Wings/Asas_Fada" },
             { 400, "Mounts/Montaria_LagartoBasalto" }, { 401, "Mounts/Montaria_LoboBrasas" },
             { 500, "Pets/Mascote_DiabreteCinza" }, { 501, "Pets/Mascote_LumeGuardiao" },
         };
@@ -445,14 +446,16 @@ namespace Kezor.Client
             rig.Flying = !rig.Seated;
             var rs = new List<Renderer>(hub.GetComponentsInChildren<Renderer>());
             rig.Renderers.AddRange(rs);
+            ApplyMaps(rs, path.Substring(path.LastIndexOf('/') + 1));             // asas de classe: texturas em Textures/Equip/<Asas>_*
             fx.Decorate(rs, level, false, sparks: false);
             if (WingTier.TryGetValue(path, out var tier) && tier >= 3) GearFx.SetHdr(rs, 1.2f);   // asas de 3º nível
         }
 
-        /// <summary>Nível das asas (1 = Cinza, 2 = Crepúsculo, 3 = Brasalume).</summary>
+        /// <summary>Nível das asas (1 = Cinza, 2 = Crepúsculo, 3 = Brasalume, 4 = asas de classe).</summary>
         private static readonly Dictionary<string, int> WingTier = new Dictionary<string, int>
         {
             { "Wings/Asas_Cinza", 1 }, { "Wings/Asas_Crepusculo", 2 }, { "Wings/Asas_Brasalume", 3 },
+            { "Wings/Asas_Demoniacas", 4 }, { "Wings/Asas_Grifo", 4 }, { "Wings/Asas_Fada", 4 },
         };
 
         private static void AttachMount(Rig rig, string path, float seat)
