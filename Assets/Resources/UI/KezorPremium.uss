@@ -112,14 +112,19 @@
 .kz-premium .kz-slot__key { color: #ffd58a; }
 
 /* equipamento do inventário: poço com aro de ouro; o código pinta a borda na cor da raridade quando há item */
+.kz-premium .inv4-equip {
+    background-image: resource("UI/Premium/equip_bg");
+    -unity-slice-left: 48; -unity-slice-right: 48; -unity-slice-top: 48; -unity-slice-bottom: 48; -unity-slice-scale: 0.5;
+}
+/* slot de equipamento: poço de pedra com moldura de aço chanfrada; silhueta prateada em relevo da peça quando vazio */
 .kz-premium .inv4-slot {
-    background-image: resource("UI/Premium/slot"); background-color: rgba(0, 0, 0, 0);
-    -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.5;
+    background-image: resource("UI/Premium/eslot"); background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 28; -unity-slice-right: 28; -unity-slice-top: 28; -unity-slice-bottom: 28; -unity-slice-scale: 0.5;
     border-width: 1px; border-color: rgba(0, 0, 0, 0); border-radius: 4px;
 }
-.kz-premium .inv4-slot:hover { background-image: resource("UI/Premium/slot_hover"); }
-.kz-premium .inv4-slot__guide { opacity: 0.18; }
-.kz-premium .inv4-slot__name { color: #8a7a60; -unity-font: resource("Fonts/Cinzel"); -unity-font-definition: initial; font-size: 9px; bottom: 4px; }
+.kz-premium .inv4-slot:hover { background-image: resource("UI/Premium/eslot_hover"); }
+.kz-premium .inv4-slot__guide { left: 12%; top: 12%; right: 12%; bottom: 14%; opacity: 0.78; -unity-background-image-tint-color: #ffffff; }
+.kz-premium .inv4-slot__name { display: none; }   /* a silhueta em relevo já diz qual peça vai ali */
 
 /* grade da mochila, baú, loja e troca */
 .kz-premium .kz-grid {
