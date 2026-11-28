@@ -474,6 +474,15 @@ namespace Kezor.Client
                     b.Cylinder(new Vector3(0, 0.2f, 0), 0.14f, 0.12f, 0.25f, 6, KezorLook.Glow(c, 0.5f));
                     b.Cylinder(new Vector3(0, 0.45f, 0), 0.05f, 0.05f, 0.1f, 5, KezorLook.Hex("#8a6a3a"));
                 }
+                else if (def.IsSkillBook)                        // orbe (esfera) ou pergaminho (rolo) de skill
+                {
+                    if (def.Name.StartsWith("Orbe")) b.Gem(new Vector3(0, 0.4f, 0), 0.16f, 0.22f, KezorLook.Glow(KezorLook.Hex("#ffb347"), 0.7f));
+                    else
+                    {
+                        b.Cylinder(new Vector3(0, 0.18f, 0), 0.09f, 0.09f, 0.42f, 6, KezorLook.Hex("#e8d9a8"));
+                        b.Box(new Vector3(0, 0.39f, 0), new Vector3(0.21f, 0.03f, 0.03f), KezorLook.Glow(KezorLook.Hex("#ff8a3a"), 0.6f));
+                    }
+                }
                 else if (def.Kind == ItemKind.Material)          // Pena de Brasa
                 {
                     b.SetTRS(new Vector3(0, 0.4f, 0), Quaternion.Euler(0, 0, 25), Vector3.one);

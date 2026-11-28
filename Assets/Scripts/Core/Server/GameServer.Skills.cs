@@ -39,9 +39,20 @@ namespace Kezor.Core.Server
             switch (sk.Kind)
             {
                 case SkillKind.SelfBuff:
-                    c.AddBuff(sk.Buff, sk.BuffValue, _time + sk.Duration);
-                    if (sk.ExtraDamageBuff > 0) c.AddBuff(BuffKind.Damage, sk.ExtraDamageBuff, _time + sk.Duration);
+                {
+                    int value = sk.BuffValueFor(c.Stats.Energy);   // buffs do Patrulheiro crescem com a energia (MU)
+                    var who = new List<Character> { c };
+                    if (sk.PartyBuff && _partyOf.TryGetValue(c.Id, out var pid))
+                        foreach (var o in Online.Select(x => x.Character!))
+                            if (o != c && !o.IsDead && o.MapId == c.MapId && _partyOf.TryGetValue(o.Id, out var op) && op == pid
+                                && MathK.Dist(o.X, o.Z, c.X, c.Z) <= sk.AuraRadius) who.Add(o);
+                    foreach (var t in who)
+                    {
+                        t.AddBuff(sk.Buff, value, _time + sk.Duration);
+                        if (sk.ExtraDamageBuff > 0) t.AddBuff(BuffKind.Damage, sk.ExtraDamageBuff, _time + sk.Duration);
+                    }
                     break;
+                }
                 case SkillKind.Banner:
                 {
                     foreach (var old in _banners.Values.Where(b => b.OwnerId == c.Id && b.Kind == sk.Buff).ToList()) _banners.Remove(old.Id);

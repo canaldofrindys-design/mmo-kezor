@@ -48,7 +48,7 @@ Fórmula do MU: `valor = constante + por_nível × nível + por_atributo × atri
 
 Hoje: as três primeiras classes estavam quase iguais (diferença de 1 a 2 pontos); as quatro novas tinham números próprios. ✏️
 Hoje o Vigor máximo é 100 + AGI/10 para todos. ✏️
-Gasto de AG: como no MU, as skills iniciais não gastam AG; as demais gastam 6 *(o custo de cada skill do MU: a confirmar)*.
+Gasto de AG: cada skill gasta o AG da skill equivalente do MU (a maioria das magias e as skills iniciais não gastam). Tabela na seção 10. ✅
 
 **Recuperação** (MU): vida **não** volta sozinha (só poção, opção de item ou descansando); mana volta 3,7% do máximo a cada 3 s;
 AG volta 2 por tique (+3 na zona segura) + 5% do máximo (Guardião) ou 3% (demais). Hoje o Kezor recupera 1% de vida/s (5% na vila)
@@ -140,8 +140,7 @@ grupo de classes todas diferentes (3+) = 230/270/300% da experiência de um mons
 - **Movimento por clique** e **ataque contínuo ao clicar no monstro**: já funcionam como no MU. ✅
 - **Desgaste**: arma gasta ao atacar, armadura ao apanhar, item com pouca durabilidade rende menos. ✅
 - ⏳ **Classes liberadas por nível** (no MU a Lâmina e o Comandante só abrem com um herói nível 220/250): mudaria quem pode jogar hoje.
-- ⏳ **Skills**: os números de dano das skills do Kezor viraram "dano da skill" do MU (somado ao dano base e multiplicado pela classe).
-  Os valores de cada skill ainda são os do Kezor.
+- ✅ **Skills**: sistema do MU completo na seção 10 (aprender com orbe/pergaminho, skill de arma, mana e AG por skill, atalhos 1–0).
 
 ## 9. O que muda para quem já joga
 
@@ -150,3 +149,81 @@ grupo de classes todas diferentes (3+) = 230/270/300% da experiência de um mons
 - A experiência guardada dentro do nível continua; como a tabela mudou, o herói pode subir de nível no próximo monstro.
 - As classes deixam de ser equilibradas entre si pelo Kezor: como no MU, umas batem mais forte que outras em cada fase.
 - A taxa de experiência do servidor começa em 1x, como no MU oficial. Para testar mais rápido, mude `ExperienceRate` nas opções do servidor.
+
+## 10. Skills
+
+Regras do MU (conferidas no OpenMU: `SkillsInitializer`, `Orbs`, `Scrolls` e `OrbRequirements` da Season 6):
+
+| Regra | Como ficou no Kezor |
+|---|---|
+| De onde vem a skill | **Da classe** (já nasce sabendo), **orbe/pergaminho** (usa o item na mochila; o item some e a skill fica para sempre) ou **arma/escudo com a opção Skill** (só enquanto equipado) |
+| Requisitos | Os do orbe/pergaminho do MU: nível, força, agilidade e energia (atributos totais). Valem para aprender e para usar: depois do renascimento a skill continua aprendida, mas só volta a sair quando o herói cumprir os requisitos de novo |
+| Energia pedida pelo pergaminho | `20 + 4 × nível de drop × fator / 100` (MU). Ex.: Centelha Rubra (drop 5) pede 40; Chuva de Brasas (drop 35) pede 160 |
+| Onde consegue o item | Cai de monstros a partir do nível de drop do orbe (1,5% por monstro, chefe 30%). Os de drop até nível 20 a **Mercadora Tália** vende, pelo preço do MU (como as lojas de Lorencia/Noria) |
+| Skill da arma | Espada e manoplas: Golpe Descendente · machado: Talho Ascendente · lança: Arremetida · escudo: Postura de Escudo · arco: Saraivada · Lâmina do Vórtice: Redemoinho do Vórtice. Cajados e tomos não têm skill (como no MU). A opção Skill só cai em itens que têm skill |
+| Custo | Mana e AG próprios de cada skill (os do MU). Sem mana ou AG a skill não sai; o ataque básico nunca gasta |
+| Dano | O "dano da skill" do MU soma de `dano` a `dano × 1,5` ao dano base e o total é multiplicado pela classe (seção 4). Skills de vários golpes dão um golpe inteiro por acerto (Punho: 4 × 50% = 200%) |
+| Buffs do Patrulheiro | Casca do Bosque = 2 + ENE/8 de defesa e Fúria do Bosque = 3 + ENE/7 de dano, 60 s, para você e o grupo por perto (fórmulas do MU) |
+| Recarga | Como no MU, as skills de ataque não têm recarga própria (só o intervalo do golpe, pela velocidade de ataque). Buffs, estandartes e ecos mantêm a recarga do Kezor |
+| Atalhos | Teclas **1–9 e 0**. Na janela Personagem (C): mouse em cima da skill + **Ctrl + número** põe no atalho; clique escolhe como magia ativa; botão direito usa. Skill nova entra sozinha no primeiro atalho livre. Os atalhos ficam salvos no herói |
+| Quem já jogava | Heróis salvos antes deste sistema ficam com todas as skills de orbe/pergaminho cujos requisitos já cumprem (ninguém perde o que usava) |
+
+⏳ Ficam para depois: o atributo **Comando** do Comandante (o MU pede Comando em algumas skills dele), as skills de mestre (árvore do nível 400+ do MU)
+e a cura do Patrulheiro (precisa de alvo aliado, que o Kezor ainda não tem).
+
+Todas as skills (gerado do `SkillCatalog`; "dano 0" = só o dano base × multiplicador da classe, como as skills de arma do MU):
+
+| Skill | Classe | Como consegue | MP | AG | Requisitos | Efeito | Equivalente no MU |
+|---|---|---|---|---|---|---|---|
+| Corte Rúnico | Guardião | da classe | 8 | — | — | dano 15 | Impale (aqui sem o nível 28: é a skill inicial) |
+| Ciclone de Aço | Guardião | orbe (drop nv 47) | 10 | 10 | nível 80 | dano 0, área 3 | Twisting Slash |
+| Estocada Mortal | Guardião | orbe (drop nv 72) | 15 | 12 | nível 160 | dano 70, área 1,5 | Death Stab |
+| Fúria Rúnica | Guardião | orbe (drop nv 78) | 25 | 20 | nível 170 | dano 60, área 3,5 | Rageful Blow |
+| Dardo Etéreo | Arcanista | da classe | 1 | — | — | magia dano 3 | Energy Ball |
+| Centelha Rubra | Arcanista | pergaminho (drop nv 5, loja 300) | 3 | — | energia 40 | magia dano 8 | Fire Ball |
+| Onda do Véu | Arcanista | pergaminho (drop nv 9, loja 1,100) | 5 | — | energia 56 | magia dano 14 | Power Wave |
+| Raio do Véu | Arcanista | pergaminho (drop nv 13, loja 3,000) | 15 | — | energia 72 | magia dano 17 | Lightning |
+| Queda de Astro | Arcanista | pergaminho (drop nv 21) | 12 | — | energia 104 | magia dano 21 | Meteorite |
+| Chuva de Brasas | Arcanista | pergaminho (drop nv 35) | 50 | — | energia 160 | magia dano 25, área 3,5 | Flame |
+| Tormenta Espiral | Arcanista | pergaminho (drop nv 40) | 60 | — | energia 180 | magia dano 35, área 3,5 | Twister |
+| Espíritos do Véu | Arcanista | pergaminho (drop nv 50) | 90 | — | energia 220 | magia dano 45, área 4,5 | Evil Spirit |
+| Fornalha do Véu | Arcanista | pergaminho (drop nv 60) | 160 | — | energia 260 | magia dano 120, área 4 | Hellfire |
+| Disparo Perfurante | Patrulheiro | da classe | 5 | — | — | dano 10 | — (inicial do Kezor) |
+| Saraivada | Patrulheiro | arma com Skill | 5 | — | — | dano 0, área 3 | Triple Shot (arco com Skill) |
+| Casca do Bosque | Patrulheiro | orbe (drop nv 13, loja 3,000) | 30 | — | energia 72 | +defesa 2+ENE/8 por 60s (grupo) | Greater Defense |
+| Fúria do Bosque | Patrulheiro | orbe (drop nv 18, loja 7,000) | 40 | — | energia 92 | +dano fixo 3+ENE/7 por 60s (grupo) | Greater Damage |
+| Flecha Trespassante | Patrulheiro | orbe (drop nv 64) | 7 | 9 | nível 130 | dano 70, área 2 | Penetration |
+| Flecha de Geada | Patrulheiro | orbe (drop nv 81) | 10 | 12 | agilidade 646 | dano 105, lentidão 50% | Ice Arrow |
+| Fio Encantado | Lâmina | da classe | 6 | — | — | híbrida dano 12 | — (inicial do Kezor) |
+| Onda Arcana | Lâmina | da classe | 15 | — | — | híbrida dano 0, área 2,5 | Power Slash |
+| Lâmina Ressonante | Lâmina | pergaminho (drop nv 10, loja 8,000) | 20 | 6 | nível 10 | +% dano 15 por 15s | — (Kezor) |
+| Corte Estelar | Lâmina | pergaminho (drop nv 20, loja 30,000) | 20 | 15 | nível 20 | híbrida dano 75 | Spiral Slash |
+| Maré de Lâminas | Lâmina | pergaminho (drop nv 60) | 15 | 20 | força 596 | híbrida dano 80, área 3,5 | Fire Slash |
+| Eclipse da Lâmina | Lâmina | pergaminho (drop nv 100) | 20 | 25 | nível 220 | híbrida dano 140, lentidão 30% | Flame Strike |
+| Estocada de Lança | Comandante | da classe | 10 | — | — | dano 10 | Force |
+| Estandarte da Fúria | Comandante | pergaminho (drop nv 82) | 50 | 50 | energia 102 | estandarte | Increase Critical Damage (sem Comando) |
+| Ordem: Investida! | Comandante | pergaminho (drop nv 74) | 25 | — | energia 79 | dano 100, área 1,5 | Fire Burst |
+| Estandarte da Muralha | Comandante | pergaminho (drop nv 20, loja 30,000) | 25 | 6 | nível 20 | estandarte | — (Kezor) |
+| Estandarte do Vento | Comandante | pergaminho (drop nv 40) | 25 | 6 | nível 40 | estandarte | — (Kezor) |
+| Ordem: Cerco de Ferro | Comandante | pergaminho (drop nv 102) | 45 | 10 | energia 150 | dano 130, área 4, lentidão 25% | Fire Scream (sem Comando) |
+| Sussurro do Eco | Invocadora | da classe | 4 | — | — | magia dano 8 | — (inicial do Kezor) |
+| Eco Sombrio | Invocadora | pergaminho (drop nv 3, loja 150) | 40 | — | energia 90 | invocação | Summon (orbe do Elf) |
+| Maldição do Peso | Invocadora | pergaminho (drop nv 25) | 38 | — | energia 120 | magia dano 10, lentidão 40% | Ice |
+| Chaga Ecoante | Invocadora | pergaminho (drop nv 35) | 50 | — | energia 150 | magia dano 35, chaga 30%/s | Drain Life |
+| Eco Luminoso | Invocadora | pergaminho (drop nv 30) | 70 | — | energia 170 | invocação | Summon (2º eco) |
+| Coro dos Ecos | Invocadora | pergaminho (drop nv 80) | 110 | 10 | nível 80 · energia 99 | magia dano 65, área 4, chaga 20%/s | Requiem |
+| Jab de Brasa | Punho | da classe | 9 | — | — | dano 0, 4 golpes | Killing Blow |
+| Gancho Ígneo | Punho | da classe | 9 | — | — | dano 0, 2 golpes | Beast Uppercut |
+| Passo da Chama | Punho | pergaminho (drop nv 10, loja 8,000) | 15 | 6 | nível 10 | +% velocidade 25 por 10s | — (Kezor) |
+| Rajada de Punhos | Punho | pergaminho (drop nv 80) | 15 | 20 | nível 150 | dano 4, 4 golpes | Chain Drive |
+| Coluna de Cinzas | Punho | pergaminho (drop nv 90) | 50 | 30 | nível 150 | dano 40, 4 golpes, área 2,5 | Dragon Roar |
+| Fúria do Núcleo | Punho | pergaminho (drop nv 100) | 100 | 100 | nível 200 | dano 50 | Dragon Slasher |
+| Golpe Descendente | Guardião, Lâmina, Comandante, Punho | arma com Skill | 9 | — | — | dano 0 | Falling Slash |
+| Talho Ascendente | Guardião, Lâmina, Comandante | arma com Skill | 8 | — | — | dano 0 | Uppercut |
+| Arremetida | Guardião, Lâmina, Comandante | arma com Skill | 9 | — | — | dano 0 | Lunge |
+| Postura de Escudo | Guardião, Lâmina, Comandante | arma com Skill | 30 | — | — | +defesa 20 por 10s | Defense |
+| Redemoinho do Vórtice | todas | arma com Skill | 10 | 10 | — | dano 20, área 3 | — (Kezor, Lâmina do Vórtice) |
+
+Skills marcadas "Kezor" não têm equivalente no MU: mantêm os números do Kezor e gastam 6 de AG.
+As skills de nível muito alto (160 a 220) seguem o MU: o Guardião, por exemplo, só ganha o Ciclone de Aço no nível 80.
+

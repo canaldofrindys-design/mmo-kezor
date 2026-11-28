@@ -136,7 +136,7 @@ namespace Kezor.Client.UI
                     : "Mochila");
             var sel = G._selSlot >= 0 ? S.Inventory[G._selSlot] : null;
             _equipBtn.Show(sel != null && sel.Def.Slot != EquipSlot.None);
-            _useBtn.Show(sel != null && sel.Def.IsPotion);
+            _useBtn.Show(sel != null && (sel.Def.IsPotion || sel.Def.IsSkillBook));
             _runeBtn.Show(sel != null && sel.Def.IsRune && sel.Def.Rune != RuneType.Vortex && G._runeMode < 0);
             _sellBtn.Show(sel != null && G._showShop);
             if (sel != null && G._showShop) _sellBtn.text = $"Vender ({Kezor.Core.Server.GameServer.SellPrice(sel):N0})";

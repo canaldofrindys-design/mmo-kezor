@@ -37,6 +37,8 @@ namespace Kezor.Client
             };
             return key != Key.None && kb[key].wasPressedThisFrame;
         }
+        /// <summary>Ctrl segurado (Ctrl + número põe a skill sob o mouse no atalho, como no MU).</summary>
+        public static bool Ctrl => Keyboard.current != null && (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed);
 #else
         public static Vector3 MousePosition => Input.mousePosition;
         public static float Scroll => Input.mouseScrollDelta.y;
@@ -45,6 +47,7 @@ namespace Kezor.Client
         public static bool MouseUp(int b) => Input.GetMouseButtonUp(b);
         public static bool MouseHeld(int b) => Input.GetMouseButton(b);
         public static bool KeyDown(KeyCode k) => Input.GetKeyDown(k);
+        public static bool Ctrl => Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
 #endif
     }
 }

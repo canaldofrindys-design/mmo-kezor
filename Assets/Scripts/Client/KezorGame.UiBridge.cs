@@ -32,7 +32,20 @@ namespace Kezor.Client
         /// <summary>O chat da interface nova está com o foco: os atalhos do jogo ficam desligados.</summary>
         public bool ChatFocused { get => _chatOpen; set => _chatOpen = value; }
 
-        public void SelectSkill(int slot) { if (slot >= 0 && slot < ClassSkills().Count) _skillSlot = slot; }
+        public void SelectSkill(int slot) { if (slot >= 0 && slot < SkillCatalog.BarSize) _skillSlot = slot; }
+
+        /// <summary>Põe uma skill no atalho (o servidor valida e salva) e já a deixa como magia ativa.</summary>
+        public void AssignSkill(int slot, int skillId) { if (slot >= 0 && slot < SkillCatalog.BarSize) { Send($"SKILLBAR {slot} {skillId}"); _skillSlot = slot; } }
+
+        /// <summary>Escolhe a skill como magia ativa: usa o atalho dela, ou põe no primeiro atalho livre.</summary>
+        public void ActivateSkill(int skillId)
+        {
+            int at = System.Array.IndexOf(State.Me.SkillBar, skillId);
+            if (at >= 0) { _skillSlot = at; return; }
+            int free = System.Array.IndexOf(State.Me.SkillBar, 0);
+            if (free >= 0) AssignSkill(free, skillId);
+            else State.AddLog("err", "Atalhos cheios: passe o mouse na skill e aperte Ctrl + número para trocar.");
+        }
 
         public void UsePotionOf(PotionType t) => UsePotion(t);
 

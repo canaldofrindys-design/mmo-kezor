@@ -646,11 +646,11 @@ namespace Kezor.Client
                 if (InputK.MouseDown(1))
                 {
                     int target = _hoverId != 0 && _hoverKind != EntityKind.Drop ? _hoverId : _selectedTarget;
-                    var skills = ClassSkills();
-                    if (skills.Count > 0)
+                    var sk = BarSkill(_skillSlot);
+                    if (sk != null)
                     {
-                        var sk = skills[Mathf.Clamp(_skillSlot, 0, skills.Count - 1)];
-                        if (!sk.NeedsTarget) Send($"SKILL {sk.Id} 0");          // buff, estandarte ou invocação
+                        if (!State.Me.HasSkill(sk.Id)) State.AddLog("err", sk.Source == SkillSource.Weapon ? $"{sk.Name}: equipe uma arma com Skill." : $"Você ainda não aprendeu {sk.Name}.");
+                        else if (!sk.NeedsTarget) Send($"SKILL {sk.Id} 0");     // buff, estandarte ou invocação
                         else if (target != 0) { _selectedTarget = target; Send($"SKILL {sk.Id} {target}"); }
                     }
                 }
@@ -667,7 +667,13 @@ namespace Kezor.Client
             }
 
             if (GUIUtility.keyboardControl != 0) return; // digitando em algum campo
-            for (int i = 0; i < 6; i++) if (InputK.KeyDown(KeyCode.Alpha1 + i) && i < ClassSkills().Count) _skillSlot = i;
+            // atalhos de skill 1–9 e 0 (como no MU); com Ctrl, põe a skill sob o mouse (janela de skills) no atalho
+            for (int i = 0; i < SkillCatalog.BarSize; i++)
+            {
+                if (!InputK.KeyDown(i == 9 ? KeyCode.Alpha0 : KeyCode.Alpha1 + i)) continue;
+                if (InputK.Ctrl && HoverSkillId != 0) Send($"SKILLBAR {i} {HoverSkillId}");
+                else _skillSlot = i;
+            }
             if (InputK.KeyDown(KeyCode.Q)) UseQuick(0);      // atalhos de consumível Q W E R (HUD v4)
             if (InputK.KeyDown(KeyCode.W)) UseQuick(1);
             if (InputK.KeyDown(KeyCode.E)) UseQuick(2);
@@ -689,8 +695,24 @@ namespace Kezor.Client
             if (InputK.KeyDown(KeyCode.Escape)) CloseAll();
         }
 
-        public List<SkillDefinition> ClassSkills() =>
-            SkillCatalog.All.Where(s => s.Id != 0 && (s.Classes & ClassDefinition.MaskOf(State.Me.Class)) != 0).ToList();
+        /// <summary>Todas as skills da classe (aprendidas ou não) e as de arma que o herói tem agora: a lista da janela de skills.</summary>
+        public List<SkillDefinition> ClassSkills()
+        {
+            var list = SkillCatalog.ForClass(State.Me.Class).ToList();
+            foreach (var s in SkillCatalog.All) if (s.Source == SkillSource.Weapon && State.Me.HasSkill(s.Id) && !list.Contains(s)) list.Add(s);
+            return list;
+        }
+
+        /// <summary>Skill no atalho (0–9 = teclas 1–9 e 0), ou null se vazio.</summary>
+        public SkillDefinition? BarSkill(int slot)
+        {
+            if (slot < 0 || slot >= State.Me.SkillBar.Length) return null;
+            int id = State.Me.SkillBar[slot];
+            return id == 0 ? null : SkillCatalog.Find(id);
+        }
+
+        /// <summary>Skill sob o mouse na janela de skills (Ctrl + número põe no atalho).</summary>
+        public int HoverSkillId { get; set; }
 
         internal void UsePotion(PotionType t)
         {

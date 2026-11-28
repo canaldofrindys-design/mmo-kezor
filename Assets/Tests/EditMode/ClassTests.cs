@@ -25,6 +25,7 @@ namespace Kezor.Tests
         {
             gs.Handle(session, $"CREATE H{session}x{(int)cls} {ClassDefinition.Get(cls).Code}");
             gs.Handle(session, $"GM LEVEL {level}");
+            gs.Handle(session, "GM SKILLS");   // aprende todas as skills da classe (orbes/pergaminhos)
             return gs.GetCharacter(session)!;
         }
 
@@ -42,7 +43,7 @@ namespace Kezor.Tests
             Assert.AreEqual(7, ClassDefinition.All.Select(c => c.Code).Distinct().Count());
             foreach (var cls in NewClasses)
             {
-                var skills = SkillCatalog.All.Where(s => s.Id != 0 && (s.Classes & ClassDefinition.MaskOf(cls)) != 0).ToList();
+                var skills = SkillCatalog.ForClass(cls).ToList();
                 Assert.AreEqual(6, skills.Count, cls.ToString());
                 Assert.AreEqual(6, skills.Select(s => s.Name).Distinct().Count());
                 Assert.IsTrue(skills.Any(s => s.ReqLevel == 1 && s.NeedsTarget), $"{cls}: precisa de skill de dano no nível 1");
@@ -148,6 +149,8 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var com = Hero(gs, 1, CharacterClass.Commander, 50);
+            com.Stats.Energy = 200; com.Stats.Strength = 200;         // o estandarte pede energia 102 e gasta 50 de AG (como no MU)
+            com.Vigor = com.MaxVigor;
             var golem = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.BasaltGolem && !m.IsDead);
             com.X = golem.X + 1.5f; com.Z = golem.Z;
             gs.Handle(1, $"ATTACK {golem.Id}");
@@ -162,6 +165,8 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var cmd = Hero(gs, 1, CharacterClass.Commander);
+            cmd.Stats.Energy = 200; cmd.Stats.Strength = 200;
+            cmd.Vigor = cmd.MaxVigor;
             var ally = Hero(gs, 2, CharacterClass.Ranger);
             var other = Hero(gs, 3, CharacterClass.Warden);
             gs.Handle(1, "PARTY INVITE H2x2"); gs.Handle(2, "PARTY ACCEPT");
@@ -193,6 +198,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var inv = Hero(gs, 1, CharacterClass.Invoker);
+            inv.Stats.Energy = 200;                                      // Eco Sombrio pede energia 90
             inv.X = MapDefinition.ValeCenter - 60; inv.Z = MapDefinition.ValeCenter - 6;                    // fora da vila, perto dos lodos do oeste
             StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 23 0"));
             gs.Handle(1, "SKILL 23 0");
@@ -229,6 +235,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var inv = Hero(gs, 1, CharacterClass.Invoker);
+            inv.Stats.Energy = 200;                                      // as maldições pedem energia 120 e 150
             inv.X = MapDefinition.ValeCenter - 6; inv.Z = MapDefinition.ValeCenter - 60;                      // lobos do portão sul
             var wolf = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.AshWolf && !m.IsDead);
             wolf.X = inv.X + 4; wolf.Z = inv.Z;
@@ -262,13 +269,13 @@ namespace Kezor.Tests
             var golem = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.BasaltGolem && !m.IsDead);
             pun.X = golem.X + 1.2f; pun.Z = golem.Z;
             int combos = 0;
-            gs.Handle(1, $"SKILL 31 {golem.Id}");                        // rajada: 3 golpes
+            gs.Handle(1, $"SKILL 28 {golem.Id}");                        // jab: 4 golpes (a Rajada é do nível 150)
             for (int i = 0; i < 120; i++)
             {
                 gs.Tick(0.05f);
                 pun.Hp = pun.MaxHp; pun.Mp = pun.MaxMp; golem.Hp = golem.MaxHp;
                 combos += gs.DrainOutbox(1)?.Count(l => l.StartsWith($"@EV HIT;{pun.Id};{golem.Id};{(int)HitType.Combo};")) ?? 0;
-                if (i % 8 == 0) gs.Handle(1, $"SKILL 31 {golem.Id}");
+                if (i % 8 == 0) gs.Handle(1, $"SKILL 28 {golem.Id}");
             }
             Assert.Greater(combos, 0, "o Fluxo de Brasa deveria disparar");
         }
@@ -301,7 +308,7 @@ namespace Kezor.Tests
             c.Mp = c.MaxMp;
             var golem = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.BasaltGolem && !m.IsDead);
             c.X = golem.X + 1.6f; c.Z = golem.Z;
-            var dmgSkills = SkillCatalog.All.Where(s => s.Id != 0 && s.NeedsTarget && (s.Classes & ClassDefinition.MaskOf(cls)) != 0 && s.ReqLevel <= c.Level)
+            var dmgSkills = SkillCatalog.All.Where(s => s.Id != 0 && s.NeedsTarget && c.HasSkill(s) && s.MissingRequirement(c.Level, c.Stats) == "")
                                             .OrderByDescending(s => s.DamagePercent * Math.Max(1, s.Hits) + s.FlatDamage).ToList();
             const float seconds = 60f;
             for (float t = 0; t < seconds; t += 0.05f)
@@ -311,7 +318,7 @@ namespace Kezor.Tests
                 foreach (var u in b.utility)
                 {
                     var us = SkillCatalog.Find(u)!;
-                    if (c.Mp >= us.ManaCost && c.Vigor >= us.VigorCost && c.Level >= us.ReqLevel && gs.Handle(1, $"SKILL {u} 0").StartsWith("OK")) break;
+                    if (c.Mp >= us.ManaCost && c.Vigor >= us.VigorCost && us.MissingRequirement(c.Level, c.Stats) == "" && gs.Handle(1, $"SKILL {u} 0").StartsWith("OK")) break;
                 }
                 var best = dmgSkills.FirstOrDefault(s => s.ManaCost <= c.Mp && s.VigorCost <= c.Vigor);   // sem vigor: ataque básico
                 if (best != null) gs.Handle(1, $"SKILL {best.Id} {golem.Id}"); else gs.Handle(1, $"ATTACK {golem.Id}");

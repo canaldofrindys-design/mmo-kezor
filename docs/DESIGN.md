@@ -29,43 +29,10 @@ Acerto (MU): se TA > TD, 1 − TD/TA; senão 3%. Skills somam o seu dano ao dano
 Dano das skills (regra do MU): o valor soma de `dano` a `dano × 1,5` ao dano base e o total é multiplicado pela classe
 (Guardião 200% + ENE/10%, Lâmina 200%, Comandante 200% + ENE/20%, Punho 50% + ENE/10%, demais 100%).
 
-| Skill | Classe | MP | Efeito |
-|---|---|---|---|
-| Corte Rúnico | Guardião | 8 | dano 15 |
-| Ciclone de Aço (nv 20) | Guardião | 18 | dano 30, área raio 3 |
-| Dardo Etéreo | Arcanista | 3 | magia +8 |
-| Chuva de Brasas (nv 15, ENE 50) | Arcanista | 16 | magia dano 30, área 3,5 |
-| Disparo Perfurante | Patrulheiro | 5 | dano 10 |
-| Saraivada (nv 15) | Patrulheiro | 14 | dano 20, área 3 |
-
-| **Lâmina Arcana** | | | |
-| Fio Encantado | LAM | 6 | híbrida dano 12 |
-| Onda Arcana | LAM | 12 | híbrida dano 20, área 2,5 |
-| Lâmina Ressonante (nv 10) | LAM | 20 | buff: +15% de dano por 15 s (recarga 20 s) |
-| Corte Estelar (nv 20) | LAM | 18 | híbrida dano 25 |
-| Maré de Lâminas (nv 40) | LAM | 28 | híbrida dano 40, área 3,5 |
-| Eclipse da Lâmina (nv 80) | LAM | 40 | híbrida dano 50, lentidão 30% por 3 s |
-| **Comandante do Estandarte** | | | |
-| Estocada de Lança | COM | 5 | dano 12, alcance 3,1 |
-| Estandarte da Fúria | COM | 25 | estandarte 20 s, raio 6: grupo +15% de dano (+1% a cada 50 ENE) |
-| Ordem: Investida! (nv 10) | COM | 14 | dano 20, área 3 |
-| Estandarte da Muralha (nv 20) | COM | 25 | estandarte: grupo +20 de defesa (+1 a cada 50 ENE) e taxa de defesa |
-| Estandarte do Vento (nv 40) | COM | 25 | estandarte: grupo anda +20% |
-| Ordem: Cerco de Ferro (nv 80) | COM | 35 | dano 60, área 4, lentidão 25% por 3 s |
-| **Invocadora de Ecos** | | | |
-| Sussurro do Eco | INV | 4 | magia dano 8 |
-| Eco Sombrio | INV | 30 | invoca um eco por 30 s (até 2; o mais antigo some) |
-| Maldição do Peso (nv 10) | INV | 10 | magia dano 10, lentidão 40% por 5 s |
-| Chaga Ecoante (nv 20) | INV | 14 | magia dano 10, mais 30% do golpe por segundo durante 6 s |
-| Eco Luminoso (nv 40) | INV | 40 | invoca um eco guardião mais resistente por 30 s |
-| Coro dos Ecos (nv 80) | INV | 38 | magia dano 50, área 4, chaga 20% por 4 s |
-| **Punho de Brasa** | | | |
-| Jab de Brasa | PUN | 3 | dano 6 |
-| Gancho Ígneo | PUN | 7 | dano 14 |
-| Passo da Chama (nv 10) | PUN | 15 | buff: +25% de velocidade e +15% de dano por 10 s |
-| Rajada de Punhos (nv 20) | PUN | 14 | 3 golpes de dano 4, cada um com 50% do golpe (cada um conta para o Fluxo) |
-| Coluna de Cinzas (nv 40) | PUN | 22 | dano 40, área 2,5 |
-| Fúria do Núcleo (nv 80) | PUN | 34 | dano 50 |
+Como no MU, cada classe nasce com suas skills iniciais e aprende as outras com **orbes e pergaminhos** (requisitos de nível e
+atributos, item cai de monstros ou a loja vende os básicos); armas e escudos com a opção **Skill** dão a skill do tipo enquanto
+equipados. Cada skill tem a sua mana e o seu AG. A lista completa, com números e de onde vem cada uma, está em
+[`MECANICAS_MU.md`, seção 10](MECANICAS_MU.md#10-skills).
 
 **Estandartes** (Comandante): objetos no chão (`B` no snapshot), um de cada tipo por Comandante; a aura vale para o dono e o grupo
 dentro do raio de 6 m (não soma dois estandartes do mesmo tipo: vale o maior).

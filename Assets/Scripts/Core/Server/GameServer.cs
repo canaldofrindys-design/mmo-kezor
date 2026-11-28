@@ -237,8 +237,8 @@ namespace Kezor.Core.Server
                 if (cmd == "SELECT") return BackToSelect(s);
                 if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
                                           "ADD <STR|AGI|VIT|ENE> <n> | STATS | LOOK | INV | EQUIP <slot> | UNEQUIP <RightHand|Helm..> | USE <slot> | RUNE <runa> <alvo> | " +
-                                          "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | REBIRTH | SAY <texto> | " +
-                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN] | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | SELECT | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|EVENT|RIFT|HEAL|ITEM <id> [nível]" : "");
+                                          "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | SKILLBAR <0-9> <skillId|0> | REBIRTH | SAY <texto> | " +
+                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN] | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | SELECT | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM <id> [nível]" : "");
                 var c = s.Character;
                 if (c == null) return "ERR faça LOGIN ou CREATE primeiro";
                 if ((cmd == "SAY" || cmd == "W" || cmd == "WHISPER" || cmd == "GSAY") && MutedError(s) is string muted) return muted;
@@ -257,6 +257,7 @@ namespace Kezor.Core.Server
                     case "UNEQUIP": return Enum.TryParse<EquipSlot>(parts[1], true, out var es) && c.Unequip(es, out var e3) ? "OK" : "ERR não foi possível desequipar";
                     case "USE": return Use(s, c, parts);
                     case "QUICK": return Quick(c, parts);
+                    case "SKILLBAR": return SkillBarCmd(c, parts);
                     case "ASC": return AscensionCmd(s, c, parts);
                     case "USEQ": return UseQuick(s, c, parts);
                     case "RUNE": return Rune(c, parts);
@@ -537,7 +538,11 @@ namespace Kezor.Core.Server
             var skill = SkillCatalog.Find(Int(p, 1));
             if (skill == null) return "ERR skill inexistente";
             if ((skill.Classes & ClassDefinition.MaskOf(c.Class)) == 0) return "ERR sua classe não usa essa skill";
-            if (c.Level < skill.ReqLevel || c.Stats.Energy < skill.ReqEnergy) return $"ERR requer nível {skill.ReqLevel}" + (skill.ReqEnergy > 0 ? $" e energia {skill.ReqEnergy}" : "");
+            if (!c.HasSkill(skill))
+                return skill.Source == SkillSource.Weapon ? $"ERR {skill.Name} vem de uma arma com Skill equipada"
+                     : $"ERR você ainda não aprendeu {skill.Name} (use o {SkillCatalog.BookName(skill).Split(':')[0].ToLowerInvariant()} da skill)";
+            var missing = skill.MissingRequirement(c.Level, c.Stats);
+            if (missing != "") return "ERR " + skill.Name + ": " + missing;
             if (c.Mp < skill.ManaCost) return "ERR mana insuficiente";
             if (c.Vigor < skill.VigorCost) return "ERR vigor insuficiente";
             if (!skill.NeedsTarget) { c.Dismount(); return UseUtilitySkill(s, c, skill); }
@@ -761,6 +766,7 @@ namespace Kezor.Core.Server
                 if (t.MapId != c.MapId) { s.AutoTargetId = 0; s.PendingSkill = -1; return; }
                 if (d > range) { StepChar(s, c, t.X, t.Z, dt, range * 0.9f); return; }
                 if (_time - s.LastAttackTime < c.AttackCooldown) return;
+                if (!c.HasSkill(skill) || skill.MissingRequirement(c.Level, c.Stats) != "") { s.PendingSkill = -1; return; }   // trocou a arma no caminho
                 if (c.Mp < skill.ManaCost) { Sys(s, "Mana insuficiente."); s.PendingSkill = -1; return; }
                 if (c.Vigor < skill.VigorCost) { Sys(s, "Vigor insuficiente."); s.PendingSkill = -1; return; }
                 DoAttack(s, c, t, skill);
@@ -823,7 +829,7 @@ namespace Kezor.Core.Server
                 }
             }
 
-            if (skill.ComboStarter && c.Level >= ComboTracker.MinLevel && s.Combo.Register(skill.Id, _time) && !target.IsDead)
+            if (skill.ComboStarter && c.Class == CharacterClass.Warden && c.Level >= ComboTracker.MinLevel && s.Combo.Register(skill.Id, _time) && !target.IsDead)
             {
                 var cr = new HitResult { Type = HitType.Combo };
                 cr.Damage = CombatResolver.Apply(c.GetCombatStats(), target.GetCombatStats(), target, ComboTracker.ComboDamage(c.Stats), out cr.Killed);
@@ -1157,7 +1163,8 @@ namespace Kezor.Core.Server
             int party = _partyOf.TryGetValue(c.Id, out var pid) ? pid : 0;
             return $"@ME {c.Id};{Clean(c.Name)};{(int)c.Class};{c.Level};{c.Experience};{Character.ExpToNext(c.Level)};{c.Hp};{c.MaxHp};{c.Mp};{c.MaxMp};{c.Gold};{c.FreePoints};" +
                    $"{c.Stats.Strength};{c.Stats.Agility};{c.Stats.Vitality};{c.Stats.Energy};{c.Rebirths};{cs.MinDamage};{cs.MaxDamage};{cs.MinMagic};{cs.MaxMagic};{cs.Defense};{cs.AttackRate};{cs.DefenseRate};{party};{c.Infamy};{F(c.X)};{F(c.Z)};{c.MapId};{EffectsField(s, c)};" +
-                   $"{(int)c.Vigor};{c.MaxVigor};{(int)c.Shield};{c.MaxShield};{string.Join(",", c.QuickSlots)}";
+                   $"{(int)c.Vigor};{c.MaxVigor};{(int)c.Shield};{c.MaxShield};{string.Join(",", c.QuickSlots)};" +
+                   $"{string.Join(",", c.KnownSkills().Select(k => k.Id))};{string.Join(",", c.SkillBar)}";
         }
 
         public static string ItemFields(Item it) =>

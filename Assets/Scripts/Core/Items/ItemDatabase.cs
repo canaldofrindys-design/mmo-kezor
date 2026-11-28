@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Kezor.Core.Characters;
 
@@ -37,7 +38,7 @@ namespace Kezor.Core.Items
         public static readonly ItemDefinition CompositeBow = Add(new ItemDefinition { Id = 21, Name = "Arco Composto", Kind = ItemKind.Bow, Slot = EquipSlot.RightHand, MinDamage = 12, MaxDamage = 19, ReqAgility = 55, BaseDurability = 30, AllowedClasses = R, DropLevel = 15 });
         public static readonly ItemDefinition NorthwindBow = Add(new ItemDefinition { Id = 22, Name = "Arco do Vento Norte", Kind = ItemKind.Bow, Slot = EquipSlot.RightHand, MinDamage = 24, MaxDamage = 35, ReqAgility = 95, BaseDurability = 38, AllowedClasses = R, DropLevel = 30 });
         // Arma especial (Forja)
-        public static readonly ItemDefinition VortexBlade = Add(new ItemDefinition { Id = 30, Name = "Lâmina do Vórtice", Kind = ItemKind.Sword, Slot = EquipSlot.RightHand, MinDamage = 45, MaxDamage = 62, ReqStrength = 110, BaseDurability = 60, AllowedClasses = ClassMask.All });
+        public static readonly ItemDefinition VortexBlade = Add(new ItemDefinition { Id = 30, Name = "Lâmina do Vórtice", Kind = ItemKind.Sword, WeaponSkill = 54, Slot = EquipSlot.RightHand, MinDamage = 45, MaxDamage = 62, ReqStrength = 110, BaseDurability = 60, AllowedClasses = ClassMask.All });
 
         // Escudos
         public static readonly ItemDefinition BronzeShield = Add(new ItemDefinition { Id = 120, Name = "Escudo de Bronze", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 6, ReqStrength = 30, BaseDurability = 30, AllowedClasses = W | A, DropLevel = 5 });
@@ -288,6 +289,29 @@ namespace Kezor.Core.Items
         // Joias da Escarpa
         public static readonly ItemDefinition CrimsonRimeRing = Add(new ItemDefinition { Id = 606, Name = "Anel da Geada Rubra", Kind = ItemKind.Ring, Slot = EquipSlot.Ring1, JewelHp = 150, JewelResistPercent = 7, ReqLevel = 80, BaseDurability = 100, DropLevel = 80, Value = 2_000_000, Tier = 3 });
         public static readonly ItemDefinition ColossusHeartAmulet = Add(new ItemDefinition { Id = 607, Name = "Amuleto do Coração do Colosso", Kind = ItemKind.Amulet, Slot = EquipSlot.Amulet, JewelHp = 220, JewelDamagePercent = 10, ReqLevel = 100, BaseDurability = 100, DropLevel = 999, Value = 6_000_000, Tier = 3 });
+
+        /// <summary>
+        /// Depois de todos os itens: cada arma/escudo ganha a skill do seu tipo (vale quando o item tem a opção Skill) e cada
+        /// skill aprendida por item ganha o seu orbe/pergaminho (id 3000 + skill), com os requisitos, o nível de drop e o
+        /// preço da skill equivalente do MU. Os baratos (drop até nível 20) a Mercadora Tália vende.
+        /// </summary>
+        static ItemDatabase()
+        {
+            foreach (var d in _all.ToArray())
+                if (d.WeaponSkill == 0 && (d.IsWeapon || d.Kind == ItemKind.Shield)) d.WeaponSkill = Kezor.Core.Combat.SkillCatalog.WeaponSkillOf(d.Kind);
+            foreach (var s in Kezor.Core.Combat.SkillCatalog.All)
+            {
+                if (s.Source != Kezor.Core.Combat.SkillSource.Book) continue;
+                Add(new ItemDefinition
+                {
+                    Id = Kezor.Core.Combat.SkillCatalog.BookIdBase + s.Id, Name = Kezor.Core.Combat.SkillCatalog.BookName(s), Kind = ItemKind.SkillBook,
+                    TeachesSkill = s.Id, AllowedClasses = s.Classes, ReqLevel = s.ReqLevel > 1 ? s.ReqLevel : 0,
+                    ReqStrength = s.ReqStrength, ReqAgility = s.ReqAgility, ReqEnergy = s.ReqEnergy,
+                    DropLevel = s.BookDropLevel > 0 ? s.BookDropLevel : 999, Value = Math.Max(1, s.BookPrice),
+                    ShopPrice = s.BookDropLevel > 0 && s.BookDropLevel <= Kezor.Core.Combat.SkillCatalog.ShopDropLevel ? s.BookPrice : 0,
+                });
+            }
+        }
 
         private static ItemDefinition Add(ItemDefinition d) { _byId[d.Id] = d; _all.Add(d); return d; }
         public static ItemDefinition? Get(int id) => _byId.TryGetValue(id, out var d) ? d : null;

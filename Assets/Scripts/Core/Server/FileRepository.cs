@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Kezor.Core.Characters;
+using Kezor.Core.Combat;
 using Kezor.Core.Items;
 
 namespace Kezor.Core.Server
@@ -107,6 +108,8 @@ namespace Kezor.Core.Server
                 ["mapv"] = Kezor.Core.World.MapDefinition.Get(c.MapId).LayoutVersion, ["yaw"] = c.Facing,
                 ["inventory"] = SlotsToJson(c.Inventory), ["equipment"] = eq,
                 ["quick"] = c.QuickSlots.Select(q => (object?)(long)q).ToList(),
+                ["skills"] = c.LearnedSkills.OrderBy(x => x).Select(x => (object?)(long)x).ToList(),
+                ["skillbar"] = c.SkillBar.Select(x => (object?)(long)x).ToList(),
                 ["asc"] = new Dictionary<string, object?>
                 {
                     ["unlocked"] = c.Ascension.Unlocked, ["level"] = c.Ascension.Level, ["exp"] = c.Ascension.Exp,
@@ -166,6 +169,28 @@ namespace Kezor.Core.Server
                     c.QuickSlots[i] = qid != 0 && ItemDatabase.Get(qid)?.IsPotion == true ? qid : 0;
                 }
             }
+            if (o.ContainsKey("skills"))
+            {   // skills aprendidas com orbe/pergaminho (só as da classe que existem)
+                foreach (var e in o.A("skills"))
+                    if (e is long l && SkillCatalog.Find((int)l) is SkillDefinition sk && sk.Source == SkillSource.Book && (sk.Classes & ClassDefinition.MaskOf(c.Class)) != 0)
+                        c.LearnedSkills.Add(sk.Id);
+            }
+            else
+            {   // save de antes das skills por item: o herói fica com as que já pode usar, para ninguém perder o que tinha
+                foreach (var sk in SkillCatalog.ForClass(c.Class))
+                    if (sk.Source == SkillSource.Book && sk.MissingRequirement(c.Level, c.Stats) == "") c.LearnedSkills.Add(sk.Id);
+            }
+            Array.Clear(c.SkillBar, 0, c.SkillBar.Length);
+            if (o.ContainsKey("skillbar"))
+            {
+                var b = o.A("skillbar");
+                for (int i = 0; i < c.SkillBar.Length && i < b.Count; i++)
+                {
+                    int sid = b[i] is long l ? (int)l : 0;
+                    if (sid > 0 && SkillCatalog.Find(sid) != null && Array.IndexOf(c.SkillBar, sid) < 0) c.SkillBar[i] = sid;
+                }
+            }
+            c.SyncSkillBar();
             return c;
         }
 

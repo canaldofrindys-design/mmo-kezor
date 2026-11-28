@@ -5,7 +5,7 @@ namespace Kezor.Core.Items
 {
     /// <summary>Slots de equipamento. Os novos vão sempre no fim (o número vai no protocolo).</summary>
     public enum EquipSlot { None, RightHand, LeftHand, Helm, Armor, Pants, Gloves, Boots, Wings, Mount, Pet, Amulet, Ring1, Ring2 }
-    public enum ItemKind { Sword, Axe, Staff, Bow, Shield, Helm, Armor, Pants, Gloves, Boots, Rune, Potion, Wings, Mount, Pet, Material, Lance, Gauntlet, Tome, Ring, Amulet }
+    public enum ItemKind { Sword, Axe, Staff, Bow, Shield, Helm, Armor, Pants, Gloves, Boots, Rune, Potion, Wings, Mount, Pet, Material, Lance, Gauntlet, Tome, Ring, Amulet, SkillBook }
     /// <summary>Habilidade do mascote (slot Pet), executada pelo servidor.</summary>
     public enum PetType { None, Collector, Guardian }
     /// <summary>Conjunto de armadura: com as 5 peças (elmo, armadura, calças, luvas e botas) ganha o bônus de conjunto.</summary>
@@ -74,6 +74,11 @@ namespace Kezor.Core.Items
         public int JewelHp, JewelMp, JewelResistPercent, JewelDamagePercent;
         /// <summary>Vinculado ao personagem: não vai para o baú nem pode ser vendido a outros (itens de missão).</summary>
         public bool Bound;
+        /// <summary>Orbe/pergaminho: id da skill que ensina ao ser usado (0 = não ensina). Requisitos = os da skill.</summary>
+        public int TeachesSkill;
+        /// <summary>Arma/escudo: skill que dá enquanto equipado, quando o item tem a opção Skill (0 = nenhuma).</summary>
+        public int WeaponSkill;
+        public bool IsSkillBook => TeachesSkill > 0;
         public bool IsWings => Slot == EquipSlot.Wings;
         public bool IsMount => Slot == EquipSlot.Mount;
         public bool IsPet => Slot == EquipSlot.Pet;

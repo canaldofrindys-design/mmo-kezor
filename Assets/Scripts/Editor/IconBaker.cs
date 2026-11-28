@@ -36,6 +36,7 @@ namespace Kezor.EditorTools
             var items = new List<Icon>();
             foreach (var d in ItemDatabase.All.OrderBy(d => d.Id))
             {
+                if (d.IsSkillBook) continue;   // orbes/pergaminhos usam o ícone da skill que ensinam
                 var (w, h) = ItemSize.Of(d);
                 var px = BlenderIcon(d, w * Px, h * Px) ?? RenderItem(d, w * Px, h * Px);
                 items.Add(new Icon { Name = "item_" + d.Id, Pix = px, W = w * Px, H = h * Px });
