@@ -110,6 +110,42 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void ClassWingsComeOutByClassAndOnlyThatClassEquips()
+        {
+            System.Collections.Generic.List<Item> Mix(int level) => new System.Collections.Generic.List<Item>
+            {
+                new Item(ItemDatabase.BrasalumeWings, level), new Item(ItemDatabase.EmberFeather) { Quantity = 30 },
+                new Item(ItemDatabase.RuneOfDawn), new Item(ItemDatabase.RuneOfDawn), new Item(ItemDatabase.RuneOfEclipse),
+                new Item(ItemDatabase.RuneOfEclipse), new Item(ItemDatabase.VortexCrystal), new Item(ItemDatabase.VortexCrystal),
+            };
+            var forge = new ArcaneForge(new FixedRandom(0));
+            Assert.IsFalse(forge.Preview(Mix(8)).Success);                     // precisa de Brasalume +9
+            var prev = forge.Preview(Mix(11));
+            Assert.AreEqual("Asas de classe", prev.RecipeName);
+            Assert.AreEqual(35, prev.RatePercent);                             // 25% + 2 níveis acima de +9
+            foreach (var (cls, wings) in new[] { (CharacterClass.Warden, ItemDatabase.DemonWings), (CharacterClass.EmberFist, ItemDatabase.DemonWings),
+                                                 (CharacterClass.Ranger, ItemDatabase.GriffinWings), (CharacterClass.Commander, ItemDatabase.GriffinWings),
+                                                 (CharacterClass.Arcanist, ItemDatabase.FaeWings), (CharacterClass.Invoker, ItemDatabase.FaeWings) })
+            {
+                long gold = 60_000_000;
+                var r = forge.Mix(Mix(9), ref gold, cls);
+                Assert.IsTrue(r.Success, r.Message);
+                Assert.AreEqual(wings, r.Outputs.Single().Def);
+                Assert.AreEqual(10_000_000, gold);
+            }
+            var failing = new ArcaneForge(new FixedRandom(99));
+            var items = Mix(9);
+            long g = 60_000_000;
+            var f = failing.Mix(items, ref g, CharacterClass.Warden);
+            Assert.IsFalse(f.Success);
+            Assert.IsFalse(f.Consumed.Contains(items[0]));                     // as asas voltam
+
+            var ranger = new Character(78, "Arqueira", CharacterClass.Ranger);
+            ranger.Inventory.TryAdd(new Item(ItemDatabase.DemonWings), out var slot);
+            Assert.IsFalse(ranger.Equip(slot, out var err));
+        }
+
+        [Test]
         public void WingsAreForgedFromFeathers()
         {
             var forge = new ArcaneForge(new FixedRandom(0));   // rolagem 0 → sempre sucesso

@@ -42,7 +42,14 @@ que também deve aparecer na tela de créditos do jogo.
 | Set Discípulo (Punho de Brasa, tier 1): faixa da cabeça | Barbarian Headband | shimtimultimedia | CC BY 4.0 | https://sketchfab.com/3d-models/0f55359e8c6744eb9f62f0a0383dd69b |
 | Set Brigantina Imperial (Punho de Brasa, tier 3): elmo, brigantina, grevas, manoplas e botas | Imperial Coronation Armor Free | Red_Ilya | CC BY 4.0 | https://sketchfab.com/3d-models/cb4a804badcf4182bb247bda366f4648 |
 | Set Samurai Rubro (Punho de Brasa, tier 4): kabuto, couraça, coxotes, braçais e grevas | Samurai Armor | Hurricane (pavelsmith15) | CC BY 4.0 | https://sketchfab.com/3d-models/7466f23c306a4b65920bfe8164e0e7c5 |
+| Asas Demoníacas (Guardião, Lâmina, Punho de Brasa) | Low Poly Demon Wings (animated) | Leonardo Carvalho | Sketchfab Free Standard | Sketchfab |
+| Asas do Grifo (Patrulheiro, Comandante) | Wings | xXsnakemanXx | CC BY 4.0 | Sketchfab |
+| Asas da Fada Celeste (Arcanista, Invocadora) | Butterfly wings | Spider man (spider-models) | CC BY 4.0 | https://sketchfab.com/3d-models/d8c0e2dd562e4892b79cb4d4584b5ecd |
 | Set Véu (Arcanista): botas | gerado no Tripo Studio pela conta do projeto | — | uso pelo plano do Tripo | — |
+
+Asas: colocadas nas costas do herói, divididas em asa esquerda e direita para bater no jogo, faces duplicadas
+para aparecer dos dois lados; as Asas do Grifo foram simplificadas (60% dos triângulos) e a malha das Asas da Fada
+foi recortada pelo contorno da textura (Art/scripts/kezor_wings_licensed.py, fontes em Art/sources/wings).
 
 Alterações feitas: braços colocados em pose de descanso, ajuste às medidas do corpo da classe, divisão nas peças
 do jogo e texturas juntadas em atlas.

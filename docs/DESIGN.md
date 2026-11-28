@@ -118,6 +118,11 @@ Falha destrói o item; runas sempre consumidas. Chance de levar +9 a +15 sem Sor
 | Asas de Cinza (nível 40) | arma/armadura +7 ou mais + 5 Penas + 1 Aurora | 50% + 5%/nível acima de +7 (+10% Sorte), máx. 75% | 1 kk | perde tudo |
 | Asas do Crepúsculo (nível 80) | Asas de Cinza + 10 Penas + 1 Eclipse + 1 Vórtice | 40% + 3%/nível das asas, máx. 70% | 5 kk | as asas voltam |
 | Asas de Brasalume (nível 150) | Asas do Crepúsculo +7 + 20 Penas + 2 Vórtice + 1 Aurora + 1 Eclipse | 30% + 4%/nível acima de +7, máx. 60% | 20 kk | as asas voltam |
+| Asas de classe (nível 220) | Asas de Brasalume +9 + 30 Penas + 2 Vórtice + 2 Aurora + 2 Eclipse | 25% + 5%/nível acima de +9 (+10% Sorte), máx. 55% | 50 kk | as asas voltam |
+
+As asas de classe saem conforme a classe de quem forja e só essa classe veste: **Asas Demoníacas** (Guardião, Lâmina
+Arcana, Punho de Brasa), **Asas do Grifo** (Patrulheiro, Comandante) e **Asas da Fada Celeste** (Arcanista,
+Invocadora). Defesa 40, +46% de dano e 42% de absorção.
 
 ## Equipamento visível, asas, montarias e mascotes
 - O herói aparece com o que veste: arma, escudo, elmo, armadura, calças, luvas, botas, asas, montaria e mascote.

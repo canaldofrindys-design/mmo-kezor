@@ -411,6 +411,8 @@ def render_item(d, path, tint):
         return False
     maps = find_maps(path)
     textured = any(s.material and s.material.name.startswith('KZ_EquipMaps') for o in meshes for s in o.material_slots)
+    soft = d['slot'] == 'Wings' and maps is not None       # asas de classe (modelos com textura): sombreado liso
+    textured = textured or soft
     if textured:
         if maps is None:
             print('   (sem as texturas assadas em Textures/Equip: fica para o Unity)', path)
@@ -432,7 +434,8 @@ def render_item(d, path, tint):
         for p in me.polygons:
             p.use_smooth = True
         try:
-            me.set_sharp_from_angle(angle=math.radians(38))
+            if not soft:
+                me.set_sharp_from_angle(angle=math.radians(38))
         except Exception:
             pass
     weapon = normalize(meshes, d)
