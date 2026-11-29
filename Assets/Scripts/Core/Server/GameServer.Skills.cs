@@ -112,7 +112,7 @@ namespace Kezor.Core.Server
             int dmg = Math.Min(m.Hp, m.DotPerSecond);
             m.Hp -= dmg;
             m.DamageBy[m.DotOwner] = (m.DamageBy.TryGetValue(m.DotOwner, out var d) ? d : 0) + dmg;
-            BroadcastNear(m.MapId, m.X, m.Z, $"@EV HIT;{m.DotOwner};{m.Id};{(int)HitType.Normal};{dmg};25");
+            BroadcastNear(m.MapId, m.X, m.Z, $"@EV HIT;{m.DotOwner};{m.Id};{(int)HitType.Dot};{dmg};25");
             if (m.Hp > 0) return false;
             var owner = CharById(m.DotOwner);
             if (owner != null) OnMonsterKilled(m, owner);

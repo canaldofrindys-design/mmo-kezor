@@ -44,8 +44,9 @@ namespace Kezor.Core.Combat
         CombatStats GetCombatStats();
     }
 
-    /// <summary>Miss, Normal, Critical (dano máximo, via Sorte), Surge (dano máximo +20%, via opção Ascendente), Combo.</summary>
-    public enum HitType { Miss, Normal, Critical, Surge, Combo }
+    /// <summary>Miss, Normal, Critical (dano máximo, via Sorte), Surge (dano máximo +20%, via opção Ascendente), Combo,
+    /// Dot (tique de dano contínuo da chaga). O número vai no protocolo: os novos vão sempre no fim.</summary>
+    public enum HitType { Miss, Normal, Critical, Surge, Combo, Dot }
 
     public struct HitResult
     {

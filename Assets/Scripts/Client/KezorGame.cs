@@ -44,6 +44,9 @@ namespace Kezor.Client
         private Camera _cam = null!;
         private IsoCamera _iso = null!;
         private Effects _fx = null!;
+        private SkillVfx _vfx = null!;
+        /// <summary>Golpes seguidos da mesma skill no mesmo quadro (skills de vários golpes): atacante → (quadro, nº).</summary>
+        private readonly Dictionary<int, (int frame, int n)> _hitSeq = new Dictionary<int, (int, int)>();
         private CombatAudio _sfx = null!;
         private readonly Dictionary<int, EntityView> _views = new Dictionary<int, EntityView>();
         private readonly Dictionary<int, float> _diedAt = new Dictionary<int, float>();
@@ -95,6 +98,7 @@ namespace Kezor.Client
             // (a luz vem do shader)
 
             _fx = new GameObject("Efeitos").AddComponent<Effects>();
+            _vfx = _fx.gameObject.AddComponent<SkillVfx>();
             _sfx = CombatAudio.Ensure();
             UI.UiRoot.Create(this);
             LoadMap(MapDefinition.ValeId);
@@ -376,6 +380,16 @@ namespace Kezor.Client
             if (_iso.Target == null && _views.TryGetValue(State.MyId, out var me)) _iso.Target = me.transform;
         }
 
+        /// <summary>Nº do golpe numa skill de vários golpes (o servidor manda todos no mesmo quadro): 0, 1, 2...</summary>
+        private int NextHitSeq(int attacker, int skillId)
+        {
+            int key = attacker * 64 + skillId;
+            int n = _hitSeq.TryGetValue(key, out var h) && h.frame == Time.frameCount ? h.n + 1 : 0;
+            _hitSeq[key] = (Time.frameCount, n);
+            if (_hitSeq.Count > 256) _hitSeq.Clear();
+            return n;
+        }
+
         private static System.Collections.IEnumerator Later(float delay, Action act) { yield return new WaitForSeconds(delay); act(); }
 
         /// <summary>Cor das marcas de garra conforme a família do monstro.</summary>
@@ -437,6 +451,12 @@ namespace Kezor.Client
                             CharacterClass? atkClass = null;
                             if (a != null && a.Kind == EntityKind.Player && State.Entities.TryGetValue(a.Id, out var ac)) atkClass = (CharacterClass)ac.TypeId;
                             float impactDelay = CombatAudio.ImpactDelay(atkClass, type);
+                            var hsk = skillId != 0 ? SkillCatalog.Find(skillId) : null;
+                            if (type == HitType.Dot)
+                            {   // tique da chaga: só o número e as bolhas no alvo (quem lançou não se mexe)
+                                if (t != null) { _vfx.Dot(t); _fx.Damage(TopOf(t), type, dmg, ev.I(1) == State.MyId); }
+                                break;
+                            }
                             if (a != null && t != null)
                             {
                                 if (type != HitType.Combo) a.PlayAttack(t.transform.position);
@@ -455,11 +475,15 @@ namespace Kezor.Client
                                 if (a.Kind == EntityKind.Player && State.Entities.TryGetValue(a.Id, out var ae))
                                 {
                                     var cls = (CharacterClass)ae.TypeId;
-                                    if (cls == CharacterClass.Ranger && type != HitType.Combo) _fx.Projectile(a.transform.position + Vector3.up * 1.3f, t.transform.position + Vector3.up * t.Height * 0.6f, true, KezorLook.Hex("#e8d9a8"));
-                                    if (cls == CharacterClass.Invoker && type != HitType.Combo) _fx.Projectile(a.transform.position + Vector3.up * 1.4f, t.transform.position + Vector3.up * t.Height * 0.6f, false, KezorLook.Hex("#8fe8ff"));
-                                    if (cls == CharacterClass.Bladeweaver && skillId != 0) _fx.AreaRing(t.transform.position, 0.9f, KezorLook.Hex("#8fd0ff"));
-                                    if (cls == CharacterClass.EmberFist && type == HitType.Combo) { _fx.AreaRing(t.transform.position, 1.4f, KezorLook.Hex("#ff6a1a")); _fx.Text(TopOf(t) + Vector3.up * 0.4f, "FLUXO!", KezorLook.Hex("#ff8a3a"), 1.3f); }
-                                    if (cls == CharacterClass.Arcanist) _fx.Projectile(a.transform.position + Vector3.up * 1.6f, t.transform.position + Vector3.up * t.Height * 0.6f, false, skillId == 4 ? KezorLook.Hex("#ff8a3a") : KezorLook.Hex("#a98bff"));
+                                    if (type == HitType.Combo) { _vfx.Combo(t); _fx.Text(TopOf(t) + Vector3.up * 0.4f, "FLUXO!", KezorLook.Hex("#ff8a3a"), 1.3f); }
+                                    else if (hsk != null && hsk.AreaRadius > 0) _vfx.AreaVictim(skillId, t);   // o efeito grande vem no FX
+                                    else if (hsk == null || !_vfx.Hit(skillId, a, t, type, NextHitSeq(a.Id, skillId)))
+                                    {   // ataque básico: flecha, orbe ou dardo
+                                        var from = a.transform.position; var to = t.transform.position + Vector3.up * t.Height * 0.6f;
+                                        if (cls == CharacterClass.Ranger) _fx.Projectile(from + Vector3.up * 1.3f, to, true, KezorLook.Hex("#e8d9a8"));
+                                        if (cls == CharacterClass.Invoker) _fx.Projectile(from + Vector3.up * 1.4f, to, false, KezorLook.Hex("#8fe8ff"));
+                                        if (cls == CharacterClass.Arcanist) _fx.Projectile(from + Vector3.up * 1.6f, to, false, KezorLook.Hex("#a98bff"));
+                                    }
                                 }
                             }
                             if (t != null)
@@ -477,8 +501,11 @@ namespace Kezor.Client
                         {
                             var sk = SkillCatalog.Find(ev.I(1));
                             if (sk == null) break;
-                            var col = sk.Magic ? KezorLook.Hex("#ff7a2a") : (sk.Classes == ClassMask.Ranger ? KezorLook.Hex("#e8d9a8") : KezorLook.Hex("#7fb2ff"));
-                            _fx.AreaRing(GroundPos(ev.Fl(2), ev.Fl(3)), sk.AreaRadius, col);
+                            if (!_vfx.Area(sk.Id, View(ev.I(0)), GroundPos(ev.Fl(2), ev.Fl(3)), sk.AreaRadius))
+                            {
+                                var col = sk.Magic ? KezorLook.Hex("#ff7a2a") : (sk.Classes == ClassMask.Ranger ? KezorLook.Hex("#e8d9a8") : KezorLook.Hex("#7fb2ff"));
+                                _fx.AreaRing(GroundPos(ev.Fl(2), ev.Fl(3)), sk.AreaRadius, col);
+                            }
                             _sfx.Play("area", GroundPos(ev.Fl(2), ev.Fl(3)), 0.9f);
                             break;
                         }
@@ -494,7 +521,7 @@ namespace Kezor.Client
                                 SkillKind.Summon => KezorLook.Hex("#b98bff"),
                                 _ => sk.Classes == ClassMask.EmberFist ? KezorLook.Hex("#ff6a1a") : KezorLook.Hex("#8fd0ff"),
                             };
-                            _fx.AreaRing(pos, sk.Kind == SkillKind.Banner ? sk.AuraRadius : 1.6f, col);
+                            if (!_vfx.Cast(sk, v, pos)) _fx.AreaRing(pos, sk.Kind == SkillKind.Banner ? sk.AuraRadius : 1.6f, col);
                             _sfx.Play(sk.Kind == SkillKind.Banner ? "cast_banner" : sk.Kind == SkillKind.Summon ? "spell_summon" : "cast_buff", pos, 0.9f);
                             if (v != null) { v.PlayAttack(v.transform.position + v.transform.forward); _fx.Text(TopOf(v) + Vector3.up * 0.3f, sk.Name, col, 1.0f); }
                             break;

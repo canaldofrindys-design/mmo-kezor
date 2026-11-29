@@ -227,3 +227,48 @@ Todas as skills (gerado do `SkillCatalog`; "dano 0" = só o dano base × multipl
 Skills marcadas "Kezor" não têm equivalente no MU: mantêm os números do Kezor e gastam 6 de AG.
 As skills de nível muito alto (160 a 220) seguem o MU: o Guardião, por exemplo, só ganha o Ciclone de Aço no nível 80.
 
+
+### Efeitos visuais das skills
+
+Cada skill tem um efeito próprio, feito em código (sem arte, textura ou som de terceiros): `SkillVfx.cs` é o motor
+(partículas de brilho, rastros de lâmina, raios, projéteis com cauda, marcas no chão, luz e tremor de câmera) e
+`SkillVfx.Recipes.cs` tem a receita de cada skill. O shader `Kezor/Fx` (Resources/Shaders/KezorFx.shader) desenha as
+formas (brilho, rastro, anel, estrela, lasca, rachadura, círculo mágico, fumaça) direto da UV, e o Bloom faz o resto.
+
+| Classe | Skill | Efeito |
+|---|---|---|
+| Guardião | Corte Rúnico | arco de runa em brasa e círculo rúnico no alvo |
+| Guardião | Ciclone de Aço | giro duplo de aço e runa em volta do herói, poeira e faíscas |
+| Guardião | Estocada Mortal | estocada que atravessa o alvo num feixe vermelho |
+| Guardião | Fúria Rúnica | golpe no chão: rachadura, pedras voando, colunas de runa em volta, tremor |
+| Arcanista | Dardo Etéreo | estrela violeta com cauda de purpurina |
+| Arcanista | Centelha Rubra | bola de fogo que explode com fumaça |
+| Arcanista | Onda do Véu | onda azul que corre rente ao chão e sobe no alvo |
+| Arcanista | Raio do Véu | três raios que caem do céu, rachadura e clarão |
+| Arcanista | Queda de Astro | rocha em brasa que despenca, explosão, pedras e tremor |
+| Arcanista | Chuva de Brasas | círculo de fogo e doze brasas caindo na área |
+| Arcanista | Tormenta Espiral | tornado de vento, poeira e pedras girando |
+| Arcanista | Espíritos do Véu | dez espíritos que saem girando do Arcanista |
+| Arcanista | Fornalha do Véu | anel de colunas de fogo e explosão no meio |
+| Patrulheiro | Disparo Perfurante / Saraivada | flecha dourada; leque de cinco flechas |
+| Patrulheiro | Flecha Trespassante | feixe verde que atravessa a fila |
+| Patrulheiro | Flecha de Geada | flecha de gelo que estilhaça em cristais e névoa |
+| Patrulheiro | Casca / Fúria do Bosque | folhas girando e casca verde; aura vermelha em labaredas |
+| Lâmina Arcana | Fio Encantado / Onda Arcana | corte azul com estrelas; onda azul que se abre |
+| Lâmina Arcana | Lâmina Ressonante | chama azul que envolve o herói |
+| Lâmina Arcana | Corte Estelar | dois cortes cruzados, espiral e chuva de estrelas |
+| Lâmina Arcana | Maré de Lâminas | redemoinho de lâminas em brasa |
+| Lâmina Arcana | Eclipse da Lâmina | sombra que implode e um X violeta devastador |
+| Comandante | Estocada de Lança / Investida | lança de luz dourada; estrela que explode |
+| Comandante | Estandartes | coluna de luz do céu e círculo do tamanho da aura |
+| Comandante | Cerco de Ferro | três ondas de choque e lanças de ferro saindo do chão |
+| Invocador | Sussurro do Eco | espírito que serpenteia até o alvo |
+| Invocador | Ecos (invocações) | portal girando ao lado do Invocador |
+| Invocador | Maldição do Peso / Chaga Ecoante | cristais de gelo que prendem; gota venenosa que corrói (bolhas a cada tique) |
+| Invocador | Coro dos Ecos | espíritos que vêm de todos os lados e estouram no centro |
+| Punho de Brasa | Jab / Gancho / Rajada | fagulhas a cada soco, ganchos de fogo, corrente que explode no último |
+| Punho de Brasa | Passo da Chama | chamas nos pés e anel de fogo |
+| Punho de Brasa | Coluna de Cinzas | quatro colunas de fogo e cinza |
+| Punho de Brasa | Fúria do Núcleo | o punho junta o calor e explode, com coluna de fogo e tremor |
+| Armas | Golpe Descendente / Talho Ascendente / Arremetida | corte de cima, corte de baixo, avanço de aço |
+| Armas | Postura de Escudo / Redemoinho do Vórtice | cúpula dourada; três espirais violeta que puxam tudo |
