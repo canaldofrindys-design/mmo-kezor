@@ -169,7 +169,7 @@ namespace Kezor.Tests
             StringAssert.StartsWith("ERR", gs.Handle(1, "ADD ENE 999"));
             int id = gs.Monsters.Keys.First();
             StringAssert.Contains("classe", gs.Handle(1, $"SKILL 1 {id}"));    // skill do Guardião
-            StringAssert.Contains("nível", gs.Handle(1, $"SKILL 4 {id}"));     // nível insuficiente
+            StringAssert.Contains("aprendeu", gs.Handle(1, $"SKILL 4 {id}"));  // skill que ainda não aprendeu (pergaminho)
             StringAssert.StartsWith("ERR", gs.Handle(1, "FORGE 0,0"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "ATTACK abc"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "ATTACK 99999999999"));

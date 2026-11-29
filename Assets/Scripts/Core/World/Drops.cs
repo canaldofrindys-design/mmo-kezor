@@ -46,6 +46,8 @@ namespace Kezor.Core.World
         public const int FeatherChancePerMil = 40;
         public const int FeatherMinLevel = 14;
         public const int JewelChancePerMil = 12;
+        /// <summary>Orbe/pergaminho de skill: 1,5% (chefe 30%), entre os de nível de drop até o do monstro + 5.</summary>
+        public const int SkillBookChancePerMil = 15;
 
         private static readonly ItemDefinition[] RunePool =
         { ItemDatabase.VortexCrystal, ItemDatabase.VortexCrystal, ItemDatabase.VitalRune, ItemDatabase.RuneOfEclipse, ItemDatabase.RuneOfDawn };
@@ -75,7 +77,7 @@ namespace Kezor.Core.World
                     var it = new Item(def, rng.Next(0, maxLvl + 1))
                     {
                         Luck = rng.Roll(10),
-                        Skill = def.IsWeapon && rng.Roll(30)
+                        Skill = def.WeaponSkill != 0 && rng.Roll(30)   // MU: só armas/escudos que têm skill
                     };
                     if (rng.Roll(25)) it.AdditionalOption = rng.Next(1, 3);
                     if (rng.RollPerMil(m.Boss ? 200 : AscendedChancePerMil)) it.Ascended = RollExcellent(def, rng);
@@ -86,11 +88,18 @@ namespace Kezor.Core.World
             if (m.SpecialDrops.Length > 0)
             {
                 var sd = ItemDatabase.Get(m.SpecialDrops[rng.Next(0, m.SpecialDrops.Length)]);
-                if (sd != null) drops.Add(new Item(sd) { Skill = sd.IsWeapon, Luck = rng.Roll(30) });
+                if (sd != null) drops.Add(new Item(sd) { Skill = sd.WeaponSkill != 0, Luck = rng.Roll(30) });
             }
             // Pena de Brasa (forja de asas): só monstros nível 14+, para não mexer no ritmo do começo.
             if (m.Boss) drops.Add(new Item(ItemDatabase.EmberFeather) { Quantity = 3 });
             else if (m.Level >= FeatherMinLevel && rng.RollPerMil(FeatherChancePerMil)) drops.Add(new Item(ItemDatabase.EmberFeather));
+            // Orbes e pergaminhos de skill (MU: caem de monstros a partir do nível de drop de cada um)
+            if (rng.RollPerMil(m.Boss ? 300 : SkillBookChancePerMil))
+            {
+                var books = new List<ItemDefinition>();
+                foreach (var d in ItemDatabase.All) if (d.IsSkillBook && d.DropLevel <= m.Level + 5) books.Add(d);
+                if (books.Count > 0) drops.Add(new Item(books[rng.Next(0, books.Count)]));
+            }
             // Joias: raras (1,2%; chefe 25%), do nível do monstro.
             if (rng.RollPerMil(m.Boss ? 250 : JewelChancePerMil))
             {

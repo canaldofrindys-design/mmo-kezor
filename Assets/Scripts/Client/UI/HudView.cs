@@ -134,7 +134,7 @@ namespace Kezor.Client.UI
             _vigor.AddToClassList("hud4-vbar--vigor");
             Kz.El("kzp-decor kzp-vframe", _vigor);                          // moldura de ouro por cima do tubo
             _vigorText = Kz.Text("", "hud4-vbar__text", _vigor);
-            Tip(_vigor, () => $"<b>Vigor</b>  {S.Me.Vigor}/{S.Me.MaxVigor}\nAs skills iniciais não gastam; as outras gastam {Kezor.Core.Characters.Character.SkillVigorCost}. O ataque básico não gasta.\nVolta a cada {Kezor.Core.Characters.Character.RecoveryInterval:0} s (mais rápido na zona segura).");
+            Tip(_vigor, () => $"<b>Vigor</b>  {S.Me.Vigor}/{S.Me.MaxVigor}\nCada skill gasta o seu AG (veja na dica da skill); as iniciais e a maioria das magias não gastam. O ataque básico não gasta.\nVolta a cada {Kezor.Core.Characters.Character.RecoveryInterval:0} s (mais rápido na zona segura).");
 
             // atalhos de consumível
             var quick = Kz.El("hud4-group hud4-quick", bar, pick: true);
@@ -164,7 +164,7 @@ namespace Kezor.Client.UI
             _active = bar.Put(new KzSlot("hud4-slot hud4-slot--active", cooldown: true));
             _active.Key.text = "";
             Kz.Icon(Kz.Art("g_rmb"), "hud4-rmb", _active);
-            Tip(_active, () => "<b>Magia ativa</b> (botão direito do mouse)\n" + SkillTip(G.SkillSlot));
+            Tip(_active, () => $"<b>Magia ativa</b> (botão direito do mouse) · tecla {SkillTooltip.KeyOf(G.SkillSlot)}\n" + SkillTip(G.SkillSlot));
 
             // menu quadrado (2 × 4)
             var menu = Kz.El("hud4-menu", bar, pick: true);
@@ -287,22 +287,10 @@ namespace Kezor.Client.UI
 
         private string SkillTip(int slot)
         {
-            var list = G.ClassSkills();
-            if (slot >= list.Count) return "Slot vazio";
-            var sk = list[slot];
-            var me = S.Me;
-            var lines = new List<string> { $"<b><color=#ffb347>{sk.Name}</color></b>   <color=#8fa8ff>{sk.ManaCost} MP</color>" };
-            string req = $"Nível {sk.ReqLevel}" + (sk.ReqEnergy > 0 ? $" · Energia {sk.ReqEnergy}" : "");
-            lines.Add(me.Level >= sk.ReqLevel && me.Ene >= sk.ReqEnergy ? $"<color=#7d7366>{req}</color>" : $"<color=#ff6a5a>Requer {req}</color>");
-            lines.Add(sk.Description);
-            var tags = new List<string>();
-            if (sk.AreaRadius > 0) tags.Add($"área {sk.AreaRadius:0.#} m");
-            if (sk.Cooldown > 0) tags.Add($"recarga {sk.Cooldown:0.#} s");
-            if (sk.Duration > 0) tags.Add($"dura {sk.Duration:0} s");
-            if (!sk.NeedsTarget) tags.Add("sem alvo");
-            if (tags.Count > 0) lines.Add($"<color=#b9ad97>{string.Join(" · ", tags)}</color>");
-            lines.Add($"<color=#7d7366>Tecla {slot + 1} escolhe · botão direito usa · {sk.VigorCost} de vigor</color>");
-            return string.Join("\n", lines);
+            var sk = G.BarSkill(slot);
+            string key = SkillTooltip.KeyOf(slot);
+            if (sk == null) return $"<b>Atalho {key} vazio</b>\nAbra o Personagem (C), passe o mouse numa skill e aperte Ctrl + {key}.";
+            return SkillTooltip.Build(sk, S.Me, $"Tecla {key} escolhe · botão direito usa · Ctrl + número no Personagem (C) troca");
         }
 
         // ------------------------------------------------------------------ toasts
@@ -382,7 +370,7 @@ namespace Kezor.Client.UI
         {
             if (idx >= S.Effects.Count) return "";
             var e = S.Effects[idx];
-            string what = e.Kind switch { BuffKind.Damage => $"+{e.Value}% de dano", BuffKind.Defense => $"+{e.Value} de defesa", BuffKind.Speed => $"+{e.Value}% de velocidade", _ => "" };
+            string what = e.Kind switch { BuffKind.Damage => $"+{e.Value}% de dano", BuffKind.Defense => $"+{e.Value} de defesa", BuffKind.Speed => $"+{e.Value}% de velocidade", BuffKind.FlatDamage => $"+{e.Value} de dano", _ => "" };
             var sk = BuffSkill(e);
             return e.Aura ? $"<b><color=#9fe39f>{sk?.Name ?? "Aura"}</color></b>\n{what}\nVale enquanto estiver perto do estandarte."
                           : $"<b><color=#ffb347>{sk?.Name ?? "Buff"}</color></b>\n{what}\nRestam {Kz.Time(Mathf.Max(0, e.Expires - S.ServerTimeNow))} s";
@@ -512,9 +500,9 @@ namespace Kezor.Client.UI
             _vigorText.Set(me.Vigor.ToString());
             _shieldText.Set(me.Shield.ToString());
 
-            var skills = G.ClassSkills();
-            for (int i = 0; i < SkillSlots; i++) FillSkill(_skills[i], i < skills.Count ? skills[i] : null, i == G.SkillSlot, me);
-            FillSkill(_active, G.SkillSlot < skills.Count ? skills[G.SkillSlot] : null, false, me);
+            for (int i = 0; i < SkillSlots; i++) FillSkill(_skills[i], G.BarSkill(i), i == G.SkillSlot, me);
+            FillSkill(_active, G.BarSkill(G.SkillSlot), false, me);
+            _active.Key.text = G.SkillSlot >= SkillSlots ? SkillTooltip.KeyOf(G.SkillSlot) : "";   // atalhos 6–0 aparecem na magia ativa
 
             for (int q = 0; q < 4; q++)
             {
@@ -541,11 +529,11 @@ namespace Kezor.Client.UI
             if (sk == null) { k.SetSprite(null); k.SetIcon(null); k.Caption.Set(""); k.Count.Set(""); k.Cd!.Frac = 0; k.CdText!.Set(""); k.SetClass("hud-skill--active", false); k.SetClass("kz-slot--locked", true); return; }
             var skSprite = ItemIcons.Skill(sk.Id);
             if (skSprite != null) k.SetSprite(skSprite); else k.SetIcon(SkillIcons.Get(sk));
-            bool ok = me.Level >= sk.ReqLevel && me.Ene >= sk.ReqEnergy;
+            bool ok = SkillTooltip.Usable(sk, me);
             k.SetClass("kz-slot--locked", !ok);
             k.SetClass("kz-slot--nomana", ok && (me.Mp < sk.ManaCost || me.Vigor < sk.VigorCost));
             k.SetClass("hud-skill--active", selected);
-            k.Count.Set(ok ? "" : $"Nv{sk.ReqLevel}");
+            k.Count.Set(ok ? "" : !me.HasSkill(sk.Id) ? "—" : me.Level < sk.ReqLevel ? $"Nv{sk.ReqLevel}" : "req");
             float left = S.CooldownLeft(sk.Id);
             k.Cd!.Frac = sk.Cooldown > 0 ? Mathf.Clamp01(left / sk.Cooldown) : 0f;
             k.CdText!.Set(left > 0.05f ? Kz.Time(left) : "");

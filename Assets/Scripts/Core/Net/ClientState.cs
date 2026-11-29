@@ -56,6 +56,10 @@ namespace Kezor.Core.Net
         /// <summary>Vigor e Escudo (HUD v4) e os atalhos de consumível Q, W, E, R (id do item; 0 = vazio).</summary>
         public int Vigor, MaxVigor, Shield, MaxShield;
         public readonly int[] Quick = new int[4];
+        /// <summary>Skills que o herói tem agora (classe, aprendidas e da arma) e os atalhos 1–9/0 (id; 0 = vazio).</summary>
+        public readonly List<int> Skills = new List<int>();
+        public readonly int[] SkillBar = new int[Combat.SkillCatalog.BarSize];
+        public bool HasSkill(int id) => id == 0 || Skills.Contains(id);
         public float X, Z;
     }
 
@@ -239,6 +243,14 @@ namespace Kezor.Core.Net
             {
                 var q = f[k++].Split(',');
                 for (int i = 0; i < m.Quick.Length; i++) m.Quick[i] = i < q.Length && q[i].Length > 0 ? PI(q[i]) : 0;
+            }
+            // skills que tem e atalhos 1–9/0 (servidores antigos não mandam)
+            if (k + 1 < f.Length)
+            {
+                m.Skills.Clear();
+                foreach (var x in f[k++].Split(',')) if (x.Length > 0) m.Skills.Add(PI(x));
+                var b = f[k++].Split(',');
+                for (int i = 0; i < m.SkillBar.Length; i++) m.SkillBar[i] = i < b.Length && b[i].Length > 0 ? PI(b[i]) : 0;
             }
         }
 

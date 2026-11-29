@@ -25,7 +25,8 @@ Se a Unity pedir para mudar o *Active Input Handling*, deixe em **Input Manager 
 |---|---|
 | Andar | clicar/segurar no chão |
 | Atacar (contínuo) | clicar no monstro |
-| Skill | teclas **1-6** escolhem, **botão direito** usa no alvo (buffs, estandartes e ecos não precisam de alvo) |
+| Skill | teclas **1-9 e 0** escolhem o atalho, **botão direito** usa no alvo (buffs, estandartes e ecos não precisam de alvo). Na janela **C**, mouse sobre a skill + **Ctrl + número** põe no atalho |
+| Aprender skill | use o **orbe/pergaminho** da skill na mochila (cai de monstros; os básicos a Mercadora Tália vende). Arma ou escudo com **Skill** dá a skill dele enquanto equipado |
 | Poções HP / MP | **Q** / **W** |
 | Montar / desmontar | **R** (com montaria equipada) |
 | Viajar | portais fora do portão leste ou `/warp` (lista), `/warp PANTANO`, `/warp CRIPTA`, `/warp VALE` |

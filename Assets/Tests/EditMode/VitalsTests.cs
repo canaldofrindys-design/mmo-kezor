@@ -21,30 +21,34 @@ namespace Kezor.Tests
         {
             var gs = Server();
             gs.Handle(1, "CREATE Folego ARC");
-            var c = gs.GetCharacter(1)!;
-            c.RestoreProgress(60, 0, 0, 0);
-            c.Mp = c.MaxMp;
-            Assert.AreEqual(c.MaxVigor, (int)c.Vigor, "começa com o vigor cheio");
+            var mage = gs.GetCharacter(1)!;
+            Assert.AreEqual(mage.MaxVigor, (int)mage.Vigor, "começa com o vigor cheio");
             // AG do MU (Dark Wizard): 0,2·ENE + 0,3·VIT + 0,4·AGI + 0,2·FOR
-            Assert.AreEqual((int)(0.2f * c.Stats.Energy + 0.3f * c.Stats.Vitality + 0.4f * c.Stats.Agility + 0.2f * c.Stats.Strength), c.MaxVigor);
+            Assert.AreEqual((int)(0.2f * mage.Stats.Energy + 0.3f * mage.Stats.Vitality + 0.4f * mage.Stats.Agility + 0.2f * mage.Stats.Strength), mage.MaxVigor);
+            Assert.AreEqual(0, SkillCatalog.Find(3)!.VigorCost, "skill inicial não gasta AG (MU)");
+            Assert.AreEqual(0, SkillCatalog.Find(4)!.VigorCost, "as magias do Arcanista não gastam AG (MU)");
+
+            // Guardião com o Ciclone de Aço (AG 10, como o equivalente do MU)
+            gs.Handle(2, "CREATE Folego2 GUA");
+            gs.Handle(2, "GM LEVEL 100");
+            var c = gs.GetCharacter(2)!;
+            gs.Handle(2, "GM SKILLS");
+            var skill = SkillCatalog.Find(2)!;
+            Assert.AreEqual(10, skill.VigorCost);
             var slime = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.MossSlime);
             c.X = slime.X + 1.5f; c.Z = slime.Z;
-            var skill = SkillCatalog.All.First(s => s.Id != 0 && s.NeedsTarget && (s.Classes & ClassMask.Arcanist) != 0 && s.ReqLevel > 1 && s.ReqLevel <= c.Level);
-            c.Stats.Energy = 200;   // Chuva de Brasas pede ENE 50
-            var first = SkillCatalog.Find(3)!;
-            Assert.AreEqual(0, first.VigorCost, "skill inicial não gasta AG (MU)");
-            c.Mp = c.MaxMp;
+            c.Mp = c.MaxMp; c.Vigor = c.MaxVigor;
             float v0 = c.Vigor;
-            StringAssert.StartsWith("OK", gs.Handle(1, $"SKILL {skill.Id} {slime.Id}"));
+            StringAssert.StartsWith("OK", gs.Handle(2, $"SKILL {skill.Id} {slime.Id}"));
             gs.Tick(0.05f);
-            Assert.AreEqual(v0 - Character.SkillVigorCost, c.Vigor, 1.0f, "a skill gastou vigor");
+            Assert.AreEqual(v0 - skill.VigorCost, c.Vigor, 1.0f, "a skill gastou o AG dela");
             Assert.IsTrue(c.InCombat);
             // sem vigor a skill não sai, mas o ataque básico sim
-            c.Vigor = Character.SkillVigorCost - 1;
-            StringAssert.Contains("vigor insuficiente", gs.Handle(1, $"SKILL {skill.Id} {slime.Id}"));
+            c.Vigor = skill.VigorCost - 1;
+            StringAssert.Contains("vigor insuficiente", gs.Handle(2, $"SKILL {skill.Id} {slime.Id}"));
             float before = c.Vigor;
             slime.Hp = slime.MaxHp;
-            StringAssert.StartsWith("OK", gs.Handle(1, $"ATTACK {slime.Id}"));
+            StringAssert.StartsWith("OK", gs.Handle(2, $"ATTACK {slime.Id}"));
             for (int i = 0; i < 4; i++) gs.Tick(0.05f);
             Assert.GreaterOrEqual(c.Vigor, before, "ataque básico não gasta vigor");
         }

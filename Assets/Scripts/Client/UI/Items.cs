@@ -46,6 +46,7 @@ namespace Kezor.Client.UI
         {
             if (it == null) { slot.SetSprite(null); slot.Caption.Set(""); slot.Lvl.Set(""); slot.Count.Set(""); slot.SetRarity(null); return; }
             var sp = Item(it.Def.Id);
+            if (sp == null && it.Def.IsSkillBook) sp = Skill(it.Def.TeachesSkill);   // orbe/pergaminho: o ícone da skill que ensina
             slot.SetSprite(sp);
             slot.Caption.Set(sp == null ? $"<color={g.ItemColor(it)}>{KezorGame.Short(it).Split('\n')[0]}</color>" : "");
             slot.Lvl.Set(it.Level > 0 ? $"+{it.Level}" : "");
@@ -78,6 +79,7 @@ namespace Kezor.Client.UI
             ItemKind.Lance => "Lança", ItemKind.Gauntlet => "Manoplas", ItemKind.Tome => "Tomo / sino",
             ItemKind.Shield => "Escudo", ItemKind.Helm => "Elmo", ItemKind.Armor => "Armadura", ItemKind.Pants => "Calças",
             ItemKind.Gloves => "Luvas", ItemKind.Boots => "Botas", ItemKind.Potion => "Poção", ItemKind.Ring => "Anel", ItemKind.Amulet => "Amuleto",
+            ItemKind.SkillBook => d.Name.StartsWith("Orbe") ? "Orbe de skill" : "Pergaminho de skill",
             _ => d.IsWings ? "Asas" : d.IsMount ? "Montaria" : d.IsPet ? "Mascote" : d.IsRune ? "Runa" : "Item",
         };
 
@@ -98,6 +100,15 @@ namespace Kezor.Client.UI
             if (it.Def.Pet == PetType.Guardian) stats.Add($"Defesa +{Item.GuardianPetDefense} e -{Item.GuardianPetReduction}% de dano recebido");
             if (it.Def.IsPotion) stats.Add($"Recupera <b>{it.Def.PotionDescription}</b>");
             if (it.Def.IsRune) stats.Add(RuneService.Describe(it.Def.Rune));
+            if (it.Def.IsSkillBook && Kezor.Core.Combat.SkillCatalog.Find(it.Def.TeachesSkill) is Kezor.Core.Combat.SkillDefinition tsk)
+            {
+                stats.Add($"Ensina <b><color=#ffb347>{tsk.Name}</color></b>  <color=#8fa8ff>{tsk.ManaCost} MP</color>" + (tsk.AgCost > 0 ? $"  <color=#e8c27a>{tsk.AgCost} AG</color>" : ""));
+                stats.Add($"<color=#b9ad97>{tsk.Description}</color>");
+                stats.Add(me.HasSkill(tsk.Id) ? "<color=#7d7366>Você já conhece esta skill</color>" : "<color=#6dff9e>Usar (duplo clique): aprende para sempre</color>");
+            }
+            else if (it.Def.WeaponSkill != 0 && it.Skill && Kezor.Core.Combat.SkillCatalog.Find(it.Def.WeaponSkill) is Kezor.Core.Combat.SkillDefinition wsk
+                     && (wsk.Classes & Kezor.Core.Characters.ClassDefinition.MaskOf(me.Class)) != 0)
+                stats.Add($"Skill da arma: <b><color=#ffb347>{wsk.Name}</color></b>  <color=#8fa8ff>{wsk.ManaCost} MP</color>" + (wsk.AgCost > 0 ? $"  <color=#e8c27a>{wsk.AgCost} AG</color>" : ""));
             if (it.Def.JewelHp > 0) stats.Add($"Vida  <b>+{it.Def.JewelHp}</b>");
             if (it.Def.JewelMp > 0) stats.Add($"Mana  <b>+{it.Def.JewelMp}</b>");
             if (it.Def.JewelResistPercent > 0) stats.Add($"Resistência  <b>-{it.Def.JewelResistPercent}%</b> de dano recebido");
@@ -124,7 +135,7 @@ namespace Kezor.Client.UI
             Req("Força", it.RequiredStrength, me.Str);
             Req("Agilidade", it.RequiredAgility, me.Agi);
             Req("Energia", it.Def.ReqEnergy, me.Ene);
-            if (it.Def.Slot != EquipSlot.None && (it.Def.AllowedClasses & Kezor.Core.Characters.ClassDefinition.MaskOf(me.Class)) == 0) req.Add("<color=#ff6a5a>Sua classe não pode usar</color>");
+            if ((it.Def.Slot != EquipSlot.None || it.Def.IsSkillBook) && (it.Def.AllowedClasses & Kezor.Core.Characters.ClassDefinition.MaskOf(me.Class)) == 0) req.Add("<color=#ff6a5a>Sua classe não pode usar</color>");
             if (req.Count > 0) { lines.Add(""); lines.Add("Requer: " + string.Join("  ·  ", req)); }
 
             if (it.Def.Set != ArmorSet.None)

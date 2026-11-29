@@ -133,6 +133,7 @@ namespace Kezor.Client
                 case HitType.Surge: c = new Color(0.4f, 1f, 0.55f); size = 1.35f; text += "!"; break;
                 case HitType.Combo: c = new Color(1f, 0.75f, 0.2f); size = 1.6f; text = "COMBO " + text; break;
                 case HitType.Miss: c = new Color(0.75f, 0.75f, 0.75f); break;
+                case HitType.Dot: c = new Color(0.7f, 1f, 0.35f); size = 0.85f; break;
             }
             Floaters.Add(new Floater { Pos = pos + new Vector3(Random.Range(-0.3f, 0.3f), 0, Random.Range(-0.3f, 0.3f)), Text = text, Color = c, T = 0, Size = size });
         }
@@ -216,9 +217,29 @@ namespace Kezor.Client
             Distance = Mathf.SmoothDamp(Distance, _wantDistance, ref _zoomVel, ZoomSmoothTime);       // zoom suave
             if (InputK.MouseHeld(2)) { Yaw += InputK.MouseDeltaX * 4f; SaveSoon(); }
             var rot = Quaternion.Euler(Pitch, Yaw, 0);
-            transform.position = _focus - rot * Vector3.forward * Distance;
+            transform.position = _focus - rot * Vector3.forward * Distance + ShakeOffset();
             transform.rotation = rot;
             KezorLook.SetSeeThroughTarget(Target.position + Vector3.up * 1.1f, true); // muralha/casas/árvores na frente viram pontilhado
+        }
+
+        private static float _shakeAmp, _shakeEnd, _shakeDur = 1f;
+
+        /// <summary>
+        /// Tremor da câmera nas skills pesadas (meteoro, golpe no chão, explosões). Só treme se o golpe for perto do
+        /// herói; um tremor mais forte substitui o mais fraco que ainda estiver rolando.
+        /// </summary>
+        public static void Shake(float amplitude, float duration)
+        {
+            float left = Time.time < _shakeEnd ? _shakeAmp * (_shakeEnd - Time.time) / _shakeDur : 0f;
+            if (amplitude < left) return;
+            _shakeAmp = amplitude; _shakeDur = Mathf.Max(0.05f, duration); _shakeEnd = Time.time + _shakeDur;
+        }
+
+        private static Vector3 ShakeOffset()
+        {
+            if (Time.time >= _shakeEnd) return Vector3.zero;
+            float k = _shakeAmp * (_shakeEnd - Time.time) / _shakeDur, t = Time.time * 38f;
+            return new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, Mathf.PerlinNoise(t, t * 0.5f) - 0.5f) * (2f * k);
         }
 
         public void Snap() => SnapToTarget();

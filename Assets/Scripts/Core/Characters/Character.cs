@@ -50,11 +50,10 @@ namespace Kezor.Core.Characters
             Stats = Def.BaseStats;
             Hp = MaxHp; Mp = MaxMp;
             Vigor = MaxVigor;
+            SyncSkillBar();
         }
 
         // ----- Vigor e Escudo (HUD v4) -----
-        /// <summary>Custo de Vigor de cada skill (o ataque básico não gasta).</summary>
-        public const int SkillVigorCost = 6;
         /// <summary>Intervalo de recuperação de mana e AG (MU: a cada tique de 3 s).</summary>
         public const float RecoveryInterval = 3f;
         /// <summary>Mana recuperada por tique: 3,7% do máximo (MU).</summary>
@@ -234,6 +233,69 @@ namespace Kezor.Core.Characters
         public float MoveSpeed => Def.MoveSpeed * (Mounted && MountItem != null ? 1f + MountItem.Def.MountSpeedPercent / 100f : 1f)
                                   * (1f + (BuffSpeedPercent + AuraSpeedPercent + Ascension.Total(AscEffect.SpeedPct)) / 100f);
 
+        // ----- Skills (como no MU: da classe, aprendidas com orbe/pergaminho e da arma com Skill) -----
+        /// <summary>Skills aprendidas com orbe/pergaminho (ids). Ficam para sempre, até depois do renascimento.</summary>
+        public readonly HashSet<int> LearnedSkills = new HashSet<int>();
+        /// <summary>Atalhos de skill das teclas 1–9 e 0 (id da skill; 0 = vazio). Salvos com o personagem.</summary>
+        public readonly int[] SkillBar = new int[SkillCatalog.BarSize];
+
+        /// <summary>A arma (ou escudo) equipada com a opção Skill dá esta skill?</summary>
+        public bool WeaponGrants(SkillDefinition s)
+        {
+            if (s.Source != SkillSource.Weapon) return false;
+            foreach (var slot in new[] { EquipSlot.RightHand, EquipSlot.LeftHand })
+                if (Equipment.TryGetValue(slot, out var it) && it.Skill && it.Def.WeaponSkill == s.Id) return true;
+            return false;
+        }
+
+        /// <summary>O herói tem a skill agora: da classe, aprendida ou da arma equipada (requisitos à parte).</summary>
+        public bool HasSkill(SkillDefinition s)
+        {
+            if (s.Id == 0) return true;
+            if ((s.Classes & ClassDefinition.MaskOf(Class)) == 0) return false;
+            return s.Source switch
+            {
+                SkillSource.Innate => true,
+                SkillSource.Book => LearnedSkills.Contains(s.Id),
+                _ => WeaponGrants(s),
+            };
+        }
+
+        /// <summary>Todas as skills que o herói tem agora (classe, aprendidas e da arma), na ordem do catálogo.</summary>
+        public List<SkillDefinition> KnownSkills()
+        {
+            var list = new List<SkillDefinition>();
+            foreach (var s in SkillCatalog.All) if (s.Id != 0 && HasSkill(s)) list.Add(s);
+            return list;
+        }
+
+        /// <summary>Por que não pode aprender esta skill ("" = pode). Requisitos do orbe/pergaminho (MU).</summary>
+        public string CanLearn(SkillDefinition s)
+        {
+            if (s.Source != SkillSource.Book) return "essa skill não se aprende com item";
+            if ((s.Classes & ClassDefinition.MaskOf(Class)) == 0) return "sua classe não usa essa skill";
+            if (LearnedSkills.Contains(s.Id)) return "você já conhece " + s.Name;
+            return s.MissingRequirement(Level, Stats);
+        }
+
+        /// <summary>Aprende a skill (sem checar requisitos) e põe num atalho livre.</summary>
+        public void LearnSkill(int id)
+        {
+            if (LearnedSkills.Add(id)) SyncSkillBar();
+        }
+
+        /// <summary>Põe nos atalhos livres as skills que o herói tem e ainda não estão na barra (não tira nenhuma).</summary>
+        public void SyncSkillBar()
+        {
+            foreach (var s in KnownSkills())
+            {
+                if (Array.IndexOf(SkillBar, s.Id) >= 0) continue;
+                int free = Array.IndexOf(SkillBar, 0);
+                if (free < 0) return;
+                SkillBar[free] = s.Id;
+            }
+        }
+
         // ----- Buffs (skills em si mesmo) e auras (estandartes do Comandante) -----
         /// <summary>Buffs ativos: tipo, valor e quando expiram (tempo do servidor). O servidor remove os vencidos.</summary>
         public readonly List<(Kezor.Core.Combat.BuffKind kind, int value, double expires)> Buffs = new List<(Kezor.Core.Combat.BuffKind, int, double)>();
@@ -354,6 +416,7 @@ namespace Kezor.Core.Characters
             }
             Equipment[target] = item;
             Hp = Math.Min(Hp, MaxHp); Mp = Math.Min(Mp, MaxMp);
+            SyncSkillBar();   // arma com Skill: a skill dela entra num atalho livre
             return true;
         }
 
@@ -447,6 +510,8 @@ namespace Kezor.Core.Characters
             }
             // buffs e auras
             s.DamageBonusPercent += BuffDamagePercent + AuraDamagePercent;
+            int flat = BuffSum(Kezor.Core.Combat.BuffKind.FlatDamage);   // dano fixo a mais (Fúria do Bosque), físico e mágico
+            if (flat > 0) { s.MinDamage += flat; s.MaxDamage += flat; if (s.MaxMagic > 0) { s.MinMagic += flat; s.MaxMagic += flat; } }
             int auraDef = BuffDefense + AuraDefense;
             if (auraDef > 0) { s.Defense += auraDef; s.DefenseRate += s.DefenseRate * auraDef / 200; }
             var set = ArmorSets.Complete(Equipment);

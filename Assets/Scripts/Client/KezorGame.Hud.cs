@@ -60,7 +60,7 @@ namespace Kezor.Client
             if (dbl)
             {
                 if (it.Def.Slot != EquipSlot.None) Send($"EQUIP {i}");
-                else if (it.Def.IsPotion) Send($"USE {i}");
+                else if (it.Def.IsPotion || it.Def.IsSkillBook) Send($"USE {i}");   // poção ou orbe/pergaminho de skill
                 _selSlot = -1;
                 return;
             }

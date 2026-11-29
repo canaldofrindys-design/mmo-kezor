@@ -152,7 +152,7 @@ namespace Kezor.Client.UI
         private readonly Label _derived, _note;
         private readonly VisualElement _skills;
         private readonly Button _rebirth;
-        private CharacterClass? _skillsFor;
+        private string _skillsSig = "";
 
         public CharacterWindow(UiRoot ui) : base(ui, "char", "Personagem", 360, new Vector2(20, 130))
         {
@@ -174,7 +174,7 @@ namespace Kezor.Client.UI
             Kz.El("kz-divider", Body);
             _derived = Kz.Text("", "kz-text win-derived", Body);
             Kz.El("kz-divider", Body);
-            Kz.Text("Skills  <color=#7d7366>(1–6 escolhem · botão direito usa)</color>", "kz-text", Body);
+            Kz.Text("Skills  <color=#7d7366>(clique escolhe · mouse em cima + Ctrl 1–0 põe no atalho · botão direito usa)</color>", "kz-text", Body);
             _skills = Kz.El("win-skills", Body);
             _note = Kz.Text("", "kz-text-2", Body);
             _rebirth = Kz.Btn("", () => G.Send("REBIRTH"), "kz-btn", Body);
@@ -195,28 +195,43 @@ namespace Kezor.Client.UI
             _derived.Set($"Vida <b>{m.Hp}/{m.MaxHp}</b>     Mana <b>{m.Mp}/{m.MaxMp}</b>\n" +
                          $"Dano físico <b>{m.MinDmg}~{m.MaxDmg}</b>" + (m.MaxMag > 0 ? $"     Dano mágico <b>{m.MinMag}~{m.MaxMag}</b>" : "") + "\n" +
                          $"Defesa <b>{m.Defense}</b>     Taxa de ataque <b>{m.AttackRate}</b>     Taxa de defesa <b>{m.DefenseRate}</b>");
-            if (_skillsFor != m.Class)
+            // a lista muda quando aprende uma skill, troca a arma ou mexe nos atalhos
+            string sig = $"{(int)m.Class}|{string.Join(",", m.Skills)}|{string.Join(",", m.SkillBar)}";
+            if (sig != _skillsSig)
             {
-                _skillsFor = m.Class;
+                _skillsSig = sig;
                 _skills.Clear();
                 foreach (var sk in G.ClassSkills())
                 {
+                    var skill = sk;
+                    bool has = m.HasSkill(sk.Id);
                     var r = Row(_skills, "win-skill");
                     var slot = r.Put(new KzSlot("win-skill__icon"));
                     slot.SetIcon(SkillIcons.Get(sk));
                     var sp = ItemIcons.Skill(sk.Id); if (sp != null) slot.SetSprite(sp);
+                    slot.SetClass("kz-slot--locked", !has);
+                    int at = System.Array.IndexOf(m.SkillBar, sk.Id);
+                    slot.Key.text = at >= 0 ? SkillTooltip.KeyOf(at) : "";
                     var col = Kz.El("win-skill__text", r);
-                    Kz.Text($"<b>{sk.Name}</b>  <color=#8fa8ff>{sk.ManaCost} MP</color>  <color=#7d7366>nível {sk.ReqLevel}{(sk.ReqEnergy > 0 ? $" · energia {sk.ReqEnergy}" : "")}</color>", "kz-text", col);
+                    string cost = $"<color=#8fa8ff>{sk.ManaCost} MP</color>" + (sk.AgCost > 0 ? $" <color=#e8c27a>{sk.AgCost} AG</color>" : "");
+                    string req = sk.RequirementText();
+                    string state = has ? (sk.Source == SkillSource.Weapon ? "<color=#6dff9e>da arma</color>" : "")
+                                       : sk.Source == SkillSource.Weapon ? "<color=#ff9a3c>arma com Skill</color>" : "<color=#ff9a3c>não aprendida</color>";
+                    Kz.Text($"<b>{(has ? sk.Name : $"<color=#7d7366>{sk.Name}</color>")}</b>  {cost}  <color=#7d7366>{req}</color>  {state}", "kz-text", col);
                     Kz.Text(sk.Description, "kz-text-2", col);
+                    r.RegisterCallback<PointerEnterEvent>(e => { G.HoverSkillId = m.HasSkill(skill.Id) ? skill.Id : 0; Ui.Hud.ShowTip(SkillTooltip.Build(skill, m, m.HasSkill(skill.Id) ? "Clique: magia ativa · Ctrl + 1–0: põe no atalho" : ""), e.position); });
+                    r.RegisterCallback<PointerMoveEvent>(e => Ui.Hud.ShowTip(SkillTooltip.Build(skill, m, m.HasSkill(skill.Id) ? "Clique: magia ativa · Ctrl + 1–0: põe no atalho" : ""), e.position));
+                    r.RegisterCallback<PointerLeaveEvent>(_ => { if (G.HoverSkillId == skill.Id) G.HoverSkillId = 0; Ui.Hud.HideTip(); });
+                    r.RegisterCallback<ClickEvent>(_ => { if (m.HasSkill(skill.Id)) G.ActivateSkill(skill.Id); });
                 }
                 _note.Set(m.Class switch
                 {
-                    CharacterClass.Warden => "<color=#ffb347>Combo (nível 10+): 3 skills seguidas, com 2 diferentes, em até 3 s.</color>",
+                    CharacterClass.Warden => "<color=#ffb347>Combo (nível 10+): 3 skills seguidas, com 2 diferentes, em até 3 s (Corte Rúnico, skills de arma e as de orbe).</color>",
                     CharacterClass.EmberFist => "<color=#ff8a3a>Fluxo de Brasa (nível 10+): 5 golpes no mesmo alvo, até 1,5 s entre eles, soltam uma explosão (FOR+AGI).</color>",
                     CharacterClass.Commander => "<color=#ffd36a>Estandartes: um de cada tipo; a aura vale para você e o grupo no raio. Energia fortalece a aura.</color>",
                     CharacterClass.Invoker => "<color=#b8f0ff>Ecos: até 2 ao mesmo tempo; lutam pelo seu alvo e somem se você trocar de mapa.</color>",
                     _ => "",
-                });
+                } + "\n<color=#7d7366>Skills novas: use o orbe/pergaminho (cai de monstros; os básicos a Mercadora Tália vende). Arma ou escudo com Skill dá a skill dele enquanto equipado.</color>");
             }
             _rebirth.text = $"Renascer (nível {Character.MaxLevel}, {Character.RebirthGoldCost(m.Rebirths):N0} ouro)";
             _rebirth.SetEnabled(m.Level >= Character.MaxLevel);
@@ -326,6 +341,8 @@ namespace Kezor.Client.UI
     public sealed class NpcShopWindow : GameWindow
     {
         private readonly Button _sell;
+        /// <summary>Orbes/pergaminhos: cada linha só aparece para a classe que usa a skill.</summary>
+        private readonly List<(VisualElement row, ItemDefinition def)> _bookRows = new List<(VisualElement, ItemDefinition)>();
 
         public NpcShopWindow(UiRoot ui) : base(ui, "npcshop", "Mercadora Tália — Loja", 400, new Vector2(790, 110))
         {
@@ -341,6 +358,7 @@ namespace Kezor.Client.UI
                 var def = d;
                 Kz.Btn("×1", () => G.Send($"BUY {def.Id} 1"), "kz-btn kz-btn--small", r);
                 if (d.IsPotion) Kz.Btn("×10", () => G.Send($"BUY {def.Id} 10"), "kz-btn kz-btn--small", r);
+                if (d.IsSkillBook) _bookRows.Add((r, d));
             }
             Kz.El("kz-divider", Body);
             _sell = Kz.Btn("", () => { if (G._selSlot >= 0 && S.Inventory[G._selSlot] != null) { G.Send($"SELL {G._selSlot}"); G._selSlot = -1; } }, "kz-btn", Body);
@@ -353,6 +371,8 @@ namespace Kezor.Client.UI
         {
             var it = G._selSlot >= 0 ? S.Inventory[G._selSlot] : null;
             _sell.text = it != null ? $"Vender {it.DisplayName} por {GameServer.SellPrice(it):N0}" : "Selecione um item da mochila para vender";
+            var mask = ClassDefinition.MaskOf(S.Me.Class);
+            foreach (var (row, def) in _bookRows) row.Show((def.AllowedClasses & mask) != 0);
             _sell.SetEnabled(it != null);
         }
     }
@@ -761,7 +781,7 @@ namespace Kezor.Client.UI
             Kz.El("kz-divider", Body);
 
             Kz.Text("Teclas", "kz-h2", Body);
-            Kz.Text("Andar/atacar: botão esquerdo · Skill: botão direito · 1–6 escolhem a skill · Q W E R atalhos de poção (arraste da mochila) · Espaço pega item · X montaria · A Árvore da Ascensão · T troca (mouse sobre o jogador)\n" +
+            Kz.Text("Andar/atacar: botão esquerdo · Skill: botão direito · 1–9 e 0 escolhem o atalho de skill (Ctrl + número no Personagem troca) · Q W E R atalhos de poção (arraste da mochila) · Espaço pega item · X montaria · A Árvore da Ascensão · T troca (mouse sobre o jogador)\n" +
                     "C personagem · I inventário · P grupo · G guilda · K ranking · B loja pessoal · M mapa · O opções · H ajuda · Enter chat · Esc fecha janelas", "kz-text-2", Body);
         }
 
@@ -811,7 +831,8 @@ namespace Kezor.Client.UI
             void Section(string title, string text) { Kz.Text(title, "kz-h2", Body); Kz.Text(text, "kz-text-2 win-help", Body); }
             Section("Movimento e combate",
                 "• Clique (ou segure) no chão para andar. Clique num monstro para atacar sem parar.\n" +
-                "• Teclas 1–6 escolhem a skill; botão direito usa no alvo (buffs, estandartes e ecos não precisam de alvo).\n" +
+                "• Teclas 1–9 e 0 escolhem o atalho de skill; botão direito usa no alvo (buffs, estandartes e ecos não precisam de alvo).\n" +
+                "• Skills novas: use o orbe/pergaminho da skill (Usar na mochila). No Personagem (C), mouse na skill + Ctrl + número põe no atalho.\n" +
                 "• Q / W: poção de vida / mana (ou clique nas orbes). Espaço pega o item mais próximo.\n" +
                 "• R monta e desmonta. Asas, montaria e mascote têm slot próprio no inventário.\n" +
                 "• Roda do mouse: zoom. Botão do meio arrastando: girar a câmera.");

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Kezor.Core.Characters;
+using Kezor.Core.Combat;
 using Kezor.Core.Items;
 using Kezor.Core.World;
 using static Kezor.Core.Server.Protocol;
@@ -60,6 +61,7 @@ namespace Kezor.Core.Server
             int slot = Int(p, 1);
             var it = c.Inventory.Get(slot);
             if (it == null) return "ERR slot vazio";
+            if (it.Def.IsSkillBook) return LearnFromBook(c, slot, it);
             if (!it.Def.IsPotion) return "ERR item não é consumível";
             if (_time - s.LastPotionTime < PotionCooldown) return "ERR aguarde";
             s.LastPotionTime = _time;
@@ -68,6 +70,36 @@ namespace Kezor.Core.Server
             else { int max = c.MaxMp; c.Mp = Math.Min(max, c.Mp + it.Def.PotionRecover(max, c.Level)); }
             c.Inventory.ConsumeOne(slot);
             return "OK";
+        }
+
+        /// <summary>
+        /// Usa um orbe/pergaminho (MU): confere classe e requisitos (nível, força, agilidade, energia), some com o item e a
+        /// skill fica aprendida para sempre, já num atalho livre.
+        /// </summary>
+        private string LearnFromBook(Character c, int slot, Item it)
+        {
+            var sk = SkillCatalog.Find(it.Def.TeachesSkill);
+            if (sk == null) return "ERR skill desconhecida";
+            var why = c.CanLearn(sk);
+            if (why != "") return "ERR " + why;
+            c.Inventory.ConsumeOne(slot);
+            c.LearnSkill(sk.Id);
+            return $"OK aprendeu {sk.Name}";
+        }
+
+        /// <summary>SKILLBAR &lt;0-9&gt; &lt;skillId|0&gt;: põe uma skill que o herói tem (ou nada) no atalho 1–9/0. Sem repetir.</summary>
+        private string SkillBarCmd(Character c, string[] p)
+        {
+            int slot = Int(p, 1), id = p.Length > 2 ? Int(p, 2) : 0;
+            if (slot < 0 || slot >= SkillCatalog.BarSize) return "ERR atalho inválido (0-9)";
+            if (id != 0)
+            {
+                var sk = SkillCatalog.Find(id);
+                if (sk == null || id == 0 || !c.HasSkill(sk)) return "ERR você não tem essa skill";
+                for (int i = 0; i < SkillCatalog.BarSize; i++) if (c.SkillBar[i] == id) c.SkillBar[i] = 0;
+            }
+            c.SkillBar[slot] = id;
+            return "OK atalho";
         }
 
         /// <summary>QUICK &lt;0-3&gt; &lt;itemId|0&gt;: põe um consumível (ou nada) no atalho Q/W/E/R. Só aceita poções.</summary>
@@ -440,7 +472,7 @@ namespace Kezor.Core.Server
         // ------------------------------------------------------------ GM (testes)
         private string Gm(Session s, Character c, string[] p)
         {
-            if (p.Length < 2) return "ERR use GM <comando> (KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|EVENT|RIFT|HEAL|ITEM|TP|ASC)";
+            if (p.Length < 2) return "ERR use GM <comando> (KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM|TP|ASC)";
             var mod = GmModeration(s, c, p);
             if (mod != null) return mod;
             LogLine($"GM {s.Account?.Name ?? c.Name} ({c.Name}): {string.Join(" ", p)}");   // comandos que mexem em nível, ouro e itens
@@ -458,6 +490,9 @@ namespace Kezor.Core.Server
                 case "EVENT": _eventTimer = 0.01f; return "OK evento iniciando";
                 case "RIFT": if (_riftActive) return "ERR a fenda já está aberta"; StartRift(); return "OK fenda aberta na Escarpa";
                 case "HEAL": c.Hp = c.MaxHp; c.Mp = c.MaxMp; return "OK";
+                case "SKILLS":
+                    foreach (var sk in SkillCatalog.ForClass(c.Class)) if (sk.Source == SkillSource.Book) c.LearnSkill(sk.Id);
+                    return "OK todas as skills da classe aprendidas";
                 case "ASC":
                 {   // GM ASC <nível>: libera e define o nível de Ascensão (testes e capturas)
                     c.Ascension.Unlocked = true;
@@ -482,7 +517,7 @@ namespace Kezor.Core.Server
                     if (def.MaxStack > 1) it.Quantity = def.MaxStack;
                     return c.Inventory.TryAdd(it, out _) ? $"OK {it.DisplayName}" : "ERR inventário cheio";
                 }
-                default: return "ERR GM KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|EVENT|RIFT|HEAL|ITEM|TP|ASC";
+                default: return "ERR GM KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM|TP|ASC";
             }
         }
 
