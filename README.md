@@ -8,7 +8,7 @@ itens Ascendentes, combos, PvP, grupo, evento de invasão), com **mundo, classes
 > ~45 itens, 4 runas, 2 receitas de forja e 2 eventos (Invasão das Cinzas no Vale e Fenda da Geada Rubra na Escarpa, com prêmio para quem mais causou dano). Tudo é gerado por código (malhas low poly procedurais), sem assets externos.
 
 ## Como jogar no Unity
-1. Abra a pasta `C:\MuProtoUnity` no **Unity Hub** (Add ▸ Add project from disk). Testado para Unity **2021.3 LTS ou mais novo** (inclusive Unity 6).
+1. Abra a pasta `C:\MuProtoUnity` no **Unity Hub** (Add ▸ Add project from disk). Use o **Unity 6 (6000.6.7f1)**, a versão do projeto (URP 17.6).
 2. Abra qualquer cena (a vazia serve) e aperte **Play**. O jogo se monta sozinho (`KezorGame` se cria automaticamente).
    - Opcional: menu **Kezor ▸ Criar cena do jogo (cliente)** salva `Assets/Scenes/Kezor.unity` e coloca no Build Settings.
 3. O jogo é **só multiplayer** (como os MMOs clássicos). Antes do Play, ligue o servidor: duplo clique em
