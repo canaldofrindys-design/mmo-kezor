@@ -132,52 +132,41 @@ else if (RefusePlaintext && !allowPlaintext)
 else
     Log("AVISO: servidor em TEXTO PURO: senhas e códigos de volta passam legíveis na rede. Gere o certificado com --gen-cert e inicie com --cert." +
         (allowPlaintext ? " (--allow-plaintext)" : ""));
-using var host = new TcpServerHost(game, port, tls);
+var host = new TcpServerHost(game, port, tls);
 // --max-per-ip <n> (ou KEZOR_MAX_PER_IP): conexões do mesmo IP (padrão 10). O soak de bots roda de uma máquina só e precisa de mais.
 if (int.TryParse(Arg("--max-per-ip", Env("KEZOR_MAX_PER_IP", "")), out var perIp) && perIp >= 0) { host.MaxConnectionsPerAddress = perIp; Log($"Limite por IP: {(perIp == 0 ? "sem limite" : perIp.ToString())}"); }
-try { host.Start(); }
-catch (Exception e) { Log($"ERRO: não foi possível abrir a porta {port}: {e.Message}"); return 1; }
-Log($"Kezor {Protocol.GameVersion}: servidor \"{name}\" canal {channel} ouvindo na porta {port}" +
-    (gm ? " (comandos GM para todos)" : options.GmAccounts.Count > 0 ? " (GM: " + string.Join(", ", options.GmAccounts) + ")" : "") + $". Saves em {data}.");
 
 // Desligar com segurança: Ctrl+C, "sair" no console ou o sistema parando o serviço (SIGTERM) salvam todo mundo antes.
+var stopRequested = new ManualResetEventSlim(false);
 var stop = new ManualResetEventSlim(false);
-bool running = true;
-void RequestStop(string why) { if (!running) return; running = false; Log($"Desligando ({why})..."); }
+void RequestStop(string why) { if (stopRequested.IsSet) return; Log($"Desligando ({why})..."); stopRequested.Set(); }
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; RequestStop("Ctrl+C"); };
 using var sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, ctx => { ctx.Cancel = true; RequestStop("serviço parado"); stop.Wait(15000); });
 // Windows: fechar a janela do servidor (X) também salva todo mundo antes (o Windows dá alguns segundos).
 using var sighup = PosixSignalRegistration.Create(PosixSignal.SIGHUP, ctx => { ctx.Cancel = true; RequestStop("janela fechada"); stop.Wait(4500); });
 
-// Comandos digitados no console (lidos numa thread; executados na thread do jogo).
+// Comandos digitados no console (lidos numa thread; executados na thread do canal, dona do World).
 var console = new ConcurrentQueue<string>();
 if (!Console.IsInputRedirected)
     new Thread(() => { string? l; while ((l = Console.ReadLine()) != null) console.Enqueue(l.Trim()); }) { IsBackground = true, Name = "Kezor-Console" }.Start();
 
-// Laço com prazo fixo de 33,3 ms (ADR-0014): dorme até o prazo (Sleep até 2 ms antes e SpinWait no fim), dt real com teto
-// de 0,1 s, nada de ticks colados. Mede jogo, comandos e total; a cada minuto confere o p99 e a cada 5 min escreve no log.
+// Realm e canais (ADR-0010, story realm-e-canais 002): o Realm na thread dele e o canal na sua, com prazo fixo de 33,3 ms
+// (ADR-0014: Sleep até 2 ms antes e SpinWait no fim, dt real com teto de 0,1 s). Depois do Tick e da rede, ainda na thread
+// do canal: comandos do console, backup, e a cada minuto o p99 do tick (a cada 5 min no log).
 using var winTimer = new Kezor.Server.WinTimer();
-var loop = new TickLoop(Stopwatch.GetTimestamp, Stopwatch.Frequency);
+TickLoop? loop = null;
 var sw = Stopwatch.StartNew(); double nextStatus = 300, nextBackup = 60, nextStats = 60;
 TickStats? lastMinute = null;
-while (running)
+void OnTick(TickLoop l)
 {
-    double wait = loop.NextDelayMs();
-    if (wait > 2.5) Thread.Sleep((int)(wait - 2));
-    while (loop.NextDelayMs() > 0) Thread.SpinWait(64);
-    float dt = loop.BeginTick();
-    game.Tick(dt);
-    loop.Mark(TickPart.Game);
-    host.Pump();   // comandos, snapshots e envio
-    loop.Mark(TickPart.Pump);
+    loop = l;
     while (console.TryDequeue(out var cmd)) if (cmd.Length > 0) Log(ConsoleCommand(cmd));
-    loop.Mark(TickPart.Total);
     double now = sw.Elapsed.TotalSeconds;
     if (now >= nextBackup) { nextBackup = now + 6 * 3600; game.SaveAll(); Backup(); }   // cópia do banco a cada 6 h
     if (now >= nextStats)
     {
         nextStats = now + 60;
-        lastMinute = loop.TakeStats();
+        lastMinute = l.TakeStats();
         if (lastMinute.P99Ms[(int)TickPart.Total] > 25) Log($"AVISO: tick lento no último minuto: {lastMinute.Describe()}");
     }
     if (now >= nextStatus)
@@ -187,8 +176,14 @@ while (running)
             $" Rede (5 min): {host.TakeTraffic().Describe()}");
     }
 }
-game.SaveAll();
-host.Flush();
+var realmHost = new Kezor.Core.Server.Realm.RealmHost(new Kezor.Core.Server.Realm.RealmChannel(game, host) { OnTick = OnTick }) { Log = Log };
+try { realmHost.Start(); }
+catch (Exception e) { Log($"ERRO: não foi possível abrir a porta {port}: {e.Message}"); return 1; }
+Log($"Kezor {Protocol.GameVersion}: servidor \"{name}\" canal {channel} ouvindo na porta {port}" +
+    (gm ? " (comandos GM para todos)" : options.GmAccounts.Count > 0 ? " (GM: " + string.Join(", ", options.GmAccounts) + ")" : "") + $". Saves em {data}.");
+
+stopRequested.Wait();
+realmHost.Stop();   // o canal salva todo mundo e manda o que falta; depois o Realm e a rede param (Join de até 5 s cada)
 Log("Todos os personagens salvos. Até mais!");
 stop.Set();
 return 0;
@@ -205,7 +200,7 @@ string ConsoleCommand(string line)
     {
         case "ajuda": case "help": return "Comandos: online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo] | desbanir <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair";
         case "online": return game.AdminOnline();
-        case "status": { var st = loop.TakeStats(); lastMinute = st; return $"{game.OnlineCount} jogador(es) online, {host.ConnectionCount} conexão(ões). Desde a última medição: {st.Describe()}" + (winTimer.Active ? " (timer do Windows em 1 ms)" : "") + $". Rede: {host.TakeTraffic().Describe()}"; }
+        case "status": { if (loop == null) return "Ainda iniciando."; var st = loop.TakeStats(); lastMinute = st; return $"{game.OnlineCount} jogador(es) online, {host.ConnectionCount} conexão(ões). Desde a última medição: {st.Describe()}" + (winTimer.Active ? " (timer do Windows em 1 ms)" : "") + $". Rede: {host.TakeTraffic().Describe()}"; }
         case "salvar": case "save": game.SaveAll(); return "Tudo salvo.";
         case "backup": game.SaveAll(); Backup(); return "Backup feito.";
         case "aviso": case "announce": return rest.Length == 0 ? "Use: aviso <texto>" : game.Announce(rest);

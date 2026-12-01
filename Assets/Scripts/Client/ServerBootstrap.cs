@@ -1,11 +1,12 @@
 using UnityEngine;
 using Kezor.Core.Server;
+using Kezor.Core.Server.Realm;
 
 namespace Kezor.Client
 {
     /// <summary>
     /// Servidor dedicado dentro do Unity (build "Dedicated Server" ou batchmode). Coloque numa cena vazia.
-    /// Alternativa sem Unity: Build/Headless (dotnet run). As threads de rede só enfileiram; Pump() roda aqui.
+    /// Alternativa sem Unity: Build/Headless (dotnet run). O canal roda na thread do RealmHost (ADR-0010), igual ao dedicado.
     /// </summary>
     public sealed class ServerBootstrap : MonoBehaviour
     {
@@ -26,37 +27,48 @@ namespace Kezor.Client
         [Tooltip("Pasta dos saves JSON; vazio = Application.persistentDataPath/kezor-data")]
         [SerializeField] private string dataFolder = "";
 
-        private GameServer? _game;
-        private TcpServerHost? _host;
+        private RealmHost? _realmHost;
 
-        private void Awake()
+        /// <summary>
+        /// Sobe o Realm com um canal (ADR-0010, story realm-e-canais 002): o World roda na thread dele, não no Update.
+        /// Para em <c>OnDisable</c>, <c>OnApplicationQuit</c> e antes do reload de scripts no editor (Play sem domain reload).
+        /// </summary>
+        private void OnEnable()
         {
+            if (_realmHost != null) return;
             Application.targetFrameRate = tickRate;
             Application.runInBackground = true;
             var folder = string.IsNullOrEmpty(dataFolder) ? System.IO.Path.Combine(Application.persistentDataPath, "kezor-data") : dataFolder;
             var options = new ServerOptions { AllowGm = allowGm, RequireAccounts = true, ServerName = serverName, Channel = channel, MaxPlayers = maxPlayers, ExperienceRate = experienceRate > 0 ? experienceRate : 1f,
                 RuneDropRate = sliceMode ? ServerOptions.SliceRuneDropRate : 1, SliceStart = sliceMode };
             foreach (var a in gmAccounts) if (!string.IsNullOrWhiteSpace(a)) options.GmAccounts.Add(a.Trim());
-            _game = new GameServer(repo: new JsonFileRepository(folder), options: options);
+            var game = new GameServer(repo: new JsonFileRepository(folder), options: options);
             // ADR-0012: o servidor do Unity fala texto puro, então escuta só neste PC (127.0.0.1). Servidor público = Build/Headless com TLS.
-            _host = new TcpServerHost(_game, port, bind: System.Net.IPAddress.Loopback);
-            _host.Start();
+            var net = new TcpServerHost(game, port, bind: System.Net.IPAddress.Loopback);
+            var host = new RealmHost(new RealmChannel(game, net) { PreciseTiming = false }) { Log = text => Debug.LogWarning("[Kezor] " + text) };
+            host.Start();   // porta em uso: a exceção aparece no Console e o servidor não sobe
+            _realmHost = host;
+#if UNITY_EDITOR
+            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += StopServer;
+#endif
             Debug.Log($"[Kezor] servidor \"{serverName}\" canal {channel} ouvindo em 127.0.0.1:{port} (só este PC; servidor público é o Kezor.Server com TLS)");
         }
 
-        /// <summary>30 ticks/s por consulta, no máximo 1 por frame, com o dt do TickLoop (ADR-0014).</summary>
-        private TickLoop? _loop;
+        private void OnDisable() => StopServer();
 
-        private void Update()
+        private void OnApplicationQuit() => StopServer();
+
+        /// <summary>Para o canal (salva todo mundo) e o Realm, com Join de até 5 s em cada thread. Pode ser chamado várias vezes.</summary>
+        private void StopServer()
         {
-            _loop ??= new TickLoop(System.Diagnostics.Stopwatch.GetTimestamp, System.Diagnostics.Stopwatch.Frequency);
-            if (_loop.NextDelayMs() > 4) return;   // até 4 ms antes vale: com targetFrameRate = tickRate o frame chega no limite
-            _game!.Tick(_loop.BeginTick());
-            _host!.Pump();
+#if UNITY_EDITOR
+            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= StopServer;
+#endif
+            var host = _realmHost;
+            _realmHost = null;
+            if (host == null) return;
+            host.Stop();
+            Debug.Log($"[Kezor] servidor parado ({host.AliveThreads} thread(s) do Realm/World ainda vivas)");
         }
-
-        private void OnApplicationQuit() => _game?.SaveAll();
-
-        private void OnDestroy() { _game?.SaveAll(); _host?.Dispose(); }
     }
 }

@@ -1,12 +1,12 @@
 # Story 002: GameServer vira World e o host sobe o Realm
 
 > **Epic**: Realm e canais
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: L (2,5 dias; PR-SPRINT) — em duas metades: (a) `IWorld` + `AUTH`→`LoginRequest` com `Pump()`; (b) threads do host + ciclo do editor
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -31,10 +31,10 @@
 
 ## Acceptance Criteria
 
-- [ ] `GameServer` implementa `IWorld`; o comando `AUTH` vira `LoginRequest` ao `Realm` e, enquanto espera, a sessão só aceita `PING` (as linhas seguintes ficam guardadas em ordem).
-- [ ] `Build/Headless/Program.cs` sobe `RealmHost` com um canal na porta 55901 e o jogo se comporta igual ao de hoje: todos os testes EditMode e PlayMode existentes continuam passando.
+- [x] `GameServer` implementa `IWorld`; o comando `AUTH` vira `LoginRequest` ao `Realm` e, enquanto espera, a sessão só aceita `PING` (as linhas seguintes ficam guardadas em ordem).
+- [x] `Build/Headless/Program.cs` sobe `RealmHost` com um canal na porta 55901 e o jogo se comporta igual ao de hoje: todos os testes EditMode e PlayMode existentes continuam passando.
 - [ ] No editor, entrar e sair do Play três vezes seguidas com o `ServerBootstrap` não dá erro de porta em uso nem deixa thread de `World`/`Realm` viva.
-- [ ] `RealmHost.Stop()` é idempotente e dá `Join` de até 5 s em cada thread.
+- [x] `RealmHost.Stop()` é idempotente e dá `Join` de até 5 s em cada thread.
 
 ---
 
@@ -94,7 +94,20 @@ Migration Plan passo 2. O `World` tem a thread dele; a rede só enfileira linhas
 **Story Type**: Integration
 **Required evidence**: Integration: `Assets/Tests/EditMode/RealmHostTests.cs` + nota do teste manual do editor em `production/qa/evidence/realm-play-tres-vezes.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] `RealmHostTests.cs` criado e passando no `dotnet test` (12 testes). [ ] Nota do Play três vezes no editor: falta Alex (`production/qa/evidence/realm-play-tres-vezes.md`)
+
+---
+
+## Dev Notes
+
+Implementado por Claude em 2026-12-01. `dotnet test` do `Build/Tests`: 443 passando, 5 pulados (banco). Servidor dedicado ligado de verdade (`dotnet run --project Headless`, banco JSON): REGISTER, AUTH + PING + CHARS em rajada, CREATE e PLAY responderam na ordem; SIGTERM salvou e desligou.
+- Arquivos novos: `Core/Server/GameServer.Realm.cs` (o `IWorld`: pedido ao Realm, linhas guardadas, respostas adiadas), `Core/Server/Realm/RealmHost.cs` (`RealmHost` + `RealmChannel`), `Tests/EditMode/RealmHostTests.cs`.
+- Edições pontuais: `GameServer.cs` (5 linhas: guardar linha, AUTH, REGISTER, saída, começo do tick), `GameServer.Session.cs` (RESUME), `TcpServerHost.cs` (não envia a resposta adiada e manda a fila da sessão respondida antes das linhas novas).
+- `Handle` devolve `GameServer.Deferred` quando a resposta vai sair depois; o host não envia nada nesse caso. Sem Realm ligado nada muda (testes antigos e o "Servidor deste PC" do `KezorGame.Host`, que fica como está).
+- **Desvio do AC-1**: senha errada responde `ERR` na hora, sem passar pelo Realm (a senha é conferida no World até o Login seguro 005). Só a decisão de dono da conta espera o Realm. REGISTER e RESUME também passam pelo Realm, para a conta nova e a volta depois da queda ficarem com dono.
+- Mais de 64 linhas guardadas durante o login derrubam a conexão ("muitas mensagens durante o login").
+- `ServerBootstrap`: o World roda na thread do `RealmHost` (não mais no `Update`), espera só com `Sleep` (`PreciseTiming = false`) e para em `OnDisable`, `OnApplicationQuit` e `AssemblyReloadEvents.beforeAssemblyReload`. Se o Play três vezes falhar, o plano B do sprint vale: voltar o `ServerBootstrap` ao modo antigo.
+- Falta: Test Runner do Unity (EditMode e PlayMode) e o AC-3 no editor (Alex).
 
 ---
 

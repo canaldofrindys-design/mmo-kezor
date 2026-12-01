@@ -207,6 +207,7 @@ namespace Kezor.Core.Server
             if (!_sessions.TryGetValue(sessionId, out var s)) return;
             LeaveWorld(s);
             TokenAfterDisconnect(s);
+            RealmLogout(s);
             _sessions.Remove(sessionId);
             _guildInvite.Remove(sessionId);
         }
@@ -246,6 +247,7 @@ namespace Kezor.Core.Server
         public string Handle(int sessionId, string line)
         {
             if (!_sessions.TryGetValue(sessionId, out var s)) s = Connect(sessionId);
+            if (HoldWhileWaiting(s, line)) return Deferred;   // login esperando o Realm: responde depois, na ordem (ADR-0016 Decisão 17)
             var parts = line.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) return "ERR comando vazio";
             string cmd = parts[0].ToUpperInvariant();
@@ -389,6 +391,7 @@ namespace Kezor.Core.Server
             if (_accounts.Load(name) != null) return "ERR conta já existe";
             var a = new Account { Name = name, PasswordHash = PasswordHasher.Hash(pass, _opt.PasswordIterations), Created = WallNow };
             _accounts.Save(a);
+            if (_realm != null) return BeginRealmLogin(s, a.Name, LoginKind.Register);   // a conta nova também passa a ser do Realm
             s.Account = a;
             IssueToken(s);
             LogLine($"conta criada: {a.Name} (sessão {s.Id}{(s.Address != "" ? ", " + s.Address : "")})");
@@ -407,6 +410,7 @@ namespace Kezor.Core.Server
                 LogLine($"login recusado (conta banida): {a.Name} (sessão {s.Id})");
                 return $"ERR esta conta está banida {Until(a.BannedUntil)}" + (a.BanReason.Length > 0 ? ": " + a.BanReason : "");
             }
+            if (_realm != null) return BeginRealmLogin(s, a.Name, LoginKind.Auth);   // sessão única entre canais: quem decide é o Realm
             if (_sessions.Values.Any(o => o != s && o.Account != null && string.Equals(o.Account.Name, a.Name, StringComparison.OrdinalIgnoreCase)))
                 return "ERR esta conta já está conectada";
             s.Account = a;
@@ -664,6 +668,7 @@ namespace Kezor.Core.Server
         // ------------------------------------------------------------ tick
         public void Tick(float dt)
         {
+            PumpRealmReplies();   // ADR-0010: cada thread lê a caixa no começo do próprio tick
             if (dt <= 0) return;
             if (dt > _opt.MaxTickDt) dt = _opt.MaxTickDt;
             _time += dt;

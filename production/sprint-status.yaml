@@ -48,8 +48,8 @@ stories:
     name: "GameServer vira World e o host sobe o Realm"
     file: "production/epics/realm-e-canais/story-002-gameserver-iworld-realmhost.md"
     priority: must-have
-    status: ready-for-dev
-    owner: ""
+    status: review
+    owner: "Claude"
     estimate_days: 2.5
     blocker: ""
     completed: ""

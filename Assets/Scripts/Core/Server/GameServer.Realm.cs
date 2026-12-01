@@ -1,0 +1,162 @@
+#nullable enable
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using Kezor.Core.Server.Realm;
+
+namespace Kezor.Core.Server
+{
+    /// <summary>
+    /// O <see cref="GameServer"/> como <see cref="IWorld"/> (ADR-0010, story realm-e-canais 002). Com um Realm ligado
+    /// (<see cref="AttachRealm"/>), quem é dono de cada conta é o Realm: AUTH, RESUME e REGISTER conferem senha/código no
+    /// World e mandam um <see cref="LoginRequest"/>; a resposta chega por fila e é tratada no começo do tick.
+    ///
+    /// Enquanto o pedido espera, a sessão guarda as linhas seguintes em ordem (inclusive PING) e responde tudo de uma vez
+    /// quando o Realm responde (ADR-0016 Decisão 17: respostas na ordem por sessão). Sem Realm ligado, nada muda: o login
+    /// é resolvido na hora, como antes (testes e o "Servidor deste PC").
+    ///
+    /// Uso:
+    /// <code>
+    /// var game = new GameServer(repo: repo, options: opt);
+    /// var realm = new RealmBuilder().AddWorld(game).Build();
+    /// game.AttachRealm(realm);              // antes de subir as threads
+    /// // thread do World: game.Tick(dt) trata as respostas do Realm; o TcpServerHost.Pump() manda o que ficou pronto.
+    /// </code>
+    /// </summary>
+    public sealed partial class GameServer : IWorld
+    {
+        /// <summary>Resposta de <see cref="Handle"/> quando ela vai chegar depois (pela fila de saída da sessão). O host não envia nada.</summary>
+        public const string Deferred = "\u0000adiado";
+
+        /// <summary>Linhas guardadas por sessão enquanto espera o Realm. Passou disso, a conexão cai (cliente com defeito ou abuso).</summary>
+        public const int MaxHeldLines = 64;
+
+        private enum LoginKind { Auth, Resume, Register }
+
+        private sealed class PendingLogin
+        {
+            public LoginKind Kind;
+            public string Account = "";
+            public readonly Queue<string> Held = new Queue<string>();
+        }
+
+        private IRealm? _realm;
+        private readonly ConcurrentQueue<RealmReply> _realmInbox = new ConcurrentQueue<RealmReply>();
+        private readonly Dictionary<int, PendingLogin> _pendingLogin = new Dictionary<int, PendingLogin>();
+        private readonly Queue<int> _answered = new Queue<int>();
+
+        /// <summary>Id deste World no Realm: o número do canal (<see cref="ServerOptions.Channel"/>).</summary>
+        public int WorldId => _opt.Channel;
+
+        /// <summary>true = há um Realm ligado e o login passa por ele.</summary>
+        public bool HasRealm => _realm != null;
+
+        /// <summary>Liga este World ao Realm. Chamar na montagem, antes de qualquer conexão e antes das threads subirem.</summary>
+        public void AttachRealm(IRealm realm)
+        {
+            if (_realm != null) throw new InvalidOperationException("este World já tem um Realm");
+            _realm = realm ?? throw new ArgumentNullException(nameof(realm));
+        }
+
+        /// <summary>Chamado da thread do Realm: só enfileira. O World trata em <see cref="PumpRealmReplies"/>, na própria thread.</summary>
+        public void Deliver(RealmReply reply) => _realmInbox.Enqueue(reply);
+
+        /// <summary>Sessão esperando resposta do Realm (testes).</summary>
+        public bool IsWaitingRealm(int sessionId) => _pendingLogin.ContainsKey(sessionId);
+
+        /// <summary>
+        /// Trata as respostas do Realm que chegaram (o <see cref="Tick"/> chama no começo; o host também pode chamar). As
+        /// respostas e as linhas que estavam guardadas vão para a fila de saída da sessão, na ordem em que foram pedidas.
+        /// </summary>
+        public int PumpRealmReplies()
+        {
+            int n = 0;
+            while (_realmInbox.TryDequeue(out var r))
+            {
+                n++;
+                if (r is LoginReply l) FinishLogin(l);
+            }
+            return n;
+        }
+
+        /// <summary>Sessões que ganharam respostas adiadas desde a última chamada: o host manda a fila delas antes de responder linhas novas.</summary>
+        public bool TryTakeAnswered(out int sessionId)
+        {
+            if (_answered.Count > 0) { sessionId = _answered.Dequeue(); return true; }
+            sessionId = 0; return false;
+        }
+
+        /// <summary>Se a sessão espera o Realm, guarda a linha e devolve true (a resposta sai depois, na ordem).</summary>
+        private bool HoldWhileWaiting(Session s, string line)
+        {
+            if (!_pendingLogin.TryGetValue(s.Id, out var p)) return false;
+            if (p.Held.Count >= MaxHeldLines) Kick(s, "Muitas mensagens durante o login.", "muitas mensagens durante o login");
+            else p.Held.Enqueue(line);
+            return true;
+        }
+
+        /// <summary>Senha (ou código) já conferida: pede a conta ao Realm e a sessão passa a esperar.</summary>
+        private string BeginRealmLogin(Session s, string account, LoginKind kind)
+        {
+            _pendingLogin[s.Id] = new PendingLogin { Kind = kind, Account = account };
+            _realm!.Post(new LoginRequest(WorldId, s.Id, account));
+            return Deferred;
+        }
+
+        private void FinishLogin(LoginReply r)
+        {
+            if (!_sessions.TryGetValue(r.SessionId, out var s) || !_pendingLogin.TryGetValue(r.SessionId, out var p))
+            {   // a sessão caiu enquanto esperava: se o Realm a fez dona, devolve a conta (o LogoutNotice da queda pode ter ido antes)
+                if (r.Ok) _realm?.Post(new LogoutNotice(WorldId, r.SessionId, r.Account));
+                return;
+            }
+            _pendingLogin.Remove(r.SessionId);
+            Push(s, LoginAnswer(s, p, r));
+            if (s.Account != null) IssueToken(s);   // mesma ordem de antes: a resposta OK e depois o @TOKEN
+            _answered.Enqueue(s.Id);
+            // responde o que ficou guardado, em ordem; se uma dessas linhas pedir o Realm de novo, o resto continua guardado
+            while (p.Held.Count > 0 && !_pendingLogin.ContainsKey(s.Id) && _sessions.ContainsKey(s.Id))
+            {
+                var answer = Handle(s.Id, p.Held.Dequeue());
+                if (!ReferenceEquals(answer, Deferred)) Push(s, answer);
+            }
+            if (_pendingLogin.TryGetValue(s.Id, out var next))   // linhas que sobraram passam para o pedido novo
+                while (p.Held.Count > 0) next.Held.Enqueue(p.Held.Dequeue());
+        }
+
+        private string LoginAnswer(Session s, PendingLogin p, LoginReply r)
+        {
+            if (!r.Ok) return "ERR " + r.Error;
+            var a = _accounts.Load(p.Account);   // relida agora: a dona anterior pode ter salvo o baú enquanto o pedido esperava
+            if (a == null) { _realm?.Post(new LogoutNotice(WorldId, s.Id, r.Account)); return "ERR conta não encontrada"; }
+            s.Account = a;
+            string where = s.Address != "" ? ", " + s.Address : "";
+            string answer;
+            switch (p.Kind)
+            {
+                case LoginKind.Register:
+                    answer = $"OK conta {a.Name} criada";
+                    LogLine($"conta criada: {a.Name} (sessão {s.Id}{where})");
+                    break;
+                case LoginKind.Resume:
+                    answer = "OK " + CharList(a);
+                    LogLine($"voltou: {a.Name} (sessão {s.Id}{where})");
+                    break;
+                default:
+                    answer = "OK " + CharList(a);
+                    LogLine($"login: {a.Name} (sessão {s.Id}{where})");
+                    break;
+            }
+            return answer;
+        }
+
+        /// <summary>A sessão saiu: avisa o Realm para liberar a conta (só libera se ela for a dona).</summary>
+        private void RealmLogout(Session s)
+        {
+            if (_realm == null) return;
+            string? account = s.Account?.Name;
+            if (_pendingLogin.TryGetValue(s.Id, out var p)) { account ??= p.Account; _pendingLogin.Remove(s.Id); }
+            if (account != null) _realm.Post(new LogoutNotice(WorldId, s.Id, account));
+        }
+    }
+}

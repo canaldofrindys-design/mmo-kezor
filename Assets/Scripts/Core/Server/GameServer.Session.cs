@@ -81,6 +81,7 @@ namespace Kezor.Core.Server
             else a = _accounts.Load(p[1]);
             if (a == null) return "ERR conta não encontrada";
             if (a.IsBanned(WallNow)) return $"ERR esta conta está banida {Until(a.BannedUntil)}" + (a.BanReason.Length > 0 ? ": " + a.BanReason : "");
+            if (_realm != null) { _tokens.Remove(a.Name); return BeginRealmLogin(s, a.Name, LoginKind.Resume); }   // o código já foi usado; um novo vem com o OK
             s.Account = a;
             IssueToken(s);   // o código é de uso único: cada volta ganha outro
             LogLine($"voltou: {a.Name} (sessão {s.Id}{(s.Address != "" ? ", " + s.Address : "")})");
