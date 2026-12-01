@@ -151,3 +151,17 @@ processo do servidor a cada minuto, agora pelo PID certo.
 - Tick (canal 1, por minuto): p50 0,5–0,8 ms; p99 9,1 ms no minuto da entrada e 3,0–4,5 ms depois. Nenhum `AVISO: tick lento`.
 - **Memória estável**: 333 MB um minuto depois da entrada, 335 MB aos 10 min, 339 MB aos 12 min e 340 MB do minuto 20 ao 29 (+7 MB
   em 28 min, parado na segunda metade). Sem sinal de vazamento. CPU média do processo 32% de um núcleo para 200 jogadores.
+
+## Soak de 75 min em 2 canais com os quatro cenários juntos (2026-12-01, noite)
+
+Canal 1: 100 bots em combate. Canal 2: 40 trocando, 40 no baú e 20 na loja de jogador, ao mesmo tempo. 74 min medidos, mesmo build
+da PR (protocolo 0.19), SQLite, autosave padrão.
+
+- **0 caídos** nos quatro grupos (200/200 no mundo até o fim); **26 862 trocas** e **1 494 compras** na loja de jogador.
+- Tick por minuto (90 medidas): pior p99 11,0 ms (minuto da entrada), depois 4,0–4,5 ms; p50 0,5–0,6 ms. Nenhum `AVISO: tick lento`.
+  O pior máximo de um minuto foi 102,5 ms e 412 ticks atrasados no total (0,3% de cerca de 134 000): picos isolados, não sustentados.
+- PING: p50 20 ms, p99 41–43 ms. @S fora de sincronia: 0 nos 200 clientes. Banda em combate 13,8 KB/s por cliente (meta ≤ 32).
+- **Memória estável**: 341 MB um minuto depois da entrada, 348 MB aos 10 min, 347 MB aos 40 min, 350 MB no máximo (minuto 31) e
+  347 MB no fim. +6 MB em 73 min, sem tendência de subir. CPU média 32% de um núcleo.
+- Desligamento pelo console com 200 online: `Desligando` e `Todos os personagens salvos` no mesmo segundo. A conferência do banco depois
+  (`--audit`) abre e lista as 200 contas e os 200 heróis.

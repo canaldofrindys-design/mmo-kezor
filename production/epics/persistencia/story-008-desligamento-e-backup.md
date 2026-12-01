@@ -109,3 +109,6 @@ Migration Plan passos 5 e 8.
   janela no Windows. Medir de novo depois do gravador (o `DrainAndStop` de 10 s entra no meio).
 - O caso de borda do AC-1 (banco lento: o que não gravou vai para `pending/`) **não** está coberto hoje: sem o gravador a falha só
   vai para o log. Explicado em `plano-story-007-parte-2.md`, Riscos; depende do passo 2 da 007.
+- Teste `HostShutdownSaveTests` (repositório JSON em pasta temporária, dois canais): parar o host grava o estado mais novo de cada
+  herói online. Visto falhar tirando o `SaveAll` do fim do laço do canal no `RealmHost`. Cobre o "todos gravados" do AC-1 no
+  desenho de hoje; a ordem da Decisão 9 (com backup e `DrainAndStop`) continua esperando o gravador.
