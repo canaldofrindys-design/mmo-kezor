@@ -37,6 +37,7 @@ namespace Kezor.Core.Server
         {
             public LoginKind Kind;
             public string Account = "";
+            public DateTime Created;
             public readonly Queue<string> Held = new Queue<string>();
         }
 
@@ -74,7 +75,12 @@ namespace Kezor.Core.Server
             while (_realmInbox.TryDequeue(out var r))
             {
                 n++;
-                if (r is LoginReply l) FinishLogin(l);
+                switch (r)
+                {
+                    case LoginReply l: FinishLogin(l); break;
+                    case KickNotice k: RealmKick(k); break;
+                    case AnnounceReply a: Broadcast(a.Line); break;
+                }
             }
             return n;
         }
@@ -96,11 +102,25 @@ namespace Kezor.Core.Server
         }
 
         /// <summary>Senha (ou código) já conferida: pede a conta ao Realm e a sessão passa a esperar.</summary>
-        private string BeginRealmLogin(Session s, string account, LoginKind kind)
+        private string BeginRealmLogin(Session s, string account, LoginKind kind) => BeginRealmLogin(s, new LoginRequest(WorldId, s.Id, account), account, kind);
+
+        /// <summary>Manda o pedido ao Realm (com senha, código ou já conferido) e a sessão passa a esperar.</summary>
+        private string BeginRealmLogin(Session s, RealmRequest request, string account, LoginKind kind)
         {
-            _pendingLogin[s.Id] = new PendingLogin { Kind = kind, Account = account };
-            _realm!.Post(new LoginRequest(WorldId, s.Id, account));
+            _pendingLogin[s.Id] = new PendingLogin { Kind = kind, Account = account, Created = WallNow };
+            _realm!.Post(request);
             return Deferred;
+        }
+
+        /// <summary>Chave do limite por IP no worker de senha: o IP, ou a sessão nos testes sem rede.</summary>
+        private static string IpKey(Session s) => s.Address != "" ? s.Address : "sessão " + s.Id;
+
+        /// <summary>A conta entrou de novo em outra conexão (talvez em outro canal): derruba esta e salva o herói agora.</summary>
+        private void RealmKick(KickNotice k)
+        {
+            if (!_sessions.TryGetValue(k.SessionId, out var s)) return;
+            Kick(s, k.Message, k.Reason);
+            Disconnect(s.Id);   // a queda do socket depois não faz nada; o LogoutNotice desta sessão não solta a conta (já é de outra)
         }
 
         private void FinishLogin(LoginReply r)
@@ -112,7 +132,8 @@ namespace Kezor.Core.Server
             }
             _pendingLogin.Remove(r.SessionId);
             Push(s, LoginAnswer(s, p, r));
-            if (s.Account != null) IssueToken(s);   // mesma ordem de antes: a resposta OK e depois o @TOKEN
+            // mesma ordem de antes: a resposta OK e depois o @TOKEN (o código agora é do Realm e vale em qualquer canal)
+            if (s.Account != null && r.ResumeToken != null) Push(s, "@TOKEN " + r.ResumeToken);
             _answered.Enqueue(s.Id);
             // responde o que ficou guardado, em ordem; se uma dessas linhas pedir o Realm de novo, o resto continua guardado
             while (p.Held.Count > 0 && !_pendingLogin.ContainsKey(s.Id) && _sessions.ContainsKey(s.Id))
@@ -126,9 +147,30 @@ namespace Kezor.Core.Server
 
         private string LoginAnswer(Session s, PendingLogin p, LoginReply r)
         {
-            if (!r.Ok) return "ERR " + r.Error;
-            var a = _accounts.Load(p.Account);   // relida agora: a dona anterior pode ter salvo o baú enquanto o pedido esperava
-            if (a == null) { _realm?.Post(new LogoutNotice(WorldId, s.Id, r.Account)); return "ERR conta não encontrada"; }
+            if (!r.Ok)
+            {
+                if (r.BadCredentials) LoginFailed(s, p.Account);
+                return "ERR " + r.Error;
+            }
+            Account? a;
+            if (p.Kind == LoginKind.Register && r.NewHash != null)
+            {   // hash feito pelo worker: só agora a conta é criada (o nome ficou reservado no Realm enquanto isso)
+                if (_accounts.Load(p.Account) != null) { _realm?.Post(new LogoutNotice(WorldId, s.Id, r.Account)); return "ERR " + Realm.Realm.AccountExists; }
+                a = new Account { Name = p.Account, PasswordHash = r.NewHash, Created = p.Created };
+                _accounts.Save(a);
+            }
+            else
+            {
+                a = _accounts.Load(p.Account);   // relida agora: a dona anterior pode ter salvo o baú enquanto o pedido esperava
+                if (a == null) { _realm?.Post(new LogoutNotice(WorldId, s.Id, r.Account)); return p.Kind == LoginKind.Auth ? "ERR " + Realm.Realm.BadPassword : "ERR conta não encontrada"; }
+                if (a.IsBanned(WallNow))
+                {
+                    _realm?.Post(new LogoutNotice(WorldId, s.Id, r.Account));
+                    LogLine($"login recusado (conta banida): {a.Name} (sessão {s.Id})");
+                    return $"ERR esta conta está banida {Until(a.BannedUntil)}" + (a.BanReason.Length > 0 ? ": " + a.BanReason : "");
+                }
+                if (r.NewHash != null) { a.PasswordHash = r.NewHash; _accounts.Save(a); }   // iterações subiram: grava o hash novo
+            }
             s.Account = a;
             string where = s.Address != "" ? ", " + s.Address : "";
             string answer;
@@ -148,6 +190,33 @@ namespace Kezor.Core.Server
                     break;
             }
             return answer;
+        }
+
+        /// <summary>Uma linha não passa disso em bytes (UTF-8) no anúncio entre canais (ADR-0014).</summary>
+        public const int MaxAnnounceBytes = 512;
+
+        /// <summary>
+        /// Manda a linha (já montada, ex. <c>@EV CHAT;notice;Aviso;…</c>) para todas as sessões de todos os canais pelo Realm
+        /// (realm-e-canais story 004). Sem Realm, só para este World. Corta a linha em <see cref="MaxAnnounceBytes"/>.
+        /// </summary>
+        private void AnnounceAll(string line)
+        {
+            line = FitBytes(line, MaxAnnounceBytes);
+            if (_realm != null) _realm.Post(new AnnounceRequest(WorldId, line));
+            else Broadcast(line);
+        }
+
+        /// <summary>Aviso do sistema para o servidor inteiro (vitórias, abates PvP, guerra): todos os canais.</summary>
+        private void SysRealm(string text) => AnnounceAll("@EV SYS;" + Protocol.Clean(text));
+
+        private static string FitBytes(string line, int maxBytes)
+        {
+            var utf8 = System.Text.Encoding.UTF8;
+            if (utf8.GetByteCount(line) <= maxBytes) return line;
+            int n = Math.Min(line.Length, maxBytes);
+            while (n > 0 && utf8.GetByteCount(line.Substring(0, n)) > maxBytes) n--;
+            if (n > 0 && char.IsHighSurrogate(line[n - 1])) n--;
+            return line.Substring(0, n);
         }
 
         /// <summary>A sessão saiu: avisa o Realm para liberar a conta (só libera se ela for a dona).</summary>

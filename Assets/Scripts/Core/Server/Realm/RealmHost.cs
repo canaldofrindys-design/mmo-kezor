@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using Kezor.Core.Server.Security;
+using Kezor.Core.Time;
 
 namespace Kezor.Core.Server.Realm
 {
@@ -59,16 +61,28 @@ namespace Kezor.Core.Server.Realm
         /// <summary>Avisos do host (thread que caiu, Join que estourou o prazo). Pode ser chamado de qualquer thread.</summary>
         public Action<string>? Log;
 
-        public RealmHost(params RealmChannel[] channels) : this((IEnumerable<RealmChannel>)channels) { }
+        /// <summary>Erro no Realm (ADR-0010: derruba o processo). Chamado da thread do Realm, que para em seguida; o dono chama <see cref="Stop"/>.</summary>
+        public Action<Exception>? RealmCrashed;
 
-        public RealmHost(IEnumerable<RealmChannel> channels)
+        private readonly IPasswordWorker? _passwords;
+
+        public RealmHost(params RealmChannel[] channels) : this(channels, null) { }
+
+        /// <param name="passwords">Hash de senha fora das threads do jogo (ADR-0012). O host passa a ser dono: o <see cref="Stop"/> faz o Dispose.</param>
+        /// <param name="clock">Relógio do prazo do código de volta (testes).</param>
+        public RealmHost(IEnumerable<RealmChannel> channels, IPasswordWorker? passwords, IClock? clock = null)
         {
-            var b = new RealmBuilder();
+            var b = new RealmBuilder().WithPasswords(passwords).WithClock(clock);
             foreach (var c in channels) { _channels.Add(c); b.AddWorld(c.Game); }
             if (_channels.Count == 0) throw new ArgumentException("o RealmHost precisa de pelo menos um canal");
+            _passwords = passwords;
             Realm = b.Build();
             foreach (var c in _channels) c.Game.AttachRealm(Realm);
         }
+
+        /// <summary>Canais que pararam sozinhos por erro (realm-e-canais story 006).</summary>
+        public int StoppedChannels => Volatile.Read(ref _stoppedChannels);
+        private int _stoppedChannels;
 
         public IReadOnlyList<RealmChannel> Channels => _channels;
 
@@ -96,6 +110,7 @@ namespace Kezor.Core.Server.Realm
                 catch
                 {
                     foreach (var n in opened) { try { n.Dispose(); } catch { } }
+                    try { _passwords?.Dispose(); } catch { }
                     _stopped = true;
                     throw;
                 }
@@ -126,6 +141,7 @@ namespace Kezor.Core.Server.Realm
                     if (t != _realmThread) Join(t);
                 _realmStop = true;
                 if (_realmThread != null) Join(_realmThread);
+                try { _passwords?.Dispose(); } catch (Exception e) { Warn("parar o worker de senha: " + e.Message); }
                 foreach (var c in _channels)
                     if (c.Net != null) { try { c.Net.Dispose(); } catch (Exception e) { Warn($"fechar a rede do canal {c.Game.WorldId}: {e.Message}"); } }
             }
@@ -149,7 +165,12 @@ namespace Kezor.Core.Server.Realm
             while (!_realmStop)
             {
                 try { if (Realm.Pump() == 0) Thread.Sleep(1); }
-                catch (Exception e) { Warn("erro no Realm: " + e); Thread.Sleep(1); }
+                catch (Exception e)
+                {   // o Realm é o dono das contas: com ele quebrado ninguém entra. Para e avisa o dono, que desliga tudo salvando.
+                    Warn("erro no Realm, o servidor vai desligar: " + e);
+                    try { RealmCrashed?.Invoke(e); } catch { }
+                    return;
+                }
             }
             try { Realm.Pump(); } catch (Exception e) { Warn("erro no Realm: " + e); }
         }
@@ -158,6 +179,7 @@ namespace Kezor.Core.Server.Realm
         private void WorldLoop(RealmChannel c)
         {
             var loop = new TickLoop(Stopwatch.GetTimestamp, Stopwatch.Frequency);
+            bool crashed = false;
             while (_running)
             {
                 double wait = loop.NextDelayMs();
@@ -178,11 +200,22 @@ namespace Kezor.Core.Server.Realm
                     c.OnTick?.Invoke(loop);
                     loop.Mark(TickPart.Total);
                 }
-                catch (Exception e) { Warn($"erro no canal {c.Game.WorldId}: {e}"); }
+                catch (Exception e)
+                {   // realm-e-canais story 006: só este canal cai. Salva os heróis, solta as contas no Realm e fecha a rede dele.
+                    Warn($"erro no canal {c.Game.WorldId}, o canal vai parar: {e}");
+                    crashed = true;
+                    break;
+                }
             }
-            // desligando: salva todo mundo nesta mesma thread (dona do World) e manda o que ficou na fila
+            // parando (desligamento ou erro): salva todo mundo nesta mesma thread (dona do World) e manda o que ficou na fila
             try { c.Game.SaveAll(); } catch (Exception e) { Warn($"salvar o canal {c.Game.WorldId}: {e.Message}"); }
             try { c.Net?.Flush(); } catch { }
+            if (crashed)
+            {
+                Interlocked.Increment(ref _stoppedChannels);
+                Realm.Post(new WorldStopped(c.Game.WorldId));
+                try { c.Net?.Dispose(); } catch { }   // os jogadores deste canal caem; os outros canais seguem
+            }
         }
     }
 }

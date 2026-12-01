@@ -389,6 +389,8 @@ namespace Kezor.Core.Server
             if (!ValidAccountName(name)) return "ERR a conta deve ter 3-16 letras/números";
             if (pass.Length < 6 || pass.Length > 64) return "ERR a senha deve ter 6-64 caracteres";
             if (_accounts.Load(name) != null) return "ERR conta já existe";
+            if (_realm != null && _realm.HashesPasswords)   // o Realm reserva o nome e o worker faz o hash; a conta é criada na resposta
+                return BeginRealmLogin(s, new Realm.RegisterRequest(WorldId, s.Id, name, IpKey(s), pass), name, LoginKind.Register);
             var a = new Account { Name = name, PasswordHash = PasswordHasher.Hash(pass, _opt.PasswordIterations), Created = WallNow };
             _accounts.Save(a);
             if (_realm != null) return BeginRealmLogin(s, a.Name, LoginKind.Register);   // a conta nova também passa a ser do Realm
@@ -404,6 +406,8 @@ namespace Kezor.Core.Server
             if (p.Length < 3) return "ERR use AUTH <conta> <senha>";
             var a = _accounts.Load(p[1]);
             if (LoginBlocked(s) is string wait) return wait;
+            if (_realm != null && _realm.HashesPasswords)   // ADR-0012: o hash roda no PasswordWorker, nunca na thread do World
+                return BeginRealmLogin(s, new Realm.AuthRequest(WorldId, s.Id, a?.Name ?? p[1], IpKey(s), p[2], a?.PasswordHash), a?.Name ?? p[1], LoginKind.Auth);
             if (a == null || !PasswordHasher.Verify(p[2], a.PasswordHash)) { LoginFailed(s, p[1]); return "ERR conta ou senha incorretas"; }
             if (a.IsBanned(WallNow))
             {
@@ -967,7 +971,7 @@ namespace Kezor.Core.Server
                 // PK do MU: matar um inocente sobe um grau; guerra de guilda, legítima defesa e matar assassinos não contam
                 bool selfDefense = _pvpHits.TryGetValue((victim.Id, killer.Id), out var t0) && _time - t0 <= SelfDefenseSeconds;
                 if (!CountWarKill(killer, victim) && !victim.IsMurderer && !selfDefense) killer.AddPlayerKill();
-                SysAll($"{killer.Name} derrotou {victim.Name} em combate!");
+                SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
             else Sys(victim, "Você caiu em combate e despertou na vila.");
             var vs = SessionOf(victim.Id);

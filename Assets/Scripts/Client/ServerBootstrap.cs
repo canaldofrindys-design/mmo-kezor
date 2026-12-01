@@ -45,7 +45,9 @@ namespace Kezor.Client
             var game = new GameServer(repo: new JsonFileRepository(folder), options: options);
             // ADR-0012: o servidor do Unity fala texto puro, então escuta só neste PC (127.0.0.1). Servidor público = Build/Headless com TLS.
             var net = new TcpServerHost(game, port, bind: System.Net.IPAddress.Loopback);
-            var host = new RealmHost(new RealmChannel(game, net) { PreciseTiming = false }) { Log = text => Debug.LogWarning("[Kezor] " + text) };
+            // hash de senha fora da thread do canal (ADR-0012); o host é dono do worker e o para no Stop
+            var host = new RealmHost(new[] { new RealmChannel(game, net) { PreciseTiming = false } }, new Kezor.Core.Server.Security.PasswordWorker(options.PasswordIterations))
+                { Log = text => Debug.LogWarning("[Kezor] " + text), RealmCrashed = e => Debug.LogError("[Kezor] erro no Realm: " + e) };
             host.Start();   // porta em uso: a exceção aparece no Console e o servidor não sobe
             _realmHost = host;
 #if UNITY_EDITOR

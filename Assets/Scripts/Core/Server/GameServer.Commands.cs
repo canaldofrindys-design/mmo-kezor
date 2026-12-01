@@ -613,7 +613,7 @@ namespace Kezor.Core.Server
         private void OnBossKilled(Monster m, Character owner)
         {
             if (m.Def == MonsterCatalog.CrimsonFrostColossus) return;   // a Fenda avisa por conta própria
-            SysAll($"[Evento] {owner.Name} derrotou o {m.Name}! As runas caíram no chão.");
+            SysRealm($"[Evento] {owner.Name} derrotou o {m.Name}! As runas caíram no chão.");
             if (m.Def == MonsterCatalog.AshHerald) Broadcast("@EV EVENT;0;Invasão das Cinzas");
         }
     }

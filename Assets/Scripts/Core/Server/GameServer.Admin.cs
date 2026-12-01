@@ -78,6 +78,7 @@ namespace Kezor.Core.Server
             a.BannedUntil = days <= 0 ? Account.PermanentBan : WallNow.AddDays(days);
             a.BanReason = Clean(reason);
             _accounts.Save(a);
+            _realm?.Post(new Realm.RevokeResume(WorldId, a.Name));   // o código de volta deixa de valer em todos os canais
             if (online != null) Kick(online, $"Sua conta foi banida {Until(a.BannedUntil)}" + (reason.Length > 0 ? ": " + Clean(reason) : "."), "conta banida");
             LogLine($"GM {by}: baniu a conta {a.Name} {Until(a.BannedUntil)}" + (reason.Length > 0 ? $" ({reason})" : ""));
             return $"OK conta {a.Name} banida {Until(a.BannedUntil)}";

@@ -65,6 +65,8 @@ namespace Kezor.Core.Server
             if (s.Character != null || s.Account != null) return "ERR já conectado";
             if (p.Length < 3) return "ERR use RESUME <conta> <código>";
             if (LoginBlocked(s) is string wait) return wait;
+            // com Realm, o código é dele e vale em qualquer canal (seguranca-login-tls story 006); a conexão antiga cai por KickNotice
+            if (_realm != null) return BeginRealmLogin(s, new Realm.ResumeRequest(WorldId, s.Id, p[1], p[2]), p[1], LoginKind.Resume);
             if (!_tokens.TryGetValue(p[1], out var t) || _time >= t.ExpiresAt || !SameSecret(t.Value, p[2]))
             {
                 LoginFailed(s, p[1]);
@@ -81,7 +83,6 @@ namespace Kezor.Core.Server
             else a = _accounts.Load(p[1]);
             if (a == null) return "ERR conta não encontrada";
             if (a.IsBanned(WallNow)) return $"ERR esta conta está banida {Until(a.BannedUntil)}" + (a.BanReason.Length > 0 ? ": " + a.BanReason : "");
-            if (_realm != null) { _tokens.Remove(a.Name); return BeginRealmLogin(s, a.Name, LoginKind.Resume); }   // o código já foi usado; um novo vem com o OK
             s.Account = a;
             IssueToken(s);   // o código é de uso único: cada volta ganha outro
             LogLine($"voltou: {a.Name} (sessão {s.Id}{(s.Address != "" ? ", " + s.Address : "")})");

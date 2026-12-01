@@ -35,9 +35,9 @@ Um processo com todos os canais (ADR-0010): cada canal é um `World` com thread 
 | 001 | [Realm mínimo: login e sessão única](story-001-realm-login-sessao-unica.md) | Logic | In Review | `TR-inventory-003` |
 | 002 | [GameServer vira World e o host sobe o Realm](story-002-gameserver-iworld-realmhost.md) | Integration | In Review | `TR-inventory-003` |
 | 003 | [Teste da regra de campos entre World e Realm](story-003-regra-de-campos.md) | Logic | In Review | `TR-inventory-003` |
-| 004 | [Anúncio do servidor para todos os canais](story-004-anuncio-do-servidor.md) | Integration | Ready | `TR-maps-008` |
-| 005 | [Segundo canal no mesmo processo](story-005-segundo-canal.md) | Integration | Ready | `TR-inventory-003` |
-| 006 | [Canal que cai não derruba os outros](story-006-world-que-cai.md) | Logic | Ready | `TR-inventory-003` |
+| 004 | [Anúncio do servidor para todos os canais](story-004-anuncio-do-servidor.md) | Integration | In Review | `TR-maps-008` |
+| 005 | [Segundo canal no mesmo processo](story-005-segundo-canal.md) | Integration | In Review | `TR-inventory-003` |
+| 006 | [Canal que cai não derruba os outros](story-006-world-que-cai.md) | Logic | In Review | `TR-inventory-003` |
 
 ## Definition of Done
 

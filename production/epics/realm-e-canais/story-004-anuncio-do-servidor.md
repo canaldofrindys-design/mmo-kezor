@@ -1,12 +1,12 @@
 # Story 004: Anúncio do servidor para todos os canais
 
 > **Epic**: Realm e canais
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (3–5 h)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -31,9 +31,9 @@
 
 ## Acceptance Criteria
 
-- [ ] Um `World` manda `AnnounceRequest` ao `Realm` e todos os `World` recebem e repassam a todas as sessões como `@EV CHAT;notice;…` no tick em que leem a caixa.
-- [ ] Os anúncios que hoje saem só do processo (evento, vitória, abate PvP) passam por esse caminho.
-- [ ] Texto livre passa por `Protocol.Clean` e a linha fica em até 512 bytes.
+- [x] Um `World` manda `AnnounceRequest` ao `Realm` e todos os `World` recebem e repassam a todas as sessões como `@EV CHAT;notice;…` no tick em que leem a caixa.
+- [x] Os anúncios que hoje saem só do processo (evento, vitória, abate PvP) passam por esse caminho.
+- [x] Texto livre passa por `Protocol.Clean` e a linha fica em até 512 bytes.
 
 ---
 
@@ -86,7 +86,17 @@ Hoje o anúncio vai só para as sessões do `GameServer`. Com o `Realm`, o pedid
 **Story Type**: Integration
 **Required evidence**: Integration: `Assets/Tests/EditMode/RealmAnnounceTests.cs`
 
-**Status**: [ ] Not yet created
+**Status**: [x] `Assets/Tests/EditMode/RealmLoginTests.cs` (testes `Announce_*`), passando no `dotnet test`
+
+---
+
+## Dev Notes (2026-12-01)
+
+- `GameServer.AnnounceAll(linha)` manda `AnnounceRequest` ao Realm, que devolve `AnnounceReply` para todos os Worlds (inclusive o de origem); cada World repassa a todas as sessões no começo do tick seguinte. Sem Realm, vai direto para as sessões, como antes.
+- Passam pelo Realm: o aviso do console/GM (`Announce`), a vitória da Invasão, o Colosso da Fenda, guilda fundada, início e resultado de guerra de guildas e o abate PvP (`SysRealm`).
+- **Decisão**: os avisos de começo de evento (Invasão e Fenda abrindo) continuam só no canal: cada canal tem o seu evento pela agenda, e repassar duplicaria o aviso.
+- A linha é cortada em 512 bytes UTF-8 (`MaxAnnounceBytes`) e o texto passa por `Protocol.Clean`.
+- Testes em `RealmLoginTests.cs` (`Announce_*`).
 
 ---
 

@@ -1,12 +1,12 @@
 # Story 005: PasswordWorker e login pelo Realm com limites
 
 > **Epic**: Login seguro e TLS
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: L (1–1,5 dia)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: 2026-11-30
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -33,10 +33,10 @@
 ## Acceptance Criteria
 
 - [x] `PasswordWorker` (2 threads, configurável) faz `TryVerify`/`TryHash` e põe `PasswordResult` na fila do `Realm`; resultado que chega depois do `Realm` parar é ignorado.
-- [ ] `AUTH` e `REGISTER` viram `LoginRequest`/`RegisterRequest` ao `Realm`. Limites: 1 hash pendente por sessão, 2 por IP, 32 no total (contando os em andamento); acima disso `ERR servidor ocupado, tente em alguns segundos`.
+- [x] `AUTH` e `REGISTER` viram `LoginRequest`/`RegisterRequest` ao `Realm`. Limites: 1 hash pendente por sessão, 2 por IP, 32 no total (contando os em andamento); acima disso `ERR servidor ocupado, tente em alguns segundos`.
 - [x] Conta inexistente chama `TryVerify` uma vez com um hash falso fixo e recebe `ERR conta ou senha incorretas`, igual à senha errada. *(worker feito e testado; a resposta `ERR` sai do Realm na parte 2)*
 - [x] Se as iterações configuradas subiram, o hash é refeito no próximo login certo e gravado com a conta. *(worker devolve `NewHash`; gravar com a conta é do Realm na parte 2)*
-- [ ] 100 `LoginRequest` ao mesmo tempo não aumentam o tick do `World` (diferença < 1 ms na média); nenhum campo do `Realm` guarda a senha (reflexão depois de um login).
+- [x] 100 `LoginRequest` ao mesmo tempo não aumentam o tick do `World` (diferença < 1 ms na média); nenhum campo do `Realm` guarda a senha (reflexão depois de um login).
 
 ---
 
@@ -97,7 +97,7 @@ Migration Plan passos 4 e 5. Depende de o `Realm` existir e o `GameServer` falar
 **Story Type**: Logic
 **Required evidence**: Logic: `Assets/Tests/EditMode/PasswordWorkerTests.cs` — must exist and pass
 
-**Status**: [~] Parte 1: `Assets/Tests/EditMode/PasswordWorkerTests.cs` (5 testes: senha certa, errada e conta inexistente; hash novo; refaz o hash quando as iterações subiram; limites por sessão, IP e total contando os que rodam; Dispose idempotente que descarta resultado atrasado). **Falta** a parte 2, que depende do Realm (R-002): AUTH/REGISTER virando LoginRequest/RegisterRequest e a medida de tick com 100 logins.
+**Status**: [x] `Assets/Tests/EditMode/PasswordWorkerTests.cs` (parte 1) e `Assets/Tests/EditMode/RealmLoginTests.cs` (parte 2), passando no `dotnet test`
 
 ---
 
@@ -108,6 +108,19 @@ Migration Plan passos 4 e 5. Depende de o `Realm` existir e o `GameServer` falar
 - Senha certa com menos iterações que as configuradas devolve `NewHash` (o dono grava com a conta).
 - `Dispose` idempotente (Interlocked), `CompleteAdding` e `Join`; resultado que termina depois de parar é descartado. A senha só fica no item da fila e é apagada depois do uso.
 - Ainda **não está ligado** ao jogo: o `GameServer` continua fazendo o hash na thread do jogo até o Realm existir (R-002). O que falta está nos ACs sem marca.
+
+---
+
+## Dev Notes (2026-12-01, parte 2)
+
+- O `Realm` recebe o `IPasswordWorker` (`RealmBuilder.WithPasswords`; o `RealmHost` é dono e faz o `Dispose` no `Stop`). Com worker, `AUTH` vira `AuthRequest` (com o hash gravado, ou null se a conta não existe) e `REGISTER` vira `RegisterRequest`; o World não faz hash nenhum. O bloqueio por IP (`LoginBlocked`) responde antes de qualquer pedido.
+- O Realm pede ao worker, guarda só `RequestId → (canal, sessão, conta)` e, com o resultado, confere a sessão única. A senha passa só pelo record da fila e pela fila do worker; os records com senha escondem o campo no `ToString`.
+- `REGISTER`: o nome fica reservado no Realm enquanto o hash roda (dois canais registrando o mesmo nome: um ganha, o outro recebe `ERR conta já existe`); a conta é criada pelo World com o hash devolvido.
+- Iterações maiores: `NewHash` chega no `LoginReply` e o World grava com a conta.
+- Limites do worker (1 por sessão, 2 por IP, 32 no total) respondem `ERR servidor ocupado, tente em alguns segundos`. A chave de sessão no worker junta canal e sessão (números de sessão podem repetir entre canais).
+- Servidor dedicado e `ServerBootstrap` sobem o `PasswordWorker` com as iterações do servidor.
+- **Desvio**: o ADR fala em `Insert` (ADR-0011) para o REGISTER; aqui a conta nova usa o `Save` do repositório atual, com a reserva no Realm evitando a corrida. O `Insert` entra com o épico Persistência 007.
+- Testes em `Assets/Tests/EditMode/RealmLoginTests.cs`: worker falso (conta inexistente com hash falso, bloqueio antes do hash, limites e vaga que abre), 100 AUTH no mesmo tick com hash de 50 000 iterações (o tick fica abaixo de 300 ms; sem o worker passa de 3 s, conferido), reflexão nos campos do Realm sem a senha, rehash com iterações maiores.
 
 ---
 

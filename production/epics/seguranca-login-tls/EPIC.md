@@ -36,8 +36,8 @@ TLS na própria conexão (`SslStream`, pin SPKI), hash PBKDF2 fora da thread do 
 | 002 | [TLS no servidor dedicado e ordem de aceite](story-002-tls-no-servidor.md) | Integration | In Review | `TR-platform-001` |
 | 003 | [Cliente e sonda de status com TLS e pin](story-003-tls-no-cliente.md) | Integration | In Progress | `TR-platform-001`, `TR-platform-006` |
 | 004 | [Bloqueio por tentativas por IP, por conta e no cadastro](story-004-login-throttle.md) | Logic | In Review | `TR-platform-001` |
-| 005 | [PasswordWorker e login pelo Realm com limites](story-005-password-worker-no-realm.md) | Logic | In Progress | `TR-platform-001` |
-| 006 | [Código de volta (RESUME) no Realm, válido em qualquer canal](story-006-resume-no-realm.md) | Logic | Ready | `TR-platform-001` |
+| 005 | [PasswordWorker e login pelo Realm com limites](story-005-password-worker-no-realm.md) | Logic | In Review | `TR-platform-001` |
+| 006 | [Código de volta (RESUME) no Realm, válido em qualquer canal](story-006-resume-no-realm.md) | Logic | In Review | `TR-platform-001` |
 | 007 | [GM e banimento no Realm; troca de senha](story-007-gm-ban-e-troca-de-senha.md) | Logic | Ready | `TR-platform-001` |
 
 ## Definition of Done

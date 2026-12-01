@@ -1,12 +1,12 @@
 # Story 005: Segundo canal no mesmo processo
 
 > **Epic**: Realm e canais
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (4–6 h)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -32,8 +32,8 @@
 ## Acceptance Criteria
 
 - [ ] `--channels 55901,55902` no `Program.cs` sobe dois `World`, um por porta, no mesmo `Realm`; `StreamingAssets/servers.json` lista o Canal 2.
-- [ ] Dois clientes com a mesma conta, um em cada canal: o segundo recebe "esta conta já está conectada".
-- [ ] ADR-0003 e ADR-0006 recebem a linha `Superseded in part by ADR-0010` no Status.
+- [x] Dois clientes com a mesma conta, um em cada canal: o segundo recebe "esta conta já está conectada".
+- [x] ADR-0003 e ADR-0006 recebem a linha `Superseded in part by ADR-0010` no Status.
 
 ---
 
@@ -88,7 +88,18 @@ Migration Plan passos 5 e 7. Sem `--channels`, o host sobe só o 55901 (igual a 
 **Story Type**: Integration
 **Required evidence**: Integration: `Assets/Tests/EditMode/RealmTwoChannelTests.cs`
 
-**Status**: [ ] Not yet created
+**Status**: [x] `RealmLoginTests.cs` (dois canais no mesmo Realm) e teste de verdade com `--channels` descrito nas Dev Notes
+
+---
+
+## Dev Notes (2026-12-01)
+
+- `--channels 55901,55902` (ou `KEZOR_CHANNELS`) sobe um `GameServer` por porta no mesmo `RealmHost`; canal N = `--channel` + índice. Sem a flag, só a porta de sempre. O log de cada canal sai com `[canal N]`.
+- Com mais de um canal, o repositório é envolvido por `SynchronizedRepository` (Build/Headless/Data): uma gravação de cada vez, até o `PersistenceWriter` (Persistência 007).
+- Testado de verdade: dois canais (55931, 55932) com SQLite; conta criada no canal 1, AUTH no canal 2 recebeu "esta conta já está conectada"; depois de sair do canal 1, entrou e jogou no canal 2.
+- **Desvio (recomendação aplicada)**: o `servers.json` **não** lista o Canal 2 ainda. Guildas e ranking não são compartilhados entre canais (ADR-0016): cada canal carrega as guildas na partida e não vê o que o outro muda, e o VPS roda um canal só, então o Canal 2 na lista daria "não conectou". O servidor avisa no log que dois canais é experimental. Listar o Canal 2 quando o épico de guildas compartilhadas existir.
+- ADR-0003 e ADR-0006 já tinham a linha `Superseded in part by ADR-0010` (marcada em 2026-11-30).
+- Teste automático: `RealmLoginTests.SameAccountOnTwoChannels_SecondIsRefused` e `RegisterSameNameOnTwoChannelsAtOnce_OnlyOneWins`.
 
 ---
 

@@ -1,12 +1,12 @@
 # Story 006: Código de volta (RESUME) no Realm, válido em qualquer canal
 
 > **Epic**: Login seguro e TLS
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M (4–6 h)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -31,10 +31,10 @@
 
 ## Acceptance Criteria
 
-- [ ] O `Realm` emite o código de `RESUME` no `LoginReply` (128 bits, uso único, comparado em tempo constante, vale 10 min depois da queda); o `World` não guarda token.
-- [ ] `RESUME` com o código do canal 1 funciona no canal 2; o mesmo código duas vezes falha.
-- [ ] `ResumeRequest` confere `BannedUntil`; depois de `BAN` ou `PASS` o código falha.
-- [ ] `WorldStopped(N)` solta as contas do canal N, que conseguem entrar de novo.
+- [x] O `Realm` emite o código de `RESUME` no `LoginReply` (128 bits, uso único, comparado em tempo constante, vale 10 min depois da queda); o `World` não guarda token.
+- [x] `RESUME` com o código do canal 1 funciona no canal 2; o mesmo código duas vezes falha.
+- [x] `ResumeRequest` confere `BannedUntil`; depois de `BAN` ou `PASS` o código falha.
+- [x] `WorldStopped(N)` solta as contas do canal N, que conseguem entrar de novo.
 
 ---
 
@@ -87,7 +87,18 @@ Migration Plan passo 4. Hoje `_tokens` vive em cada `GameServer` (`GameServer.Se
 **Story Type**: Logic
 **Required evidence**: Logic: `Assets/Tests/EditMode/ResumeRealmTests.cs` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `Assets/Tests/EditMode/RealmLoginTests.cs` (testes de RESUME), passando no `dotnet test`
+
+---
+
+## Dev Notes (2026-12-01)
+
+- Com Realm, o código de volta é dele: todo login aceito (AUTH, REGISTER, RESUME, `LoginRequest`) ganha um código novo de 128 bits no `LoginReply.ResumeToken`, que o World manda como `@TOKEN`. O World não guarda token (o `_tokens` do `GameServer` só vale sem Realm, nos testes antigos e no "Servidor deste PC").
+- `RESUME` vira `ResumeRequest`; o Realm compara em tempo constante, consome o código e emite outro. O prazo de 10 min começa quando a sessão dona sai (`LogoutNotice`) ou o canal para (`WorldStopped`), pelo relógio do Realm (`RealmBuilder.WithClock`).
+- Conexão antiga ainda dona (cabo puxado): o Realm manda `KickNotice` ao canal dela e passa a conta para a sessão nova, em qualquer canal.
+- `GM BAN`/`banir` manda `RevokeResume`; banida, a conta também é recusada na resposta do login (o World relê a conta e confere `BannedUntil`). `PASS` (troca de senha) é da story 007, que só precisa mandar o mesmo `RevokeResume`.
+- Testes em `RealmLoginTests.cs`: código do canal 1 no canal 2 e uso único, prazo de 10 min + 1 s, KickNotice para a conexão antiga em outro canal, ban revoga o código, `WorldStopped` solta as contas.
+- **Desvio**: o arquivo de teste é `RealmLoginTests.cs` (junto com os do 005), não `ResumeRealmTests.cs`.
 
 ---
 

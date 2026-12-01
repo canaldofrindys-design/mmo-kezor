@@ -61,8 +61,13 @@ namespace Kezor.Core.Server
             text = Clean(text.Trim());
             if (text.Length == 0) return "aviso vazio";
             if (text.Length > 160) text = text.Substring(0, 160);
-            Broadcast("@EV CHAT;notice;Aviso;" + text);
             LogLine("aviso: " + text);
+            if (_realm != null)
+            {   // realm-e-canais story 004: o aviso vai para todos os canais (inclusive este) pelo Realm
+                AnnounceAll("@EV CHAT;notice;Aviso;" + text);
+                return "aviso enviado para todos os canais";
+            }
+            Broadcast("@EV CHAT;notice;Aviso;" + text);
             return $"aviso enviado para {OnlineCount} jogador(es)";
         }
 
