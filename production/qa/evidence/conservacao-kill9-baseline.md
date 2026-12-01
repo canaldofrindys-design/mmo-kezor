@@ -82,3 +82,21 @@ troca contaram **1 004 trocas concluídas** antes do `kill -9` (e os 30 do baú 
 | 170 s (1 004 trocas) | 1 178 427 | 221 573 | 1 960 | `46613c1ab44ef73c` |
 
 Fica para quando existir: repetir com o gravador (Persistência 007 parte 2) e com o imposto de guilda. Script usado: liga o servidor, sobe os dois grupos de bots, `kill -9`, confere.
+
+## Rodada 3: troca, baú e loja de jogador juntos (2026-12-01)
+
+Cenário novo `Kezor.Bots --scenario loja`: em pares, um vende (anuncia um item por 10 a 100 de ouro e abre a loja) e o outro chega
+perto, olha a vitrine e compra; os papéis trocam a cada 60 s. Cada ciclo agora sobe 40 bots trocando, 30 no baú e 30 na loja.
+Referência (dois desligamentos limpos): 100 contas, 100 heróis, ouro 2 000 000, 2 800 itens, resumo `ce7bdac4ccadcce1`.
+
+| Queda (kill -9) | Ouro nos heróis | Ouro nos baús | Resumo |
+|---|---|---|---|
+| 8 s | 1 949 995 | 50 005 | `ce7bdac4ccadcce1` |
+| 14 s | 1 932 883 | 67 117 | `ce7bdac4ccadcce1` |
+| 21 s | 1 918 703 | 81 297 | `ce7bdac4ccadcce1` |
+| 11 s | 1 909 775 | 90 225 | `ce7bdac4ccadcce1` |
+| 17 s | 1 889 230 | 110 770 | `ce7bdac4ccadcce1` |
+| 30 s | 1 866 492 | 133 508 | `ce7bdac4ccadcce1` |
+
+Seis quedas, o resumo igual em todas (2 800 itens o tempo todo). O registro do servidor tem 30 compras na loja de jogador nas oito
+rodadas: a loja é o fluxo mais lento dos bots (o vendedor precisa anunciar e abrir antes).

@@ -9,7 +9,7 @@ using Kezor.Core.Server;
 
 namespace Kezor.Bots
 {
-    public enum Scenario { Praca, Combate, Bau, Troca }
+    public enum Scenario { Praca, Combate, Bau, Troca, Loja }
 
     /// <summary>
     /// Um jogador de mentira: conecta (TLS se houver pin), entra com a conta botNNNN (cria na primeira vez), cria o herói se
@@ -38,6 +38,9 @@ namespace Kezor.Bots
 
         /// <summary>Trocas que este bot viu concluídas ("OK troca concluída").</summary>
         public int TradesDone;
+        /// <summary>Compras na loja de jogador que este bot fez ("OK comprou").</summary>
+        public int ShopBuys;
+        private bool _wasSeller;
 
         /// <summary>Vezes que o servidor respondeu "ocupado" (limite do worker de senha, ADR-0012) e o bot tentou de novo.</summary>
         public int BusyRetries;
@@ -145,6 +148,7 @@ namespace Kezor.Bots
                     break;
                 case Stage.InWorld:
                     if (reply == "OK troca concluída") TradesDone++;
+                    if (cmd.StartsWith("SHOP BUY") && reply.StartsWith("OK comprou")) ShopBuys++;
                     if (cmd == "PING" && reply == "OK pong")
                         PingMs.Add((Stopwatch.GetTimestamp() - sentAt) * 1000.0 / Stopwatch.Frequency);
                     break;
@@ -166,6 +170,7 @@ namespace Kezor.Bots
             }
             else if (_scenario == Scenario.Bau) ActVault(now, me);
             else if (_scenario == Scenario.Troca) ActTrade(now, me);
+            else if (_scenario == Scenario.Loja) ActShop(now, me);
             else
             {
                 _nextAction = now + 2;
@@ -233,6 +238,37 @@ namespace Kezor.Bots
             }
             if (!_state.MyTradeLocked) Send("TRADE LOCK", now);
             else if (_state.TheirTradeLocked && !_state.MyTradeConfirmed) Send("TRADE CONFIRM", now);
+        }
+
+        /// <summary>
+        /// Loja de jogador (conferência de conservação, Persistência 009): em pares, um vende e o outro compra, trocando de papel a
+        /// cada 60 s. O vendedor anuncia um item da mochila por 10 a 100 de ouro e abre a loja; o comprador chega perto, olha a vitrine
+        /// e compra o primeiro anúncio pelo preço mostrado. Ouro e itens só mudam de dono.
+        /// </summary>
+        private void ActShop(double now, EntityState me)
+        {
+            _nextAction = now + 0.5 + _rng.NextDouble() * 0.5;
+            bool seller = ((_leader ? 1 : 0) + (int)(now / 60)) % 2 == 1;
+            if (_wasSeller && !seller) { _wasSeller = false; Send("SHOP CLOSE", now); return; }
+            if (seller)
+            {
+                _wasSeller = true;
+                int slot = Array.FindIndex(_state.Inventory, it => it != null && it.Def.IsPotion);
+                if (slot < 0) slot = Array.FindIndex(_state.Inventory, it => it != null);
+                if (slot >= 0 && _rng.Next(3) == 0) Send($"SHOP ADD {slot} {10 + _rng.Next(91)}", now);
+                Send("SHOP OPEN bots", now);
+                return;
+            }
+            var other = _state.Entities.Values.FirstOrDefault(x => x.Name == _partner);
+            if (other == null) return;
+            float d2 = (other.X - me.X) * (other.X - me.X) + (other.Z - me.Z) * (other.Z - me.Z);
+            if (d2 > 4f) { Send($"MOVE {Protocol.F(other.X + 1f)} {Protocol.F(other.Z)}", now); _nextAction = now + 1; return; }
+            if (_state.ShopOwner == _partner && _state.ShopIsOpen && _state.ShopListings.Count > 0 && _rng.Next(2) == 0)
+            {
+                var (slot, price, _) = _state.ShopListings[0];
+                Send($"SHOP BUY {_partner} {slot} {price}", now);
+            }
+            else Send("SHOP VIEW " + _partner, now);
         }
 
         private static readonly Kezor.Core.World.NpcDefinition VaultNpc = Kezor.Core.World.MapDefinition.Brasalume().Npcs.First(n => n.Role == "vault");
