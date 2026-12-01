@@ -194,41 +194,27 @@ namespace Kezor.Client
             set { PlayerPrefs.SetInt("kezor.dia", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
-        /// <summary>Luz e névoa por mapa: Vale (noite de luar), Pântano (névoa verde baixa) e Cripta (escuro violeta).</summary>
+        /// <summary>
+        /// Luz e névoa por mapa, lidas da paleta (design/art/paleta.json, "ambiente_mapas"; guia de arte, seção 2): Vale (noite de
+        /// luar ou dia), Pântano (névoa verde baixa), Cripta (vidro negro, azul-acinzentada) e Escarpa (geada, branco-azulada).
+        /// Só a direção do sol fica aqui, porque é posição e não cor.
+        /// </summary>
         public static void ApplyEnvironment(Camera cam, int mapId)
         {
-            Vector3 sun; Color sunC, sky, ground, fog; Vector4 fogP;
+            Vector3 sun; string key;
             switch (mapId)
             {
-                case Kezor.Core.World.MapDefinition.SwampId:
-                    sun = Quaternion.Euler(55f, 20f, 0) * Vector3.forward;
-                    sunC = new Color(0.62f, 0.7f, 0.55f); sky = new Color(0.32f, 0.38f, 0.33f); ground = new Color(0.14f, 0.15f, 0.11f);
-                    fog = new Color(0.17f, 0.21f, 0.17f); fogP = new Vector4(10f, 46f, 0.92f, 0);
-                    break;
-                case Kezor.Core.World.MapDefinition.CryptId:
-                    sun = Quaternion.Euler(70f, -60f, 0) * Vector3.forward;
-                    sunC = new Color(0.5f, 0.45f, 0.66f); sky = new Color(0.42f, 0.38f, 0.56f); ground = new Color(0.16f, 0.13f, 0.2f);
-                    fog = new Color(0.05f, 0.04f, 0.08f); fogP = new Vector4(12f, 40f, 0.95f, 0);
-                    break;
-                case Kezor.Core.World.MapDefinition.EscarpId:   // planalto de neve: luz branca-azulada, névoa clara
-                    sun = Quaternion.Euler(40f, 30f, 0) * Vector3.forward;
-                    sunC = new Color(0.78f, 0.84f, 0.95f); sky = new Color(0.5f, 0.58f, 0.7f); ground = new Color(0.3f, 0.32f, 0.38f);
-                    fog = new Color(0.36f, 0.42f, 0.52f); fogP = new Vector4(18f, 62f, 0.9f, 0);
-                    break;
+                case Kezor.Core.World.MapDefinition.SwampId: sun = Quaternion.Euler(55f, 20f, 0) * Vector3.forward; key = "pantano"; break;
+                case Kezor.Core.World.MapDefinition.CryptId: sun = Quaternion.Euler(70f, -60f, 0) * Vector3.forward; key = "cripta"; break;
+                case Kezor.Core.World.MapDefinition.EscarpId: sun = Quaternion.Euler(40f, 30f, 0) * Vector3.forward; key = "escarpa"; break;
                 default:
-                    if (Day)
-                    {   // dia claro: sol quente e alto, céu azul e névoa leve e distante
-                        sun = Quaternion.Euler(52f, -35f, 0) * Vector3.forward;
-                        sunC = new Color(1.0f, 0.93f, 0.8f); sky = new Color(0.56f, 0.68f, 0.86f); ground = new Color(0.27f, 0.24f, 0.19f);
-                        fog = new Color(0.64f, 0.74f, 0.86f); fogP = new Vector4(45f, 130f, 0.55f, 0);
-                        break;
-                    }
-                    // noite de luar: azul frio vindo de cima, o calor vem dos braseiros, postes e da fonte
-                    sun = Quaternion.Euler(50f, -35f, 0) * Vector3.forward;
-                    sunC = new Color(0.5f, 0.6f, 0.9f) * 0.5f; sky = new Color(0.17f, 0.21f, 0.33f); ground = new Color(0.07f, 0.06f, 0.07f);
-                    fog = new Color(0.05f, 0.065f, 0.11f); fogP = new Vector4(34f, 82f, 0.88f, 0);
+                    if (Day) { sun = Quaternion.Euler(52f, -35f, 0) * Vector3.forward; key = "vale_dia"; }   // dia claro: sol quente e alto
+                    else { sun = Quaternion.Euler(50f, -35f, 0) * Vector3.forward; key = "vale_noite"; }      // luar frio; o calor vem dos braseiros
                     break;
             }
+            var amb = Kezor.Core.Visual.KezorPalette.Ambiences[key];
+            Color sunC = Hex(amb.Sun), sky = Hex(amb.Sky), ground = Hex(amb.Ground), fog = Hex(amb.Fog);
+            var fogP = new Vector4(amb.FogStart, amb.FogEnd, amb.FogStrength, 0);
             Shader.SetGlobalVector("_KezorSunDir", sun.normalized);
             Shader.SetGlobalColor("_KezorSunColor", sunC);
             Shader.SetGlobalColor("_KezorSkyColor", sky);

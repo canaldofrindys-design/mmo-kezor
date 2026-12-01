@@ -56,7 +56,7 @@ namespace Kezor.Core.Server
                     _guilds[ng.Name] = ng;
                     SaveGuild(ng);
                     SendGuild(ng);
-                    SysAll($"A guilda {ng.Name} foi fundada por {c.Name}!");
+                    SysRealm($"A guilda {ng.Name} foi fundada por {c.Name}!");
                     return $"OK guilda {ng.Name} criada";
                 }
                 case "INVITE":

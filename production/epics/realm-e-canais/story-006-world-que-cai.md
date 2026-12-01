@@ -1,12 +1,12 @@
 # Story 006: Canal que cai não derruba os outros
 
 > **Epic**: Realm e canais
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M (3–4 h)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -31,9 +31,9 @@
 
 ## Acceptance Criteria
 
-- [ ] Uma exceção no `Tick` de um `World` é pega no laço, logada, gera `SaveBatch` de todos os heróis dele e manda `WorldStopped(N)` ao `Realm`; só aquele canal desconecta.
-- [ ] O `Realm` libera as contas do canal que caiu, e essas contas conseguem entrar em outro canal.
-- [ ] Uma exceção no `Realm` derruba o processo depois do `DrainAndStop`.
+- [x] Uma exceção no `Tick` de um `World` é pega no laço, logada, gera `SaveBatch` de todos os heróis dele e manda `WorldStopped(N)` ao `Realm`; só aquele canal desconecta.
+- [x] O `Realm` libera as contas do canal que caiu, e essas contas conseguem entrar em outro canal.
+- [x] Uma exceção no `Realm` derruba o processo depois do `DrainAndStop`.
 
 ---
 
@@ -86,7 +86,16 @@ Regra do manifesto (ADR-0010, ADR-0016). Os pendentes de ouro vão no `GoldRescu
 **Story Type**: Logic
 **Required evidence**: Logic: `Assets/Tests/EditMode/RealmCrashTests.cs` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `Assets/Tests/EditMode/RealmCrashTests.cs`, passando no `dotnet test`
+
+---
+
+## Dev Notes (2026-12-01)
+
+- `RealmHost`: exceção no tick (ou no `OnTick`) de um canal é logada e para só aquele canal: ele salva todos os heróis (`SaveAll`, que é o `SaveBatch` de hoje), manda `WorldStopped(N)` ao Realm e fecha a rede dele. Os outros canais seguem.
+- O Realm solta as contas do canal parado (e começa o prazo do código de volta delas); essas contas entram em outro canal.
+- Exceção no Realm: a thread do Realm para e chama `RealmCrashed`; o servidor dedicado responde com `RequestStop("erro no Realm")`, que para os canais salvando todo mundo e sai com código 1. O `ServerBootstrap` só loga.
+- Testes em `Assets/Tests/EditMode/RealmCrashTests.cs`.
 
 ---
 

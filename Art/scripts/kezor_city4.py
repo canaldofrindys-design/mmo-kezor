@@ -2,7 +2,7 @@
 # Muralha de cantaria com ameias, torres redondas, portão fortificado, casas de enxaimel de 2 e 3 andares,
 # taverna, ferraria, capela, salão da guilda, loja, estábulo, fonte monumental, piso da praça e props.
 #
-# Roda sozinho (não depende dos outros scripts):
+# Roda sozinho (só precisa do kezor_palette.py ao lado, gerado por Tools/gerar-paleta.py):
 #   python kezor_city4.py --out <pasta Models>            (módulo bpy do pip)   ou
 #   blender -b -P kezor_city4.py -- --out <pasta Models>
 # Opções: --only Nome1,Nome2   --no-ao (pula a oclusão assada)   --blend arquivo.blend (salva a cena)
@@ -16,23 +16,29 @@ import bpy, bmesh, math, random, os, sys
 from mathutils import Vector, Matrix
 
 # ---------------------------------------------------------------------------------------------------- materiais
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # blender -P não põe a pasta do script no caminho
+from kezor_palette import P as _P
+M, H, F = _P['mundo'], _P['heroi'], _P['luz_e_fogo']
+
+# Cores da paleta do Kezor (design/art/paleta.json; guia de arte, seção 6): pedra escura, madeira enegrecida, telha queimada e
+# tecido gasto. Antes (até 2026-12-01) a vila usava reboco quase branco, água azul viva e toldos listrados saturados.
 # nome: (cor sRGB, id da textura de detalhe, emissão)
 MATS = {
-    'stone':    ('#a39883', 7, 0), 'stone2':  ('#8f8572', 7, 0), 'stone_lt': ('#b9ae98', 7, 0),
-    'stone_dk': ('#6c665c', 7, 0), 'basalt':  ('#4c4945', 7, 0), 'mortar':   ('#4f4840', 7, 0),
-    'cobble':   ('#7d766b', 7, 0), 'slab':    ('#9a917f', 7, 0), 'slab2':    ('#857c6c', 7, 0), 'slab_rd': ('#8a6f5c', 7, 0),
-    'plaster':  ('#d6c9a8', 8, 0), 'plaster2': ('#cdb894', 8, 0), 'plaster3': ('#c2a98a', 8, 0),
-    'timber':   ('#45301f', 6, 0), 'wood':    ('#6b4a30', 6, 0), 'plank':    ('#7d5a3a', 6, 0), 'wood_lt': ('#94704a', 6, 0),
-    'tile':     ('#8e3e2b', 9, 0), 'tile2':   ('#7a3324', 9, 0), 'tile3':    ('#9c4a33', 9, 0),
-    'slate':    ('#4a515b', 7, 0), 'slate2':  ('#3f454e', 7, 0), 'slate3':   ('#565e69', 7, 0),
-    'iron':     ('#36373b', 3, 0), 'gold':    ('#b8923c', 3, 0), 'bronze':   ('#8a6232', 3, 0), 'steel': ('#7d8288', 3, 0),
-    'cloth_r':  ('#8c2620', 5, 0), 'cloth_b': ('#2c4676', 5, 0), 'cloth_y':  ('#b98a2a', 5, 0), 'cloth_g': ('#3d5a2c', 5, 0),
-    'cloth_w':  ('#d8ccb0', 5, 0), 'cloth_dk': ('#3a2a22', 5, 0), 'rope': ('#8a7350', 5, 0),
-    'leaf':     ('#4c6a2e', 10, 0), 'leaf2':  ('#5d7d35', 10, 0), 'hay': ('#c2a457', 10, 0),
-    'flower_r': ('#b8332c', 10, 0), 'flower_y': ('#d9b234', 10, 0), 'flower_v': ('#7a4aa0', 10, 0),
-    'soil':     ('#4a3a2a', 7, 0), 'water':   ('#2f5d77', 0, 0), 'water_lt': ('#4a86a3', 0, 0),
-    'glass':    ('#ffb766', 0, 1.6), 'glass_dim': ('#e09a52', 0, 0.9), 'fire': ('#ff8a2a', 0, 4.0), 'ember': ('#ff5a1a', 0, 3.0),
-    'rose':     ('#d8783a', 0, 1.8), 'rune':    ('#ffb04a', 0, 3.0),
+    'stone':    (M['pedra'][3], 7, 0), 'stone2':  (M['pedra'][2], 7, 0), 'stone_lt': (M['pedra'][4], 7, 0),
+    'stone_dk': (M['pedra'][1], 7, 0), 'basalt':  (M['pedra_fria'][1], 7, 0), 'mortar':   (M['pedra'][0], 7, 0),
+    'cobble':   (M['pedra'][2], 7, 0), 'slab':    (M['pedra'][3], 7, 0), 'slab2':    (M['pedra'][2], 7, 0), 'slab_rd': (M['tecido_mundo'][2], 7, 0),
+    'plaster':  (M['pedra'][4], 8, 0), 'plaster2': (M['tecido_mundo'][3], 8, 0), 'plaster3': (M['ocre_pedra'], 8, 0),
+    'timber':   (M['madeira'][0], 6, 0), 'wood':    (M['madeira'][2], 6, 0), 'plank':    (M['madeira'][2], 6, 0), 'wood_lt': (M['madeira'][3], 6, 0),
+    'tile':     (M['telhado'][2], 9, 0), 'tile2':   (M['telhado'][1], 9, 0), 'tile3':    (M['tecido_mundo'][2], 9, 0),
+    'slate':    (M['telhado'][3], 7, 0), 'slate2':  (M['pedra_fria'][1], 7, 0), 'slate3':   (M['pedra_fria'][2], 7, 0),
+    'iron':     (H['metal_escuro'][1], 3, 0), 'gold':    (H['ouro'][1], 3, 0), 'bronze':   (H['bronze'][1], 3, 0), 'steel': (H['metal'][2], 3, 0),
+    'cloth_r':  (H['acento_guardiao'][1], 5, 0), 'cloth_b': (H['acento_lamina'][1], 5, 0), 'cloth_y':  (H['bronze'][1], 5, 0), 'cloth_g': (M['vegetacao'][1], 5, 0),
+    'cloth_w':  (M['tecido_mundo'][3], 5, 0), 'cloth_dk': (M['tecido_mundo'][0], 5, 0), 'rope': (M['terra'][3], 5, 0),
+    'leaf':     (M['vegetacao'][2], 10, 0), 'leaf2':  (M['vegetacao'][3], 10, 0), 'hay': (M['ocre_pedra'], 10, 0),
+    'flower_r': (H['acento_guardiao'][2], 10, 0), 'flower_y': (H['bronze'][2], 10, 0), 'flower_v': (H['acento_invocadora'][1], 10, 0),
+    'soil':     (M['terra'][1], 7, 0), 'water':   (M['agua'][1], 0, 0), 'water_lt': (M['agua'][2], 0, 0),
+    'glass':    (F['janela'], 0, 1.6), 'glass_dim': (F['chama'][2], 0, 0.9), 'fire': (F['chama'][2], 0, 4.0), 'ember': (F['chama'][1], 0, 3.0),
+    'rose':     (F['chama'][2], 0, 1.8), 'rune':    (F['janela'], 0, 3.0),
 }
 
 

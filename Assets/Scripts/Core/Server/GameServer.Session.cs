@@ -65,6 +65,8 @@ namespace Kezor.Core.Server
             if (s.Character != null || s.Account != null) return "ERR já conectado";
             if (p.Length < 3) return "ERR use RESUME <conta> <código>";
             if (LoginBlocked(s) is string wait) return wait;
+            // com Realm, o código é dele e vale em qualquer canal (seguranca-login-tls story 006); a conexão antiga cai por KickNotice
+            if (_realm != null) return BeginRealmLogin(s, new Realm.ResumeRequest(WorldId, s.Id, p[1], p[2]), p[1], LoginKind.Resume);
             if (!_tokens.TryGetValue(p[1], out var t) || _time >= t.ExpiresAt || !SameSecret(t.Value, p[2]))
             {
                 LoginFailed(s, p[1]);

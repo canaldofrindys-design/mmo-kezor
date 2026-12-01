@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Kezor.Core.Visual;
 using UnityEngine;
 using Kezor.Core.World;
 
@@ -17,10 +18,11 @@ namespace Kezor.Client
         /// <summary>Cor do vórtice pelo destino do portal.</summary>
         public static Color PortalColor(int targetMap) => targetMap switch
         {
-            MapDefinition.SwampId => KezorLook.Hex("#7affc8"),
-            MapDefinition.CryptId => KezorLook.Hex("#a77bff"),
-            MapDefinition.EscarpId => KezorLook.Hex("#ff7080"),
-            _ => KezorLook.Hex("#ffd36a"),
+            // paleta "portais": nenhuma cor de runa (guia de arte, Princípio 2)
+            MapDefinition.SwampId => KezorLook.Hex(KezorPalette.Portais.Pantano),
+            MapDefinition.CryptId => KezorLook.Hex(KezorPalette.Portais.Cripta),
+            MapDefinition.EscarpId => KezorLook.Hex(KezorPalette.Portais.Escarpa),
+            _ => KezorLook.Hex(KezorPalette.Portais.Vila),
         };
 
         private static void BuildPortals(Transform parent)
@@ -196,8 +198,9 @@ namespace Kezor.Client
                 MakeGround(fgo, fm);
             }
             // tapete rúnico até o trono
-            floor.Box(new Vector3(103, 0.01f, 60), new Vector3(20, 0.02f, 2.4f), KezorLook.Hex("#3a1f4a"));
-            floor.Box(new Vector3(103, 0.02f, 60), new Vector3(20, 0.02f, 0.2f), KezorLook.Glow(KezorLook.Hex("#a77bff"), 0.6f));
+            // vidro negro: tapete escuro com filete de brilho frio (o violeta era a cor do +13, reservada aos itens)
+            floor.Box(new Vector3(103, 0.01f, 60), new Vector3(20, 0.02f, 2.4f), KezorLook.Hex(KezorPalette.CriptaVidroNegro.Tapete));
+            floor.Box(new Vector3(103, 0.02f, 60), new Vector3(20, 0.02f, 0.2f), KezorLook.Glow(KezorLook.Hex(KezorPalette.CriptaVidroNegro.Brilho), 0.6f));
             KezorLook.MakeObject("Cripta — chão", floor.ToMesh("crypt floor"), parent);
 
             // paredes: blocos de 2 m nas bordas dos retângulos onde o lado de fora é parede (não há outro chão)
@@ -246,9 +249,9 @@ namespace Kezor.Client
             }
             // trono do soberano
             var throne = new MeshBuilder();
-            throne.Box(new Vector3(111.5f, 0.3f, 60), new Vector3(2.6f, 0.6f, 4f), KezorLook.Hex("#2c2838"));
-            throne.Box(new Vector3(112.6f, 2.0f, 60), new Vector3(0.6f, 3.4f, 2.6f), KezorLook.Hex("#1c1a26"));
-            throne.Gem(new Vector3(112.3f, 3.9f, 60), 0.4f, 0.9f, KezorLook.Glow(KezorLook.Hex("#a77bff")));
+            throne.Box(new Vector3(111.5f, 0.3f, 60), new Vector3(2.6f, 0.6f, 4f), KezorLook.Hex(KezorPalette.CriptaVidroNegro.Trono[1]));
+            throne.Box(new Vector3(112.6f, 2.0f, 60), new Vector3(0.6f, 3.4f, 2.6f), KezorLook.Hex(KezorPalette.CriptaVidroNegro.Trono[0]));
+            throne.Gem(new Vector3(112.3f, 3.9f, 60), 0.4f, 0.9f, KezorLook.Glow(KezorLook.Hex(KezorPalette.CriptaVidroNegro.Brilho)));
             KezorLook.MakeObject("Trono", throne.ToMesh("throne"), parent);
             walls.Build("Cripta (Blender)", parent, occluder: true);
             if (proc.VertexCount > 0) KezorLook.MakeObject("Cripta — paredes", proc.ToMesh("crypt walls"), parent, occluder: true);

@@ -41,8 +41,8 @@ Grade 8 × 8 por herói, baú 8 × 15 com ouro por conta (dono do baú), `CanRec
 | # | Story | Type | Status | TR |
 |---|-------|------|--------|----|
 | 001 | [Testes dos critérios do GDD de inventário e baú](story-001-criterios-que-faltam-teste.md) | Logic | In Review | `TR-inventory-001`, `TR-inventory-002`, `TR-inventory-003`, `TR-inventory-007`, `TR-inventory-008` |
-| 002 | [Baú da conta com um dono por vez no Realm](story-002-bau-com-lease-no-realm.md) | Logic | Ready | `TR-inventory-002`, `TR-inventory-008` |
-| 003 | [Dois clientes tentando abrir o mesmo baú em canais diferentes](story-003-bau-em-dois-canais.md) | Integration | Ready | `TR-inventory-002` |
+| 002 | [Baú da conta com um dono por vez no Realm](story-002-bau-com-lease-no-realm.md) | Logic | In Review | `TR-inventory-002`, `TR-inventory-008` |
+| 003 | [Dois clientes tentando abrir o mesmo baú em canais diferentes](story-003-bau-em-dois-canais.md) | Integration | In Review | `TR-inventory-002` |
 | 004 | [Pegar uma pilha que não cabe inteira](story-004-pilha-que-nao-cabe.md) | Logic | In Review | `TR-inventory-001` |
 
 ## Definition of Done

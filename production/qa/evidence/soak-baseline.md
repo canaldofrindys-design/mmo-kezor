@@ -45,3 +45,123 @@ Mesmo container, mesmos comandos, 2026-11-30.
 - O login continua travando o mundo enquanto os 100 entram (`tick p99 632 ms, máx 4 735 ms` no minuto da entrada). Isso só some com o `PasswordWorker` (Login seguro 005), que depende do `Realm`.
 - Sincronia: numa segunda rodada de combate (14,8 KB/s por cliente) os 100 clientes terminaram com **0** ids desconhecidos no `@S` (contador novo `ClientState.UnknownIds`, impresso pelo `Kezor.Bots`).
 - A medida que vale para a meta continua sendo a story 003 (VPS, 2 canais, bots em outra máquina).
+
+## Dois canais com Realm e `PasswordWorker` (2026-12-01)
+
+> **Stories**: `realm-e-canais` 002/005, `seguranca-login-tls` 005 · **Quem rodou**: Claude (bloco autônomo), mesmo container
+> **Versão**: protocolo 0.19, `RealmHost` (Realm + 2 canais, cada um na sua thread), hash PBKDF2 no `PasswordWorker` (120 000 iterações), SQLite
+
+```
+Kezor.Server --channels 55991,55992 --data <pasta> --max 500 --max-per-ip 0
+Kezor.Bots --port 55991 --count 100 --scenario praca --seconds 60 --prefix bota
+Kezor.Bots --port 55992 --count 100 --scenario praca --seconds 60 --prefix botb   (ao mesmo tempo)
+```
+
+| Canal | No mundo | Caídos | Banda por cliente (média / p99) | `@S` | PING p50 / p99 / máx | "Servidor ocupado" no login |
+|---|---|---|---|---|---|---|
+| 1 | 100/100 | 0 | 2,0 / 2,3 KB/s | 1,9 KB/s | 20,5 / 41,3 / 122 ms | 149 novas tentativas em 64 bots |
+| 2 | 100/100 | 0 | 2,1 / 2,2 KB/s | 2,0 KB/s | 20,5 / 41,4 / 133 ms | 170 novas tentativas em 67 bots |
+
+- **O login não trava mais o mundo.** Antes: `tick p99 632 ms, máx 4 735 ms` no minuto em que 100 bots entravam. Agora, com 200 bots entrando
+  nos dois canais ao mesmo tempo, o servidor não deu nenhum `AVISO: tick lento` (p99 ≤ 25 ms) em nenhum minuto. Numa rodada anterior, com o
+  comando `status` no console: `tick p50 0,1 ms, p99 1,3 ms, máx 18,3 ms, 3 atrasados de 894`.
+- **PING p99 caiu de 123–627 ms para 41 ms**: os picos eram o hash na thread do jogo.
+- **0 ids fora de sincronia** no `@S` nos 200 clientes.
+- **"Servidor ocupado" é esperado.** O worker aceita 2 hashes por IP e 32 no total ao mesmo tempo (ADR-0012), e aqui os 200 bots vêm do mesmo IP.
+  Na primeira rodada os bots desistiam na primeira recusa (61 e 39 caíram com `REGISTER: ERR servidor ocupado`). Agora o bot faz o que um
+  cliente de verdade deve fazer: espera 0,5–2,5 s e tenta de novo (até 20 vezes). Com isso os 200 entraram. Jogadores de verdade vêm de IPs
+  diferentes, então o limite por IP quase não aparece; o limite total (32) só aparece com mais de 32 logins no mesmo segundo ou dois.
+- O cliente Unity mostra o erro "servidor ocupado, tente em alguns segundos" na tela de login; ele não tenta de novo sozinho (o jogador
+  clica de novo). Não mudei isso.
+- Desligamento com SIGTERM depois da rodada: "Todos os personagens salvos" nos dois canais.
+
+Falta a medida que vale para a meta: VPS, bots em outra máquina (story 003 do soak).
+
+## Soak de 10 min em combate e o pico de tick que ele achou (2026-12-01)
+
+**Rodada longa** (antes da correção): 2 canais × 100 bots em combate, 600 s medidos, mesmo container.
+
+| Medida | Canal 1 | Canal 2 |
+|---|---|---|
+| No mundo / caídos | 100/100, 0 | 100/100, 0 |
+| Banda por cliente (média) | 12,8 KB/s | 18,1 KB/s |
+| PING p50 / p99 / máx | 20,6 / 43,2 / 141 ms | 20,7 / 43,7 / 166 ms |
+| Ids fora de sincronia | 0 | 0 |
+
+- **Memória estável**: o processo ficou entre 185 e 350 MB de RSS nos 10 minutos (o coletor de lixo do .NET derruba e volta), sem
+  crescer. Sem sinal de vazamento.
+- **Problema achado**: no primeiro minuto (bots entrando e saindo da vila), `tick p99 171 ms, máx 210 ms`, 157 ticks atrasados; depois
+  o p99 ficou entre 18 e 23 ms, colado na meta de 25 ms. Medindo por partes do tick, até **343 ms num tick só no laço dos heróis**.
+- **Causa**: (1) quando o destino do `MOVE` não tinha caminho (um ponto dentro de um prédio, que cai num pátio fechado), o A*
+  esgotava as 30 000 células e era **refeito a cada tick** enquanto o herói andava; (2) o A* usava `Dictionary`/`SortedSet` (aloca
+  por nó); (3) `IsBlocked`, chamado centenas de vezes por `LineClear`, conferia os 75 obstáculos e 117 retângulos da vila um a um.
+- **Correção**: destino sem caminho fica marcado até mudar (o herói segue reto, como antes, mas sem refazer a busca); A* com arrays
+  reaproveitados e heap binário; `IsBlocked` com uma grade de 8 m que só confere os obstáculos daquela célula (o teste exato é o
+  mesmo; `PathingPerfTests` compara com a conferência antiga em 20 000 pontos de cada mapa). Num banco de 200 buscas na vila: 734 →
+  151 ms no total; caminho com desvio 2,7 → 0,17 ms cada. Os 491 testes caíram de 45 s para 28 s.
+
+**Depois da correção** (2 canais × 100 bots em combate, 150 s medidos):
+
+| Minuto | tick p50 / p99 / máx | atrasados |
+|---|---|---|
+| 1º (entrada) | 0,8 / **9,6** / 33 ms (antes 3,0 / 171 / 210) | 25 de 1 795 (antes 157 de 1 484) |
+| 2º | 0,7 / **3,7** / 20 ms (antes ~2 / 18–23 / 25–61) | 10 de 1 796 |
+
+Nenhum `AVISO: tick lento`. Banda e PING iguais (19,1 KB/s, p99 44 ms).
+
+## Quanto o autosave custa no tick, gravando direto no SQLite (2026-12-01)
+
+Pergunta: o guardrail do ADR-0011 (autosave não muda o tick em mais de 1 ms na média com 100 bots) já vale sem o `PersistenceWriter`?
+É o que decide a urgência da Persistência 007 parte 2. Mesmo banco SQLite, 100 bots no cenário `bau` (andam até a guardiã e mexem no
+baú sem parar), canal único, `status` a cada minuto. Duas rodadas de 3 min: autosave praticamente desligado (`--autosave 3600`) e
+autosave **a cada 2 s** (30 vezes mais que o padrão de 60 s, para exagerar o efeito). O 1º minuto de cada uma inclui a entrada.
+
+| Autosave | Minuto | tick p50 | p99 | máx | atrasados |
+|---|---|---|---|---|---|
+| 3600 s | 1 (entrada) | 0,7 ms | 5,4 ms | 23,6 ms | 16 de 1 795 |
+| 3600 s | 2 | 0,6 ms | 3,0 ms | 43,7 ms | 10 |
+| 3600 s | 3 | 0,6 ms | 2,6 ms | 6,0 ms | 7 |
+| 2 s | 1 (entrada) | 1,1 ms | 7,7 ms | 23,5 ms | 10 |
+| 2 s | 2 | 1,0 ms | 5,0 ms | 29,8 ms | 15 |
+| 2 s | 3 | 1,1 ms | 4,7 ms | 16,5 ms | 8 |
+
+Leitura: gravando 100 heróis e contas a cada 2 s, o p50 do tick sobe uns 0,45 ms e o p99 uns 2 ms. Com o padrão de 60 s, o mesmo
+trabalho é dividido por 30: na média, bem abaixo de 0,1 ms. Então **o guardrail de 1 ms já é cumprido com a gravação na thread do
+jogo** neste tamanho (100 jogadores, SQLite local). O gravador continua sendo o caminho do ADR-0011 (banco lento ou remoto, MySQL,
+desligamento ordenado), mas não é urgente por causa do tick. Ressalva: máquina do container, disco local; no VPS de referência medir de
+novo (story soak 003).
+
+## Soak misto de 10 min em 2 canais, depois das mudanças do dia (2026-12-01)
+
+Mesmo processo, `--channels 55981,55982`, SQLite. Canal 1: 100 bots em combate. Canal 2: 60 bots trocando (`--scenario troca`) e 40
+no baú. 200 no mundo, **0 caídos** em 560 s medidos. Os bots de troca concluíram **5 105 trocas**.
+
+- Canal 1 (combate), tick por minuto: p50 0,4–0,9 ms; p99 11,0 ms no minuto da entrada e 3,1–4,3 ms depois; máx 32,4 ms na entrada e
+  até 19,1 ms depois. Nenhum `AVISO: tick lento` (meta p99 ≤ 25 ms). Banda 17,1 KB/s por cliente em combate (meta ≤ 32).
+- Nenhum erro nem exceção no registro do servidor; desligamento pelo console (`sair`) salvou todos.
+- Não medido nesta rodada: memória do processo (o monitor pegou o PID do `script`, não o do servidor; a medida de RSS do soak de
+  10 min anterior continua valendo).
+
+## Soak de 30 min em 2 canais com memória (2026-12-01)
+
+Mesma montagem da rodada de 10 min (canal 1: 100 em combate; canal 2: 60 trocando e 40 no baú), 29 min medidos, memória (RSS) do
+processo do servidor a cada minuto, agora pelo PID certo.
+
+- **0 caídos** nos três grupos; **15 794 trocas** concluídas.
+- Tick (canal 1, por minuto): p50 0,5–0,8 ms; p99 9,1 ms no minuto da entrada e 3,0–4,5 ms depois. Nenhum `AVISO: tick lento`.
+- **Memória estável**: 333 MB um minuto depois da entrada, 335 MB aos 10 min, 339 MB aos 12 min e 340 MB do minuto 20 ao 29 (+7 MB
+  em 28 min, parado na segunda metade). Sem sinal de vazamento. CPU média do processo 32% de um núcleo para 200 jogadores.
+
+## Soak de 75 min em 2 canais com os quatro cenários juntos (2026-12-01, noite)
+
+Canal 1: 100 bots em combate. Canal 2: 40 trocando, 40 no baú e 20 na loja de jogador, ao mesmo tempo. 74 min medidos, mesmo build
+da PR (protocolo 0.19), SQLite, autosave padrão.
+
+- **0 caídos** nos quatro grupos (200/200 no mundo até o fim); **26 862 trocas** e **1 494 compras** na loja de jogador.
+- Tick por minuto (90 medidas): pior p99 11,0 ms (minuto da entrada), depois 4,0–4,5 ms; p50 0,5–0,6 ms. Nenhum `AVISO: tick lento`.
+  O pior máximo de um minuto foi 102,5 ms e 412 ticks atrasados no total (0,3% de cerca de 134 000): picos isolados, não sustentados.
+- PING: p50 20 ms, p99 41–43 ms. @S fora de sincronia: 0 nos 200 clientes. Banda em combate 13,8 KB/s por cliente (meta ≤ 32).
+- **Memória estável**: 341 MB um minuto depois da entrada, 348 MB aos 10 min, 347 MB aos 40 min, 350 MB no máximo (minuto 31) e
+  347 MB no fim. +6 MB em 73 min, sem tendência de subir. CPU média 32% de um núcleo.
+- Desligamento pelo console com 200 online: `Desligando` e `Todos os personagens salvos` no mesmo segundo. A conferência do banco depois
+  (`--audit`) abre e lista as 200 contas e os 200 heróis.

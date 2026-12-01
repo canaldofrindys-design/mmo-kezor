@@ -286,6 +286,8 @@ namespace Kezor.Client
             }
         }
 
+        private int _badLinesLogged;
+
         private void DrainIncoming()
         {
             while (_conn != null && _conn.TryReceive(out var line))
@@ -294,6 +296,7 @@ namespace Kezor.Client
                 State.Process(line);
                 if (line.Length > 0 && line[0] != '@' && _replyHandlers.Count > 0) _replyHandlers.Dequeue()?.Invoke(line);
             }
+            if (State.BadLines != _badLinesLogged) { _badLinesLogged = State.BadLines; Debug.LogWarning($"[Kezor] linha do servidor ilegível ({State.BadLines} até agora): {State.LastBadLine}"); }
             // id desconhecido num "~"/"-" do @S: pede o mundo de novo (no máximo 1 a cada 10 s, ADR-0014)
             if (State.RefreshWanted && _conn != null) { State.RefreshWanted = false; Send("REFRESH"); }
         }

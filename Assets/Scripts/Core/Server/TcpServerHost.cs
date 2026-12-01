@@ -307,8 +307,14 @@ namespace Kezor.Core.Server
                 _game.Connect(nc.Id, nc.Address);
                 Write(nc.Id, "@EV SYS;Conectado ao servidor Kezor.");
             }
+            // respostas adiadas (login que esperou o Realm) saem antes das respostas às linhas novas da mesma sessão
+            _game.PumpRealmReplies();
+            while (_game.TryTakeAnswered(out var answered)) FlushSession(answered);
             while (maxMessages-- > 0 && _inbox.TryDequeue(out var msg))
-                Write(msg.session, _game.Handle(msg.session, msg.line));
+            {
+                var reply = _game.Handle(msg.session, msg.line);
+                if (!ReferenceEquals(reply, GameServer.Deferred)) Write(msg.session, reply);
+            }
             while (_disconnects.TryDequeue(out var id)) _game.Disconnect(id);
             DropIdle();
             Flush();
@@ -323,6 +329,12 @@ namespace Kezor.Core.Server
                 if (_clients.TryGetValue(id, out var c)) Close(c, reason);
                 else _game.Disconnect(id);
             }
+        }
+
+        private void FlushSession(int session)
+        {
+            var lines = _game.DrainOutbox(session);
+            if (lines != null) foreach (var l in lines) Write(session, l);
         }
 
         /// <summary>Passa as mensagens empurradas (snapshots, eventos) de todas as sessões para as filas de envio.</summary>

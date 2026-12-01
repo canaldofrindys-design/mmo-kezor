@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Kezor.Core.World;
+using Kezor.Core.Visual;
 using UnityEngine;
 
 namespace Kezor.Client
@@ -204,12 +205,13 @@ namespace Kezor.Client
         private void Populate(MapDefinition map)
         {
             bool swamp = map.Id == MapDefinition.SwampId;
-            var grassA = AddKind(GrassTuft(KezorLook.Hex(swamp ? "#3a4224" : "#3f5a2a"), KezorLook.Hex(swamp ? "#7a8040" : "#94b052"), 1), 0.10f);
-            var grassB = AddKind(GrassTuft(KezorLook.Hex(swamp ? "#2f3a22" : "#35502a"), KezorLook.Hex(swamp ? "#66724a" : "#82a446"), 2), 0.10f);
+            // grama e flores do Vale pela paleta (guia de arte, seção 6): verde apagado, flor pequena e sem cor viva
+            var grassA = AddKind(GrassTuft(KezorLook.Hex(swamp ? "#3a4224" : KezorPalette.Mundo.Vegetacao[1]), KezorLook.Hex(swamp ? "#7a8040" : KezorPalette.Mundo.Vegetacao[3]), 1), 0.10f);
+            var grassB = AddKind(GrassTuft(KezorLook.Hex(swamp ? "#2f3a22" : KezorPalette.Mundo.Vegetacao[1]), KezorLook.Hex(swamp ? "#66724a" : KezorPalette.Mundo.MusgoCinza), 2), 0.10f);
             var grassDry = AddKind(GrassTuft(KezorLook.Hex("#5a5430"), KezorLook.Hex("#a39a5a"), 3), 0.10f);
-            var flowerW = AddKind(Flower(KezorLook.Hex("#e8e2cf"), KezorLook.Hex("#e0b040"), 4), 0.12f);
-            var flowerY = AddKind(Flower(KezorLook.Hex("#e6b43a"), KezorLook.Hex("#8a4a20"), 5), 0.12f);
-            var flowerP = AddKind(Flower(KezorLook.Hex("#9a6ab8"), KezorLook.Hex("#f0d070"), 6), 0.12f);
+            var flowerW = AddKind(Flower(KezorLook.Hex(KezorPalette.Mundo.Osso[2]), KezorLook.Hex(KezorPalette.Heroi.Bronze[2]), 4), 0.12f);
+            var flowerY = AddKind(Flower(KezorLook.Hex(KezorPalette.Heroi.Bronze[2]), KezorLook.Hex("#8a4a20"), 5), 0.12f);
+            var flowerP = AddKind(Flower(KezorLook.Hex(KezorPalette.Heroi.AcentoInvocadora[2]), KezorLook.Hex(KezorPalette.Heroi.Ouro[2]), 6), 0.12f);
             var flowerE = AddKind(Flower(KezorLook.Hex("#e0702a"), KezorLook.Hex("#ffd080"), 7), 0.12f);   // flor-brasa (cor do Kezor)
             var bush = AddKind(Bush(KezorLook.Hex(swamp ? "#34401f" : "#3e5a2c"), 8), 0.02f);
             var leaves = AddKind(Leaves(9), 0f);

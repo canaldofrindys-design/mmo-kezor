@@ -118,3 +118,6 @@ Migration Plan passo 3. Se o UnityTLS não chamar o callback, parar e aplicar o 
 
 - Depends on: production/epics/seguranca-login-tls/story-002-tls-no-servidor.md
 - Unlocks: None
+- 2026-12-01: conferido no código o pedido das Implementation Notes: a tela de login mostra qualquer resposta `ERR` do AUTH/REGISTER
+  (`KezorGame.Login.cs`, `_loginError = r.Substring(4)`), então o `ERR servidor ocupado, tente em alguns segundos` do worker de
+  senha aparece como "servidor ocupado, tente em alguns segundos". Ver na tela fica junto do teste no player.

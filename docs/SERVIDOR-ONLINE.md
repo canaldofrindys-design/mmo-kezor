@@ -46,6 +46,20 @@ O servidor dedicado já sabe falar TLS (ADR-0012). **Ainda não ligue no VPS**: 
 - Sem certificado, o log de início avisa que o servidor está em texto puro. Quando o cliente tiver TLS, o servidor passa a recusar iniciar sem certificado (só `--allow-plaintext`, para teste local).
 - O servidor de dentro do Unity (`ServerBootstrap`) agora escuta só em `127.0.0.1` (este PC).
 
+## Dois canais (experimental)
+O mesmo processo pode abrir mais de um canal, cada um na sua porta e na sua thread: `--channels 55901,55902` (ou
+`KEZOR_CHANNELS=55901,55902` no `kezor.env`). As contas, os heróis e o baú são do servidor inteiro: a mesma conta não entra em dois
+canais ao mesmo tempo, e o nome de herói é único entre os canais. Avisos do servidor aparecem em todos os canais. Se um canal der
+erro, só ele para (os heróis dele são salvos) e os outros continuam.
+
+**Ainda não ligue no VPS para os jogadores**: guildas e ranking ainda não são compartilhados entre canais (ADR-0016), então a mesma
+guilda viraria duas. Por isso o `servers.json` do cliente lista só o Canal 1. Libere a porta 55902 no firewall só quando isso mudar.
+
+## Entrada de muita gente ao mesmo tempo
+A conferência da senha (PBKDF2) roda em threads próprias, fora do jogo: o mundo não trava quando muita gente entra junto. Para não
+virar ataque, o servidor confere no máximo 2 senhas ao mesmo tempo por IP e 32 no total; passou disso, o jogo recebe
+`servidor ocupado, tente em alguns segundos` e o jogador tenta de novo.
+
 ## Banco de dados
 O servidor online guarda contas, heróis, guildas e ranking num **banco SQL**:
 - **SQLite (padrão)**: um arquivo só, `/opt/kezor/data/kezor.db`. Não precisa instalar nada. Aguenta tranquilo um servidor
@@ -60,6 +74,13 @@ Tabelas: `accounts` (conta, hash da senha, criação, ban), `characters` (nome, 
 
 Saves antigos em arquivos `.json` na pasta `data` são copiados para o banco sozinhos na primeira vez (nada é apagado).
 Para continuar com arquivos, use `KEZOR_DB=json`. O "Servidor deste PC" (dentro do Unity) continua usando arquivos.
+
+**Conferir o banco (ouro e itens):** com o servidor desligado, `Kezor.Server --audit` (ou `--audit --db <banco>` para uma cópia de
+`backups/`) soma o ouro dos heróis e dos baús e cada item, e imprime um **resumo**. Rode antes e depois de uma manutenção ou de
+restaurar um backup: o mesmo resumo quer dizer que nada sumiu nem duplicou. Herói e conta são gravados juntos numa transação (baú,
+troca e loja de jogador), então uma queda do servidor não deixa um item dos dois lados nem de nenhum.
+
+**Salvamento automático:** a cada 60 s, espalhado pelos ticks. Para mudar: `--autosave <segundos>` ou `KEZOR_AUTOSAVE`.
 
 ## Moderação (GM) e registros
 
@@ -80,6 +101,13 @@ no chat do jogo. Onde está `<nome>` pode ser o nome do herói ou da conta.
 No console do servidor (quando roda numa janela, não como serviço) os mesmos comandos existem em português:
 `info`, `expulsar`, `banir <conta> <dias|perm> [motivo]`, `desbanir`, `silenciar`, `liberar`, `aviso`, `evento`, `fenda`, `online`, `salvar`, `backup`, `sair`.
 Um GM não consegue banir outro GM pelo jogo; pelo console pode.
+
+**Senha esquecida:** no console, `resetpass <conta>` troca a senha da conta por uma temporária de 12 caracteres, que aparece **só no
+console** (nunca no log nem no chat). O jogador entra com ela e troca no chat do jogo com `/pass <senha atual> <senha nova>`. Senha nova ou
+banimento derrubam a conta se ela estiver online e invalidam o código de volta automático (RESUME).
+
+**Com mais de um canal**, o GM pode estar em qualquer canal: kick, ban, mute e senha nova chegam ao canal onde a conta está.
+`/gm aviso` aparece em todos os canais.
 
 **Registro:** tudo fica em `/opt/kezor/data/logs/kezor-AAAA-MM-DD.log` (um arquivo por dia) e no `journalctl -u kezor-server`:
 entradas e saídas, contas criadas, logins recusados de contas banidas, trocas entre jogadores (o que cada um deu), compras em lojas

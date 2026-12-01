@@ -142,6 +142,24 @@ namespace Kezor.Core.Net
             int sp = line.IndexOf(' ');
             string tag = sp < 0 ? line : line.Substring(0, sp);
             string body = sp < 0 ? "" : line.Substring(sp + 1);
+            // Linha truncada, corrompida ou de outra versão: conta e segue. Lançar aqui pararia a leitura da rede no Unity e as
+            // respostas seguintes iriam para o pedido errado. Num @S quebrado o cliente pede o mundo de novo.
+            try { ProcessTagged(tag, body); }
+            catch (Exception)
+            {
+                BadLines++;
+                LastBadLine = line.Length > 200 ? line.Substring(0, 200) : line;
+                if (tag == "@S") WantRefresh("linha corrompida", unknownId: false);
+            }
+        }
+
+        /// <summary>Linhas do servidor que não deu para ler (diagnóstico; o esperado é 0).</summary>
+        public int BadLines;
+        /// <summary>A última delas (até 200 caracteres), para o registro de erro.</summary>
+        public string LastBadLine = "";
+
+        private void ProcessTagged(string tag, string body)
+        {
             switch (tag)
             {
                 case "@WELCOME":
@@ -182,9 +200,9 @@ namespace Kezor.Core.Net
         private double _lastRefreshLocal = -999;
         public const double RefreshCooldown = 10;
 
-        private void WantRefresh(string why)
+        private void WantRefresh(string why, bool unknownId = true)
         {
-            UnknownIds++;
+            if (unknownId) UnknownIds++;
             if (LocalTime - _lastRefreshLocal < RefreshCooldown) return;
             _lastRefreshLocal = LocalTime; RefreshWanted = true;
             AddLog("sys", "Sincronizando o mundo com o servidor (" + why + ").");

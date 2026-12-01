@@ -189,11 +189,65 @@ namespace Kezor.Core.World
                 if (Math.Abs(dx - WallRadius) < t && dz < WallRadius + t && dz > GateHalfWidth) return true;   // muralhas leste/oeste
                 if (Math.Abs(dz - WallRadius) < t && dx < WallRadius + t && dx > GateHalfWidth) return true;   // muralhas norte/sul
             }
-            foreach (var o in Obstacles)
+            var index = Index();
+            int cell = index.CellOf(x, z);
+            foreach (int i in index.Obstacles[cell])
+            {
+                var o = Obstacles[i];
                 if (MathK.Dist(x, z, o.X, o.Z) < o.R + BodyRadius) return true;
-            foreach (var b in Boxes)
-                if (b.Contains(x, z, BodyRadius)) return true;
+            }
+            foreach (int i in index.Boxes[cell])
+                if (Boxes[i].Contains(x, z, BodyRadius)) return true;
             return false;
+        }
+
+        /// <summary>
+        /// Grade de 8 m com os obstáculos e retângulos que podem encostar em cada célula (pelo raio que os envolve + o corpo).
+        /// Só acelera o <see cref="IsBlocked"/>: o teste exato continua o mesmo, então o resultado não muda. Refeita sozinha se
+        /// as listas mudarem de tamanho. Cada World monta os seus mapas (<see cref="CreateAll"/>), então não há disputa entre threads.
+        /// </summary>
+        private sealed class ObstacleIndex
+        {
+            public const float Bucket = 8f;
+            public readonly int N, ObstacleCount, BoxCount;
+            public readonly int[][] Obstacles, Boxes;
+
+            public ObstacleIndex(MapDefinition m)
+            {
+                N = Math.Max(1, (int)Math.Ceiling(Math.Max(m.Size, 1f) / Bucket));
+                ObstacleCount = m.Obstacles.Count; BoxCount = m.Boxes.Count;
+                var obs = new List<int>[N * N];
+                var box = new List<int>[N * N];
+                for (int i = 0; i < obs.Length; i++) { obs[i] = new List<int>(); box[i] = new List<int>(); }
+                for (int i = 0; i < m.Obstacles.Count; i++) { var o = m.Obstacles[i]; Add(obs, o.X, o.Z, o.R + BodyRadius, i); }
+                for (int i = 0; i < m.Boxes.Count; i++)
+                {
+                    var b = m.Boxes[i];
+                    Add(box, b.X, b.Z, (float)Math.Sqrt(b.HX * b.HX + b.HZ * b.HZ) + BodyRadius, i);
+                }
+                Obstacles = new int[N * N][]; Boxes = new int[N * N][];
+                for (int i = 0; i < obs.Length; i++) { Obstacles[i] = obs[i].ToArray(); Boxes[i] = box[i].ToArray(); }
+            }
+
+            private int Clamp(int v) => v < 0 ? 0 : v >= N ? N - 1 : v;
+            private int Coord(float v) => Clamp((int)Math.Floor(v / Bucket));
+            public int CellOf(float x, float z) => Coord(z) * N + Coord(x);
+
+            private void Add(List<int>[] lists, float x, float z, float r, int item)
+            {
+                int x0 = Coord(x - r), x1 = Coord(x + r), z0 = Coord(z - r), z1 = Coord(z + r);
+                for (int cz = z0; cz <= z1; cz++)
+                    for (int cx = x0; cx <= x1; cx++) lists[cz * N + cx].Add(item);
+            }
+        }
+
+        private ObstacleIndex? _index;
+
+        private ObstacleIndex Index()
+        {
+            var idx = _index;
+            if (idx == null || idx.ObstacleCount != Obstacles.Count || idx.BoxCount != Boxes.Count) _index = idx = new ObstacleIndex(this);
+            return idx;
         }
 
         private static readonly float[] DetourAngles = { 25f, -25f, 50f, -50f, 75f, -75f, 100f, -100f };

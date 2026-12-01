@@ -39,6 +39,11 @@ namespace Kezor.Core.Server
         public bool RequireAccounts;
         /// <summary>Salva todos os personagens e contas online a cada N segundos (0 = só ao desconectar).</summary>
         public float AutosaveSeconds = 60f;
+        /// <summary>
+        /// Em quantos ticks o autosave se espalha (Persistência 007, AC-3): cada tick grava no máximo ceil(online / N) heróis,
+        /// em vez de todos no mesmo tick. 150 ticks = 5 s a 30 Hz. 1 = todos no mesmo tick (como antes).
+        /// </summary>
+        public int AutosaveSpreadTicks = 150;
         /// <summary>Iterações do PBKDF2 (menos nos testes).</summary>
         public int PasswordIterations = PasswordHasher.DefaultIterations;
         /// <summary>Nome e canal mostrados na lista de servidores do login (STATUS) e limite de jogadores no mundo.</summary>
@@ -75,6 +80,8 @@ namespace Kezor.Core.Server
         private readonly IRankingRepository? _rankRepo;
         public Ranking Ranking => _ranking;
         private double _autosaveAcc;
+        private readonly Queue<int> _autosaveQueue = new Queue<int>();
+        private int _autosavePerTick;
         private readonly ArcaneForge _forge;
         private readonly ServerOptions _opt;
         private readonly Dictionary<int, Session> _sessions = new Dictionary<int, Session>();
@@ -99,6 +106,8 @@ namespace Kezor.Core.Server
         private readonly Dictionary<int, Pathfinder> _paths = new Dictionary<int, Pathfinder>();
         public IReadOnlyDictionary<int, MapDefinition> Maps => _maps;
         public MapDefinition MapOf(int id) => _maps.TryGetValue(id, out var m) ? m : Map;
+        /// <summary>Buscas A* feitas por este World desde o início (diagnóstico e testes).</summary>
+        public int PathSearches { get { int n = 0; foreach (var p in _paths.Values) n += p.Searches; return n; } }
         private Pathfinder PathOf(int mapId)
         {
             if (!_paths.TryGetValue(mapId, out var p)) _paths[mapId] = p = new Pathfinder(MapOf(mapId));
@@ -143,9 +152,14 @@ namespace Kezor.Core.Server
             /// <summary>Caminho calculado pelo A* até o destino atual (null = linha reta).</summary>
             public List<(float x, float z)>? Path;
             public float PathTx = float.NaN, PathTz = float.NaN;
+            /// <summary>O A* não achou caminho até (PathTx, PathTz): não tenta de novo a cada tick até o destino mudar.</summary>
+            public bool PathFailed;
             public double PortalReadyAt;
             /// <summary>Baú aberto (perto da guardiã): recebe @VAULT quando muda.</summary>
             public bool VaultOpen;
+            /// <summary>Lease do baú da conta dado pelo Realm (0 = sem lease) e a última vez que a sessão mexeu no baú.</summary>
+            public long VaultLeaseId;
+            public DateTime VaultLeaseUsed;
             public int SentVaultVersion = int.MinValue;
             public int SentAscVersion = int.MinValue;
             public void ClearIntent() { HasMove = false; AutoTargetId = 0; PendingSkill = -1; PendingPick = 0; }
@@ -207,6 +221,7 @@ namespace Kezor.Core.Server
             if (!_sessions.TryGetValue(sessionId, out var s)) return;
             LeaveWorld(s);
             TokenAfterDisconnect(s);
+            RealmLogout(s);
             _sessions.Remove(sessionId);
             _guildInvite.Remove(sessionId);
         }
@@ -246,6 +261,7 @@ namespace Kezor.Core.Server
         public string Handle(int sessionId, string line)
         {
             if (!_sessions.TryGetValue(sessionId, out var s)) s = Connect(sessionId);
+            if (HoldWhileWaiting(s, line)) return Deferred;   // login esperando o Realm: responde depois, na ordem (ADR-0016 Decisão 17)
             var parts = line.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) return "ERR comando vazio";
             string cmd = parts[0].ToUpperInvariant();
@@ -264,13 +280,15 @@ namespace Kezor.Core.Server
                 if (cmd == "HELLO") return Hello(s, parts);
                 if (cmd == "RESUME") return Resume(s, parts);
                 if (cmd == "SELECT") return BackToSelect(s);
+                if (cmd == "PASS") return ChangePassword(s, parts);   // troca de senha (seguranca-login-tls story 007)
                 if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
                                           "ADD <STR|AGI|VIT|ENE> <n> | STATS | LOOK | INV | EQUIP <slot> | UNEQUIP <RightHand|Helm..> | USE <slot> | RUNE <runa> <alvo> | " +
                                           "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | SKILLBAR <0-9> <skillId|0> | REBIRTH | SAY <texto> | " +
-                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN] | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | SELECT | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM <id> [nível]" : "");
+                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN] | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM <id> [nível]" : "");
                 var c = s.Character;
                 if (c == null) return "ERR faça LOGIN ou CREATE primeiro";
                 if ((cmd == "SAY" || cmd == "W" || cmd == "WHISPER" || cmd == "GSAY") && MutedError(s) is string muted) return muted;
+                if (VaultLeaseGate(s, c, cmd, line) is string leaseWait) return leaseWait;   // baú: um dono por vez no Realm
                 switch (cmd)
                 {
                     case "MOVE": return ShopOpen(s) ? "ERR feche a loja para andar (SHOP CLOSE)" : Move(s, c, parts);
@@ -306,7 +324,7 @@ namespace Kezor.Core.Server
                     case "RANKING": return RankingCmd(s, c, parts);
                     case "GSAY": return GuildSay(c, line.Trim().Substring(4).Trim());
                     case "VAULT": return VaultOpen(s, c);
-                    case "VCLOSE": s.VaultOpen = false; return "OK";
+                    case "VCLOSE": ReleaseVaultLease(s, notifyClient: false); return "OK";
                     case "VPUT": return VaultPut(s, c, parts);
                     case "IMOVE": return c.Inventory.MoveOrSwap(Int(parts, 1), Int(parts, 2), out var sw) ? (sw >= 0 ? $"OK troca {sw}" : "OK") : "ERR não cabe aí";
                     case "DROP": return DropToGround(c, parts);
@@ -343,6 +361,13 @@ namespace Kezor.Core.Server
             if (name.Length < 3 || name.Length > 12 || !name.All(char.IsLetterOrDigit)) return "ERR nome deve ter 3-12 letras/números";
             if (_repo.Load(name) != null) return "ERR nome em uso";
             if (!ClassDefinition.TryParse(p[2], out var cls)) return "ERR classe inválida (GUA, ARC ou PAT)";
+            if (_realm != null && s.Account != null) return BeginCreate(s, name, cls);   // nome reservado em todos os canais antes de gravar
+            return CreateNow(s, name, cls);
+        }
+
+        /// <summary>Monta o herói novo e grava (nome e limite já conferidos).</summary>
+        private string CreateNow(Session s, string name, CharacterClass cls)
+        {
             var c = new Character(_ids.Next(), name, cls) { Gold = StartingGold };
             var starter = cls switch
             {
@@ -387,8 +412,11 @@ namespace Kezor.Core.Server
             if (!ValidAccountName(name)) return "ERR a conta deve ter 3-16 letras/números";
             if (pass.Length < 6 || pass.Length > 64) return "ERR a senha deve ter 6-64 caracteres";
             if (_accounts.Load(name) != null) return "ERR conta já existe";
+            if (_realm != null && _realm.HashesPasswords)   // o Realm reserva o nome e o worker faz o hash; a conta é criada na resposta
+                return BeginRealmLogin(s, new Realm.RegisterRequest(WorldId, s.Id, name, IpKey(s), pass), name, LoginKind.Register);
             var a = new Account { Name = name, PasswordHash = PasswordHasher.Hash(pass, _opt.PasswordIterations), Created = WallNow };
             _accounts.Save(a);
+            if (_realm != null) return BeginRealmLogin(s, a.Name, LoginKind.Register);   // a conta nova também passa a ser do Realm
             s.Account = a;
             IssueToken(s);
             LogLine($"conta criada: {a.Name} (sessão {s.Id}{(s.Address != "" ? ", " + s.Address : "")})");
@@ -401,12 +429,15 @@ namespace Kezor.Core.Server
             if (p.Length < 3) return "ERR use AUTH <conta> <senha>";
             var a = _accounts.Load(p[1]);
             if (LoginBlocked(s) is string wait) return wait;
+            if (_realm != null && _realm.HashesPasswords)   // ADR-0012: o hash roda no PasswordWorker, nunca na thread do World
+                return BeginRealmLogin(s, new Realm.AuthRequest(WorldId, s.Id, a?.Name ?? p[1], IpKey(s), p[2], a?.PasswordHash), a?.Name ?? p[1], LoginKind.Auth);
             if (a == null || !PasswordHasher.Verify(p[2], a.PasswordHash)) { LoginFailed(s, p[1]); return "ERR conta ou senha incorretas"; }
             if (a.IsBanned(WallNow))
             {
                 LogLine($"login recusado (conta banida): {a.Name} (sessão {s.Id})");
                 return $"ERR esta conta está banida {Until(a.BannedUntil)}" + (a.BanReason.Length > 0 ? ": " + a.BanReason : "");
             }
+            if (_realm != null) return BeginRealmLogin(s, a.Name, LoginKind.Auth);   // sessão única entre canais: quem decide é o Realm
             if (_sessions.Values.Any(o => o != s && o.Account != null && string.Equals(o.Account.Name, a.Name, StringComparison.OrdinalIgnoreCase)))
                 return "ERR esta conta já está conectada";
             s.Account = a;
@@ -473,24 +504,61 @@ namespace Kezor.Core.Server
         }
 
         /// <summary>Salva o personagem da sessão e a conta (com o baú).</summary>
-        private void SaveCharacter(Session s)
+        private void SaveCharacter(Session s) => SaveTogether(s, null);
+
+        /// <summary>
+        /// Grava o herói e a conta de uma ou duas sessões (troca, loja de jogador). Com um banco <see cref="IAtomicSaver"/> vai
+        /// tudo numa transação: uma queda no meio não deixa o item nos dois lados nem em nenhum (Persistência 009).
+        /// </summary>
+        private void SaveTogether(Session a, Session? b)
         {
-            if (s.Character == null) return;
-            _ranking.Update(s.Character);
+            if (a.Character == null && (b == null || b.Character == null)) return;
+            var chars = new List<Character>(2);
+            var accounts = new List<Account>(2);
+            foreach (var s in b == null ? new[] { a } : new[] { a, b })
+            {
+                if (s.Character == null) continue;
+                _ranking.Update(s.Character);
+                chars.Add(s.Character);
+                if (s.Account != null && !accounts.Contains(s.Account)) accounts.Add(s.Account);
+            }
             try
             {
-                _repo.Save(s.Character);
-                if (s.Account != null) _accounts.Save(s.Account);
+                if (_repo is IAtomicSaver atomic && ReferenceEquals(_repo, _accounts)) { atomic.SaveTogether(chars, accounts); return; }   // contas no mesmo banco
+                foreach (var c in chars) _repo.Save(c);
+                foreach (var acc in accounts) _accounts.Save(acc);
             }
-            catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao salvar {s.Character.Name}: {e.Message}"); }
+            catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao salvar {string.Join(", ", chars.Select(c => c.Name))}: {e.Message}"); }
         }
 
-        /// <summary>Salva todos os jogadores online (autosave e desligamento do servidor).</summary>
+        /// <summary>Começa um ciclo de autosave: enfileira quem está online; <see cref="AutosaveStep"/> grava uma fatia por tick.</summary>
+        private void StartAutosave()
+        {
+            // ciclo anterior não terminou (intervalo menor que o espalhamento): grava o resto agora, para ninguém ficar sem salvar
+            while (_autosaveQueue.Count > 0) if (_sessions.TryGetValue(_autosaveQueue.Dequeue(), out var late)) SaveCharacter(late);
+            foreach (var s in _sessions.Values) if (s.Character != null) _autosaveQueue.Enqueue(s.Id);
+            int spread = Math.Max(1, _opt.AutosaveSpreadTicks);
+            _autosavePerTick = (_autosaveQueue.Count + spread - 1) / spread;
+            SaveRanking();
+        }
+
+        private void AutosaveStep()
+        {
+            for (int n = 0; n < _autosavePerTick && _autosaveQueue.Count > 0; n++)
+                if (_sessions.TryGetValue(_autosaveQueue.Dequeue(), out var s)) SaveCharacter(s);   // quem saiu já foi salvo ao sair
+        }
+
+        private void SaveRanking()
+        {
+            if (_rankRepo != null && _ranking.Dirty)
+                try { _rankRepo.SaveRanking(_ranking.Entries); _ranking.MarkSaved(); } catch (Exception e) { Console.Error.WriteLine("[Kezor] ranking: " + e.Message); }
+        }
+
+        /// <summary>Salva todos os jogadores online (desligamento do servidor; o autosave usa fatias por tick).</summary>
         public void SaveAll()
         {
             foreach (var s in Online.ToList()) SaveCharacter(s);
-            if (_rankRepo != null && _ranking.Dirty)
-                try { _rankRepo.SaveRanking(_ranking.Entries); _ranking.MarkSaved(); } catch (Exception e) { Console.Error.WriteLine("[Kezor] ranking: " + e.Message); }
+            SaveRanking();
         }
 
         private string Login(Session s, string[] p)
@@ -664,6 +732,7 @@ namespace Kezor.Core.Server
         // ------------------------------------------------------------ tick
         public void Tick(float dt)
         {
+            PumpRealmReplies();   // ADR-0010: cada thread lê a caixa no começo do próprio tick
             if (dt <= 0) return;
             if (dt > _opt.MaxTickDt) dt = _opt.MaxTickDt;
             _time += dt;
@@ -694,8 +763,10 @@ namespace Kezor.Core.Server
             if (_opt.AutosaveSeconds > 0)
             {
                 _autosaveAcc += dt;
-                if (_autosaveAcc >= _opt.AutosaveSeconds) { _autosaveAcc = 0; SaveAll(); }
+                if (_autosaveAcc >= _opt.AutosaveSeconds) { _autosaveAcc = 0; StartAutosave(); }
             }
+            AutosaveStep();
+            TickVaultLeases(dt);
 
             if (_tickCount++ % Math.Max(1, _opt.SnapshotEveryTicks) == 0) SendSnapshots();   // por contador, não por soma de dt
         }
@@ -714,10 +785,12 @@ namespace Kezor.Core.Server
             bool routed = false;
             if (!map.LineClear(c.X, c.Z, tx, tz))
             {
-                if (s.Path == null || float.IsNaN(s.PathTx) || MathK.Dist(s.PathTx, s.PathTz, tx, tz) > 1f)
-                {
+                bool newTarget = float.IsNaN(s.PathTx) || MathK.Dist(s.PathTx, s.PathTz, tx, tz) > 1f;
+                if (newTarget || (s.Path == null && !s.PathFailed))
+                {   // destino sem caminho: segue reto (como antes), mas sem refazer o A* a cada tick (era o pico de tick com 100 heróis)
                     s.Path = PathOf(c.MapId).Find(c.X, c.Z, tx, tz);
                     s.PathTx = tx; s.PathTz = tz;
+                    s.PathFailed = s.Path == null;
                 }
                 while (s.Path != null && s.Path.Count > 1 && MathK.Dist(c.X, c.Z, s.Path[0].x, s.Path[0].z) < 0.25f) s.Path.RemoveAt(0);
                 if (s.Path != null && s.Path.Count > 0)
@@ -726,7 +799,7 @@ namespace Kezor.Core.Server
                     routed = s.Path.Count > 1;
                 }
             }
-            else s.Path = null;
+            else { s.Path = null; s.PathFailed = false; }
             float sx = wx - c.X, sz = wz - c.Z, sd = (float)Math.Sqrt(sx * sx + sz * sz);
             if (sd < 0.0001f) return true;
             // dentro da vila e das zonas seguras o herói caminha (sem montaria); fora delas, corre
@@ -962,7 +1035,7 @@ namespace Kezor.Core.Server
                 // PK do MU: matar um inocente sobe um grau; guerra de guilda, legítima defesa e matar assassinos não contam
                 bool selfDefense = _pvpHits.TryGetValue((victim.Id, killer.Id), out var t0) && _time - t0 <= SelfDefenseSeconds;
                 if (!CountWarKill(killer, victim) && !victim.IsMurderer && !selfDefense) killer.AddPlayerKill();
-                SysAll($"{killer.Name} derrotou {victim.Name} em combate!");
+                SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
             else Sys(victim, "Você caiu em combate e despertou na vila.");
             var vs = SessionOf(victim.Id);
@@ -1266,7 +1339,7 @@ namespace Kezor.Core.Server
                 if (c.Ascension.Version != s.SentAscVersion) SendAscension(s, c);
                 if (s.VaultOpen)
                 {
-                    if (NearVault(c) != "") { s.VaultOpen = false; Push(s, "@VAULT CLOSE"); }
+                    if (NearVault(c) != "") ReleaseVaultLease(s, notifyClient: true);
                     else if (c.Vault.Version != s.SentVaultVersion) SendVault(s);
                 }
             }

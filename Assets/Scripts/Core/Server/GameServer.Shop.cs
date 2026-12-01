@@ -121,7 +121,7 @@ namespace Kezor.Core.Server
             LogLine($"loja: {buyer.Name} comprou {item.DisplayName} de {owner.Name} por {price:N0}");
             if (shop.Listings.Count == 0) { shop.Open = false; Sys(os, "Tudo vendido: a loja fechou."); }
             SendShop(s, os, owner);
-            SaveCharacter(s); SaveCharacter(os);
+            SaveTogether(s, os);   // comprador e vendedor numa transação (Persistência 009)
             return $"OK comprou {item.DisplayName} por {price:N0}";
         }
 

@@ -1,12 +1,12 @@
 # Story 007: GM e banimento no Realm; troca de senha
 
 > **Epic**: Login seguro e TLS
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M (1 dia)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -31,10 +31,10 @@
 
 ## Acceptance Criteria
 
-- [ ] `BAN`, `UNBAN`, `MUTE`, `UNMUTE` e `KICK` viram `GmCommandRequest`; o `Realm` confere se a sessão é GM (lista `GmAccounts` do `Realm`) e responde `GmReply`. Conta que não é GM recebe `ERR`; GM não bane outro GM pelo jogo.
-- [ ] `GM BAN` no canal 1 derruba a conta que está no canal 2 no mesmo tick do `Realm` (`KickNotice`), grava a conta (lote do ADR-0011; conta offline é lida antes) e apaga o código de `RESUME`. `Days = 0` é para sempre.
-- [ ] `PASS <antiga> <nova>` confere a antiga e gera a nova no `PasswordWorker`, grava a conta e apaga o código de `RESUME`; `resetpass <conta>` no console gera senha temporária.
-- [ ] `AllowGm` em porta pública só liga com `GmAccounts` não vazia.
+- [x] `BAN`, `UNBAN`, `MUTE`, `UNMUTE` e `KICK` viram `GmCommandRequest`; o `Realm` confere se a sessão é GM (lista `GmAccounts` do `Realm`) e responde `GmReply`. Conta que não é GM recebe `ERR`; GM não bane outro GM pelo jogo.
+- [x] `GM BAN` no canal 1 derruba a conta que está no canal 2 no mesmo tick do `Realm` (`KickNotice`), grava a conta (lote do ADR-0011; conta offline é lida antes) e apaga o código de `RESUME`. `Days = 0` é para sempre.
+- [x] `PASS <antiga> <nova>` confere a antiga e gera a nova no `PasswordWorker`, grava a conta e apaga o código de `RESUME`; `resetpass <conta>` no console gera senha temporária.
+- [x] `AllowGm` em porta pública só liga com `GmAccounts` não vazia.
 
 ---
 
@@ -88,7 +88,22 @@ Migration Plan passos 4 e 5. Hoje `AdminBan` (`GameServer.Admin.cs`) só derruba
 **Story Type**: Logic
 **Required evidence**: Logic: `Assets/Tests/EditMode/GmRealmTests.cs` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `Assets/Tests/EditMode/RealmLoginTests.cs` (seção Login seguro 007), passando no `dotnet test`
+
+---
+
+## Dev Notes (2026-12-01)
+
+- Com Realm, `BAN`, `UNBAN`, `MUTE`, `UNMUTE` e `KICK` (pelo jogo e pelo console) viram `GmCommandRequest`. O Realm confere a lista de GMs dele (`RealmBuilder.WithGm`; o `RealmHost` copia a do canal 1) e recusa mexer em outro GM pelo jogo (o console pode).
+- **Quem aplica**: se a conta está online, o canal dono recebe `GmApply` e aplica no objeto da conta que ele tem em memória (assim a gravação do herói ao sair não desfaz o banimento); KICK, BAN e senha nova derrubam e salvam o herói na hora, e só então a conta fica livre no Realm. Offline: o canal que pediu aplica no banco (`GmReply.ApplyHere`).
+- BAN e senha nova apagam o código de RESUME no Realm. `Days = 0` (ou `perm`) é para sempre, como antes.
+- `PASS <atual> <nova>`: o Realm confere a atual e faz o hash da nova no `PasswordWorker` (dois passos); o World grava com a conta. Senha atual errada conta no bloqueio por IP.
+- Console: `resetpass <conta>` gera uma senha temporária de 12 caracteres; ela aparece só na tela do console, nunca no arquivo de registro.
+- `--gm` sem nenhuma `--gm-account` é ignorado no servidor dedicado (porta pública), com aviso no log.
+- No jogo, o comando GM continua pedindo herói no mundo (como antes); o resultado sai na ordem das respostas da sessão.
+- Testes em `RealmLoginTests.cs` (seção Login seguro 007): BAN no canal 1 derruba e grava a conta no canal 2 e apaga o RESUME; BAN de conta offline; conta fora da lista do Realm recusada; GM não bane GM pelo jogo, o console pode; MUTE chega ao herói no outro canal; PASS; `resetpass`. Vistos falhando sem o roteamento pelo Realm.
+- **Desvio**: a story fala em "lote do ADR-0011" ao gravar a conta; enquanto o GameServer não usa o gravador (Persistência 007), grava pelo repositório atual.
+- **Revisão (2026-12-01)**: conta offline: entre o Realm responder `ApplyHere` e o canal do GM gravar, um login em outro canal carregava a conta sem o BAN e, ao salvar, desfazia o banimento. Agora o Realm trava a conta (`Realm.GmLockSession`) até o canal do GM gravar e mandar o `LogoutNotice` (sempre, mesmo se a gravação falhar; `WorldStopped` também solta). Quem tenta entrar nesse intervalo de milissegundos recebe "esta conta já está conectada". Teste `GmBanOfOfflineAccount_LoginOnOtherChannelWaitsUntilTheBanIsSaved`, visto falhando antes da correção.
 
 ---
 

@@ -2,8 +2,10 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated**: 2026-11-29
-> **Art Director Sign-Off (AD-ART-BIBLE)**: REVISED 2026-11-29 (seções 1–4; seções 5–9 ainda não escritas)
+> **Last Updated**: 2026-12-01
+> **Art Director Sign-Off (AD-ART-BIBLE)**: REVISED 2026-11-29 (seções 1–4). Seções 5–9 escritas por Claude em 2026-12-01 com as
+> recomendações aplicadas (pedido do Alex: "a parte artística está fraca, sem padrão nenhum"); falta a revisão do Alex.
+> **Paleta em números**: `design/art/paleta.json` (fonte única; `Tools/gerar-paleta.py` gera o C# e o módulo do Blender).
 
 `/art-bible` writes these nine sections in this order and replaces each
 section's `[To be designed]` line as that section is approved. A section still
@@ -105,7 +107,7 @@ Nada de outro jogo é copiado peça por peça.
 
 O mundo fica dessaturado para que heróis, refino e itens sejam as coisas mais saturadas da tela.
 
-**Temperatura por mapa:** Vale neutro-quente (noite fria); Pântano verde-oliva frio; Cripta azul-acinzentada com tocha; Escarpa ocre e cinza, ventosa. Planejados: Catacumbas mais fria e escura que a Cripta; Pico da Geada branco-azulado; Dunas ocre quente; Pântano Lúgubre oliva quase preto; Cidadela pedra fria com estandartes; Vigília da Chama brasa intensa; Arena neutra, fundo escuro para os heróis brilharem.
+**Temperatura por mapa:** Vale neutro-quente (noite fria); Pântano verde-oliva frio; Cripta azul-acinzentada com tocha (vidro negro, nunca violeta: o violeta é do +13); Escarpa da Geada Rubra branco-azulada e gelada, com o vermelho só na Fenda (corrigido em 2026-12-01: o texto antigo dizia ocre, mas o mapa e o GDD são de geada). Planejados: Catacumbas mais fria e escura que a Cripta; Pico da Geada branco-azulado; Dunas ocre quente; Pântano Lúgubre oliva quase preto; Cidadela pedra fria com estandartes; Vigília da Chama brasa intensa; Arena neutra, fundo escuro para os heróis brilharem.
 
 **Interface:** carvão, ferro e bronze com um único acento (brasa/âmbar = foco e ação), como no `docs/UI_GUIDE.md`. Cores de raridade e de runa só aparecem em itens. A interface é mais quente e metálica que o mundo.
 
@@ -127,31 +129,112 @@ Refinado `#ffd36a` é igual ao brilho +9. Isso é intencional, mas o texto "+9" 
 
 ## 5. Character Design Direction
 
-[To be designed] — the player character's visual archetype, how players tell
-enemies, NPCs and allies apart at a glance, expression and pose style, and how
-much detail survives at game camera distance (LOD philosophy).
+**Um estilo só: mid poly facetado.** Todo personagem (herói, NPC, monstro) é malha de faces planas com cor por vértice e AO
+assada, sem textura. O corpo base dos heróis é o mesmo esqueleto de ~4 mil triângulos por classe (`*Base.fbx`), proporção heroica
+de 7 cabeças, mãos e pés um pouco maiores que o real para ler na câmera alta. Os modelos antigos em bloco (cabeça cúbica, rosto
+de dois pontos, `Art/previews/Classes.png`) saem do jogo: nenhum personagem novo usa esse estilo e os que sobrarem são trocados.
+
+**Como se distingue de longe** (câmera padrão: 50° de inclinação, distância 11 m, herói com 110 a 140 px de altura em 1080p):
+
+| Quem | Forma | Material | Cor | Nunca |
+|---|---|---|---|---|
+| Herói | Simétrico, largo no topo (seção 3), arma acima da cabeça ou atravessada | Metal polido contra couro e tecido foscos | Paleta `heroi`: metal, couro, bronze e o acento da classe | Cor de monstro (carne, quitina) no corpo |
+| NPC da vila | Silhueta comum, sem ombreira nem asa, postura parada | Só tecido e couro | `mundo.tecido_mundo` e `heroi.couro`, um acento por papel (ferreiro brasa, baú bronze) | Brilho, aura, metal trabalhado |
+| Monstro | Assimétrico, orgânico, corcunda ou espinho (seção 3) | Carne, quitina, pelo, pedra | Paleta `monstro`; olho ou ferida em brasa | Rebite de runa, simetria de armadura, cor de runa |
+| Chefe | Monstro 1,8 a 3 vezes maior com uma peça marcante | Igual ao monstro | Igual ao monstro, com um brilho próprio da paleta `efeitos` | Anel no chão (é do refino) |
+
+**Rosto e pose.** Os heróis não mostram rosto detalhado: elmo, capuz ou viseira (a 120 px um rosto vira ruído). Onde o rosto
+aparece (seleção, NPC), são planos simples sem olho pintado em bloco. A pose de espera é heroica e estável (peso nos dois pés,
+arma pronta); a de combate inclina o tronco para o alvo. Nada de pose cômica ou rosto de desenho.
+
+**O que sobrevive na distância (LOD).** Detalhe menor que 4 px na câmera padrão (cerca de 6 cm no herói) não entra na malha:
+vira cor de vértice ou some. Filigrana é faixa de cor, não geometria. O que sempre precisa ler: silhueta da classe, cor do acento,
+brilho de refino, asas. Sem LOD automático por enquanto: o orçamento da seção 8 já é o do zoom mais afastado.
+
+**Brilho de refino não apaga o herói.** Nas faixas +13 e +15 o brilho é uma camada sobre o material: o metal, o couro e a
+silhueta continuam legíveis. Se na captura o herói vira uma mancha de uma cor só (como `Art/previews/urp_heroi15_antes.png`),
+o brilho está forte demais e deve baixar até o material reaparecer (Princípio 3 vence o exagero).
 
 ## 6. Environment Design Language
 
-[To be designed] — architectural style and its tie to the world's culture,
-texture philosophy (painted, PBR or stylised, and why), prop density rules per
-area type, and environmental storytelling guidelines.
+**Arquitetura de Brasalume:** vila fortificada de pedra escura (`mundo.pedra`), madeira enegrecida (`mundo.madeira`) e telhados
+de ardósia ou telha queimada (`mundo.telhado`), com muralha alta e torres. A cultura é de ferreiros e vigias: braseiros, forjas,
+estandartes vermelho-ferro, nada de cores alegres de feira. Lojas e barracas usam tecido gasto (`mundo.tecido_mundo`), não listras
+saturadas. Água é escura e quase parada (`mundo.agua`); a vila não tem gramado verde vivo, tem terra batida, musgo e canteiros
+apagados.
+
+**Mapas de caça:** cada mapa tem uma temperatura (seção 4) e um material dominante: Vale (terra e grama dessaturada), Pântano
+(turfa, junco e água negra), Cripta (pedra fria e vidro negro), Escarpa (gelo e rocha com veios vermelhos). Ruínas usam a mesma
+pedra da vila, mais gasta: o mundo é um só.
+
+**Textura:** nenhuma textura pintada nem PBR. Cor por vértice da paleta, AO assada no Blender e o ruído de detalhe do shader
+(`DetailTextures`). Variação de cor entre faces vizinhas de no máximo um degrau da rampa, para a peça não parecer xadrez. Fonte
+de luz (tocha, janela, braseiro) é a única coisa clara do cenário, e é emissiva pelo alfa da cor (alfa < 0,5).
+
+**Densidade de objetos:**
+
+| Área | Densidade | Regra |
+|---|---|---|
+| Praça e ruas da vila | Alta | Um ponto de interesse a cada ~8 m (banca, poste, estandarte), corredor de 4 m livre para andar |
+| Vale e Pântano | Média, em grupos | Grupos de 3 a 7 objetos com clareiras entre eles; nada solto e isolado no meio do caminho |
+| Cripta | Baixa | Paredes, pilares e tochas; o vazio e o escuro fazem o clima |
+| Escarpa | Baixa | Agulhas de gelo e fendas como obstáculo; o horizonte aberto é o cenário |
+
+**Contar história pelo ambiente:** brasa contida perto de quem protege (vila, acampamento), cinza e ruína onde a Invasão passou,
+ossos e armas perto dos ninhos de monstro. Todo mapa tem pelo menos um marco visível de longe (fonte da praça, trono, fenda).
 
 ## 7. UI/HUD Visual Direction
 
-[To be designed] — diegetic versus screen-space HUD, typography (personality,
-weight, size hierarchy, minimum readable size), iconography style, UI animation
-feel, and any art-direction versus readability conflict and how it was decided.
+A interface segue o `docs/UI_GUIDE.md` (paleta, tokens e componentes) e o `docs/ESTILO_REFERENCIA.md` (molduras e barra). Este
+guia só fixa o que faltava:
+
+- **HUD na tela, não no mundo:** barra única embaixo com orbes; no mundo só nome, barra de vida do alvo e números de dano. Placas
+  de nome usam as cores sociais da seção 4.
+- **Tipografia:** títulos em Cinzel; texto corrido na fonte do UI_GUIDE. Hierarquia: título de janela 20 px, cabeçalho 16 px,
+  texto 14 px, nota 12 px (mínimo absoluto, em 1080p; a escala de interface aumenta tudo junto).
+- **Ícones:** losango facetado, fundo carvão, desenho em uma cor clara com brilho de brasa no ponto de foco; gerados pelo menu
+  Kezor ▸ ícones, nunca baixados prontos.
+- **Animação:** curta e seca (120 a 180 ms), sem quicar. Brilho de brasa pulsa só no que pede ação (botão principal, item novo).
+- **Conflito decidido:** onde a moldura ornamentada atrapalha a leitura (tooltip comprido, grade do inventário), a moldura
+  afina e o conteúdo ganha (Princípio 3).
 
 ## 8. Asset Standards
 
-[To be designed] — file formats, naming convention, texture resolution tiers,
-LOD levels, export settings, and the engine's hard limits (poly budgets per
-asset category, texture memory, material slots). Where an art preference and a
-technical limit disagree, record both and the trade-off chosen.
+| Item | Padrão |
+|---|---|
+| Fonte | Scripts Python do Blender em `Art/scripts/` (todo modelo é gerado ou ajustado por script, para ser refeito igual) e `.blend` em `Art/` |
+| Cor | Só da paleta (`from kezor_palette import P` no Blender; `KezorPalette` no C#). Cor nova entra primeiro no `design/art/paleta.json` |
+| Exportação | FBX pelo `kezor_export.py`: Forward -Z, Up Y, escala 1, `FBX_SCALE_ALL`, transformações aplicadas; 1 unidade = 1 m; pivô nos pés |
+| Pastas | `Assets/Resources/Models/<Classes|Monsters|Npcs|Environment|Equip|Wings|Mounts|Pets>/`, carregados com `Resources.Load` |
+| Nomes | PascalCase em português, sem acento: `GolemDeBasalto.fbx`, `ArvoreMorta.fbx`; peça de set: `<Set><Peça>` |
+| Material | Um só (`Kezor/LowPoly`), cor por vértice; emissivo por alfa < 0,5; nenhum material ou textura por peça (SRP Batcher) |
+| Prévia | Captura em `Art/previews/<nome>.png` a cada modelo novo ou trocado, na luz do mapa onde ele aparece |
+
+**Orçamento de triângulos** (o mesmo para 100 heróis na tela numa GTX 1060, Princípio 3):
+
+| Categoria | Triângulos |
+|---|---|
+| Corpo base do herói | ~4 000 |
+| Set pesado completo (elmo, armadura, calça, luva, bota) | até 10 000 |
+| Herói inteiro com arma e asas | 20 000 a 25 000 |
+| Arma | 300 a 1 500 |
+| Asas | até 4 000 |
+| Monstro comum | 1 500 a 4 000 |
+| Chefe | até 12 000 |
+| NPC | até 6 000 |
+| Objeto pequeno (barril, caixote, poste) | 50 a 800 |
+| Prédio | 1 000 a 4 000 |
+
+**Conflito decidido:** asas grandes e set pesado (Princípio 1) contra 100 heróis na tela (Princípio 3): o set pesado tem teto de
+10 mil, e o que passa disso vira cor de vértice, não malha.
 
 ## 9. Reference Direction
 
-[To be designed] — 3–5 references (games, films, art styles or artists). For
-each: the specific element to take from it, and what to avoid so the result
-does not read as a copy.
+Referências de **gênero e sentimento**, nunca de forma (seção 1 e `docs/ESTILO_REFERENCIA.md`, Limites):
+
+| Referência | O que tirar | O que evitar |
+|---|---|---|
+| MMORPGs isométricos de fantasia dos anos 2000 (o gênero do MU Online) | Equipamento como status, brilho de refino, asas grandes, barra com orbes | Copiar peça, set, asa ou moldura; usar arquivo de outro jogo |
+| ARPGs de fantasia sombria com luz de tocha | Poças de luz quente num mundo escuro; a tocha como segurança | Realismo, sangue exagerado, textura pintada |
+| Arte low poly facetada com cor por vértice | Faces planas legíveis, gradiente por vértice, silhueta limpa | Estilo "de bloco" infantil (cabeça cúbica, olho de pixel) e cores de brinquedo |
+| Ilustração de forja e metalurgia | Brasa, metal aquecido, faísca, ferramenta pesada | Estética steampunk de engrenagens |

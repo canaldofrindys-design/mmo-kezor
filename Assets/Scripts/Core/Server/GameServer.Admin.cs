@@ -61,6 +61,7 @@ namespace Kezor.Core.Server
         /// <summary>Expulsa quem está online (herói ou conta). O herói é salvo normalmente ao cair.</summary>
         public string AdminKick(string who, string reason, string by)
         {
+            if (RouteGm(Realm.GmAction.Kick, who, 0, reason, by, out var routed)) return routed;   // com Realm: aplica o canal dono da conta (story 007)
             var s = FindSession(who);
             if (s == null) return $"ERR {Clean(who)} não está conectado";
             var name = s.Character?.Name ?? s.Account?.Name ?? who;
@@ -72,12 +73,14 @@ namespace Kezor.Core.Server
         /// <summary>Bane a conta por <paramref name="days"/> dias (0 ou menos = para sempre) e derruba se estiver online.</summary>
         public string AdminBan(string who, int days, string reason, string by)
         {
+            if (RouteGm(Realm.GmAction.Ban, who, days, reason, by, out var routed)) return routed;   // com Realm: aplica o canal dono da conta (story 007)
             var a = FindAccount(who, out var online);
             if (a == null) return $"ERR conta ou herói {Clean(who)} não encontrado";
             if (_opt.GmAccounts.Contains(a.Name) && by != "console") return "ERR não dá para banir outro GM pelo jogo (use o console do servidor)";
             a.BannedUntil = days <= 0 ? Account.PermanentBan : WallNow.AddDays(days);
             a.BanReason = Clean(reason);
             _accounts.Save(a);
+            _realm?.Post(new Realm.RevokeResume(WorldId, a.Name));   // o código de volta deixa de valer em todos os canais
             if (online != null) Kick(online, $"Sua conta foi banida {Until(a.BannedUntil)}" + (reason.Length > 0 ? ": " + Clean(reason) : "."), "conta banida");
             LogLine($"GM {by}: baniu a conta {a.Name} {Until(a.BannedUntil)}" + (reason.Length > 0 ? $" ({reason})" : ""));
             return $"OK conta {a.Name} banida {Until(a.BannedUntil)}";
@@ -85,6 +88,7 @@ namespace Kezor.Core.Server
 
         public string AdminUnban(string who, string by)
         {
+            if (RouteGm(Realm.GmAction.Unban, who, 0, "", by, out var routed)) return routed;   // com Realm: aplica o canal dono da conta (story 007)
             var a = FindAccount(who, out _);
             if (a == null) return $"ERR conta ou herói {Clean(who)} não encontrado";
             a.BannedUntil = null; a.BanReason = "";
@@ -96,6 +100,7 @@ namespace Kezor.Core.Server
         /// <summary>Silencia o chat (dizer, sussurro, grupo, guilda) por alguns minutos (0 ou menos = 1 dia).</summary>
         public string AdminMute(string who, int minutes, string by)
         {
+            if (RouteGm(Realm.GmAction.Mute, who, minutes, "", by, out var routed)) return routed;   // com Realm: aplica o canal dono da conta (story 007)
             var a = FindAccount(who, out var online);
             if (a == null) return $"ERR conta ou herói {Clean(who)} não encontrado";
             if (minutes <= 0) minutes = 24 * 60;
@@ -108,6 +113,7 @@ namespace Kezor.Core.Server
 
         public string AdminUnmute(string who, string by)
         {
+            if (RouteGm(Realm.GmAction.Unmute, who, 0, "", by, out var routed)) return routed;   // com Realm: aplica o canal dono da conta (story 007)
             var a = FindAccount(who, out var online);
             if (a == null) return $"ERR conta ou herói {Clean(who)} não encontrado";
             a.MutedUntil = null;

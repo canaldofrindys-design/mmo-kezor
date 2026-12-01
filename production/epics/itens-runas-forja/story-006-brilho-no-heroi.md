@@ -1,12 +1,12 @@
 # Story 006: Brilho do refino visível no herói e para outros
 
 > **Epic**: Itens, runas e Forja Arcana
-> **Status**: Ready
+> **Status**: In Progress (dados conferidos por teste; faltam as capturas e a assinatura do Alex na Unity)
 > **Layer**: Core
 > **Type**: Visual/Feel
 > **Estimate**: S (1–2 h)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -80,7 +80,7 @@ Liga a pendência da Vertical Slice ("confirmar o brilho no herói; 2º cliente 
 **Story Type**: Visual/Feel
 **Required evidence**: Visual/Feel: screenshots em `production/qa/evidence/` + sign-off de Alex em `production/qa/evidence/brilho-no-heroi-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Arquivo criado com o passo a passo; capturas pendentes. Teste de dados: `Assets/Tests/EditMode/RefineGlowVisibilityTests.cs` (3 testes)
 
 ---
 

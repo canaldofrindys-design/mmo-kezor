@@ -30,6 +30,11 @@ namespace Kezor.Core.Items
         int SuccessRate(IReadOnlyList<Item> items);
         long GoldCost(IReadOnlyList<Item> items);
         void Execute(IReadOnlyList<Item> items, bool success, ForgeResult result);
+        /// <summary>
+        /// Item novo que o sucesso cria (null = a receita só muda um item que já está na mochila). O servidor confere antes de
+        /// cobrar se ele cabe na mochila, senão o item sumiria. Ex.: <c>new WingsRecipe(1).Creates(cls)</c> = Asas de Cinza.
+        /// </summary>
+        ItemDefinition? Creates(CharacterClass cls) => null;
     }
 
     /// <summary>
@@ -122,6 +127,7 @@ namespace Kezor.Core.Items
     {
         public const int MaxRate = 80;
         public string Name => "Arma do Vórtice";
+        public ItemDefinition? Creates(CharacterClass cls) => ItemDatabase.VortexBlade;
 
         public bool Matches(IReadOnlyList<Item> items)
         {
@@ -179,6 +185,7 @@ namespace Kezor.Core.Items
         public static ItemDefinition Output(int tier) => tier switch { 1 => ItemDatabase.AshWings, 2 => ItemDatabase.DuskWings, _ => ItemDatabase.BrasalumeWings };
 
         public string Name => $"Asas: {Output(Tier).Name}";
+        public ItemDefinition? Creates(CharacterClass cls) => Output(Tier);
 
         private static int Count(IReadOnlyList<Item> items, RuneType r) => items.Count(i => i.Def.Rune == r);
         private static int FeatherQty(IReadOnlyList<Item> items) => items.Where(i => i.Def == ItemDatabase.EmberFeather).Sum(i => i.Quantity);
@@ -260,6 +267,7 @@ namespace Kezor.Core.Items
         public const int Feathers = 30;
         public const long Gold = 50_000_000;
         public string Name => "Asas de classe";
+        public ItemDefinition? Creates(CharacterClass cls) => For(cls);
 
         public static ItemDefinition For(CharacterClass c) => c switch
         {

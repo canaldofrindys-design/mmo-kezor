@@ -1,12 +1,12 @@
 # Story 003: Dois clientes tentando abrir o mesmo baú em canais diferentes
 
 > **Epic**: Inventário em grade e baú da conta
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (2–3 h)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -31,8 +31,8 @@
 
 ## Acceptance Criteria
 
-- [ ] Com dois canais e duas contas diferentes, cada uma abre o próprio baú normalmente.
-- [ ] A mesma conta não consegue estar nos dois canais (sessão única), então não há dois baús abertos da mesma conta; o teste confirma pelos dois clientes.
+- [x] Com dois canais e duas contas diferentes, cada uma abre o próprio baú normalmente.
+- [x] A mesma conta não consegue estar nos dois canais (sessão única), então não há dois baús abertos da mesma conta; o teste confirma pelos dois clientes.
 
 ---
 
@@ -78,7 +78,14 @@ Migration Plan passo 5 do ADR-0010 (a parte do baú).
 **Story Type**: Integration
 **Required evidence**: Integration: `Assets/Tests/EditMode/VaultTwoChannelTests.cs`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado — `Assets/Tests/EditMode/VaultTwoChannelTests.cs` (2 testes)
+
+---
+
+## Dev Notes (2026-12-01, Claude)
+
+- `VaultTwoChannelTests` sobe o `RealmHost` de verdade com dois canais (threads e TCP em portas livres) e saves em JSON numa pasta temporária, com um lock em volta do repositório (no servidor dedicado é o `SynchronizedRepository`). Os clientes só mandam comandos; para pôr o herói ao lado da guardiã o teste roda uma ação na thread do canal (`RealmChannel.OnTick`), sem mexer no World de fora.
+- AC-1: alex no canal 1 e bia no canal 2 abrem o baú e guardam ouro. AC-2: alex com o baú aberto no 1 recebe `ERR esta conta já está conectada` no 2; depois de sair do 1, entra no 2 e o baú tem os mesmos 100 de ouro (e só eles). Rodado 4 vezes seguidas sem falhar.
 
 ---
 

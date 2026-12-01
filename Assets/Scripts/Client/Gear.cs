@@ -523,10 +523,13 @@ namespace Kezor.Client
                 {
                     r.GetPropertyBlock(mpb);
                     var (flow, hdr) = RefineFlow(level);
-                    // +13/+15: cor HDR no fluxo; o pulso de runa usa a mesma cor, então diminui na mesma proporção
+                    // +11/+13/+15: cor HDR no fluxo. O pulso de runa usa a mesma cor e é somado no corpo inteiro, então diminui
+                    // na proporção do HDR (sem piso) e, na armadura, cai pela metade: o fluxo fica na silhueta (Fresnel) e o
+                    // metal e o couro continuam legíveis por dentro (guia de arte, seção 5: "brilho de refino não apaga o herói").
                     float k = hdr.maxColorComponent > 1f ? 1f / hdr.maxColorComponent : 1f;
-                    mpb.SetFloat("_Glow", flow > 0f ? glow * Mathf.Max(k, 0.35f) : glow);
+                    mpb.SetFloat("_Glow", flow > 0f ? glow * k * (sparks ? 1f : ArmorFlowPulse) : glow);
                     mpb.SetColor("_GlowColor", flow > 0f ? hdr : color);
+                    if (flow > 0f) mpb.SetFloat(BaseGlowId, RefineBaseGlow);   // energia no meio das placas: 0,18 do shader → 0,08
                     mpb.SetFloat(RefineFlowId, flow * (sparks ? 1f : 0.85f));
                     mpb.SetFloat(HdrId, Mathf.Max(mpb.GetFloat(HdrId), HdrFor(level) * (sparks ? 1f : 0.6f)));
                     r.SetPropertyBlock(mpb);
@@ -542,6 +545,17 @@ namespace Kezor.Client
         }
 
         public static readonly int RefineFlowId = Shader.PropertyToID("_RefineFlow");
+        public static readonly int BaseGlowId = Shader.PropertyToID("_BaseGlow");
+
+        /// <summary>
+        /// Brilho do fluxo de refino no meio das placas (o shader usa 0,18). Com 0,18 e o pulso cheio, a armadura +15 virava uma
+        /// mancha azul (Art/previews/urp_heroi15_antes.png): o que o brilho somava por dentro passava do dobro da cor do metal.
+        /// Com 0,08 e <see cref="ArmorFlowPulse"/> o meio da peça recebe menos da metade do que recebia (conta no commit); a borda (Fresnel) não muda.
+        /// </summary>
+        public const float RefineBaseGlow = 0.08f;
+
+        /// <summary>Fração do pulso de runa que a armadura recebe quando já tem fluxo de refino (+11 ou mais).</summary>
+        public const float ArmorFlowPulse = 0.5f;
 
         /// <summary>Fluxo de energia do refino (Fresnel + ruído subindo): +11 fraco (brasa), +13 violeta, +15 ciano (HDR).</summary>
         public static (float flow, Color color) RefineFlow(int level)

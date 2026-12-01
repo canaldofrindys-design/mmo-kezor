@@ -66,7 +66,7 @@ namespace Kezor.Core.Server
                     if (WarOf(g.Name) != null || WarOf(attacker.Name) != null) return "ERR uma das guildas já está em guerra";
                     var w = new GuildWar { A = attacker.Name, B = g.Name, EndsAt = _time + WarDuration };
                     _wars.Add(w);
-                    SysAll($"Guerra de guildas: {w.A} x {w.B} por {(WarDuration >= 60 ? $"{WarDuration / 60:0} minutos" : $"{WarDuration:0} segundos")}! Abates fora da vila valem pontos.");
+                    SysRealm($"Guerra de guildas: {w.A} x {w.B} por {(WarDuration >= 60 ? $"{WarDuration / 60:0} minutos" : $"{WarDuration:0} segundos")}! Abates fora da vila valem pontos.");
                     SendWar(w);
                     return "OK guerra iniciada";
                 }
@@ -115,7 +115,7 @@ namespace Kezor.Core.Server
                 }
                 if (a != null) SaveGuild(a);
                 if (b != null) SaveGuild(b);
-                SysAll(result);
+                SysRealm(result);
                 foreach (var g in new[] { a, b })
                     if (g != null) foreach (var n in g.Members.Keys) { var mc = CharByName(n); if (mc != null) Push(mc, "@EV WAREND"); }
             }

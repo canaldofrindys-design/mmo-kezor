@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Kezor.Core.Server;
@@ -14,13 +16,14 @@ using Kezor.Server.Data;
 //                 ou json (arquivos .json na pasta data, como o servidor do PC). Na primeira vez num banco vazio, os saves
 //                 .json da pasta data são copiados para o banco automaticamente (nada é apagado).
 //   --gen-cert    <arquivo.pfx> [--force]: gera o certificado do TLS e imprime o pin SPKI (ADR-0012), depois sai.
+//   --channels    55901,55902: um canal por porta no mesmo processo (experimental; padrão: só a porta).
 //   --max-per-ip  conexões do mesmo IP (padrão 10; 0 = sem limite). Para o soak de bots.
 //   --cert        <arquivo.pfx>: liga o TLS (ou KEZOR_CERT). --allow-plaintext: texto puro só para teste local.
 //   --gm-account  conta com comandos GM (pode repetir). --gm libera GM para todo mundo (só para teste).
 //   Também lê variáveis de ambiente: KEZOR_PORT, KEZOR_DATA, KEZOR_DB, KEZOR_NAME, KEZOR_GM_ACCOUNTS (separadas por vírgula).
 //   Todo jogador entra com conta (REGISTER/AUTH), escolhe o herói (CHARS/PLAY) e joga no mesmo mundo.
 // No console: ajuda | online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo]
-//             | desbanir <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair
+//             | desbanir <conta> | resetpass <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair
 //   (num serviço do Linux o console não é usado; os mesmos comandos existem no jogo como /gm para as contas GM).
 // Registro em <data>/logs/kezor-AAAA-MM-DD.log: entradas e saídas, trocas, compras em lojas, itens raros, ações de GM e banimentos.
 
@@ -62,8 +65,19 @@ bool slice = Array.IndexOf(args, "--slice") >= 0 || Env("KEZOR_SLICE", "0") == "
 var options = new ServerOptions { AllowGm = gm, RequireAccounts = true, ServerName = name, Channel = channel, MaxPlayers = max, Log = Log, ExperienceRate = expRate,
     RuneDropRate = slice ? ServerOptions.SliceRuneDropRate : 1, SliceStart = slice };
 if (slice) Log("MODO FATIA (Vertical Slice) ligado");
+// --autosave <segundos> (ou KEZOR_AUTOSAVE): intervalo do salvamento automático (padrão 60). Menor = menos progresso perdido numa
+// queda; o teste de conservação (Persistência 009) usa 2 s para pegar quedas no meio do salvamento.
+if (float.TryParse(Arg("--autosave", Env("KEZOR_AUTOSAVE", "")), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var autosave) && autosave > 0)
+{ options.AutosaveSeconds = autosave; Log($"Salvamento automático a cada {autosave:0.#} s"); }
 for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "--gm-account") options.GmAccounts.Add(args[i + 1]);
 foreach (var a in Env("KEZOR_GM_ACCOUNTS", "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) options.GmAccounts.Add(a);
+// ADR-0012 (Login seguro 007): o servidor dedicado escuta em todos os endereços, então --gm (GM para todo mundo) só liga junto com
+// pelo menos uma --gm-account; sozinho, qualquer jogador da internet viraria GM.
+if (gm && options.GmAccounts.Count == 0)
+{
+    Log("AVISO: --gm ignorado: GM para todos só liga com pelo menos uma --gm-account (porta pública).");
+    gm = false; options.AllowGm = false;
+}
 
 Directory.CreateDirectory(data);
 logDir = Path.Combine(data, "logs");
@@ -99,7 +113,39 @@ else
     repo = sql;
     Log($"Banco: {sql.Describe()} · {accounts} conta(s), {sql.CountCharacters()} personagem(ns)");
 }
-var game = new GameServer(repo: repo, options: options);
+// --audit: soma ouro e itens de todas as contas e heróis do banco e sai (Persistência 009; conferência antes/depois de manutenção).
+if (Array.IndexOf(args, "--audit") >= 0)
+{
+    var accountRepo = (IAccountRepository)repo;
+    IEnumerable<string> names = repo is SqlRepository sqlNames ? sqlNames.AccountNames()
+        : Directory.Exists(Path.Combine(data, "accounts")) ? Directory.GetFiles(Path.Combine(data, "accounts"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)).OrderBy(n => n, StringComparer.Ordinal).ToList()
+        : new System.Collections.Generic.List<string>();
+    var accountsAudit = names.Select(n => accountRepo.Load(n)).Where(a => a != null).Select(a => a!).ToList();
+    var totals = EconomyAudit.Of(accountsAudit, repo.Load);
+    Log("Conferência do banco: " + totals.Describe());
+    return 0;
+}
+// Canais (realm-e-canais story 005): --channels 55901,55902 (ou KEZOR_CHANNELS) sobe um World por porta no mesmo Realm.
+// Sem a flag, só a porta de sempre. Os canais extras são EXPERIMENTAIS até guildas e ranking serem compartilhados (ADR-0016):
+// hoje cada canal carrega as guildas na partida e não vê o que outro canal muda.
+var ports = new System.Collections.Generic.List<int>();
+foreach (var part in Arg("--channels", Env("KEZOR_CHANNELS", "")).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    if (int.TryParse(part, out var cp) && cp > 0 && cp < 65536 && !ports.Contains(cp)) ports.Add(cp);
+if (ports.Count == 0) ports.Add(port);
+port = ports[0];
+// vários canais no mesmo processo: o repositório atende um de cada vez (até o PersistenceWriter, épico Persistência 007)
+ICharacterRepository sharedRepo = ports.Count > 1 ? new SynchronizedRepository(repo) : repo;
+ServerOptions OptionsFor(int ch)
+{
+    var o = new ServerOptions { AllowGm = options.AllowGm, RequireAccounts = true, ServerName = name, Channel = ch, MaxPlayers = max, Log = ports.Count > 1 ? (t => Log($"[canal {ch}] {t}")) : Log,
+        ExperienceRate = expRate, RuneDropRate = options.RuneDropRate, SliceStart = options.SliceStart, AutosaveSeconds = options.AutosaveSeconds };
+    foreach (var g in options.GmAccounts) o.GmAccounts.Add(g);
+    return o;
+}
+var games = new System.Collections.Generic.List<GameServer>();
+for (int i = 0; i < ports.Count; i++) games.Add(new GameServer(repo: sharedRepo, options: i == 0 ? options : OptionsFor(channel + i)));
+if (ports.Count > 1) options.Log = t => Log($"[canal {channel}] {t}");
+var game = games[0];   // o console fala com o primeiro canal; aviso vai para todos pelo Realm
 void Backup()
 {
     if (!(repo is SqlRepository sq)) return;
@@ -132,66 +178,71 @@ else if (RefusePlaintext && !allowPlaintext)
 else
     Log("AVISO: servidor em TEXTO PURO: senhas e códigos de volta passam legíveis na rede. Gere o certificado com --gen-cert e inicie com --cert." +
         (allowPlaintext ? " (--allow-plaintext)" : ""));
-using var host = new TcpServerHost(game, port, tls);
+var nets = new System.Collections.Generic.List<TcpServerHost>();
+for (int i = 0; i < ports.Count; i++) nets.Add(new TcpServerHost(games[i], ports[i], tls));
+var host = nets[0];
 // --max-per-ip <n> (ou KEZOR_MAX_PER_IP): conexões do mesmo IP (padrão 10). O soak de bots roda de uma máquina só e precisa de mais.
-if (int.TryParse(Arg("--max-per-ip", Env("KEZOR_MAX_PER_IP", "")), out var perIp) && perIp >= 0) { host.MaxConnectionsPerAddress = perIp; Log($"Limite por IP: {(perIp == 0 ? "sem limite" : perIp.ToString())}"); }
-try { host.Start(); }
-catch (Exception e) { Log($"ERRO: não foi possível abrir a porta {port}: {e.Message}"); return 1; }
-Log($"Kezor {Protocol.GameVersion}: servidor \"{name}\" canal {channel} ouvindo na porta {port}" +
-    (gm ? " (comandos GM para todos)" : options.GmAccounts.Count > 0 ? " (GM: " + string.Join(", ", options.GmAccounts) + ")" : "") + $". Saves em {data}.");
+if (int.TryParse(Arg("--max-per-ip", Env("KEZOR_MAX_PER_IP", "")), out var perIp) && perIp >= 0) { foreach (var n in nets) n.MaxConnectionsPerAddress = perIp; Log($"Limite por IP: {(perIp == 0 ? "sem limite" : perIp.ToString())}"); }
 
 // Desligar com segurança: Ctrl+C, "sair" no console ou o sistema parando o serviço (SIGTERM) salvam todo mundo antes.
+var stopRequested = new ManualResetEventSlim(false);
 var stop = new ManualResetEventSlim(false);
-bool running = true;
-void RequestStop(string why) { if (!running) return; running = false; Log($"Desligando ({why})..."); }
+void RequestStop(string why) { if (stopRequested.IsSet) return; Log($"Desligando ({why})..."); stopRequested.Set(); }
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; RequestStop("Ctrl+C"); };
 using var sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, ctx => { ctx.Cancel = true; RequestStop("serviço parado"); stop.Wait(15000); });
 // Windows: fechar a janela do servidor (X) também salva todo mundo antes (o Windows dá alguns segundos).
 using var sighup = PosixSignalRegistration.Create(PosixSignal.SIGHUP, ctx => { ctx.Cancel = true; RequestStop("janela fechada"); stop.Wait(4500); });
 
-// Comandos digitados no console (lidos numa thread; executados na thread do jogo).
+// Comandos digitados no console (lidos numa thread; executados na thread do canal, dona do World).
 var console = new ConcurrentQueue<string>();
 if (!Console.IsInputRedirected)
     new Thread(() => { string? l; while ((l = Console.ReadLine()) != null) console.Enqueue(l.Trim()); }) { IsBackground = true, Name = "Kezor-Console" }.Start();
 
-// Laço com prazo fixo de 33,3 ms (ADR-0014): dorme até o prazo (Sleep até 2 ms antes e SpinWait no fim), dt real com teto
-// de 0,1 s, nada de ticks colados. Mede jogo, comandos e total; a cada minuto confere o p99 e a cada 5 min escreve no log.
+// Realm e canais (ADR-0010, story realm-e-canais 002): o Realm na thread dele e o canal na sua, com prazo fixo de 33,3 ms
+// (ADR-0014: Sleep até 2 ms antes e SpinWait no fim, dt real com teto de 0,1 s). Depois do Tick e da rede, ainda na thread
+// do canal: comandos do console, backup, e a cada minuto o p99 do tick (a cada 5 min no log).
 using var winTimer = new Kezor.Server.WinTimer();
-var loop = new TickLoop(Stopwatch.GetTimestamp, Stopwatch.Frequency);
+TickLoop? loop = null;
 var sw = Stopwatch.StartNew(); double nextStatus = 300, nextBackup = 60, nextStats = 60;
 TickStats? lastMinute = null;
-while (running)
+void OnTick(TickLoop l)
 {
-    double wait = loop.NextDelayMs();
-    if (wait > 2.5) Thread.Sleep((int)(wait - 2));
-    while (loop.NextDelayMs() > 0) Thread.SpinWait(64);
-    float dt = loop.BeginTick();
-    game.Tick(dt);
-    loop.Mark(TickPart.Game);
-    host.Pump();   // comandos, snapshots e envio
-    loop.Mark(TickPart.Pump);
+    loop = l;
     while (console.TryDequeue(out var cmd)) if (cmd.Length > 0) Log(ConsoleCommand(cmd));
-    loop.Mark(TickPart.Total);
     double now = sw.Elapsed.TotalSeconds;
     if (now >= nextBackup) { nextBackup = now + 6 * 3600; game.SaveAll(); Backup(); }   // cópia do banco a cada 6 h
     if (now >= nextStats)
     {
         nextStats = now + 60;
-        lastMinute = loop.TakeStats();
+        lastMinute = l.TakeStats();
         if (lastMinute.P99Ms[(int)TickPart.Total] > 25) Log($"AVISO: tick lento no último minuto: {lastMinute.Describe()}");
     }
     if (now >= nextStatus)
     {
         nextStatus = now + 300;
-        Log($"{game.OnlineCount} jogador(es) online, {host.ConnectionCount} conexão(ões)." + (lastMinute != null ? $" Último minuto: {lastMinute.Describe()}." : "") +
+        Log($"{OnlineAll()} jogador(es) online, {ConnectionsAll()} conexão(ões)." + (lastMinute != null ? $" Último minuto: {lastMinute.Describe()}." : "") +
             $" Rede (5 min): {host.TakeTraffic().Describe()}");
     }
 }
-game.SaveAll();
-host.Flush();
+int OnlineAll() { int n = 0; foreach (var g in games) n += g.OnlineCount; return n; }
+int ConnectionsAll() { int n = 0; foreach (var h in nets) n += h.ConnectionCount; return n; }
+// Hash de senha em threads próprias (ADR-0012, Login seguro 005): o tick não para quando muita gente entra junto.
+var channelList = new System.Collections.Generic.List<Kezor.Core.Server.Realm.RealmChannel>();
+for (int i = 0; i < games.Count; i++) channelList.Add(new Kezor.Core.Server.Realm.RealmChannel(games[i], nets[i]) { OnTick = i == 0 ? OnTick : null });
+var realmHost = new Kezor.Core.Server.Realm.RealmHost(channelList, new Kezor.Core.Server.Security.PasswordWorker(options.PasswordIterations)) { Log = Log };
+int exitCode = 0;
+realmHost.RealmCrashed = e => { exitCode = 1; RequestStop("erro no Realm"); };   // ADR-0010: sem o Realm ninguém entra; desliga salvando
+try { realmHost.Start(); }
+catch (Exception e) { Log($"ERRO: não foi possível abrir a porta {string.Join(", ", ports)}: {e.Message}"); return 1; }
+if (ports.Count > 1) Log($"AVISO: {ports.Count} canais (portas {string.Join(", ", ports)}). Experimental: guildas e ranking ainda não são compartilhados entre canais (ADR-0016).");
+Log($"Kezor {Protocol.GameVersion}: servidor \"{name}\" canal {channel} ouvindo na porta {port}" +
+    (gm ? " (comandos GM para todos)" : options.GmAccounts.Count > 0 ? " (GM: " + string.Join(", ", options.GmAccounts) + ")" : "") + $". Saves em {data}.");
+
+stopRequested.Wait();
+realmHost.Stop();   // o canal salva todo mundo e manda o que falta; depois o Realm e a rede param (Join de até 5 s cada)
 Log("Todos os personagens salvos. Até mais!");
 stop.Set();
-return 0;
+return exitCode;
 
 string ConsoleCommand(string line)
 {
@@ -203,9 +254,9 @@ string ConsoleCommand(string line)
     string After(int i) => i < words.Length ? string.Join(" ", words, i, words.Length - i) : "";
     switch (cmd)
     {
-        case "ajuda": case "help": return "Comandos: online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo] | desbanir <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair";
+        case "ajuda": case "help": return "Comandos: online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo] | desbanir <conta> | resetpass <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair";
         case "online": return game.AdminOnline();
-        case "status": { var st = loop.TakeStats(); lastMinute = st; return $"{game.OnlineCount} jogador(es) online, {host.ConnectionCount} conexão(ões). Desde a última medição: {st.Describe()}" + (winTimer.Active ? " (timer do Windows em 1 ms)" : "") + $". Rede: {host.TakeTraffic().Describe()}"; }
+        case "status": { if (loop == null) return "Ainda iniciando."; var st = loop.TakeStats(); lastMinute = st; return $"{OnlineAll()} jogador(es) online, {ConnectionsAll()} conexão(ões). Desde a última medição: {st.Describe()}" + (winTimer.Active ? " (timer do Windows em 1 ms)" : "") + $". Rede: {host.TakeTraffic().Describe()}"; }
         case "salvar": case "save": game.SaveAll(); return "Tudo salvo.";
         case "backup": game.SaveAll(); Backup(); return "Backup feito.";
         case "aviso": case "announce": return rest.Length == 0 ? "Use: aviso <texto>" : game.Announce(rest);
@@ -216,6 +267,14 @@ string ConsoleCommand(string line)
             if (Word(1) == "") return "Use: banir <conta> <dias|perm> [motivo]";
             int days = Word(1).Equals("perm", StringComparison.OrdinalIgnoreCase) ? 0 : int.TryParse(Word(1), out var d) && d > 0 ? d : -1;
             return days < 0 ? "Dias inválidos (use um número ou perm)" : game.AdminBan(Word(0), days, After(2), "console");
+        }
+        case "resetpass":
+        {
+            if (rest.Length == 0) return "Use: resetpass <conta>";
+            var r = game.AdminResetPassword(Word(0), "console", out var temp);
+            // a senha temporária só aparece na tela, nunca no arquivo de registro (ADR-0012)
+            if (r.StartsWith("OK")) Console.WriteLine($"  Senha temporária de {Word(0)}: {temp}  (passe para o jogador; ele troca com PASS <temporária> <nova>)");
+            return r;
         }
         case "desbanir": case "unban": return rest.Length == 0 ? "Use: desbanir <conta>" : game.AdminUnban(Word(0), "console");
         case "silenciar": case "mute": return rest.Length == 0 ? "Use: silenciar <nome> [minutos]" : game.AdminMute(Word(0), int.TryParse(Word(1), out var m) ? m : 30, "console");

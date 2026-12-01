@@ -97,7 +97,7 @@ namespace Kezor.Core.Server
                 _riftDamage.Clear();
                 return;
             }
-            SysAll($"[Evento] {killer.Name} derrubou o Colosso da Geada Rubra! A fenda se fechou.");
+            SysRealm($"[Evento] {killer.Name} derrubou o Colosso da Geada Rubra! A fenda se fechou.");
             int place = 0;
             foreach (var kv in _riftDamage.OrderByDescending(kv => kv.Value))
             {

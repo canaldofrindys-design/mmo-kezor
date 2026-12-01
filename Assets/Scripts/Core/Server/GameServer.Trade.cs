@@ -192,7 +192,7 @@ namespace Kezor.Core.Server
             a.Inventory.Touch(); b.Inventory.Touch();
             LogLine($"troca: {a.Name} deu [{Describe(t.Sides[0].Items.Select(x => x.item), t.Sides[0].Gold)}] e {b.Name} deu [{Describe(t.Sides[1].Items.Select(x => x.item), t.Sides[1].Gold)}]");
             EndTrade(t, "Troca concluída!");
-            SaveCharacter(sa); SaveCharacter(sb);
+            SaveTogether(sa, sb);   // os dois lados numa transação (Persistência 009)
             return "OK troca concluída";
         }
 

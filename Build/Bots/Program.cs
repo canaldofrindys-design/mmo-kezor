@@ -8,7 +8,7 @@ using Kezor.Bots;
 using Kezor.Core.Server;
 
 // Bots de carga (épico soak-100-bots, story 001). Uso:
-//   Kezor.Bots [--host 127.0.0.1] [--port 55901] [--count 100] [--scenario praca|combate] [--seconds 120] [--pins <pin>[,<pin>]]
+//   Kezor.Bots [--host 127.0.0.1] [--port 55901] [--count 100] [--scenario praca|combate|bau|troca|loja] [--seconds 120] [--pins <pin>[,<pin>]]
 //              [--prefix bot] [--ramp 20]
 // Cria as contas botNNNN na primeira vez (senha "bot" + conta) e depois só entra. Imprime a cada 10 s e no fim: quantos estão
 // no mundo, quantos caíram (e por quê), banda recebida por cliente (média e p99, @S e @EV separados) e o PING (p50, p99, máx).
@@ -21,7 +21,8 @@ int count = int.Parse(Arg("--count", "100"));
 int seconds = int.Parse(Arg("--seconds", "120"));
 int rampPerSecond = Math.Max(1, int.Parse(Arg("--ramp", "20")));
 string prefix = Arg("--prefix", "bot").ToLowerInvariant();
-var scenario = Arg("--scenario", "praca").Equals("combate", StringComparison.OrdinalIgnoreCase) ? Scenario.Combate : Scenario.Praca;
+var scenarioArg = Arg("--scenario", "praca").ToLowerInvariant();
+var scenario = scenarioArg switch { "combate" => Scenario.Combate, "bau" => Scenario.Bau, "troca" => Scenario.Troca, "loja" => Scenario.Loja, _ => Scenario.Praca };
 var pinsArg = Arg("--pins", "");
 string[]? pins = pinsArg.Length > 0 ? pinsArg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : null;
 
@@ -44,7 +45,7 @@ while (sw.Elapsed.TotalSeconds < seconds + 60)   // até 60 s para todos entrare
         Console.WriteLine($"[{now:0}s] {inWorld} no mundo; medindo {seconds} s");
     }
     if (measureFrom >= 0 && now - measureFrom >= seconds) break;
-    if (now >= nextReport) { nextReport += 10; Console.WriteLine($"[{now:0}s] {inWorld}/{bots.Count} no mundo, {bots.Count(b => b.Failed)} caídos"); }
+    if (now >= nextReport) { nextReport += 10; Console.WriteLine($"[{now:0}s] {inWorld}/{bots.Count} no mundo, {bots.Count(b => b.Failed)} caídos{(scenario == Scenario.Troca ? $", {bots.Sum(b => b.TradesDone)} trocas" : scenario == Scenario.Loja ? $", {bots.Sum(b => b.ShopBuys)} compras" : "")}"); }
     Thread.Sleep(10);
 }
 
@@ -60,6 +61,9 @@ if (alive.Count > 0)
     Console.WriteLine($"  banda por cliente: média {kbps.Average():0.0} KB/s, p99 {Pct(kbps, 0.99):0.0} KB/s, máx {kbps.Max():0.0} KB/s (meta ≤ 32 KB/s de média)");
     Console.WriteLine($"  @S {alive.Average(b => b.BytesSnapshot) / 1024.0 / window:0.0} KB/s · @EV {alive.Average(b => b.BytesEvents) / 1024.0 / window:0.0} KB/s · resto {alive.Average(b => b.BytesOther) / 1024.0 / window:0.0} KB/s (média por cliente)");
 }
+if (scenario == Scenario.Loja) Console.WriteLine($"  compras na loja de jogador: {bots.Sum(b => b.ShopBuys)}");
+if (scenario == Scenario.Troca) Console.WriteLine($"  trocas concluídas: {bots.Sum(b => b.TradesDone)} (contadas por quem confirmou por último)");
+Console.WriteLine($"  servidor ocupado no login (worker de senha): {bots.Sum(b => b.BusyRetries)} nova(s) tentativa(s) em {bots.Count(b => b.BusyRetries > 0)} bot(s)");
 Console.WriteLine($"  @S fora de sincronia: {bots.Sum(b => b.UnknownIds)} id(s) desconhecido(s) em {bots.Count} clientes (esperado 0)");
 Console.WriteLine($"  PING: p50 {Pct(pings, 0.5):0.0} ms, p99 {Pct(pings, 0.99):0.0} ms, máx {(pings.Count > 0 ? pings.Max() : 0):0.0} ms ({pings.Count} medidas)");
 foreach (var g in bots.Where(b => b.Failed).GroupBy(b => b.Failure).OrderByDescending(g => g.Count()).Take(5))

@@ -90,3 +90,13 @@ Validation Criteria de soak do ADR-0014 e do ADR-0010. Os bots rodam de outra m�
 
 - Depends on: production/epics/soak-100-bots/story-001-bot-de-carga.md, production/epics/soak-100-bots/story-002-relatorio-do-servidor.md, production/epics/rede-protocolo-tick/story-007-snapshot-delta-cliente.md, production/epics/realm-e-canais/story-005-segundo-canal.md
 - Unlocks: None
+
+## Dev Notes (2026-12-01, Claude, bloco autônomo)
+
+- Para o Alex rodar com um passo: `Tools/Soak-2x100.bat` (Windows, pergunta endereço, cenário, portas e pin) ou
+  `Tools/soak-2x100.sh <host> [praca|combate] [porta1,porta2] [pin]` (Linux/macOS). Sobem 100 bots por canal ao mesmo tempo por
+  10 min e guardam os logs em `production/qa/evidence/soak-2x100/`. O `.sh` foi testado no container contra um servidor local de 2
+  canais (10 bots por canal, 0 caídos); o `.ps1` não foi executado (não há PowerShell no container).
+- Linha de base no container (não é o VPS): 2 canais com 200 bots, p99 do tick ≤ 11 ms e 1 795 ticks por minuto (29,9 Hz), ver
+  `production/qa/evidence/soak-baseline.md`.
+
