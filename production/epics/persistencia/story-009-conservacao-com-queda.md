@@ -89,7 +89,17 @@ Migration Plan passo 6 e Validation Criteria do ADR-0011. É o critério que lib
   medida com 6 quedas por `kill -9` no meio de operações de baú: nada sumiu nem duplicou. Evidência em
   `production/qa/evidence/conservacao-kill9-baseline.md`. Isso não prova a ausência da janela entre gravar o herói e a conta; o AC-1
   fecha a janela e depende da Persistência 007 parte 2.
-- Falta: AC-1 inteiro; trocas entre jogadores no teste de queda; as 1 000 trocas e baús seguidos com o gravador ligado.
+- AC-1 sem o gravador (commit `2162ed2`): `IAtomicSaver` no Core, implementado pelo `SqlRepository` (uma transação no SQLite e no
+  MySQL) e pelo `SynchronizedRepository`. `GameServer.SaveTogether` grava o baú como `{conta, herói}` e a troca e a loja de jogador
+  como `{herói A, herói B, conta A, conta B}` numa transação, quando heróis e contas estão no mesmo banco (o caso do Host). Testes:
+  `AtomicSaveTests` (sair grava os dois juntos; troca confirmada grava os quatro juntos; troca cancelada não grava nada; contas noutro
+  repositório caem na gravação um a um) e `SqlTransactionTests.SaveTogether_*` (escrita da conta falhando deixa o herói como estava).
+  Os dois de lote e o de SQL foram vistos falhando sem a mudança.
+- Diferença do texto do AC-1: ainda não é um `SaveBatch` do gravador (ADR-0011), é a mesma garantia (tudo ou nada) dada pelo banco
+  na thread do World. Quando a Persistência 007 parte 2 levar o GameServer para o gravador, `SaveTogether` vira o `SaveBatch` sem
+  mudar quem chama. O imposto `{guilda, herói}` não existe ainda no jogo (não há imposto de guilda no código); fica para quando existir.
+- Falta: trocas entre jogadores no teste de queda (o bot ainda não troca); as 1 000 trocas e baús seguidos; o arquivo de teste com o
+  nome da story (`PersistenceBatchTests.cs`) foi feito como `AtomicSaveTests.cs`.
 
 ---
 

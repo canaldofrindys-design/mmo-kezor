@@ -111,5 +111,28 @@ namespace Kezor.Tests
             Assert.AreEqual(0, repo.Together.Count);
             Assert.AreEqual(1, repo.LooseCharSaves);
         }
+        [Test]
+        public void TradeCancelled_SavesNothing()
+        {
+            // Arrange
+            var repo = new AtomicRepo();
+            var gs = Server(repo);
+            var a = Enter(gs, 1, "alex", "Ana", "GUA");
+            var b = Enter(gs, 2, "bia", "Beto", "PAT");
+            a.X = 80; a.Z = 72; b.X = 81.5f; b.Z = 72;
+            a.Inventory.TryAdd(new Item(ItemDatabase.ScaleArmor, 4), out var armor);
+            StringAssert.StartsWith("OK", gs.Handle(1, "TRADE Beto"));
+            StringAssert.StartsWith("OK", gs.Handle(2, "TRADE ACCEPT"));
+            gs.Handle(1, $"TRADE ADD {armor}");
+            gs.Handle(1, "TRADE LOCK"); gs.Handle(2, "TRADE LOCK");
+            repo.Counting = true;
+
+            // Act
+            StringAssert.StartsWith("OK", gs.Handle(2, "TRADE CANCEL"));
+
+            // Assert
+            Assert.AreEqual(0, repo.Together.Count);
+            Assert.AreEqual(0, repo.LooseCharSaves + repo.LooseAccountSaves);
+        }
     }
 }
