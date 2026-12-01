@@ -63,6 +63,8 @@ namespace Kezor.Core.Server.Realm
         private readonly Dictionary<string, Token> _tokens = new Dictionary<string, Token>(StringComparer.OrdinalIgnoreCase);
         /// <summary>RESUME que tomou a conta de outra conexão: espera o dono antigo salvar e soltar (LogoutNotice ou WorldStopped).</summary>
         private readonly Dictionary<string, Owner> _takeover = new Dictionary<string, Owner>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Nomes de herói reservados por um CREATE em andamento, com o canal que reservou.</summary>
+        private readonly Dictionary<string, int> _charNames = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<long, Job> _jobs = new Dictionary<long, Job>();
         private readonly IPasswordWorker? _passwords;
@@ -120,6 +122,8 @@ namespace Kezor.Core.Server.Realm
                     case RevokeResume v: _tokens.Remove((v.Account ?? "").Trim()); break;
                     case AnnounceRequest an: foreach (var w in _worlds.Values) w.Deliver(new AnnounceReply(w.WorldId, an.Line)); break;
                     case WorldStopped st: Stopped(st.WorldId); break;
+                    case CharNameRequest cn: ReserveCharName(cn); break;
+                    case CharNameRelease cr: if (_charNames.TryGetValue((cr.Name ?? "").Trim(), out var by) && by == cr.WorldId) _charNames.Remove(cr.Name!.Trim()); break;
                     case GmCommandRequest gm: Gm(gm); break;
                     case PasswordChangeRequest pc: ChangePassword(pc); break;
                 }
@@ -256,6 +260,20 @@ namespace Kezor.Core.Server.Realm
             var jobs = new List<long>();
             foreach (var kv in _jobs) if (kv.Value.WorldId == worldId) jobs.Add(kv.Key);
             foreach (var id in jobs) { if (_jobs[id].Kind == JobKind.Register) _reserved.Remove(_jobs[id].Account); _jobs.Remove(id); }
+            var names = new List<string>();
+            foreach (var kv in _charNames) if (kv.Value == worldId) names.Add(kv.Key);
+            foreach (var n in names) _charNames.Remove(n);
+        }
+
+        /// <summary>Nomes de herói reservados agora (testes).</summary>
+        public int ReservedCharNames => _charNames.Count;
+
+        private void ReserveCharName(CharNameRequest r)
+        {
+            var name = (r.Name ?? "").Trim();
+            bool ok = name.Length > 0 && !_charNames.ContainsKey(name);
+            if (ok) _charNames[name] = r.WorldId;
+            Reply(new CharNameReply(r.WorldId, r.SessionId, name, ok));
         }
 
         // ------------------------------------------------------------ GM e troca de senha (seguranca-login-tls story 007)

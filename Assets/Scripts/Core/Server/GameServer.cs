@@ -39,6 +39,11 @@ namespace Kezor.Core.Server
         public bool RequireAccounts;
         /// <summary>Salva todos os personagens e contas online a cada N segundos (0 = só ao desconectar).</summary>
         public float AutosaveSeconds = 60f;
+        /// <summary>
+        /// Em quantos ticks o autosave se espalha (Persistência 007, AC-3): cada tick grava no máximo ceil(online / N) heróis,
+        /// em vez de todos no mesmo tick. 150 ticks = 5 s a 30 Hz. 1 = todos no mesmo tick (como antes).
+        /// </summary>
+        public int AutosaveSpreadTicks = 150;
         /// <summary>Iterações do PBKDF2 (menos nos testes).</summary>
         public int PasswordIterations = PasswordHasher.DefaultIterations;
         /// <summary>Nome e canal mostrados na lista de servidores do login (STATUS) e limite de jogadores no mundo.</summary>
@@ -75,6 +80,8 @@ namespace Kezor.Core.Server
         private readonly IRankingRepository? _rankRepo;
         public Ranking Ranking => _ranking;
         private double _autosaveAcc;
+        private readonly Queue<int> _autosaveQueue = new Queue<int>();
+        private int _autosavePerTick;
         private readonly ArcaneForge _forge;
         private readonly ServerOptions _opt;
         private readonly Dictionary<int, Session> _sessions = new Dictionary<int, Session>();
@@ -346,6 +353,13 @@ namespace Kezor.Core.Server
             if (name.Length < 3 || name.Length > 12 || !name.All(char.IsLetterOrDigit)) return "ERR nome deve ter 3-12 letras/números";
             if (_repo.Load(name) != null) return "ERR nome em uso";
             if (!ClassDefinition.TryParse(p[2], out var cls)) return "ERR classe inválida (GUA, ARC ou PAT)";
+            if (_realm != null && s.Account != null) return BeginCreate(s, name, cls);   // nome reservado em todos os canais antes de gravar
+            return CreateNow(s, name, cls);
+        }
+
+        /// <summary>Monta o herói novo e grava (nome e limite já conferidos).</summary>
+        private string CreateNow(Session s, string name, CharacterClass cls)
+        {
             var c = new Character(_ids.Next(), name, cls) { Gold = StartingGold };
             var starter = cls switch
             {
@@ -494,12 +508,33 @@ namespace Kezor.Core.Server
             catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao salvar {s.Character.Name}: {e.Message}"); }
         }
 
-        /// <summary>Salva todos os jogadores online (autosave e desligamento do servidor).</summary>
+        /// <summary>Começa um ciclo de autosave: enfileira quem está online; <see cref="AutosaveStep"/> grava uma fatia por tick.</summary>
+        private void StartAutosave()
+        {
+            _autosaveQueue.Clear();   // ciclo anterior não terminou (servidor muito cheio): recomeça com a lista de agora
+            foreach (var s in _sessions.Values) if (s.Character != null) _autosaveQueue.Enqueue(s.Id);
+            int spread = Math.Max(1, _opt.AutosaveSpreadTicks);
+            _autosavePerTick = (_autosaveQueue.Count + spread - 1) / spread;
+            SaveRanking();
+        }
+
+        private void AutosaveStep()
+        {
+            for (int n = 0; n < _autosavePerTick && _autosaveQueue.Count > 0; n++)
+                if (_sessions.TryGetValue(_autosaveQueue.Dequeue(), out var s)) SaveCharacter(s);   // quem saiu já foi salvo ao sair
+        }
+
+        private void SaveRanking()
+        {
+            if (_rankRepo != null && _ranking.Dirty)
+                try { _rankRepo.SaveRanking(_ranking.Entries); _ranking.MarkSaved(); } catch (Exception e) { Console.Error.WriteLine("[Kezor] ranking: " + e.Message); }
+        }
+
+        /// <summary>Salva todos os jogadores online (desligamento do servidor; o autosave usa fatias por tick).</summary>
         public void SaveAll()
         {
             foreach (var s in Online.ToList()) SaveCharacter(s);
-            if (_rankRepo != null && _ranking.Dirty)
-                try { _rankRepo.SaveRanking(_ranking.Entries); _ranking.MarkSaved(); } catch (Exception e) { Console.Error.WriteLine("[Kezor] ranking: " + e.Message); }
+            SaveRanking();
         }
 
         private string Login(Session s, string[] p)
@@ -704,8 +739,9 @@ namespace Kezor.Core.Server
             if (_opt.AutosaveSeconds > 0)
             {
                 _autosaveAcc += dt;
-                if (_autosaveAcc >= _opt.AutosaveSeconds) { _autosaveAcc = 0; SaveAll(); }
+                if (_autosaveAcc >= _opt.AutosaveSeconds) { _autosaveAcc = 0; StartAutosave(); }
             }
+            AutosaveStep();
 
             if (_tickCount++ % Math.Max(1, _opt.SnapshotEveryTicks) == 0) SendSnapshots();   // por contador, não por soma de dt
         }

@@ -44,6 +44,15 @@ namespace Kezor.Core.Server.Realm
     /// <summary>Anúncio para todos os canais (realm-e-canais story 004). Volta para todos, inclusive para quem pediu.</summary>
     public sealed record AnnounceRequest(int WorldId, string Line) : RealmRequest(WorldId, 0);
 
+    /// <summary>
+    /// CREATE: reserva o nome do herói em todos os canais enquanto o World confere o banco e grava (Persistência 007, AC-2).
+    /// Sem isso, dois canais podiam ver o nome livre ao mesmo tempo e os dois gravavam (o segundo sobrescrevia o primeiro).
+    /// </summary>
+    public sealed record CharNameRequest(int WorldId, int SessionId, string Name) : RealmRequest(WorldId, SessionId);
+
+    /// <summary>O World gravou (ou desistiu): o nome deixa de estar reservado; daqui em diante quem responde é o banco.</summary>
+    public sealed record CharNameRelease(int WorldId, string Name) : RealmRequest(WorldId, 0);
+
     /// <summary>O canal parou (desligado ou caiu): o Realm solta as contas dele (realm-e-canais story 006).</summary>
     public sealed record WorldStopped(int WorldId) : RealmRequest(WorldId, 0);
 
@@ -104,6 +113,9 @@ namespace Kezor.Core.Server.Realm
     {
         public override string ToString() => $"PasswordReply {{ WorldId = {WorldId}, SessionId = {SessionId}, Ok = {Ok}, Error = {Error} }}";
     }
+
+    /// <summary>Resposta da reserva de nome: <c>Ok</c> = o nome é deste World até o <see cref="CharNameRelease"/>.</summary>
+    public sealed record CharNameReply(int WorldId, int SessionId, string Name, bool Ok) : RealmReply(WorldId, SessionId);
 
     /// <summary>Linha de anúncio já pronta (<c>@EV CHAT;notice;…</c>) para todas as sessões do World.</summary>
     public sealed record AnnounceReply(int WorldId, string Line) : RealmReply(WorldId, 0);

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using Kezor.Core.Characters;
 using Kezor.Core.Server.Realm;
 
 namespace Kezor.Core.Server
@@ -31,13 +32,16 @@ namespace Kezor.Core.Server
         /// <summary>Linhas guardadas por sessão enquanto espera o Realm. Passou disso, a conexão cai (cliente com defeito ou abuso).</summary>
         public const int MaxHeldLines = 64;
 
-        private enum LoginKind { Auth, Resume, Register, Gm, Pass }
+        private enum LoginKind { Auth, Resume, Register, Gm, Pass, Create }
 
         private sealed class PendingLogin
         {
             public LoginKind Kind;
             public string Account = "";
             public DateTime Created;
+            /// <summary>CREATE: nome e classe do herói que espera a reserva do nome.</summary>
+            public string CharName = "";
+            public CharacterClass CharClass;
             public readonly Queue<string> Held = new Queue<string>();
         }
 
@@ -83,6 +87,7 @@ namespace Kezor.Core.Server
                     case GmReply g: FinishGm(g); break;
                     case GmApply ga: ApplyGm(ga); break;
                     case PasswordReply pr: FinishPassword(pr); break;
+                    case CharNameReply cn: FinishCreate(cn); break;
                 }
             }
             return n;
@@ -201,6 +206,43 @@ namespace Kezor.Core.Server
                     break;
             }
             return answer;
+        }
+
+        /// <summary>CREATE com Realm: pede a reserva do nome; a sessão espera (as linhas seguintes ficam guardadas, em ordem).</summary>
+        private string BeginCreate(Session s, string name, CharacterClass cls)
+        {
+            _pendingLogin[s.Id] = new PendingLogin { Kind = LoginKind.Create, Account = s.Account!.Name, Created = WallNow, CharName = name, CharClass = cls };
+            _realm!.Post(new CharNameRequest(WorldId, s.Id, name));
+            return Deferred;
+        }
+
+        /// <summary>
+        /// Nome reservado (ou não): confere de novo o banco (outro canal pode ter criado e soltado antes), grava e solta a
+        /// reserva. Daí em diante o banco responde "nome em uso" para qualquer canal.
+        /// </summary>
+        private void FinishCreate(CharNameReply r)
+        {
+            if (!_sessions.TryGetValue(r.SessionId, out var s) || !_pendingLogin.TryGetValue(r.SessionId, out var p) || p.Kind != LoginKind.Create)
+            {   // a sessão caiu enquanto esperava
+                if (r.Ok) _realm?.Post(new CharNameRelease(WorldId, r.Name));
+                return;
+            }
+            _pendingLogin.Remove(r.SessionId);
+            string answer;
+            if (!r.Ok) answer = "ERR nome em uso";
+            else
+            {
+                try
+                {
+                    if (s.Character != null) answer = "ERR já conectado";
+                    else if (s.Account == null) answer = "ERR entre na sua conta primeiro (AUTH ou REGISTER)";
+                    else if (s.Account.Characters.Count >= Account.MaxCharacters) answer = $"ERR limite de {Account.MaxCharacters} personagens por conta";
+                    else if (_repo.Load(p.CharName) != null) answer = "ERR nome em uso";
+                    else answer = CreateNow(s, p.CharName, p.CharClass);
+                }
+                finally { _realm?.Post(new CharNameRelease(WorldId, r.Name)); }
+            }
+            CompletePending(s, p, answer);
         }
 
         /// <summary>Uma linha não passa disso em bytes (UTF-8) no anúncio entre canais (ADR-0014).</summary>
