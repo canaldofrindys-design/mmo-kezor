@@ -153,6 +153,9 @@ namespace Kezor.Core.Server
             public double PortalReadyAt;
             /// <summary>Baú aberto (perto da guardiã): recebe @VAULT quando muda.</summary>
             public bool VaultOpen;
+            /// <summary>Lease do baú da conta dado pelo Realm (0 = sem lease) e a última vez que a sessão mexeu no baú.</summary>
+            public long VaultLeaseId;
+            public DateTime VaultLeaseUsed;
             public int SentVaultVersion = int.MinValue;
             public int SentAscVersion = int.MinValue;
             public void ClearIntent() { HasMove = false; AutoTargetId = 0; PendingSkill = -1; PendingPick = 0; }
@@ -281,6 +284,7 @@ namespace Kezor.Core.Server
                 var c = s.Character;
                 if (c == null) return "ERR faça LOGIN ou CREATE primeiro";
                 if ((cmd == "SAY" || cmd == "W" || cmd == "WHISPER" || cmd == "GSAY") && MutedError(s) is string muted) return muted;
+                if (VaultLeaseGate(s, c, cmd, line) is string leaseWait) return leaseWait;   // baú: um dono por vez no Realm
                 switch (cmd)
                 {
                     case "MOVE": return ShopOpen(s) ? "ERR feche a loja para andar (SHOP CLOSE)" : Move(s, c, parts);
@@ -316,7 +320,7 @@ namespace Kezor.Core.Server
                     case "RANKING": return RankingCmd(s, c, parts);
                     case "GSAY": return GuildSay(c, line.Trim().Substring(4).Trim());
                     case "VAULT": return VaultOpen(s, c);
-                    case "VCLOSE": s.VaultOpen = false; return "OK";
+                    case "VCLOSE": ReleaseVaultLease(s, notifyClient: false); return "OK";
                     case "VPUT": return VaultPut(s, c, parts);
                     case "IMOVE": return c.Inventory.MoveOrSwap(Int(parts, 1), Int(parts, 2), out var sw) ? (sw >= 0 ? $"OK troca {sw}" : "OK") : "ERR não cabe aí";
                     case "DROP": return DropToGround(c, parts);
@@ -742,6 +746,7 @@ namespace Kezor.Core.Server
                 if (_autosaveAcc >= _opt.AutosaveSeconds) { _autosaveAcc = 0; StartAutosave(); }
             }
             AutosaveStep();
+            TickVaultLeases(dt);
 
             if (_tickCount++ % Math.Max(1, _opt.SnapshotEveryTicks) == 0) SendSnapshots();   // por contador, não por soma de dt
         }
@@ -1312,7 +1317,7 @@ namespace Kezor.Core.Server
                 if (c.Ascension.Version != s.SentAscVersion) SendAscension(s, c);
                 if (s.VaultOpen)
                 {
-                    if (NearVault(c) != "") { s.VaultOpen = false; Push(s, "@VAULT CLOSE"); }
+                    if (NearVault(c) != "") ReleaseVaultLease(s, notifyClient: true);
                     else if (c.Vault.Version != s.SentVaultVersion) SendVault(s);
                 }
             }

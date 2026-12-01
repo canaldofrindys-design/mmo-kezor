@@ -65,6 +65,9 @@ namespace Kezor.Core.Server.Realm
         private readonly Dictionary<string, Owner> _takeover = new Dictionary<string, Owner>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Nomes de herói reservados por um CREATE em andamento, com o canal que reservou.</summary>
         private readonly Dictionary<string, int> _charNames = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Baú da conta: quem tem o lease agora (inventario-e-bau story 002).</summary>
+        private readonly Dictionary<string, (Owner Holder, long Id)> _vaultLeases = new Dictionary<string, (Owner, long)>(StringComparer.OrdinalIgnoreCase);
+        private long _nextLease;
         private readonly HashSet<string> _reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<long, Job> _jobs = new Dictionary<long, Job>();
         private readonly IPasswordWorker? _passwords;
@@ -123,6 +126,8 @@ namespace Kezor.Core.Server.Realm
                     case AnnounceRequest an: foreach (var w in _worlds.Values) w.Deliver(new AnnounceReply(w.WorldId, an.Line)); break;
                     case WorldStopped st: Stopped(st.WorldId); break;
                     case CharNameRequest cn: ReserveCharName(cn); break;
+                    case VaultLeaseRequest vl: LeaseVault(vl); break;
+                    case VaultLeaseRelease vr: ReleaseVault(vr); break;
                     case CharNameRelease cr: if (_charNames.TryGetValue((cr.Name ?? "").Trim(), out var by) && by == cr.WorldId) _charNames.Remove(cr.Name!.Trim()); break;
                     case GmCommandRequest gm: Gm(gm); break;
                     case PasswordChangeRequest pc: ChangePassword(pc); break;
@@ -235,6 +240,7 @@ namespace Kezor.Core.Server.Realm
         private void Release(string name, bool gmLock = false)
         {
             _online.Remove(name);
+            _vaultLeases.Remove(name);   // o dono saiu: o baú fica livre (quem entra depois pede um lease novo)
             if (_takeover.TryGetValue(name, out var next)) { _takeover.Remove(name); Grant(name, next); }
             else if (!gmLock) StartResumeWindow(name);
         }
@@ -263,6 +269,44 @@ namespace Kezor.Core.Server.Realm
             var names = new List<string>();
             foreach (var kv in _charNames) if (kv.Value == worldId) names.Add(kv.Key);
             foreach (var n in names) _charNames.Remove(n);
+            names.Clear();
+            foreach (var kv in _vaultLeases) if (kv.Value.Holder.WorldId == worldId) names.Add(kv.Key);
+            foreach (var n in names) _vaultLeases.Remove(n);
+        }
+
+        // ------------------------------------------------------------ baú da conta (inventario-e-bau story 002)
+
+        /// <summary>Contas com o baú em uso agora (testes e status).</summary>
+        public int VaultLeaseCount => _vaultLeases.Count;
+
+        /// <summary>
+        /// true = esta sessão tem o lease <paramref name="leaseId"/> do baú da conta. É a conferência do <c>VaultCommit</c>
+        /// (gravação do baú) quando a gravação passar pelo <c>PersistenceWriter</c> (Persistência 007 parte 2). Só na thread do Realm.
+        /// </summary>
+        public bool HoldsVaultLease(string account, int worldId, int sessionId, long leaseId) =>
+            _vaultLeases.TryGetValue((account ?? "").Trim(), out var l) && l.Id == leaseId && l.Holder.WorldId == worldId && l.Holder.SessionId == sessionId;
+
+        private void LeaseVault(VaultLeaseRequest r)
+        {
+            var name = (r.Account ?? "").Trim();
+            bool owner = _online.TryGetValue(name, out var o) && o.WorldId == r.WorldId && o.SessionId == r.SessionId;
+            if (!owner) { Reply(new VaultLeaseReply(r.WorldId, r.SessionId, name, false, 0)); return; }   // só a sessão dona da conta
+            if (_vaultLeases.TryGetValue(name, out var l))
+            {
+                bool same = l.Holder.WorldId == r.WorldId && l.Holder.SessionId == r.SessionId;
+                Reply(new VaultLeaseReply(r.WorldId, r.SessionId, name, same, same ? l.Id : 0));
+                return;
+            }
+            long id = ++_nextLease;
+            _vaultLeases[name] = (new Owner(r.WorldId, r.SessionId), id);
+            Reply(new VaultLeaseReply(r.WorldId, r.SessionId, name, true, id));
+        }
+
+        private void ReleaseVault(VaultLeaseRelease r)
+        {
+            var name = (r.Account ?? "").Trim();
+            if (_vaultLeases.TryGetValue(name, out var l) && l.Id == r.LeaseId && l.Holder.WorldId == r.WorldId && l.Holder.SessionId == r.SessionId)
+                _vaultLeases.Remove(name);
         }
 
         /// <summary>Nomes de herói reservados agora (testes).</summary>

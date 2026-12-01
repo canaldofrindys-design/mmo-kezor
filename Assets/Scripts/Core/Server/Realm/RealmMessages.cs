@@ -53,6 +53,16 @@ namespace Kezor.Core.Server.Realm
     /// <summary>O World gravou (ou desistiu): o nome deixa de estar reservado; daqui em diante quem responde é o banco.</summary>
     public sealed record CharNameRelease(int WorldId, string Name) : RealmRequest(WorldId, 0);
 
+    /// <summary>
+    /// A sessão quer mexer no baú da conta (inventario-e-bau story 002, ADR-0010): o Realm dá o lease só à sessão dona da conta
+    /// e só se ninguém mais o tiver. O World mantém o lease enquanto usa e o solta ao fechar, sair de perto, ficar 120 s parado,
+    /// voltar para a seleção ou sair.
+    /// </summary>
+    public sealed record VaultLeaseRequest(int WorldId, int SessionId, string Account) : RealmRequest(WorldId, SessionId);
+
+    /// <summary>O World soltou o lease do baú. Só vale se o número do lease for o atual.</summary>
+    public sealed record VaultLeaseRelease(int WorldId, int SessionId, string Account, long LeaseId) : RealmRequest(WorldId, SessionId);
+
     /// <summary>O canal parou (desligado ou caiu): o Realm solta as contas dele (realm-e-canais story 006).</summary>
     public sealed record WorldStopped(int WorldId) : RealmRequest(WorldId, 0);
 
@@ -116,6 +126,9 @@ namespace Kezor.Core.Server.Realm
 
     /// <summary>Resposta da reserva de nome: <c>Ok</c> = o nome é deste World até o <see cref="CharNameRelease"/>.</summary>
     public sealed record CharNameReply(int WorldId, int SessionId, string Name, bool Ok) : RealmReply(WorldId, SessionId);
+
+    /// <summary>Resposta do lease do baú: <c>Ok</c> com o número do lease, ou recusado (outra sessão tem o baú).</summary>
+    public sealed record VaultLeaseReply(int WorldId, int SessionId, string Account, bool Ok, long LeaseId) : RealmReply(WorldId, SessionId);
 
     /// <summary>Linha de anúncio já pronta (<c>@EV CHAT;notice;…</c>) para todas as sessões do World.</summary>
     public sealed record AnnounceReply(int WorldId, string Line) : RealmReply(WorldId, 0);

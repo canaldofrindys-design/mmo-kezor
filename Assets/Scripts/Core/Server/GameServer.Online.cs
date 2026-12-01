@@ -35,7 +35,7 @@ namespace Kezor.Core.Server
             LogLine($"saiu: {gone.Name} (conta {s.Account?.Name ?? "-"}) · {OnlineCount} online");
             s.ClearIntent();
             s.PendingUtility = -1;
-            s.VaultOpen = false;
+            ReleaseVaultLease(s, notifyClient: false);   // baú da conta livre no Realm (o herói saiu do mundo)
             s.PendingInviteFrom = 0;
             s.SentInvVersion = -1; s.LastMe = "";
             BroadcastExcept(s, $"@EV SYS;{Clean(gone.Name)} saiu do mundo.");

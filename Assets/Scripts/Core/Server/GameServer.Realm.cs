@@ -32,7 +32,7 @@ namespace Kezor.Core.Server
         /// <summary>Linhas guardadas por sessão enquanto espera o Realm. Passou disso, a conexão cai (cliente com defeito ou abuso).</summary>
         public const int MaxHeldLines = 64;
 
-        private enum LoginKind { Auth, Resume, Register, Gm, Pass, Create }
+        private enum LoginKind { Auth, Resume, Register, Gm, Pass, Create, Vault }
 
         private sealed class PendingLogin
         {
@@ -42,6 +42,8 @@ namespace Kezor.Core.Server
             /// <summary>CREATE: nome e classe do herói que espera a reserva do nome.</summary>
             public string CharName = "";
             public CharacterClass CharClass;
+            /// <summary>Vault: o comando de baú que roda quando o lease chegar.</summary>
+            public string Line = "";
             public readonly Queue<string> Held = new Queue<string>();
         }
 
@@ -88,6 +90,7 @@ namespace Kezor.Core.Server
                     case GmApply ga: ApplyGm(ga); break;
                     case PasswordReply pr: FinishPassword(pr); break;
                     case CharNameReply cn: FinishCreate(cn); break;
+                    case VaultLeaseReply vl: FinishVaultLease(vl); break;
                 }
             }
             return n;
