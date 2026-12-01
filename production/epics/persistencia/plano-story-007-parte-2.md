@@ -45,6 +45,11 @@ Precisa de uma rodada com o Alex olhando o jogo de verdade.
   depois, para não ter duas formas de gravar a conta.
 - **JSON e SQLite**: os dois `IRepositorySet` existem (Persistência 004/005); rodar o soak nos dois.
 - **Saves antigos**: a importação (Persistência 006) continua no boot, antes do gravador.
+- **Falha de gravação hoje perde o estado** (achado em 2026-12-01): sem o gravador, `GameServer.SaveTogether` só escreve
+  no log se o banco falhar (`falha ao salvar ...`); no desligamento isso perde o que mudou desde o último save. **Não** dá para
+  remendar mandando o lote para `pending/` sem o gravador: o caminho direto não grava a versão no banco, então na importação do
+  boot um lote velho do `pending/` passaria por cima de um save mais novo (item volta ou some). A saída certa é o passo 2:
+  com tudo passando pelo `SaveBatch`, a versão está no banco e o `AnOlderParkedSnapshotIsDiscarded` já cobre o caso.
 - **Teste de jogo**: criar herói, jogar, guardar item no baú, trocar de canal, sair, entrar de novo; derrubar o servidor com o processo
   morto (kill -9) no meio de um autosave e conferir que nada some (story 009).
 

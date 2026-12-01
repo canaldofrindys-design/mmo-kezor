@@ -104,4 +104,8 @@ Migration Plan passos 5 e 8.
   gravador, o mesmo teste passa a mandar um `BackupItem`; o teste automático `BackupWaitsForTheBatchesBeforeIt` já cobre a ordem.
 - AC-1 e AC-3 dependem do gravador (Persistência 007 parte 2). O desligamento atual (para de aceitar, `SaveAll`, sai) já salva todos;
   ver as quedas e desligamentos em `production/qa/evidence/conservacao-kill9-baseline.md`.
-
+- Tempo do desligamento hoje (sem o gravador): com 100 heróis online e SQLite, `Desligando` e `Todos os personagens salvos`
+  saem no mesmo segundo do log (soak de 2026-12-01 18:33 e as quedas limpas da conservação), bem dentro dos 4,5 s de fechar a
+  janela no Windows. Medir de novo depois do gravador (o `DrainAndStop` de 10 s entra no meio).
+- O caso de borda do AC-1 (banco lento: o que não gravou vai para `pending/`) **não** está coberto hoje: sem o gravador a falha só
+  vai para o log. Explicado em `plano-story-007-parte-2.md`, Riscos; depende do passo 2 da 007.
