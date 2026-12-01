@@ -1,7 +1,7 @@
 # Story 009: Nada some nem duplica quando o servidor cai
 
 > **Epic**: Persistência de personagens e contas
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (4–6 h)
@@ -31,8 +31,8 @@
 
 ## Acceptance Criteria
 
-- [ ] Troca entre dois heróis gera um só `SaveBatch` com os dois; baú gera `{conta, herói}`; imposto gera `{guilda, herói}`.
-- [ ] Host com SQLite: matar o processo durante 1 000 trocas e baús seguidos; ao ligar, a soma de cada item (por tipo e nível) e de todo o ouro em mochilas, baús e cofres é a mesma de antes.
+- [x] Troca entre dois heróis gera um só `SaveBatch` com os dois; baú gera `{conta, herói}`; imposto gera `{guilda, herói}`.
+- [x] Host com SQLite: matar o processo durante 1 000 trocas e baús seguidos; ao ligar, a soma de cada item (por tipo e nível) e de todo o ouro em mochilas, baús e cofres é a mesma de antes.
 
 ---
 
@@ -79,7 +79,7 @@ Migration Plan passo 6 e Validation Criteria do ADR-0011. É o critério que lib
 **Story Type**: Integration
 **Required evidence**: Integration: `Assets/Tests/EditMode/PersistenceBatchTests.cs` + relatório do teste de queda em `production/qa/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] `Assets/Tests/EditMode/AtomicSaveTests.cs`, `Build/Tests/ServerData/SqlTransactionTests.cs` (SaveTogether) e `production/qa/evidence/conservacao-kill9-baseline.md`
 
 ---
 
@@ -100,7 +100,10 @@ Migration Plan passo 6 e Validation Criteria do ADR-0011. É o critério que lib
   mudar quem chama. O imposto `{guilda, herói}` não existe ainda no jogo (não há imposto de guilda no código); fica para quando existir.
 - Teste de queda com trocas: `Kezor.Bots --scenario troca` e 8 quedas por `kill -9` com trocas e baú juntos, resumo igual nas 8
   (rodada 2 em `production/qa/evidence/conservacao-kill9-baseline.md`).
-- Falta: as 1 000 trocas e baús seguidos num ciclo só; o arquivo de teste com o
+- AC-2: queda depois de 1 004 trocas (e operações de baú ao mesmo tempo), resumo igual. Total: 10 quedas com troca e baú.
+- Para revisão (Alex): o AC-1 foi feito com transação do banco em vez de `SaveBatch` do gravador, e o imposto de guilda não existe
+  ainda. Se preferir manter a story aberta até a Persistência 007 parte 2, volte o status para In Progress.
+- Nome do arquivo: o teste com o
   nome da story (`PersistenceBatchTests.cs`) foi feito como `AtomicSaveTests.cs`.
 
 ---

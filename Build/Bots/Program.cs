@@ -45,7 +45,7 @@ while (sw.Elapsed.TotalSeconds < seconds + 60)   // até 60 s para todos entrare
         Console.WriteLine($"[{now:0}s] {inWorld} no mundo; medindo {seconds} s");
     }
     if (measureFrom >= 0 && now - measureFrom >= seconds) break;
-    if (now >= nextReport) { nextReport += 10; Console.WriteLine($"[{now:0}s] {inWorld}/{bots.Count} no mundo, {bots.Count(b => b.Failed)} caídos"); }
+    if (now >= nextReport) { nextReport += 10; Console.WriteLine($"[{now:0}s] {inWorld}/{bots.Count} no mundo, {bots.Count(b => b.Failed)} caídos{(scenario == Scenario.Troca ? $", {bots.Sum(b => b.TradesDone)} trocas" : "")}"); }
     Thread.Sleep(10);
 }
 

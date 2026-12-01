@@ -73,5 +73,12 @@ depois `Kezor.Server --audit`. Referência (dois desligamentos limpos seguidos):
 
 Nas 8 quedas o resumo ficou igual. Agora a janela entre gravar o herói e a conta (ou os dois heróis de uma troca) não existe mais no
 SQLite: é uma transação, e `SqlTransactionTests.SaveTogether_FailingAccountWrite_LeavesTheHeroUnsaved` prova o tudo ou nada.
-Ainda falta para o AC-2 da story 009 ao pé da letra: as 1 000 trocas e baús seguidos num só ciclo (aqui cada ciclo tem de 5 a 22 s)
-e repetir com o gravador (Persistência 007 parte 2). Script usado: liga o servidor, sobe os dois grupos de bots, `kill -9`, confere.
+Ciclo longo (o AC-2 ao pé da letra): mais duas quedas depois de 150 s e de 170 s com os dois grupos de bots. Na de 170 s os bots de
+troca contaram **1 004 trocas concluídas** antes do `kill -9` (e os 30 do baú fizeram centenas de operações no mesmo tempo):
+
+| Queda (kill -9) | Ouro nos heróis | Ouro nos baús | Itens | Resumo |
+|---|---|---|---|---|
+| 150 s | 1 202 944 | 197 056 | 1 960 | `46613c1ab44ef73c` |
+| 170 s (1 004 trocas) | 1 178 427 | 221 573 | 1 960 | `46613c1ab44ef73c` |
+
+Fica para quando existir: repetir com o gravador (Persistência 007 parte 2) e com o imposto de guilda. Script usado: liga o servidor, sobe os dois grupos de bots, `kill -9`, confere.
