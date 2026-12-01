@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Kezor.Core.Characters;
 using Kezor.Core.Items;
+using Kezor.Core.Time;
 
 namespace Kezor.Core.Server.Persistence
 {
@@ -24,10 +25,10 @@ namespace Kezor.Core.Server.Persistence
         private readonly Func<long> _start;
 
         /// <param name="start">
-        /// Primeira versão de cada chave. O padrão (ticks do relógio UTC) faz um servidor reiniciado começar acima do que gravou antes,
+        /// Primeira versão de cada chave. O padrão (ticks do relógio UTC do servidor, <see cref="SystemClock"/>, ADR-0013) faz um servidor reiniciado começar acima do que gravou antes,
         /// sem ler o banco.
         /// </param>
-        public SnapshotFactory(Func<long>? start = null) { _start = start ?? (() => DateTime.UtcNow.Ticks); }
+        public SnapshotFactory(Func<long>? start = null) { var clock = new SystemClock(); _start = start ?? (() => clock.UtcNow.UtcTicks); }
 
         /// <summary>Próxima versão da chave (<c>"char:ana"</c>, <c>"acct:alex"</c>…): sempre maior que a anterior.</summary>
         public long Next(string key)
