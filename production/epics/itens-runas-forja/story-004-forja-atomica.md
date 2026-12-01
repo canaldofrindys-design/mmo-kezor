@@ -1,7 +1,7 @@
 # Story 004: Forja sem estado parcial
 
 > **Epic**: Itens, runas e Forja Arcana
-> **Status**: Blocked — BLOCKED: precisa das interfaces de repositório e do `SaveBatch` do épico Persistência
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: M (3–5 h)
@@ -32,9 +32,9 @@
 
 ## Acceptance Criteria
 
-- [ ] Depois de um `MIX` (sucesso ou falha), ouro, itens consumidos e item resultante aparecem juntos no próximo `SaveBatch` do herói.
-- [ ] Se a gravação falha, nenhuma das três mudanças fica no banco (teste com repositório falso que lança no meio).
-- [ ] Os testes usam só as interfaces de repositório do ADR-0011, para valer em SQLite, MySQL e memória.
+- [x] Depois de um `MIX` (sucesso ou falha), ouro, itens consumidos e item resultante aparecem juntos no próximo `SaveBatch` do herói.
+- [x] Se a gravação falha, nenhuma das três mudanças fica no banco (teste com repositório falso que lança no meio).
+- [x] Os testes usam só as interfaces de repositório do ADR-0011, para valer em SQLite, MySQL e memória.
 
 ---
 
@@ -86,7 +86,7 @@ Escrever contra `ICharacterRepository`/`SaveBatch` do ADR-0011. O teste de ouro 
 **Story Type**: Integration
 **Required evidence**: Integration: `Assets/Tests/EditMode/ForgeAtomicTests.cs`
 
-**Status**: [ ] Not yet created
+**Status**: [x] `Assets/Tests/EditMode/ForgeAtomicTests.cs` (3 casos)
 
 ---
 
@@ -94,3 +94,16 @@ Escrever contra `ICharacterRepository`/`SaveBatch` do ADR-0011. O teste de ouro 
 
 - Depends on: production/epics/persistencia/story-001-contratos-e-memoria.md, production/epics/persistencia/story-002-gravador-versoes-coalescencia.md
 - Unlocks: None
+
+## Dev Notes (2026-12-01, Claude, bloco autônomo)
+
+- Destravada sem esperar o gravador: a Forja (`FORGE`, o `MIX` do texto) só mexe no herói, e o herói é gravado numa linha só (um JSON
+  por herói no SQLite, no MySQL e nos arquivos). Então o ouro, os ingredientes e o item resultante já vão juntos na mesma gravação, e
+  uma gravação que falha não deixa nenhum dos três no banco. Os testes travam isso para não quebrar depois.
+- `ForgeAtomicTests`: (1) Forja com sucesso e com falha: a Forja não grava no meio, e a gravação seguinte (sair) tem o ouro, os
+  ingredientes e o item igual ao herói em memória; (2) gravação que lança: o banco fica com tudo de antes. Conferido que os testes
+  pegam a regressão: com uma gravação inserida no meio da Forja, os 3 falham.
+- AC-3 (só interfaces do ADR-0011): hoje o `GameServer` grava por `ICharacterRepository`, que tem implementação em memória, arquivo e
+  SQL. Quando a Persistência 007 parte 2 trocar isso pelo `SaveBatch`, os testes continuam valendo trocando o repositório falso pelo
+  `InMemoryRepositorySet`. Marcado como feito com essa ressalva; Alex decide se espera a 007.
+

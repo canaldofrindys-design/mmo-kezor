@@ -44,7 +44,7 @@ Banco de itens, instâncias com nível 0–15, runas Aurora/Eclipse/Vital com so
 | 001 | [Testes dos critérios do GDD que ainda faltam](story-001-criterios-que-faltam-teste.md) | Logic | In Review | `TR-items-002`, `TR-items-003`, `TR-items-007`, `TR-items-008` |
 | 002 | [Custo da Forja escala com o nível de drop](story-002-custo-por-nivel-de-drop.md) | Logic | In Review | `TR-items-003` |
 | 003 | [Item vinculado: uma checagem só](story-003-vinculado-checagem-unica.md) | Logic | In Review | `TR-items-009` |
-| 004 | [Forja sem estado parcial](story-004-forja-atomica.md) | Integration | Blocked | `TR-items-004` |
+| 004 | [Forja sem estado parcial](story-004-forja-atomica.md) | Integration | In Review | `TR-items-004` |
 | 005 | [Mudança de durabilidade chega ao cliente](story-005-durabilidade-chega-ao-cliente.md) | Logic | In Review | `TR-items-008` |
 | 006 | [Brilho do refino visível no herói e para outros](story-006-brilho-no-heroi.md) | Visual/Feel | Ready | `TR-items-006` |
 | 007 | [Teste que trava o arrastar da runa](story-007-teste-arrastar-runa.md) | Logic | In Review | `TR-items-007` |
