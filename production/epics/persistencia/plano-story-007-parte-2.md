@@ -1,7 +1,10 @@
 # Plano: Persistência 007 parte 2 (GameServer lê e grava pelo `PersistenceWriter`)
 
 > **Story**: `story-007-gameserver-usa-o-gravador.md` (AC-1) · **Escrito por**: Claude, 2026-12-01 (bloco autônomo)
-> **Estado**: plano, nada implementado. A parte 1 (AC-2 nome único entre canais, AC-3 autosave espalhado) está feita.
+> **Estado**: passo 1 feito (2026-12-01, `Core/Server/Persistence/SnapshotFactory.cs` + `SnapshotFactoryTests`, ainda sem uso no
+> `GameServer`). A parte 1 (AC-2 nome único entre canais, AC-3 autosave espalhado) está feita. O herói e a conta já são gravados numa
+> transação sem o gravador (Persistência 009), e o autosave na thread do jogo já cumpre o guardrail de 1 ms com 100 bots
+> (`production/qa/evidence/soak-baseline.md`): o passo 2 deixou de ser urgente pelo tick e pode esperar a revisão do Alex.
 
 ## Por que não foi feito às cegas
 
@@ -23,7 +26,7 @@ Precisa de uma rodada com o Alex olhando o jogo de verdade.
 
 ## Ordem proposta (cada passo com os testes verdes antes do próximo)
 
-1. **Snapshot e versão**: `Character`/`Account` → `CharacterSnapshot`/`AccountSnapshot` (JSON via `SaveData`, que já existe) com um contador
+1. ✅ **Snapshot e versão** (feito: `SnapshotFactory`; versão começa nos ticks do relógio UTC, então um servidor reiniciado começa acima do que gravou, e nunca volta mesmo com o relógio voltando): `Character`/`Account` → `CharacterSnapshot`/`AccountSnapshot` (JSON via `SaveData`, que já existe) com um contador
    de versão por chave no World. Teste: snapshot tirado e depois o herói muda, o JSON gravado é o de antes.
 2. **Gravação primeiro** (é onde está o ganho de tick): `SaveCharacter`/`SaveAll` mandam `SaveBatch`; leitura continua síncrona pelo
    repositório **através do gravador** (`IRepositorySet` com lock), para não ler um save mais velho do que o que está na fila. Guardrail do
