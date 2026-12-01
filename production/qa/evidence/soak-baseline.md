@@ -141,3 +141,13 @@ no baú. 200 no mundo, **0 caídos** em 560 s medidos. Os bots de troca concluí
 - Nenhum erro nem exceção no registro do servidor; desligamento pelo console (`sair`) salvou todos.
 - Não medido nesta rodada: memória do processo (o monitor pegou o PID do `script`, não o do servidor; a medida de RSS do soak de
   10 min anterior continua valendo).
+
+## Soak de 30 min em 2 canais com memória (2026-12-01)
+
+Mesma montagem da rodada de 10 min (canal 1: 100 em combate; canal 2: 60 trocando e 40 no baú), 29 min medidos, memória (RSS) do
+processo do servidor a cada minuto, agora pelo PID certo.
+
+- **0 caídos** nos três grupos; **15 794 trocas** concluídas.
+- Tick (canal 1, por minuto): p50 0,5–0,8 ms; p99 9,1 ms no minuto da entrada e 3,0–4,5 ms depois. Nenhum `AVISO: tick lento`.
+- **Memória estável**: 333 MB um minuto depois da entrada, 335 MB aos 10 min, 339 MB aos 12 min e 340 MB do minuto 20 ao 29 (+7 MB
+  em 28 min, parado na segunda metade). Sem sinal de vazamento. CPU média do processo 32% de um núcleo para 200 jogadores.
