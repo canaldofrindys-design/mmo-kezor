@@ -21,7 +21,7 @@ using Kezor.Server.Data;
 //   Também lê variáveis de ambiente: KEZOR_PORT, KEZOR_DATA, KEZOR_DB, KEZOR_NAME, KEZOR_GM_ACCOUNTS (separadas por vírgula).
 //   Todo jogador entra com conta (REGISTER/AUTH), escolhe o herói (CHARS/PLAY) e joga no mesmo mundo.
 // No console: ajuda | online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo]
-//             | desbanir <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair
+//             | desbanir <conta> | resetpass <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair
 //   (num serviço do Linux o console não é usado; os mesmos comandos existem no jogo como /gm para as contas GM).
 // Registro em <data>/logs/kezor-AAAA-MM-DD.log: entradas e saídas, trocas, compras em lojas, itens raros, ações de GM e banimentos.
 
@@ -65,6 +65,13 @@ var options = new ServerOptions { AllowGm = gm, RequireAccounts = true, ServerNa
 if (slice) Log("MODO FATIA (Vertical Slice) ligado");
 for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "--gm-account") options.GmAccounts.Add(args[i + 1]);
 foreach (var a in Env("KEZOR_GM_ACCOUNTS", "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) options.GmAccounts.Add(a);
+// ADR-0012 (Login seguro 007): o servidor dedicado escuta em todos os endereços, então --gm (GM para todo mundo) só liga junto com
+// pelo menos uma --gm-account; sozinho, qualquer jogador da internet viraria GM.
+if (gm && options.GmAccounts.Count == 0)
+{
+    Log("AVISO: --gm ignorado: GM para todos só liga com pelo menos uma --gm-account (porta pública).");
+    gm = false; options.AllowGm = false;
+}
 
 Directory.CreateDirectory(data);
 logDir = Path.Combine(data, "logs");
@@ -229,7 +236,7 @@ string ConsoleCommand(string line)
     string After(int i) => i < words.Length ? string.Join(" ", words, i, words.Length - i) : "";
     switch (cmd)
     {
-        case "ajuda": case "help": return "Comandos: online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo] | desbanir <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair";
+        case "ajuda": case "help": return "Comandos: online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo] | desbanir <conta> | resetpass <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair";
         case "online": return game.AdminOnline();
         case "status": { if (loop == null) return "Ainda iniciando."; var st = loop.TakeStats(); lastMinute = st; return $"{OnlineAll()} jogador(es) online, {ConnectionsAll()} conexão(ões). Desde a última medição: {st.Describe()}" + (winTimer.Active ? " (timer do Windows em 1 ms)" : "") + $". Rede: {host.TakeTraffic().Describe()}"; }
         case "salvar": case "save": game.SaveAll(); return "Tudo salvo.";
@@ -242,6 +249,14 @@ string ConsoleCommand(string line)
             if (Word(1) == "") return "Use: banir <conta> <dias|perm> [motivo]";
             int days = Word(1).Equals("perm", StringComparison.OrdinalIgnoreCase) ? 0 : int.TryParse(Word(1), out var d) && d > 0 ? d : -1;
             return days < 0 ? "Dias inválidos (use um número ou perm)" : game.AdminBan(Word(0), days, After(2), "console");
+        }
+        case "resetpass":
+        {
+            if (rest.Length == 0) return "Use: resetpass <conta>";
+            var r = game.AdminResetPassword(Word(0), "console", out var temp);
+            // a senha temporária só aparece na tela, nunca no arquivo de registro (ADR-0012)
+            if (r.StartsWith("OK")) Console.WriteLine($"  Senha temporária de {Word(0)}: {temp}  (passe para o jogador; ele troca com PASS <temporária> <nova>)");
+            return r;
         }
         case "desbanir": case "unban": return rest.Length == 0 ? "Use: desbanir <conta>" : game.AdminUnban(Word(0), "console");
         case "silenciar": case "mute": return rest.Length == 0 ? "Use: silenciar <nome> [minutos]" : game.AdminMute(Word(0), int.TryParse(Word(1), out var m) ? m : 30, "console");

@@ -70,10 +70,13 @@ namespace Kezor.Core.Server.Realm
 
         /// <param name="passwords">Hash de senha fora das threads do jogo (ADR-0012). O host passa a ser dono: o <see cref="Stop"/> faz o Dispose.</param>
         /// <param name="clock">Relógio do prazo do código de volta (testes).</param>
-        public RealmHost(IEnumerable<RealmChannel> channels, IPasswordWorker? passwords, IClock? clock = null)
+        /// <param name="gmAccounts">Contas GM conferidas pelo Realm na moderação (ADR-0012). Null = a lista do primeiro canal.</param>
+        public RealmHost(IEnumerable<RealmChannel> channels, IPasswordWorker? passwords, IClock? clock = null, IEnumerable<string>? gmAccounts = null, bool allowAllGm = false)
         {
-            var b = new RealmBuilder().WithPasswords(passwords).WithClock(clock);
-            foreach (var c in channels) { _channels.Add(c); b.AddWorld(c.Game); }
+            var list = new List<RealmChannel>(channels);
+            var b = new RealmBuilder().WithPasswords(passwords).WithClock(clock)
+                .WithGm(gmAccounts ?? (list.Count > 0 ? list[0].Game.GmAccountList : null), allowAllGm || (list.Count > 0 && list[0].Game.AllowsAllGm));
+            foreach (var c in list) { _channels.Add(c); b.AddWorld(c.Game); }
             if (_channels.Count == 0) throw new ArgumentException("o RealmHost precisa de pelo menos um canal");
             _passwords = passwords;
             Realm = b.Build();

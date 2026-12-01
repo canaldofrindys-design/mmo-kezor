@@ -47,6 +47,25 @@ namespace Kezor.Core.Server.Realm
     /// <summary>O canal parou (desligado ou caiu): o Realm solta as contas dele (realm-e-canais story 006).</summary>
     public sealed record WorldStopped(int WorldId) : RealmRequest(WorldId, 0);
 
+    /// <summary>Moderação que mexe na conta (seguranca-login-tls story 007). Quem aplica é o canal dono da conta online.</summary>
+    public enum GmAction { Kick, Ban, Unban, Mute, Unmute, SetPassword }
+
+    /// <summary>
+    /// Pedido de moderação: o Realm confere se quem pede é GM (ou o console), apaga o código de volta quando é BAN ou senha
+    /// nova e manda aplicar no canal dono da conta (<see cref="GmApply"/>) ou responde <see cref="GmReply.ApplyHere"/>.
+    /// <paramref name="Secret"/>: senha temporária do <c>resetpass</c> (o worker faz o hash); escondida no <c>ToString</c>.
+    /// </summary>
+    public sealed record GmCommandRequest(int WorldId, int SessionId, string By, bool Console, GmAction Action, string Account, int Amount, string Reason, string? Secret = null) : RealmRequest(WorldId, SessionId)
+    {
+        public override string ToString() => $"GmCommandRequest {{ WorldId = {WorldId}, SessionId = {SessionId}, By = {By}, Action = {Action}, Account = {Account} }}";
+    }
+
+    /// <summary>PASS: confere a senha atual e gera o hash da nova no worker. Senhas escondidas no <c>ToString</c>.</summary>
+    public sealed record PasswordChangeRequest(int WorldId, int SessionId, string Account, string Ip, string OldPassword, string NewPassword, string StoredHash) : RealmRequest(WorldId, SessionId)
+    {
+        public override string ToString() => $"PasswordChangeRequest {{ WorldId = {WorldId}, SessionId = {SessionId}, Account = {Account} }}";
+    }
+
     /// <summary>
     /// Resultado do login (AUTH, REGISTER, RESUME ou LoginRequest): <c>Ok</c> ou o texto do erro que vai para o cliente.
     /// </summary>
@@ -64,6 +83,27 @@ namespace Kezor.Core.Server.Realm
 
     /// <summary>Derruba uma sessão deste World (a conta entrou de novo em outra conexão, talvez em outro canal).</summary>
     public sealed record KickNotice(int WorldId, int SessionId, string Message, string Reason) : RealmReply(WorldId, SessionId);
+
+    /// <summary>Aplica a moderação na conta online deste World (ele é o dono do objeto da conta, que grava ao sair).</summary>
+    public sealed record GmApply(int WorldId, int SessionId, GmAction Action, string Account, int Amount, string Reason, string By, string? Hash) : RealmReply(WorldId, SessionId)
+    {
+        public override string ToString() => $"GmApply {{ WorldId = {WorldId}, SessionId = {SessionId}, Action = {Action}, Account = {Account} }}";
+    }
+
+    /// <summary>
+    /// Resposta ao GM. <c>ApplyHere</c> = a conta não está online: o canal que pediu aplica no banco. <c>Hash</c> = senha nova
+    /// já com hash (resetpass).
+    /// </summary>
+    public sealed record GmReply(int WorldId, int SessionId, bool Ok, string Text, bool ApplyHere, GmAction Action, string Account, int Amount, string Reason, string By, string? Hash) : RealmReply(WorldId, SessionId)
+    {
+        public override string ToString() => $"GmReply {{ WorldId = {WorldId}, SessionId = {SessionId}, Ok = {Ok}, Text = {Text}, Action = {Action}, Account = {Account} }}";
+    }
+
+    /// <summary>Resultado do PASS: <c>NewHash</c> para gravar com a conta, ou o erro.</summary>
+    public sealed record PasswordReply(int WorldId, int SessionId, bool Ok, string Error, string? NewHash) : RealmReply(WorldId, SessionId)
+    {
+        public override string ToString() => $"PasswordReply {{ WorldId = {WorldId}, SessionId = {SessionId}, Ok = {Ok}, Error = {Error} }}";
+    }
 
     /// <summary>Linha de anúncio já pronta (<c>@EV CHAT;notice;…</c>) para todas as sessões do World.</summary>
     public sealed record AnnounceReply(int WorldId, string Line) : RealmReply(WorldId, 0);

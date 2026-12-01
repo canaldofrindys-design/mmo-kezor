@@ -31,7 +31,7 @@ namespace Kezor.Core.Server
         /// <summary>Linhas guardadas por sessão enquanto espera o Realm. Passou disso, a conexão cai (cliente com defeito ou abuso).</summary>
         public const int MaxHeldLines = 64;
 
-        private enum LoginKind { Auth, Resume, Register }
+        private enum LoginKind { Auth, Resume, Register, Gm, Pass }
 
         private sealed class PendingLogin
         {
@@ -80,6 +80,9 @@ namespace Kezor.Core.Server
                     case LoginReply l: FinishLogin(l); break;
                     case KickNotice k: RealmKick(k); break;
                     case AnnounceReply a: Broadcast(a.Line); break;
+                    case GmReply g: FinishGm(g); break;
+                    case GmApply ga: ApplyGm(ga); break;
+                    case PasswordReply pr: FinishPassword(pr); break;
                 }
             }
             return n;
@@ -131,9 +134,17 @@ namespace Kezor.Core.Server
                 return;
             }
             _pendingLogin.Remove(r.SessionId);
-            Push(s, LoginAnswer(s, p, r));
+            var answer0 = LoginAnswer(s, p, r);
             // mesma ordem de antes: a resposta OK e depois o @TOKEN (o código agora é do Realm e vale em qualquer canal)
-            if (s.Account != null && r.ResumeToken != null) Push(s, "@TOKEN " + r.ResumeToken);
+            CompletePending(s, p, answer0, s.Account != null && r.ResumeToken != null ? "@TOKEN " + r.ResumeToken : null);
+        }
+
+        /// <summary>Responde o pedido que esperava o Realm e depois as linhas guardadas da sessão, em ordem.</summary>
+        private void CompletePending(Session s, PendingLogin p, string answer0, string? after = null)
+        {
+            _pendingLogin.Remove(s.Id);
+            Push(s, answer0);
+            if (after != null) Push(s, after);
             _answered.Enqueue(s.Id);
             // responde o que ficou guardado, em ordem; se uma dessas linhas pedir o Realm de novo, o resto continua guardado
             while (p.Held.Count > 0 && !_pendingLogin.ContainsKey(s.Id) && _sessions.ContainsKey(s.Id))

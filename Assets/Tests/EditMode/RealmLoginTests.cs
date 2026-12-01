@@ -63,19 +63,22 @@ namespace Kezor.Tests
             public readonly IPasswordWorker Worker;
             public readonly FakeClock Clock = new FakeClock(T0);
 
-            public Rig(IPasswordWorker? worker = null)
+            /// <param name="realmGm">Lista de GMs do Realm. <paramref name="worldGm"/>: lista dos canais (o jogo só aceita o comando GM de quem está nela).</param>
+            public Rig(IPasswordWorker? worker = null, string[]? realmGm = null, string[]? worldGm = null)
             {
                 Worker = worker ?? new PasswordWorker(iterations: 1000);
-                W1 = new GameServer(new SystemRandom(1), Chars, Options(1, Clock), Accounts);
-                W2 = new GameServer(new SystemRandom(2), Chars, Options(2, Clock), Accounts);
-                Realm = new RealmBuilder().AddWorld(W1).AddWorld(W2).WithPasswords(Worker).WithClock(Clock).Build();
+                W1 = new GameServer(new SystemRandom(1), Chars, Options(1, Clock, worldGm ?? realmGm), Accounts);
+                W2 = new GameServer(new SystemRandom(2), Chars, Options(2, Clock, worldGm ?? realmGm), Accounts);
+                Realm = new RealmBuilder().AddWorld(W1).AddWorld(W2).WithPasswords(Worker).WithClock(Clock).WithGm(realmGm).Build();
                 W1.AttachRealm(Realm); W2.AttachRealm(Realm);
             }
 
-            private static ServerOptions Options(int channel, IClock clock) => new ServerOptions
+            private static ServerOptions Options(int channel, IClock clock, string[]? gm)
             {
-                RequireAccounts = true, PasswordIterations = 1000, EventFirstDelay = 99999, AutosaveSeconds = 0, Channel = channel, Clock = clock
-            };
+                var o = new ServerOptions { RequireAccounts = true, PasswordIterations = 1000, EventFirstDelay = 99999, AutosaveSeconds = 0, Channel = channel, Clock = clock };
+                if (gm != null) foreach (var g in gm) o.GmAccounts.Add(g);
+                return o;
+            }
 
             /// <summary>Realm e Worlds trabalham até a condição valer (o worker de verdade roda em outra thread).</summary>
             public void Until(Func<bool> done, int maxMs = 5000)
@@ -395,6 +398,113 @@ namespace Kezor.Tests
 
             Assert.AreEqual(0, r.Realm.OnlineCount);
             StringAssert.StartsWith("OK chars", r.Ask(r.W1, 9, $"AUTH alex {Pass}"));
+        }
+
+        // ------------------------------------------------------------ Login seguro 007: GM e troca de senha
+
+        /// <summary>Conta + herói no mundo (o comando GM pede herói).</summary>
+        private static void EnterWithHero(Rig r, GameServer w, int session, string account, string hero)
+        {
+            StringAssert.StartsWith("OK", r.Ask(w, session, $"REGISTER {account} {Pass}"));
+            StringAssert.StartsWith("OK", r.Ask(w, session, $"CREATE {hero} GUA"));
+            StringAssert.StartsWith("OK", r.Ask(w, session, $"PLAY {hero}"));
+        }
+
+        [Test]
+        public void GmBanOnChannel1_KicksTheAccountOnChannel2_SavesItAndRevokesResume()
+        {
+            using var r = new Rig(realmGm: new[] { "chefe" });
+            EnterWithHero(r, r.W1, 1, "chefe", "Chefe");
+            StringAssert.StartsWith("OK", r.Ask(r.W2, 2, $"REGISTER alex {Pass}"));
+            var token = r.Token(r.W2, 2);
+
+            var reply = r.Ask(r.W1, 1, "GM BAN alex perm trapaca");
+            r.Round();
+
+            Assert.AreEqual("OK alex: aplicado no canal 2", reply);
+            Assert.IsTrue(r.Accounts.Load("alex")!.IsBanned(T0.UtcDateTime), "o canal dono gravou o banimento");
+            Assert.IsNull(r.W2.GetSession(2), "a conta caiu no canal 2");
+            Assert.AreEqual(0, r.Realm.OnlineCount - 1, "só o GM continua online");
+            StringAssert.StartsWith("ERR", r.Ask(r.W1, 3, $"RESUME alex {token}"), "o código de volta foi apagado");
+            StringAssert.Contains("banida", r.Ask(r.W1, 4, $"AUTH alex {Pass}"));
+        }
+
+        [Test]
+        public void GmBanOfOfflineAccount_IsAppliedByTheChannelThatAsked()
+        {
+            using var r = new Rig(realmGm: new[] { "chefe" });
+            EnterWithHero(r, r.W1, 1, "chefe", "Chefe");
+            StringAssert.StartsWith("OK", r.Ask(r.W2, 2, $"REGISTER alex {Pass}"));
+            r.W2.Disconnect(2); r.Round();
+
+            StringAssert.StartsWith("OK conta alex banida", r.Ask(r.W1, 1, "GM BAN alex 3 teste"));
+            Assert.IsTrue(r.Accounts.Load("alex")!.IsBanned(T0.UtcDateTime));
+        }
+
+        [Test]
+        public void GmCommandFromAccountNotInTheRealmList_IsRefused()
+        {
+            // o canal acha que "falso" é GM; a lista que vale é a do Realm
+            using var r = new Rig(realmGm: new[] { "chefe" }, worldGm: new[] { "falso" });
+            EnterWithHero(r, r.W1, 1, "falso", "Falso");
+            StringAssert.StartsWith("OK", r.Ask(r.W2, 2, $"REGISTER alex {Pass}"));
+
+            Assert.AreEqual("ERR " + Realm.NotGm, r.Ask(r.W1, 1, "GM BAN alex perm"));
+            Assert.IsFalse(r.Accounts.Load("alex")!.IsBanned(T0.UtcDateTime));
+        }
+
+        [Test]
+        public void GmCannotBanAnotherGmFromTheGame_ButTheConsoleCan()
+        {
+            using var r = new Rig(realmGm: new[] { "chefe", "outro" });
+            EnterWithHero(r, r.W1, 1, "chefe", "Chefe");
+            StringAssert.StartsWith("OK", r.Ask(r.W2, 2, $"REGISTER outro {Pass}"));
+
+            Assert.AreEqual("ERR " + Realm.GmOnGm, r.Ask(r.W1, 1, "GM BAN outro perm"));
+            StringAssert.StartsWith("OK pedido enviado", r.W1.AdminBan("outro", 0, "console", "console"));
+            r.Round(); r.Round();
+            Assert.IsTrue(r.Accounts.Load("outro")!.IsBanned(T0.UtcDateTime));
+        }
+
+        [Test]
+        public void GmMuteOnChannel1_ReachesTheHeroOnChannel2()
+        {
+            using var r = new Rig(realmGm: new[] { "chefe" });
+            EnterWithHero(r, r.W1, 1, "chefe", "Chefe");
+            EnterWithHero(r, r.W2, 2, "alex", "Alex");
+
+            Assert.AreEqual("OK alex: aplicado no canal 2", r.Ask(r.W1, 1, "GM MUTE Alex 10"));
+
+            StringAssert.StartsWith("ERR seu chat está bloqueado", r.Ask(r.W2, 2, "SAY oi"));
+        }
+
+        [Test]
+        public void Pass_ChangesThePasswordInTheWorker()
+        {
+            using var r = new Rig();
+            StringAssert.StartsWith("OK", r.Ask(r.W1, 1, $"REGISTER alex {Pass}"));
+
+            Assert.AreEqual("ERR " + Realm.WrongCurrentPassword, r.Ask(r.W1, 1, "PASS errada99 novasenha1"));
+            Assert.AreEqual("OK senha trocada", r.Ask(r.W1, 1, $"PASS {Pass} novasenha1"));
+            r.W1.Disconnect(1); r.Round();
+
+            Assert.AreEqual("ERR " + Realm.BadPassword, r.Ask(r.W2, 2, $"AUTH alex {Pass}"));
+            StringAssert.StartsWith("OK chars", r.Ask(r.W2, 3, "AUTH alex novasenha1"));
+        }
+
+        [Test]
+        public void ConsoleResetPass_KicksTheOnlineAccountAndTheTemporaryPasswordWorks()
+        {
+            using var r = new Rig();
+            StringAssert.StartsWith("OK", r.Ask(r.W2, 2, $"REGISTER alex {Pass}"));
+
+            var answer = r.W1.AdminResetPassword("alex", "console", out var temp);
+            r.Until(() => r.W2.GetSession(2) == null);
+            r.Round();
+
+            StringAssert.StartsWith("OK pedido enviado", answer);
+            Assert.IsFalse(answer.Contains(temp), "a senha temporária não vai para o registro");
+            StringAssert.StartsWith("OK chars", r.Ask(r.W1, 5, $"AUTH alex {temp}"));
         }
     }
 }

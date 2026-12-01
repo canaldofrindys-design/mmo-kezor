@@ -31,13 +31,17 @@ namespace Kezor.Core.Server.Realm
             public Owner(int worldId, int sessionId) { WorldId = worldId; SessionId = sessionId; }
         }
 
-        private enum JobKind { Auth, Register }
+        private enum JobKind { Auth, Register, PassVerify, PassHash, GmHash }
 
         private sealed class Job
         {
             public JobKind Kind;
             public int WorldId, SessionId;
             public string Account = "";
+            /// <summary>PassVerify: a senha nova espera aqui só até o hash ser pedido (sai do campo logo em seguida).</summary>
+            public string? NewPassword;
+            public string Ip = "";
+            public GmCommandRequest? Gm;
         }
 
         private sealed class Token
@@ -54,13 +58,20 @@ namespace Kezor.Core.Server.Realm
         private readonly Dictionary<long, Job> _jobs = new Dictionary<long, Job>();
         private readonly IPasswordWorker? _passwords;
         private readonly IClock _clock;
+        private readonly HashSet<string> _gm;
+        private readonly bool _allowAllGm;
         private long _nextJob;
 
-        internal Realm(IPasswordWorker? passwords = null, IClock? clock = null)
+        internal Realm(IPasswordWorker? passwords = null, IClock? clock = null, IEnumerable<string>? gmAccounts = null, bool allowAllGm = false)
         {
             _passwords = passwords;
             _clock = clock ?? new SystemClock();
+            _gm = new HashSet<string>(gmAccounts ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+            _allowAllGm = allowAllGm;
         }
+
+        /// <summary>Conta com comandos GM (lista do Realm, ADR-0012).</summary>
+        public bool IsGm(string account) => _allowAllGm || _gm.Contains((account ?? "").Trim());
 
         /// <summary>Liga um World ao Realm. Feito na montagem (<see cref="RealmBuilder"/>), antes das threads subirem.</summary>
         public void AddWorld(IWorld world)
@@ -100,6 +111,8 @@ namespace Kezor.Core.Server.Realm
                     case RevokeResume v: _tokens.Remove((v.Account ?? "").Trim()); break;
                     case AnnounceRequest an: foreach (var w in _worlds.Values) w.Deliver(new AnnounceReply(w.WorldId, an.Line)); break;
                     case WorldStopped st: Stopped(st.WorldId); break;
+                    case GmCommandRequest gm: Gm(gm); break;
+                    case PasswordChangeRequest pc: ChangePassword(pc); break;
                 }
             }
             if (_passwords != null)
@@ -148,6 +161,13 @@ namespace Kezor.Core.Server.Realm
         {
             if (!_jobs.TryGetValue(r.RequestId, out var job)) return;
             _jobs.Remove(r.RequestId);
+            if (job.Kind == JobKind.PassVerify || job.Kind == JobKind.PassHash) { PasswordStep(job, r); return; }
+            if (job.Kind == JobKind.GmHash)
+            {
+                if (!r.Ok || r.NewHash == null) { Reply(GmAnswer(job.Gm!, false, Busy, false, null)); return; }
+                GmRoute(job.Gm!, r.NewHash);
+                return;
+            }
             if (job.Kind == JobKind.Register)
             {
                 _reserved.Remove(job.Account);
@@ -208,6 +228,73 @@ namespace Kezor.Core.Server.Realm
             var jobs = new List<long>();
             foreach (var kv in _jobs) if (kv.Value.WorldId == worldId) jobs.Add(kv.Key);
             foreach (var id in jobs) { if (_jobs[id].Kind == JobKind.Register) _reserved.Remove(_jobs[id].Account); _jobs.Remove(id); }
+        }
+
+        // ------------------------------------------------------------ GM e troca de senha (seguranca-login-tls story 007)
+
+        public const string NotGm = "comandos GM desativados para esta conta";
+        public const string GmOnGm = "não dá para mexer em outro GM pelo jogo (use o console do servidor)";
+        public const string WrongCurrentPassword = "senha atual incorreta";
+
+        private void Gm(GmCommandRequest g)
+        {
+            if (!g.Console && !IsGm(g.By)) { Reply(GmAnswer(g, false, NotGm, false, null)); return; }
+            if (!g.Console && g.Action != GmAction.Unmute && g.Action != GmAction.Unban && _gm.Contains(g.Account) && !string.Equals(g.Account, g.By, StringComparison.OrdinalIgnoreCase))
+            { Reply(GmAnswer(g, false, GmOnGm, false, null)); return; }
+            if (g.Action == GmAction.SetPassword)
+            {   // senha temporária: o hash sai do worker antes de aplicar
+                long id = ++_nextJob;
+                if (_passwords == null || !_passwords.TryHash(id, WorkerSession(g.WorldId, g.SessionId), "gm", g.Secret ?? ""))
+                { Reply(GmAnswer(g, false, Busy, false, null)); return; }
+                _jobs[id] = new Job { Kind = JobKind.GmHash, WorldId = g.WorldId, SessionId = g.SessionId, Account = g.Account, Gm = g };
+                return;
+            }
+            GmRoute(g, null);
+        }
+
+        /// <summary>Conta online: o canal dono aplica (GmApply). Offline: o canal que pediu aplica no banco (ApplyHere).</summary>
+        private void GmRoute(GmCommandRequest g, string? hash)
+        {
+            var name = (g.Account ?? "").Trim();
+            if (g.Action == GmAction.Ban || g.Action == GmAction.SetPassword) _tokens.Remove(name);   // o código de volta deixa de valer
+            if (_online.TryGetValue(name, out var owner) && _worlds.TryGetValue(owner.WorldId, out var w))
+            {
+                w.Deliver(new GmApply(owner.WorldId, owner.SessionId, g.Action, name, g.Amount, g.Reason, g.By, hash));
+                // a conta fica com dono até o canal dela salvar e mandar o LogoutNotice (nada de herói carregado em dois lugares)
+                Reply(GmAnswer(g, true, $"aplicado no canal {owner.WorldId}", false, hash));
+                return;
+            }
+            if (g.Action == GmAction.Kick) { Reply(GmAnswer(g, false, $"{name} não está conectado", false, null)); return; }
+            Reply(GmAnswer(g, true, "", true, hash));
+        }
+
+        private static GmReply GmAnswer(GmCommandRequest g, bool ok, string text, bool applyHere, string? hash) =>
+            new GmReply(g.WorldId, g.SessionId, ok, text, applyHere, g.Action, g.Account, g.Amount, g.Reason, g.By, hash);
+
+        private void ChangePassword(PasswordChangeRequest pc)
+        {
+            long id = ++_nextJob;
+            if (_passwords == null || !_passwords.TryVerify(id, WorkerSession(pc.WorldId, pc.SessionId), pc.Ip ?? "", pc.OldPassword ?? "", pc.StoredHash))
+            { Reply(new PasswordReply(pc.WorldId, pc.SessionId, false, Busy, null)); return; }
+            _jobs[id] = new Job { Kind = JobKind.PassVerify, WorldId = pc.WorldId, SessionId = pc.SessionId, Account = (pc.Account ?? "").Trim(), NewPassword = pc.NewPassword, Ip = pc.Ip ?? "" };
+        }
+
+        private void PasswordStep(Job job, PasswordResult r)
+        {
+            if (job.Kind == JobKind.PassVerify)
+            {
+                var pass = job.NewPassword ?? "";
+                job.NewPassword = null;
+                if (!r.Ok) { Reply(new PasswordReply(job.WorldId, job.SessionId, false, WrongCurrentPassword, null)); return; }
+                long id = ++_nextJob;
+                if (_passwords == null || !_passwords.TryHash(id, WorkerSession(job.WorldId, job.SessionId), job.Ip, pass))
+                { Reply(new PasswordReply(job.WorldId, job.SessionId, false, Busy, null)); return; }
+                _jobs[id] = new Job { Kind = JobKind.PassHash, WorldId = job.WorldId, SessionId = job.SessionId, Account = job.Account };
+                return;
+            }
+            if (!r.Ok || r.NewHash == null) { Reply(new PasswordReply(job.WorldId, job.SessionId, false, Busy, null)); return; }
+            _tokens.Remove(job.Account);   // senha nova: o código de volta antigo não vale mais
+            Reply(new PasswordReply(job.WorldId, job.SessionId, true, "", r.NewHash));
         }
 
         // ------------------------------------------------------------ apoio

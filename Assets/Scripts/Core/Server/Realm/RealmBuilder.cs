@@ -19,6 +19,11 @@ namespace Kezor.Core.Server.Realm
         private readonly List<IWorld> _worlds = new List<IWorld>();
         private IPasswordWorker? _passwords;
         private IClock? _clock;
+        private IEnumerable<string>? _gm;
+        private bool _allowAllGm;
+
+        /// <summary>Contas com comandos GM (o Realm confere quem pede moderação). <paramref name="allowAll"/>: todo mundo é GM (só teste).</summary>
+        public RealmBuilder WithGm(IEnumerable<string>? accounts, bool allowAll = false) { _gm = accounts; _allowAllGm = allowAll; return this; }
 
         public RealmBuilder AddWorld(IWorld world) { _worlds.Add(world); return this; }
 
@@ -30,7 +35,7 @@ namespace Kezor.Core.Server.Realm
 
         public Realm Build()
         {
-            var realm = new Realm(_passwords, _clock);
+            var realm = new Realm(_passwords, _clock, _gm, _allowAllGm);
             foreach (var w in _worlds) realm.AddWorld(w);
             return realm;
         }

@@ -483,7 +483,10 @@ namespace Kezor.Core.Server
         private string Gm(Session s, Character c, string[] p)
         {
             if (p.Length < 2) return "ERR use GM <comando> (KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM|TP|ASC)";
-            var mod = GmModeration(s, c, p);
+            string? mod;
+            _gmIssuer = s;   // a moderação pelo Realm responde para esta sessão
+            try { mod = GmModeration(s, c, p); }
+            finally { _gmIssuer = null; }
             if (mod != null) return mod;
             LogLine($"GM {s.Account?.Name ?? c.Name} ({c.Name}): {string.Join(" ", p)}");   // comandos que mexem em nível, ouro e itens
             switch (p[1].ToUpperInvariant())
