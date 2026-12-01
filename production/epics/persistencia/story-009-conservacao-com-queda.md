@@ -98,7 +98,9 @@ Migration Plan passo 6 e Validation Criteria do ADR-0011. É o critério que lib
 - Diferença do texto do AC-1: ainda não é um `SaveBatch` do gravador (ADR-0011), é a mesma garantia (tudo ou nada) dada pelo banco
   na thread do World. Quando a Persistência 007 parte 2 levar o GameServer para o gravador, `SaveTogether` vira o `SaveBatch` sem
   mudar quem chama. O imposto `{guilda, herói}` não existe ainda no jogo (não há imposto de guilda no código); fica para quando existir.
-- Falta: trocas entre jogadores no teste de queda (o bot ainda não troca); as 1 000 trocas e baús seguidos; o arquivo de teste com o
+- Teste de queda com trocas: `Kezor.Bots --scenario troca` e 8 quedas por `kill -9` com trocas e baú juntos, resumo igual nas 8
+  (rodada 2 em `production/qa/evidence/conservacao-kill9-baseline.md`).
+- Falta: as 1 000 trocas e baús seguidos num ciclo só; o arquivo de teste com o
   nome da story (`PersistenceBatchTests.cs`) foi feito como `AtomicSaveTests.cs`.
 
 ---
