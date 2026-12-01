@@ -114,10 +114,8 @@ namespace Kezor.Core.Server
         private static string NewTemporaryPassword()
         {
             const string chars = "abcdefghjkmnpqrstuvwxyz23456789";
-            var bytes = new byte[12];
-            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
             var sb = new System.Text.StringBuilder(12);
-            foreach (var b in bytes) sb.Append(chars[b % chars.Length]);
+            for (int i = 0; i < 12; i++) sb.Append(chars[RandomNumberGenerator.GetInt32(chars.Length)]);   // sem viés de módulo
             return sb.ToString();
         }
 
@@ -135,6 +133,7 @@ namespace Kezor.Core.Server
             a.PasswordHash = PasswordHasher.Hash(p[2], _opt.PasswordIterations);
             _accounts.Save(a);
             _tokens.Remove(a.Name);
+            _realm?.Post(new RevokeResume(WorldId, a.Name));   // Realm sem worker de senha: o código de volta também cai
             LogLine($"senha trocada: {a.Name} (sessão {s.Id})");
             return "OK senha trocada";
         }
