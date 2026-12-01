@@ -70,21 +70,33 @@ namespace Kezor.Tests
             var before = Totals(heroes);
             var rng = new Random(20261201);   // fixo: a sequência é sempre a mesma
 
-            // Act: 4 000 comandos sorteados, alternando as duas sessões
+            // Act: 10 000 comandos sorteados, alternando as duas sessões
             var log = new List<string>();
             var oks = new Dictionary<string, int>();
-            for (int i = 0; i < 4000; i++)
+            for (int i = 0; i < 10000; i++)
             {
                 int sid = 1 + rng.Next(2);
-                string cmd = Commands[rng.Next(Commands.Length)]
+                int roll = rng.Next(100);   // 2% volta para a seleção, 2% cai a conexão (no meio de troca, baú ou loja)
+                string cmd = (roll < 2 ? "SELECT" : roll < 4 ? "#QUIT" : Commands[rng.Next(Commands.Length)])
                     .Replace("{P}", sid == 1 ? "Beto" : "Ana")
                     .Replace("{0}", Args[rng.Next(Args.Length)])
                     .Replace("{1}", Args[rng.Next(Args.Length)]);
                 log.Add($"{sid}: {cmd}");
                 string reply;
-                try { reply = gs.Handle(sid, cmd); }
+                if (cmd == "#QUIT") { gs.Disconnect(sid); reply = "OK saiu"; }
+                else try { reply = gs.Handle(sid, cmd); }
                 catch (Exception e) { Assert.Fail($"exceção em '{cmd}': {e.Message}\n" + string.Join("\n", log.Skip(Math.Max(0, log.Count - 20)))); return; }
                 gs.Tick(0.05f);
+                // saiu ou voltou para a seleção: entra de novo, ao lado da guardiã
+                for (int k = 1; k <= 2; k++)
+                {
+                    if (gs.GetCharacter(k) != null) continue;
+                    if (gs.GetSession(k)?.Account == null) StringAssert.StartsWith("OK", gs.Handle(k, $"AUTH {(k == 1 ? "alex" : "bia")} {Pass}"));
+                    StringAssert.StartsWith("OK", gs.Handle(k, $"PLAY {(k == 1 ? "Ana" : "Beto")}"));
+                    var back = gs.GetCharacter(k)!;
+                    Assert.AreSame(heroes[k - 1], back, "o repositório em memória devolve o mesmo herói");
+                    back.X = npc.X - 1.5f + k * 0.5f; back.Z = npc.Z;
+                }
                 if (reply.StartsWith("OK")) { var k = cmd.Split(' ')[0] + (cmd.Contains(' ') ? " " + cmd.Split(' ')[1] : ""); oks[k] = oks.TryGetValue(k, out var n0) ? n0 + 1 : 1; }
 
                 // Assert (a cada passo): nada criado nem destruído
