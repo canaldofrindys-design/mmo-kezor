@@ -25,7 +25,7 @@ $procs = @()
 for ($i = 0; $i -lt 2; $i++) {
     $log = Join-Path $Saida "$stamp-$cenario-canal$($i + 1).log"
     $argv = @("`"$dll`"", '--host', $hostVps, '--port', $p[$i].Trim(), '--count', '100', '--scenario', $cenario, '--seconds', '600', '--prefix', @('soa', 'sob')[$i])
-    if ($pins -ne '') { $args += @('--pins', $pins) }
+    if ($pins -ne '') { $argv += @('--pins', $pins) }
     $procs += Start-Process -FilePath 'dotnet' -ArgumentList $argv -RedirectStandardOutput $log -RedirectStandardError "$log.err" -NoNewWindow -PassThru
 }
 Write-Host "Rodando 10 min (mais ate 1 min de entrada). Nao feche esta janela."
