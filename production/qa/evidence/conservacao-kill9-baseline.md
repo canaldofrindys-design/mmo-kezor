@@ -100,3 +100,7 @@ Referência (dois desligamentos limpos): 100 contas, 100 heróis, ouro 2 000 000
 
 Seis quedas, o resumo igual em todas (2 800 itens o tempo todo). O registro do servidor tem 30 compras na loja de jogador nas oito
 rodadas: a loja é o fluxo mais lento dos bots (o vendedor precisa anunciar e abrir antes).
+
+Mais 20 quedas na mesma montagem (troca, baú e loja), em segundos sorteados entre 5 e 40 (semente fixa): 18, 23, 38, 16, 22, 21, 36,
+31, 15, 30, 8, 28, 40, 35, 40, 33, 35, 8, 18 e 36 s. O resumo deu `ce7bdac4ccadcce1` nas 20. **Total do dia: 42 quedas por `kill -9`,
+nenhuma diferença.**
