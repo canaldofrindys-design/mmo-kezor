@@ -29,6 +29,13 @@ namespace Kezor.Bots
         private Stage _stage = Stage.Connecting;
         private double _nextAction, _nextPing;
         private readonly bool _walker;
+        private string? _retryCmd;      // REGISTER/AUTH recusado com "servidor ocupado": manda de novo em _retryAt
+        private double _retryAt;
+
+        /// <summary>Vezes que o servidor respondeu "ocupado" (limite do worker de senha, ADR-0012) e o bot tentou de novo.</summary>
+        public int BusyRetries;
+        /// <summary>Tentativas depois de "ocupado" antes de desistir.</summary>
+        public const int MaxBusyRetries = 20;
 
         public long BytesSnapshot, BytesEvents, BytesOther, Lines;
         public readonly List<double> PingMs = new List<double>();
@@ -83,7 +90,21 @@ namespace Kezor.Bots
                 OnReply(cmd, line, sentAt, now);
                 if (_stage == Stage.Dead) return;
             }
+            if (_retryCmd != null && now >= _retryAt) { var c = _retryCmd; _retryCmd = null; Send(c, now); }
             if (_stage == Stage.InWorld) Act(now);
+        }
+
+        /// <summary>
+        /// "ERR servidor ocupado": o servidor limita os hashes de senha em andamento (por IP e no total, ADR-0012). Um cliente
+        /// de verdade espera e tenta de novo; o bot faz o mesmo, com espera aleatória de 0,5 a 2,5 s.
+        /// </summary>
+        private bool RetryIfBusy(string cmd, string reply, double now)
+        {
+            if (!reply.Contains("ocupado") || BusyRetries >= MaxBusyRetries) return false;
+            BusyRetries++;
+            _retryCmd = cmd;
+            _retryAt = now + 0.5 + _rng.NextDouble() * 2;
+            return true;
         }
 
         private void OnReply(string cmd, string reply, long sentAt, double now)
@@ -97,10 +118,10 @@ namespace Kezor.Bots
                 case Stage.Register:
                     if (ok) { _stage = Stage.Chars; Send("CHARS", now); }
                     else if (reply.Contains("já existe")) { _stage = Stage.Auth; Send($"AUTH {Account} bot{Account}", now); }
-                    else Fail("REGISTER: " + reply);
+                    else if (!RetryIfBusy(cmd, reply, now)) Fail("REGISTER: " + reply);
                     break;
                 case Stage.Auth:
-                    if (!ok) { Fail("AUTH: " + reply); return; }
+                    if (!ok) { if (!RetryIfBusy(cmd, reply, now)) Fail("AUTH: " + reply); return; }
                     _stage = Stage.Chars; Send("CHARS", now); break;
                 case Stage.Chars:
                     if (reply.Contains(Hero)) { _stage = Stage.Play; Send("PLAY " + Hero, now); }

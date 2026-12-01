@@ -60,6 +60,7 @@ if (alive.Count > 0)
     Console.WriteLine($"  banda por cliente: média {kbps.Average():0.0} KB/s, p99 {Pct(kbps, 0.99):0.0} KB/s, máx {kbps.Max():0.0} KB/s (meta ≤ 32 KB/s de média)");
     Console.WriteLine($"  @S {alive.Average(b => b.BytesSnapshot) / 1024.0 / window:0.0} KB/s · @EV {alive.Average(b => b.BytesEvents) / 1024.0 / window:0.0} KB/s · resto {alive.Average(b => b.BytesOther) / 1024.0 / window:0.0} KB/s (média por cliente)");
 }
+Console.WriteLine($"  servidor ocupado no login (worker de senha): {bots.Sum(b => b.BusyRetries)} nova(s) tentativa(s) em {bots.Count(b => b.BusyRetries > 0)} bot(s)");
 Console.WriteLine($"  @S fora de sincronia: {bots.Sum(b => b.UnknownIds)} id(s) desconhecido(s) em {bots.Count} clientes (esperado 0)");
 Console.WriteLine($"  PING: p50 {Pct(pings, 0.5):0.0} ms, p99 {Pct(pings, 0.99):0.0} ms, máx {(pings.Count > 0 ? pings.Max() : 0):0.0} ms ({pings.Count} medidas)");
 foreach (var g in bots.Where(b => b.Failed).GroupBy(b => b.Failure).OrderByDescending(g => g.Count()).Take(5))

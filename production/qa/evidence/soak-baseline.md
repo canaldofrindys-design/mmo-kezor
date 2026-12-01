@@ -45,3 +45,34 @@ Mesmo container, mesmos comandos, 2026-11-30.
 - O login continua travando o mundo enquanto os 100 entram (`tick p99 632 ms, máx 4 735 ms` no minuto da entrada). Isso só some com o `PasswordWorker` (Login seguro 005), que depende do `Realm`.
 - Sincronia: numa segunda rodada de combate (14,8 KB/s por cliente) os 100 clientes terminaram com **0** ids desconhecidos no `@S` (contador novo `ClientState.UnknownIds`, impresso pelo `Kezor.Bots`).
 - A medida que vale para a meta continua sendo a story 003 (VPS, 2 canais, bots em outra máquina).
+
+## Dois canais com Realm e `PasswordWorker` (2026-12-01)
+
+> **Stories**: `realm-e-canais` 002/005, `seguranca-login-tls` 005 · **Quem rodou**: Claude (bloco autônomo), mesmo container
+> **Versão**: protocolo 0.19, `RealmHost` (Realm + 2 canais, cada um na sua thread), hash PBKDF2 no `PasswordWorker` (120 000 iterações), SQLite
+
+```
+Kezor.Server --channels 55991,55992 --data <pasta> --max 500 --max-per-ip 0
+Kezor.Bots --port 55991 --count 100 --scenario praca --seconds 60 --prefix bota
+Kezor.Bots --port 55992 --count 100 --scenario praca --seconds 60 --prefix botb   (ao mesmo tempo)
+```
+
+| Canal | No mundo | Caídos | Banda por cliente (média / p99) | `@S` | PING p50 / p99 / máx | "Servidor ocupado" no login |
+|---|---|---|---|---|---|---|
+| 1 | 100/100 | 0 | 2,0 / 2,3 KB/s | 1,9 KB/s | 20,5 / 41,3 / 122 ms | 149 novas tentativas em 64 bots |
+| 2 | 100/100 | 0 | 2,1 / 2,2 KB/s | 2,0 KB/s | 20,5 / 41,4 / 133 ms | 170 novas tentativas em 67 bots |
+
+- **O login não trava mais o mundo.** Antes: `tick p99 632 ms, máx 4 735 ms` no minuto em que 100 bots entravam. Agora, com 200 bots entrando
+  nos dois canais ao mesmo tempo, o servidor não deu nenhum `AVISO: tick lento` (p99 ≤ 25 ms) em nenhum minuto. Numa rodada anterior, com o
+  comando `status` no console: `tick p50 0,1 ms, p99 1,3 ms, máx 18,3 ms, 3 atrasados de 894`.
+- **PING p99 caiu de 123–627 ms para 41 ms**: os picos eram o hash na thread do jogo.
+- **0 ids fora de sincronia** no `@S` nos 200 clientes.
+- **"Servidor ocupado" é esperado.** O worker aceita 2 hashes por IP e 32 no total ao mesmo tempo (ADR-0012), e aqui os 200 bots vêm do mesmo IP.
+  Na primeira rodada os bots desistiam na primeira recusa (61 e 39 caíram com `REGISTER: ERR servidor ocupado`). Agora o bot faz o que um
+  cliente de verdade deve fazer: espera 0,5–2,5 s e tenta de novo (até 20 vezes). Com isso os 200 entraram. Jogadores de verdade vêm de IPs
+  diferentes, então o limite por IP quase não aparece; o limite total (32) só aparece com mais de 32 logins no mesmo segundo ou dois.
+- O cliente Unity mostra o erro "servidor ocupado, tente em alguns segundos" na tela de login; ele não tenta de novo sozinho (o jogador
+  clica de novo). Não mudei isso.
+- Desligamento com SIGTERM depois da rodada: "Todos os personagens salvos" nos dois canais.
+
+Falta a medida que vale para a meta: VPS, bots em outra máquina (story 003 do soak).
