@@ -130,3 +130,14 @@ trabalho é dividido por 30: na média, bem abaixo de 0,1 ms. Então **o guardra
 jogo** neste tamanho (100 jogadores, SQLite local). O gravador continua sendo o caminho do ADR-0011 (banco lento ou remoto, MySQL,
 desligamento ordenado), mas não é urgente por causa do tick. Ressalva: máquina do container, disco local; no VPS de referência medir de
 novo (story soak 003).
+
+## Soak misto de 10 min em 2 canais, depois das mudanças do dia (2026-12-01)
+
+Mesmo processo, `--channels 55981,55982`, SQLite. Canal 1: 100 bots em combate. Canal 2: 60 bots trocando (`--scenario troca`) e 40
+no baú. 200 no mundo, **0 caídos** em 560 s medidos. Os bots de troca concluíram **5 105 trocas**.
+
+- Canal 1 (combate), tick por minuto: p50 0,4–0,9 ms; p99 11,0 ms no minuto da entrada e 3,1–4,3 ms depois; máx 32,4 ms na entrada e
+  até 19,1 ms depois. Nenhum `AVISO: tick lento` (meta p99 ≤ 25 ms). Banda 17,1 KB/s por cliente em combate (meta ≤ 32).
+- Nenhum erro nem exceção no registro do servidor; desligamento pelo console (`sair`) salvou todos.
+- Não medido nesta rodada: memória do processo (o monitor pegou o PID do `script`, não o do servidor; a medida de RSS do soak de
+  10 min anterior continua valendo).
