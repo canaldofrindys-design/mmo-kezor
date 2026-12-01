@@ -8,7 +8,7 @@ using Kezor.Bots;
 using Kezor.Core.Server;
 
 // Bots de carga (épico soak-100-bots, story 001). Uso:
-//   Kezor.Bots [--host 127.0.0.1] [--port 55901] [--count 100] [--scenario praca|combate] [--seconds 120] [--pins <pin>[,<pin>]]
+//   Kezor.Bots [--host 127.0.0.1] [--port 55901] [--count 100] [--scenario praca|combate|bau] [--seconds 120] [--pins <pin>[,<pin>]]
 //              [--prefix bot] [--ramp 20]
 // Cria as contas botNNNN na primeira vez (senha "bot" + conta) e depois só entra. Imprime a cada 10 s e no fim: quantos estão
 // no mundo, quantos caíram (e por quê), banda recebida por cliente (média e p99, @S e @EV separados) e o PING (p50, p99, máx).
@@ -21,7 +21,8 @@ int count = int.Parse(Arg("--count", "100"));
 int seconds = int.Parse(Arg("--seconds", "120"));
 int rampPerSecond = Math.Max(1, int.Parse(Arg("--ramp", "20")));
 string prefix = Arg("--prefix", "bot").ToLowerInvariant();
-var scenario = Arg("--scenario", "praca").Equals("combate", StringComparison.OrdinalIgnoreCase) ? Scenario.Combate : Scenario.Praca;
+var scenarioArg = Arg("--scenario", "praca").ToLowerInvariant();
+var scenario = scenarioArg == "combate" ? Scenario.Combate : scenarioArg == "bau" ? Scenario.Bau : Scenario.Praca;
 var pinsArg = Arg("--pins", "");
 string[]? pins = pinsArg.Length > 0 ? pinsArg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : null;
 

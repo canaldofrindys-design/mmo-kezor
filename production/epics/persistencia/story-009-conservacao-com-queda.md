@@ -1,12 +1,12 @@
 # Story 009: Nada some nem duplica quando o servidor cai
 
 > **Epic**: Persistência de personagens e contas
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (4–6 h)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-01
 
 ## Context
 
@@ -80,6 +80,16 @@ Migration Plan passo 6 e Validation Criteria do ADR-0011. É o critério que lib
 **Required evidence**: Integration: `Assets/Tests/EditMode/PersistenceBatchTests.cs` + relatório do teste de queda em `production/qa/`
 
 **Status**: [ ] Not yet created
+
+---
+
+## Dev Notes (2026-12-01, Claude)
+
+- Feito antes do gravador: a ferramenta do AC-2 (`Kezor.Server --audit`, `--autosave`, `Kezor.Bots --scenario bau`) e uma primeira
+  medida com 6 quedas por `kill -9` no meio de operações de baú: nada sumiu nem duplicou. Evidência em
+  `production/qa/evidence/conservacao-kill9-baseline.md`. Isso não prova a ausência da janela entre gravar o herói e a conta; o AC-1
+  fecha a janela e depende da Persistência 007 parte 2.
+- Falta: AC-1 inteiro; trocas entre jogadores no teste de queda; as 1 000 trocas e baús seguidos com o gravador ligado.
 
 ---
 

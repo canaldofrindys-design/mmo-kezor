@@ -257,6 +257,8 @@ namespace Kezor.Server.Data
 
         // ------------------------------------------------------------ números e migração
         public int CountAccounts() { using var c = Connect(); return Convert.ToInt32(Query(c, "SELECT COUNT(*) FROM accounts")[0][0]); }
+        /// <summary>Nome de todas as contas (conferência <c>--audit</c>).</summary>
+        public List<string> AccountNames() { using var c = Connect(); return Query(c, "SELECT name FROM accounts ORDER BY name").Select(r => Convert.ToString(r[0], System.Globalization.CultureInfo.InvariantCulture) ?? "").ToList(); }
         public int CountCharacters() { using var c = Connect(); return Convert.ToInt32(Query(c, "SELECT COUNT(*) FROM characters")[0][0]); }
 
         /// <summary>

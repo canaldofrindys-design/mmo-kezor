@@ -44,7 +44,7 @@ Salvar ao sair, no autosave e no desligamento, com backup. O código já grava e
 | 006 | [Importar o JSON antigo numa transação](story-006-importar-json-antigo.md) | Integration | In Review | `TR-platform-002` |
 | 007 | [GameServer grava e lê pelo gravador](story-007-gameserver-usa-o-gravador.md) | Integration | In Progress (parte 1) | `TR-platform-002`, `TR-classes-003`, `TR-combat-004`, `TR-inventory-006` |
 | 008 | [Desligamento ordenado e backup com o servidor ligado](story-008-desligamento-e-backup.md) | Integration | Ready | `TR-platform-002` |
-| 009 | [Nada some nem duplica quando o servidor cai](story-009-conservacao-com-queda.md) | Integration | Ready | `TR-inventory-006`, `TR-items-005` |
+| 009 | [Nada some nem duplica quando o servidor cai](story-009-conservacao-com-queda.md) | Integration | In Progress (ferramenta) | `TR-inventory-006`, `TR-items-005` |
 
 ## Definition of Done
 

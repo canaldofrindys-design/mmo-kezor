@@ -22,8 +22,9 @@ namespace Kezor.Tests
         {
             private readonly InMemoryCharacterRepository _inner = new InMemoryCharacterRepository();
             public int Saves;
+            public readonly HashSet<string> SavedNames = new HashSet<string>();
             public Character? Load(string name) => _inner.Load(name);
-            public void Save(Character c) { Saves++; _inner.Save(c); }
+            public void Save(Character c) { Saves++; SavedNames.Add(c.Name); _inner.Save(c); }
             public void Delete(string name) => _inner.Delete(name);
         }
 
@@ -169,6 +170,21 @@ namespace Kezor.Tests
             // Assert: no máximo ceil(100/10) = 10 por tick, e todos os 100 gravados no ciclo
             Assert.LessOrEqual(perTick.Max(), 10, string.Join(",", perTick));
             Assert.GreaterOrEqual(repo.Saves, 100);
+        }
+
+        [Test]
+        public void AutosaveShorterThanTheSpread_StillSavesEveryHeroEachCycle()
+        {
+            // 100 heróis, autosave a cada 0,5 s (5 ticks de 0,1 s) espalhado em 10 ticks: sem cuidado, os últimos nunca gravavam
+            var repo = new CountingRepository();
+            var opt = new ServerOptions { RequireAccounts = false, EventFirstDelay = 99999, AutosaveSeconds = 0.5f, AutosaveSpreadTicks = 10 };
+            var gs = new GameServer(new SystemRandom(1), repo, opt);
+            for (int i = 1; i <= 100; i++) StringAssert.StartsWith("OK", gs.Handle(i, $"CREATE Heroi{i:D3} GUA"));
+            repo.Saves = 0; repo.SavedNames.Clear();
+
+            for (int tick = 0; tick < 12; tick++) gs.Tick(0.1f);   // dois ciclos começam
+
+            Assert.AreEqual(100, repo.SavedNames.Count, "todos gravados no primeiro ciclo");
         }
     }
 }

@@ -519,7 +519,8 @@ namespace Kezor.Core.Server
         /// <summary>Começa um ciclo de autosave: enfileira quem está online; <see cref="AutosaveStep"/> grava uma fatia por tick.</summary>
         private void StartAutosave()
         {
-            _autosaveQueue.Clear();   // ciclo anterior não terminou (servidor muito cheio): recomeça com a lista de agora
+            // ciclo anterior não terminou (intervalo menor que o espalhamento): grava o resto agora, para ninguém ficar sem salvar
+            while (_autosaveQueue.Count > 0) if (_sessions.TryGetValue(_autosaveQueue.Dequeue(), out var late)) SaveCharacter(late);
             foreach (var s in _sessions.Values) if (s.Character != null) _autosaveQueue.Enqueue(s.Id);
             int spread = Math.Max(1, _opt.AutosaveSpreadTicks);
             _autosavePerTick = (_autosaveQueue.Count + spread - 1) / spread;

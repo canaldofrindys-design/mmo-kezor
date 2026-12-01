@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Kezor.Core.Server;
@@ -63,6 +65,10 @@ bool slice = Array.IndexOf(args, "--slice") >= 0 || Env("KEZOR_SLICE", "0") == "
 var options = new ServerOptions { AllowGm = gm, RequireAccounts = true, ServerName = name, Channel = channel, MaxPlayers = max, Log = Log, ExperienceRate = expRate,
     RuneDropRate = slice ? ServerOptions.SliceRuneDropRate : 1, SliceStart = slice };
 if (slice) Log("MODO FATIA (Vertical Slice) ligado");
+// --autosave <segundos> (ou KEZOR_AUTOSAVE): intervalo do salvamento automático (padrão 60). Menor = menos progresso perdido numa
+// queda; o teste de conservação (Persistência 009) usa 2 s para pegar quedas no meio do salvamento.
+if (float.TryParse(Arg("--autosave", Env("KEZOR_AUTOSAVE", "")), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var autosave) && autosave > 0)
+{ options.AutosaveSeconds = autosave; Log($"Salvamento automático a cada {autosave:0.#} s"); }
 for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "--gm-account") options.GmAccounts.Add(args[i + 1]);
 foreach (var a in Env("KEZOR_GM_ACCOUNTS", "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) options.GmAccounts.Add(a);
 // ADR-0012 (Login seguro 007): o servidor dedicado escuta em todos os endereços, então --gm (GM para todo mundo) só liga junto com
@@ -107,6 +113,18 @@ else
     repo = sql;
     Log($"Banco: {sql.Describe()} · {accounts} conta(s), {sql.CountCharacters()} personagem(ns)");
 }
+// --audit: soma ouro e itens de todas as contas e heróis do banco e sai (Persistência 009; conferência antes/depois de manutenção).
+if (Array.IndexOf(args, "--audit") >= 0)
+{
+    var accountRepo = (IAccountRepository)repo;
+    IEnumerable<string> names = repo is SqlRepository sqlNames ? sqlNames.AccountNames()
+        : Directory.Exists(Path.Combine(data, "accounts")) ? Directory.GetFiles(Path.Combine(data, "accounts"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)).OrderBy(n => n, StringComparer.Ordinal).ToList()
+        : new System.Collections.Generic.List<string>();
+    var accountsAudit = names.Select(n => accountRepo.Load(n)).Where(a => a != null).Select(a => a!).ToList();
+    var totals = EconomyAudit.Of(accountsAudit, repo.Load);
+    Log("Conferência do banco: " + totals.Describe());
+    return 0;
+}
 // Canais (realm-e-canais story 005): --channels 55901,55902 (ou KEZOR_CHANNELS) sobe um World por porta no mesmo Realm.
 // Sem a flag, só a porta de sempre. Os canais extras são EXPERIMENTAIS até guildas e ranking serem compartilhados (ADR-0016):
 // hoje cada canal carrega as guildas na partida e não vê o que outro canal muda.
@@ -120,7 +138,7 @@ ICharacterRepository sharedRepo = ports.Count > 1 ? new SynchronizedRepository(r
 ServerOptions OptionsFor(int ch)
 {
     var o = new ServerOptions { AllowGm = options.AllowGm, RequireAccounts = true, ServerName = name, Channel = ch, MaxPlayers = max, Log = ports.Count > 1 ? (t => Log($"[canal {ch}] {t}")) : Log,
-        ExperienceRate = expRate, RuneDropRate = options.RuneDropRate, SliceStart = options.SliceStart };
+        ExperienceRate = expRate, RuneDropRate = options.RuneDropRate, SliceStart = options.SliceStart, AutosaveSeconds = options.AutosaveSeconds };
     foreach (var g in options.GmAccounts) o.GmAccounts.Add(g);
     return o;
 }

@@ -9,7 +9,7 @@ using Kezor.Core.Server;
 
 namespace Kezor.Bots
 {
-    public enum Scenario { Praca, Combate }
+    public enum Scenario { Praca, Combate, Bau }
 
     /// <summary>
     /// Um jogador de mentira: conecta (TLS se houver pin), entra com a conta botNNNN (cria na primeira vez), cria o herói se
@@ -154,6 +154,7 @@ namespace Kezor.Bots
                 float x = me.X + (float)(_rng.NextDouble() * 10 - 5), z = me.Z + (float)(_rng.NextDouble() * 10 - 5);
                 Send($"MOVE {Protocol.F(x)} {Protocol.F(z)}", now);
             }
+            else if (_scenario == Scenario.Bau) ActVault(now, me);
             else
             {
                 _nextAction = now + 2;
@@ -163,6 +164,34 @@ namespace Kezor.Bots
                 else Send($"MOVE {Protocol.F(me.X + (float)(_rng.NextDouble() * 40 - 20))} {Protocol.F(me.Z - 30)}", now);   // sai da vila procurando monstro
             }
         }
+
+        /// <summary>
+        /// Baú (conferência de conservação, Persistência 009): vai até a guardiã e fica guardando e tirando ouro e poções.
+        /// Nada é criado nem destruído; só muda de lugar entre a mochila e o baú da conta.
+        /// </summary>
+        private void ActVault(double now, EntityState me)
+        {
+            _nextAction = now + 0.5 + _rng.NextDouble() * 0.5;
+            var npc = VaultNpc;
+            float vx = npc.X - 1.5f, vz = npc.Z;
+            if ((me.X - vx) * (me.X - vx) + (me.Z - vz) * (me.Z - vz) > 4f) { Send($"MOVE {Protocol.F(vx)} {Protocol.F(vz)}", now); _nextAction = now + 1.5; return; }
+            if (!_state.VaultOpen) { Send("VAULT", now); return; }
+            int pick = _rng.Next(4);
+            if (pick == 0 && _state.Me.Gold > 0) Send($"VGOLDIN {1 + _rng.Next((int)Math.Min(1000, _state.Me.Gold))}", now);
+            else if (pick == 1 && _state.VaultGold > 0) Send($"VGOLDOUT {1 + _rng.Next((int)Math.Min(1000, _state.VaultGold))}", now);
+            else if (pick == 2)
+            {
+                int slot = Array.FindIndex(_state.Inventory, it => it != null && it.Quantity > 1);
+                if (slot >= 0) Send($"VPUT {slot} 1", now);
+            }
+            else
+            {
+                int slot = Array.FindIndex(_state.Vault, it => it != null);
+                if (slot >= 0) Send($"VTAKE {slot} 1", now);
+            }
+        }
+
+        private static readonly Kezor.Core.World.NpcDefinition VaultNpc = Kezor.Core.World.MapDefinition.Brasalume().Npcs.First(n => n.Role == "vault");
 
         private void Fail(string why) { Failure = why; _stage = Stage.Dead; }
 
