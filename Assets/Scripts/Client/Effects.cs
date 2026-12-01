@@ -105,7 +105,7 @@ namespace Kezor.Client
 
         public void LevelUp(Vector3 pos)
         {
-            var go = Spawn(Column, KezorLook.Hex("#ffd36a"), pos);
+            var go = Spawn(Column, KezorLook.Hex(Kezor.Core.Visual.KezorPalette.Efeitos.Sagrado[2]), pos);   // não o dourado do +9 (Princípio 2)
             StartCoroutine(Rise(go.transform, 1.2f));
         }
 

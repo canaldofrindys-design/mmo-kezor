@@ -1,4 +1,5 @@
 using System;
+using Kezor.Core.Visual;
 using UnityEngine;
 using Kezor.Core.Combat;
 
@@ -13,19 +14,21 @@ namespace Kezor.Client
     public sealed partial class SkillVfx
     {
         // ---------------------------------------------------------------- paleta
+        // Cores das skills pela paleta "efeitos" onde batiam com as de runa (+9 dourado, +13 violeta, +15 ciano) ou com o
+        // Ascendente: a skill não pode parecer brilho de refino (guia de arte, Princípio 2).
         private static readonly Color Rune = KezorLook.Hex("#ff9a3c"), RuneHot = KezorLook.Hex("#ffe1a8");
         private static readonly Color Steel = KezorLook.Hex("#9fc8ff"), SteelHot = KezorLook.Hex("#eef6ff");
-        private static readonly Color Violet = KezorLook.Hex("#9a6bff"), VioletHot = KezorLook.Hex("#e6dcff");
+        private static readonly Color Violet = KezorLook.Hex(KezorPalette.Efeitos.Sombra[2]), VioletHot = KezorLook.Hex("#e6dcff");
         private static readonly Color Fire = KezorLook.Hex("#ff5a14"), FireHot = KezorLook.Hex("#ffd27a"), Ember = KezorLook.Hex("#ff2e0a");
         private static readonly Color Bolt1 = KezorLook.Hex("#6fb0ff"), BoltHot = KezorLook.Hex("#eaf4ff");
-        private static readonly Color Ice = KezorLook.Hex("#7fdcff"), IceHot = KezorLook.Hex("#e4fbff");
-        private static readonly Color Leaf = KezorLook.Hex("#6fe85a"), LeafHot = KezorLook.Hex("#e2ffc8");
+        private static readonly Color Ice = KezorLook.Hex(KezorPalette.Efeitos.Gelo[1]), IceHot = KezorLook.Hex("#e4fbff");
+        private static readonly Color Leaf = KezorLook.Hex(KezorPalette.Efeitos.Vida[1]), LeafHot = KezorLook.Hex("#e2ffc8");
         private static readonly Color Wrath = KezorLook.Hex("#ff4a2a");
-        private static readonly Color Gold = KezorLook.Hex("#ffc94a"), GoldHot = KezorLook.Hex("#fff1c4");
+        private static readonly Color Gold = KezorLook.Hex(KezorPalette.Efeitos.Sagrado[1]), GoldHot = KezorLook.Hex("#fff1c4");
         private static readonly Color Azure = KezorLook.Hex("#4aa8ff"), AzureHot = KezorLook.Hex("#d8eeff");
-        private static readonly Color Eclipse = KezorLook.Hex("#8a3cff");
-        private static readonly Color Wisp = KezorLook.Hex("#7ff0ff"), WispHot = KezorLook.Hex("#e6ffff");
-        private static readonly Color Toxic = KezorLook.Hex("#9dff3a"), Rot = KezorLook.Hex("#c04aff");
+        private static readonly Color Eclipse = KezorLook.Hex(KezorPalette.Efeitos.Sombra[2]);
+        private static readonly Color Wisp = KezorLook.Hex(KezorPalette.Efeitos.Gelo[2]), WispHot = KezorLook.Hex("#e6ffff");
+        private static readonly Color Toxic = KezorLook.Hex(KezorPalette.Efeitos.Veneno[2]), Rot = KezorLook.Hex("#c04aff");
         private static readonly Color Ash = new Color(0.16f, 0.13f, 0.12f, 0.6f), AshLight = new Color(0.32f, 0.29f, 0.26f, 0.45f);
         private static readonly Color DustCol = new Color(0.42f, 0.36f, 0.29f, 0.5f), DustLight = new Color(0.58f, 0.52f, 0.44f, 0.35f);
         private static readonly Color Void = new Color(0.12f, 0.02f, 0.22f, 0.75f);

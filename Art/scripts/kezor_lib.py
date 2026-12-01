@@ -16,7 +16,19 @@ def hexc(h):
     return tuple(_lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4))
 
 
+try:   # paleta do Kezor (Art/scripts/kezor_snap.py): cor fosca perto da paleta vira a cor da paleta
+    import os as _os, sys as _sys
+    if '__file__' in globals():
+        _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    from kezor_snap import snap as _snap
+except Exception as _e:   # rodando colado no console do Blender sem a pasta no caminho: segue sem encaixar
+    print('[Kezor] paleta não encontrada, cores sem encaixe:', _e)
+    _snap = lambda h, emit=0.0: h
+
+
 def mat(name, hexs, emit=0.0, rough=0.85, metal=0.0):
+    original = hexs
+    hexs = _snap(hexs, emit)
     key = 'K_' + name
     m = bpy.data.materials.get(key) or bpy.data.materials.new(key)
     try:
@@ -47,6 +59,8 @@ def mat(name, hexs, emit=0.0, rough=0.85, metal=0.0):
         setin('Emission Strength', 0.0)
     m.diffuse_color = (*c, 1.0)
     m["kezor_hex"] = hexs
+    if hexs != original:
+        m["kezor_hex_original"] = original
     return m
 
 

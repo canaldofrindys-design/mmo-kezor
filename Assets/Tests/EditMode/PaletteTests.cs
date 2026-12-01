@@ -93,12 +93,12 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void ClientScenery_DoesNotUseRuneColors()
+        public void ClientSceneryAndEffects_DoNotUseRuneColors()
         {
             var root = RepoRoot();
             if (root == null) Assert.Ignore("repositório não encontrado a partir da pasta do teste");
             var client = Path.Combine(root!, "Assets", "Scripts", "Client");
-            var files = Directory.GetFiles(client, "WorldBuilder*.cs").Concat(new[] { "AmbientFx.cs", "GroundScatter.cs" }.Select(f => Path.Combine(client, f)));
+            var files = Directory.GetFiles(client, "WorldBuilder*.cs").Concat(new[] { "AmbientFx.cs", "GroundScatter.cs", "Effects.cs", "SkillVfx.cs", "SkillVfx.Recipes.cs" }.Select(f => Path.Combine(client, f)));
             var bad = new List<string>();
             foreach (var f in files.Where(File.Exists))
             {
@@ -106,7 +106,7 @@ namespace Kezor.Tests
                 foreach (var r in Reserved)
                     if (text.IndexOf(r, StringComparison.OrdinalIgnoreCase) >= 0) bad.Add($"{Path.GetFileName(f)}: {r}");
             }
-            CollectionAssert.IsEmpty(bad, "cor de runa no cenário (guia de arte, Princípio 2): use KezorPalette");
+            CollectionAssert.IsEmpty(bad, "cor de runa no cenário ou num efeito (guia de arte, Princípio 2): use KezorPalette");
         }
     }
 }
