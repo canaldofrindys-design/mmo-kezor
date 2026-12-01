@@ -10,7 +10,7 @@ namespace Kezor.Server.Data
     /// Os canais rodam em threads próprias e o JSON/SQLite não foram feitos para gravações simultâneas. Provisório até o
     /// épico Persistência pôr todas as gravações na thread do <c>PersistenceWriter</c> (story 007).
     /// </summary>
-    public sealed class SynchronizedRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository
+    public sealed class SynchronizedRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository, IAtomicSaver
     {
         private readonly ICharacterRepository _inner;
         private readonly object _gate = new object();
@@ -22,6 +22,16 @@ namespace Kezor.Server.Data
         public Character? Load(string name) { lock (_gate) return _inner.Load(name); }
         public void Save(Character c) { lock (_gate) _inner.Save(c); }
         public void Delete(string name) { lock (_gate) _inner.Delete(name); }
+
+        public void SaveTogether(IReadOnlyList<Character> characters, IReadOnlyList<Account> accounts)
+        {
+            lock (_gate)
+            {
+                if (_inner is IAtomicSaver atomic) { atomic.SaveTogether(characters, accounts); return; }
+                foreach (var c in characters) _inner.Save(c);
+                if (_inner is IAccountRepository ar) foreach (var a in accounts) ar.Save(a);
+            }
+        }
 
         Account? IAccountRepository.Load(string name) { lock (_gate) return (_inner as IAccountRepository)?.Load(name); }
         public void Save(Account account) { lock (_gate) (_inner as IAccountRepository)?.Save(account); }

@@ -3,6 +3,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
+using Kezor.Core.Characters;
+using Kezor.Core.Server;
 using Kezor.Core.Server.Persistence;
 using Kezor.Server.Data;
 using Microsoft.Data.Sqlite;
@@ -117,6 +120,35 @@ namespace Kezor.Tests
             public SaveResult? Last;
             public void Deliver(int channel, SaveResult result) => Last = result;
             public void Deliver(int channel, LoadResult result) { }
+        }
+        [Test]
+        public void SaveTogether_FailingAccountWrite_LeavesTheHeroUnsaved()
+        {
+            // Arrange (persistência 009 AC-1): herói gravado com 100 de ouro; a tabela de contas some para a segunda escrita falhar
+            var db = Open();
+            ICharacterRepository chars = db;
+            var hero = new Character(1, "Heroi", CharacterClass.Arcanist) { Gold = 100, AccountName = "conta1" };
+            chars.Save(hero);
+            using (var c = new SqliteConnection("Data Source=" + DbFile))
+            { c.Open(); using var cmd = c.CreateCommand(); cmd.CommandText = "DROP TABLE accounts"; cmd.ExecuteNonQuery(); }
+            hero.Gold = 999;
+
+            // Act
+            Assert.Catch(() => db.SaveTogether(new List<Character> { hero }, new List<Account> { new Account { Name = "conta1" } }));
+
+            // Assert: nada entrou, o herói continua com o ouro de antes
+            Assert.AreEqual(100, chars.Load("Heroi")!.Gold);
+        }
+
+        [Test]
+        public void SaveTogether_WritesHeroesAndAccounts()
+        {
+            var db = Open();
+            var hero = new Character(1, "Heroi", CharacterClass.Arcanist) { Gold = 77, AccountName = "conta1" };
+            var acc = new Account { Name = "conta1" }; acc.Vault.AddGold(55, out _);
+            db.SaveTogether(new List<Character> { hero }, new List<Account> { acc });
+            Assert.AreEqual(77, ((ICharacterRepository)db).Load("Heroi")!.Gold);
+            Assert.AreEqual(55, ((IAccountRepository)db).Load("conta1")!.Vault.Gold);
         }
     }
 }

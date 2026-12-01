@@ -16,7 +16,7 @@ namespace Kezor.Server.Data
     /// renascimentos, ban...) e o registro completo em JSON na coluna data (o mesmo formato dos saves em arquivo).
     /// Abre uma conexão por operação (o pool do driver reaproveita); chamado só pela thread do jogo.
     /// </summary>
-    public sealed partial class SqlRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository
+    public sealed partial class SqlRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository, IAtomicSaver
     {
         public enum Kind { Sqlite, MySql }
         public Kind Provider { get; }
@@ -165,6 +165,16 @@ namespace Kezor.Server.Data
         }
 
         public void Save(Character ch) { using var c = Connect(); Write(c, null, ch); }
+
+        /// <summary>Heróis e contas numa transação só (baú e troca não ficam pela metade numa queda).</summary>
+        public void SaveTogether(IReadOnlyList<Character> characters, IReadOnlyList<Account> accounts)
+        {
+            using var c = Connect();
+            using var tx = c.BeginTransaction();
+            foreach (var ch in characters) Write(c, tx, ch);
+            foreach (var a in accounts) Write(c, tx, a);
+            tx.Commit();
+        }
 
         private void Write(DbConnection c, DbTransaction? tx, Character ch)
         {

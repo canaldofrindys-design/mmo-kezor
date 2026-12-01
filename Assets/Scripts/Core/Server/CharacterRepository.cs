@@ -13,6 +13,17 @@ namespace Kezor.Core.Server
         void Delete(string name) { }
     }
 
+    /// <summary>
+    /// Banco que grava heróis e contas juntos numa transação (Persistência 009, AC-1 sem o gravador): o baú passa ouro e itens
+    /// entre a conta e o herói, a troca entre dois heróis; gravando tudo junto, uma queda no meio não desfaz um lado só.
+    /// O SQLite/MySQL do servidor dedicado implementa; quem não implementa grava um por um, como antes.
+    /// </summary>
+    public interface IAtomicSaver
+    {
+        /// <summary>Grava tudo numa transação: ou tudo entra, ou nada. Pode lançar exceção (o chamador registra).</summary>
+        void SaveTogether(IReadOnlyList<Character> characters, IReadOnlyList<Account> accounts);
+    }
+
     public sealed class InMemoryCharacterRepository : ICharacterRepository
     {
         private readonly Dictionary<string, Character> _db = new Dictionary<string, Character>(StringComparer.OrdinalIgnoreCase);

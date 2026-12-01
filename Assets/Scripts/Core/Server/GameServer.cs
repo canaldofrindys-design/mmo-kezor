@@ -504,16 +504,31 @@ namespace Kezor.Core.Server
         }
 
         /// <summary>Salva o personagem da sessão e a conta (com o baú).</summary>
-        private void SaveCharacter(Session s)
+        private void SaveCharacter(Session s) => SaveTogether(s, null);
+
+        /// <summary>
+        /// Grava o herói e a conta de uma ou duas sessões (troca, loja de jogador). Com um banco <see cref="IAtomicSaver"/> vai
+        /// tudo numa transação: uma queda no meio não deixa o item nos dois lados nem em nenhum (Persistência 009).
+        /// </summary>
+        private void SaveTogether(Session a, Session? b)
         {
-            if (s.Character == null) return;
-            _ranking.Update(s.Character);
+            if (a.Character == null && (b == null || b.Character == null)) return;
+            var chars = new List<Character>(2);
+            var accounts = new List<Account>(2);
+            foreach (var s in b == null ? new[] { a } : new[] { a, b })
+            {
+                if (s.Character == null) continue;
+                _ranking.Update(s.Character);
+                chars.Add(s.Character);
+                if (s.Account != null && !accounts.Contains(s.Account)) accounts.Add(s.Account);
+            }
             try
             {
-                _repo.Save(s.Character);
-                if (s.Account != null) _accounts.Save(s.Account);
+                if (_repo is IAtomicSaver atomic && ReferenceEquals(_repo, _accounts)) { atomic.SaveTogether(chars, accounts); return; }   // contas no mesmo banco
+                foreach (var c in chars) _repo.Save(c);
+                foreach (var acc in accounts) _accounts.Save(acc);
             }
-            catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao salvar {s.Character.Name}: {e.Message}"); }
+            catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao salvar {string.Join(", ", chars.Select(c => c.Name))}: {e.Message}"); }
         }
 
         /// <summary>Começa um ciclo de autosave: enfileira quem está online; <see cref="AutosaveStep"/> grava uma fatia por tick.</summary>
