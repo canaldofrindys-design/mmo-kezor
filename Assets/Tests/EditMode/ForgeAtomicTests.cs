@@ -92,5 +92,55 @@ namespace Kezor.Tests
             Assert.AreEqual(1, Count(saved, ItemDatabase.RuneOfDawn));
             Assert.AreEqual(9, saved.Inventory.Get(w)!.Level);
         }
+        /// <summary>Mochila cheia: só o equipamento, as penas e a runa da receita, e poções em todas as outras casas.</summary>
+        private static (GameServer gs, Character c, string slots) FullBagWings()
+        {
+            var gs = new GameServer(new FixedRandom(0), new JsonRepo(), new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 });
+            gs.Handle(1, "CREATE Smith GUA");
+            var c = gs.GetCharacter(1)!;
+            c.Gold = 100_000_000;
+            foreach (var (slot, _) in c.Inventory.Items().ToList()) c.Inventory.Remove(slot);
+            Assert.IsTrue(c.Inventory.Put(0, new Item(ItemDatabase.StormBlade, 9)));
+            Assert.IsTrue(c.Inventory.Put(1, new Item(ItemDatabase.EmberFeather) { Quantity = WingsRecipe.Feathers[1] }));
+            Assert.IsTrue(c.Inventory.Put(2, new Item(ItemDatabase.RuneOfDawn)));
+            for (int i = 0; i < c.Inventory.Capacity; i++) if (c.Inventory.AnchorAt(i) < 0) c.Inventory.Put(i, new Item(ItemDatabase.HealthPotion));
+            Assert.AreEqual(0, c.Inventory.FreeSlots);
+            return (gs, c, "0,1,2");
+        }
+
+        [Test]
+        public void Forge_NewItemDoesNotFitInTheBag_IsRefusedAndNothingIsSpent()
+        {
+            // Arrange: as asas (3×2) não cabem no lugar da espada (1×4), das penas e da runa
+            var (gs, c, slots) = FullBagWings();
+            long gold = c.Gold;
+
+            // Act
+            var r = gs.Handle(1, $"FORGE {slots}");
+
+            // Assert: recusado antes de cobrar; nada some
+            StringAssert.StartsWith("ERR", r);
+            StringAssert.Contains("espaço", r);
+            Assert.AreEqual(gold, c.Gold);
+            Assert.AreEqual(ItemDatabase.StormBlade, c.Inventory.Get(0)!.Def);
+            Assert.AreEqual(9, c.Inventory.Get(0)!.Level);
+            Assert.AreEqual(WingsRecipe.Feathers[1], c.Inventory.Get(1)!.Quantity);
+            Assert.AreEqual(ItemDatabase.RuneOfDawn, c.Inventory.Get(2)!.Def);
+        }
+
+        [Test]
+        public void Forge_NewItemFitsAfterFreeingSpace_CreatesIt()
+        {
+            // Arrange: mesma mochila, com uma área 3×2 livre
+            var (gs, c, slots) = FullBagWings();
+            foreach (var cell in new[] { 5, 6, 7, 13, 14, 15 }) c.Inventory.Remove(c.Inventory.AnchorAt(cell));
+
+            // Act
+            StringAssert.StartsWith("OK", gs.Handle(1, $"FORGE {slots}"));
+
+            // Assert
+            Assert.AreEqual(1, Count(c, ItemDatabase.AshWings));
+            Assert.AreEqual(0, Count(c, ItemDatabase.StormBlade));
+        }
     }
 }

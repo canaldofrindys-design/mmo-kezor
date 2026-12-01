@@ -334,13 +334,21 @@ namespace Kezor.Core.Server
             var town = RequireTown(c); if (town != "") return town;
             var items = CollectSlots(c, p, out var err);
             if (items == null) return "ERR " + err;
+            // Item novo (asas, Arma do Vórtice): tem de caber na mochila no lugar do que sai, senão some depois de cobrar.
+            // As penas podem sobrar na pilha, então contam como se ficassem.
+            var make = _forge.FindRecipe(items)?.Creates(c.Class);
+            if (make != null && !c.Inventory.CanReceive(items.Where(i => i.Def != ItemDatabase.EmberFeather).Select(i => c.Inventory.IndexOf(i)), new[] { new Item(make) }))
+            {
+                var (w, h) = ItemSize.Of(make);
+                return $"ERR sem espaço na mochila para {make.Name}: libere um espaço de {w}×{h} antes de usar a Forja";
+            }
             long gold = c.Gold;
             var r = _forge.Mix(items, ref gold, c.Class);
             if (r.RecipeName == "") return "ERR " + r.Message;
             c.Gold = gold;
             foreach (var it in r.Consumed) c.Inventory.RemoveItem(it);
             foreach (var it in r.Outputs)
-                if (!c.Inventory.Contains(it)) c.Inventory.TryAdd(it, out _);
+                if (!c.Inventory.Contains(it) && !c.Inventory.TryAdd(it, out _)) LogLine($"ERRO Forja: {it.DisplayName} de {c.Name} não coube na mochila");
             c.Inventory.Touch();
             return (r.Success ? "OK " : "FAIL ") + $"{r.RecipeName} ({r.RatePercent}%): {r.Message}";
         }

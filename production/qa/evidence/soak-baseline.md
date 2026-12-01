@@ -108,3 +108,25 @@ Falta a medida que vale para a meta: VPS, bots em outra máquina (story 003 do s
 | 2º | 0,7 / **3,7** / 20 ms (antes ~2 / 18–23 / 25–61) | 10 de 1 796 |
 
 Nenhum `AVISO: tick lento`. Banda e PING iguais (19,1 KB/s, p99 44 ms).
+
+## Quanto o autosave custa no tick, gravando direto no SQLite (2026-12-01)
+
+Pergunta: o guardrail do ADR-0011 (autosave não muda o tick em mais de 1 ms na média com 100 bots) já vale sem o `PersistenceWriter`?
+É o que decide a urgência da Persistência 007 parte 2. Mesmo banco SQLite, 100 bots no cenário `bau` (andam até a guardiã e mexem no
+baú sem parar), canal único, `status` a cada minuto. Duas rodadas de 3 min: autosave praticamente desligado (`--autosave 3600`) e
+autosave **a cada 2 s** (30 vezes mais que o padrão de 60 s, para exagerar o efeito). O 1º minuto de cada uma inclui a entrada.
+
+| Autosave | Minuto | tick p50 | p99 | máx | atrasados |
+|---|---|---|---|---|---|
+| 3600 s | 1 (entrada) | 0,7 ms | 5,4 ms | 23,6 ms | 16 de 1 795 |
+| 3600 s | 2 | 0,6 ms | 3,0 ms | 43,7 ms | 10 |
+| 3600 s | 3 | 0,6 ms | 2,6 ms | 6,0 ms | 7 |
+| 2 s | 1 (entrada) | 1,1 ms | 7,7 ms | 23,5 ms | 10 |
+| 2 s | 2 | 1,0 ms | 5,0 ms | 29,8 ms | 15 |
+| 2 s | 3 | 1,1 ms | 4,7 ms | 16,5 ms | 8 |
+
+Leitura: gravando 100 heróis e contas a cada 2 s, o p50 do tick sobe uns 0,45 ms e o p99 uns 2 ms. Com o padrão de 60 s, o mesmo
+trabalho é dividido por 30: na média, bem abaixo de 0,1 ms. Então **o guardrail de 1 ms já é cumprido com a gravação na thread do
+jogo** neste tamanho (100 jogadores, SQLite local). O gravador continua sendo o caminho do ADR-0011 (banco lento ou remoto, MySQL,
+desligamento ordenado), mas não é urgente por causa do tick. Ressalva: máquina do container, disco local; no VPS de referência medir de
+novo (story soak 003).

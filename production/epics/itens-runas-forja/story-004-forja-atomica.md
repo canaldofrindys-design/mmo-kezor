@@ -107,3 +107,10 @@ Escrever contra `ICharacterRepository`/`SaveBatch` do ADR-0011. O teste de ouro 
   SQL. Quando a Persistência 007 parte 2 trocar isso pelo `SaveBatch`, os testes continuam valendo trocando o repositório falso pelo
   `InMemoryRepositorySet`. Marcado como feito com essa ressalva; Alex decide se espera a 007.
 
+- **Bug achado e corrigido (2026-12-01):** com a mochila cheia, a Forja cobrava o ouro, consumia o equipamento, a runa e as penas e
+  respondia "sucesso! criou Asas de Cinza", mas as asas (3×2) não cabiam no lugar do que saiu e **sumiam** (`TryAdd` ignorado). O
+  mesmo valia para as outras asas e para a Arma do Vórtice. Agora cada receita diz o item novo que cria (`IForgeRecipe.Creates`) e o
+  servidor confere com `Inventory.CanReceive`, antes de cobrar, se ele cabe no lugar dos ingredientes (as penas contam como se
+  ficassem, porque podem sobrar na pilha); se não cabe, responde `ERR sem espaço na mochila para <item>: libere um espaço de 3×2` e
+  nada muda. Teste `Forge_NewItemDoesNotFitInTheBag_IsRefusedAndNothingIsSpent`, visto falhando antes da correção, e
+  `Forge_NewItemFitsAfterFreeingSpace_CreatesIt`.
