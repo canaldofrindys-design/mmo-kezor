@@ -134,6 +134,12 @@ assada, sem textura. O corpo base dos heróis é o mesmo esqueleto de ~4 mil tri
 de 7 cabeças, mãos e pés um pouco maiores que o real para ler na câmera alta. Os modelos antigos em bloco (cabeça cúbica, rosto
 de dois pontos, `Art/previews/Classes.png`) saem do jogo: nenhum personagem novo usa esse estilo e os que sobrarem são trocados.
 
+**Proporção no jogo** (`Kezor.Core.Visual.HeroProportion`, aplicada por `HeroShape` ao montar o herói): o esqueleto atual dá
+cerca de 6 cabeças, então a malha recebe cabeça e elmo 13% menores em volta do pescoço, braços afinando até 85% no pulso,
+pernas até 86% no tornozelo e ombreiras 3 cm mais largas. Os mesmos números valem para todo corpo e todo set (qualquer peça serve
+em qualquer classe); a diferença entre classes vem do desenho do set. Ajuste fino nesses números; `HeroShape.Settings =
+HeroProportion.Off` mostra o modelo original. O alongamento do esqueleto é a etapa seguinte.
+
 **Como se distingue de longe** (câmera padrão: 50° de inclinação, distância 11 m, herói com 110 a 140 px de altura em 1080p):
 
 | Quem | Forma | Material | Cor | Nunca |
