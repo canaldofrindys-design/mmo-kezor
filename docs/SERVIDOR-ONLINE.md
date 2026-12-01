@@ -75,6 +75,13 @@ Tabelas: `accounts` (conta, hash da senha, criação, ban), `characters` (nome, 
 Saves antigos em arquivos `.json` na pasta `data` são copiados para o banco sozinhos na primeira vez (nada é apagado).
 Para continuar com arquivos, use `KEZOR_DB=json`. O "Servidor deste PC" (dentro do Unity) continua usando arquivos.
 
+**Conferir o banco (ouro e itens):** com o servidor desligado, `Kezor.Server --audit` (ou `--audit --db <banco>` para uma cópia de
+`backups/`) soma o ouro dos heróis e dos baús e cada item, e imprime um **resumo**. Rode antes e depois de uma manutenção ou de
+restaurar um backup: o mesmo resumo quer dizer que nada sumiu nem duplicou. Herói e conta são gravados juntos numa transação (baú,
+troca e loja de jogador), então uma queda do servidor não deixa um item dos dois lados nem de nenhum.
+
+**Salvamento automático:** a cada 60 s, espalhado pelos ticks. Para mudar: `--autosave <segundos>` ou `KEZOR_AUTOSAVE`.
+
 ## Moderação (GM) e registros
 
 As contas da lista de GMs (`KEZOR_GM_ACCOUNTS` no `/etc/kezor/kezor.env`, ou a sua conta no "Servidor deste PC") usam estes comandos
