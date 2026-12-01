@@ -1,0 +1,349 @@
+{
+  "_croma": "Croma = (maior canal − menor canal) / 255. Mede o quanto a cor é viva sem punir os tons escuros, como a saturação do HSV faz.",
+  "_sobre": "Paleta do Kezor (guia de arte, seção 4 e seção 8). Fonte única: os scripts do Blender (Art/scripts/kezor_palette.py) e o cliente (Core/Visual/KezorPalette.cs) leem estes valores; o teste PaletteTests confere que o C# bate com este arquivo e Tools/auditar-cores.py mede o que está fora. Cada rampa vai da sombra para a luz.",
+  "versao": 1,
+  "regras": {
+    "mundo_croma_max": 0.3,
+    "mundo_valor_max": 0.85,
+    "heroi_croma_max": 0.55,
+    "monstro_croma_max": 0.35,
+    "delta_e_no_padrao": 6,
+    "delta_e_perto": 14
+  },
+  "mundo": {
+    "carvao": "#1a1512",
+    "ferro_velho": "#4a3f36",
+    "musgo_cinza": "#4f5a3e",
+    "ocre_pedra": "#8a7656",
+    "nevoa": "#9aa4a8",
+    "luar": "#6f86a8",
+    "pedra": [
+      "#2e2823",
+      "#4a3f36",
+      "#6e6052",
+      "#8f8270",
+      "#b3a790"
+    ],
+    "pedra_fria": [
+      "#26282c",
+      "#3e4148",
+      "#5c6068",
+      "#7f838a"
+    ],
+    "madeira": [
+      "#2a1d14",
+      "#4a3324",
+      "#6b4a32",
+      "#8a6a48"
+    ],
+    "terra": [
+      "#2f271d",
+      "#4a3d2c",
+      "#6b5a42",
+      "#8a7656"
+    ],
+    "vegetacao": [
+      "#1f2619",
+      "#33402a",
+      "#4f5a3e",
+      "#6b7550"
+    ],
+    "telhado": [
+      "#2e1814",
+      "#4f2620",
+      "#6e3a2c",
+      "#3a3f4a"
+    ],
+    "agua": [
+      "#141e22",
+      "#22343b",
+      "#36505a",
+      "#5a747c"
+    ],
+    "tecido_mundo": [
+      "#3a2622",
+      "#5a3a30",
+      "#7a5a44",
+      "#9a8466"
+    ],
+    "osso": [
+      "#6b6250",
+      "#9a907a",
+      "#c2b89e"
+    ],
+    "gelo": [
+      "#4a5866",
+      "#7f93a6",
+      "#b8c8d6"
+    ]
+  },
+  "luz_e_fogo": {
+    "brasa": "#ff6a1a",
+    "chama": [
+      "#c8401a",
+      "#ff6a1a",
+      "#ff9a3a",
+      "#ffc870"
+    ],
+    "janela": "#ffb347",
+    "tocha_pontual": "#ff7a2a",
+    "luar_pontual": "#8fa6c8"
+  },
+  "portais": {
+    "_regra": "Cor do vórtice pelo mapa de destino; nunca uma cor de runa.",
+    "vila": "#ffb347",
+    "pantano": "#9ac88a",
+    "cripta": "#8fa6c8",
+    "escarpa": "#e05a5a"
+  },
+  "cripta_vidro_negro": {
+    "_regra": "Brilho frio do vidro negro da Cripta (tapete e gema do trono).",
+    "brilho": "#7f9cc0",
+    "tapete": "#22242e",
+    "trono": [
+      "#1c1c22",
+      "#2a2c36"
+    ]
+  },
+  "heroi": {
+    "metal": [
+      "#2a2d32",
+      "#4a4f57",
+      "#7a8089",
+      "#b4bac2",
+      "#e2e6ea"
+    ],
+    "metal_escuro": [
+      "#1c1a1a",
+      "#34302e",
+      "#524c46"
+    ],
+    "bronze": [
+      "#4e3b24",
+      "#8a6a3e",
+      "#c49a5a"
+    ],
+    "ouro": [
+      "#6b4f1e",
+      "#b08a3e",
+      "#e8c27a"
+    ],
+    "couro": [
+      "#24170f",
+      "#3f2a1a",
+      "#5f4129",
+      "#80603e"
+    ],
+    "pele": [
+      "#6b4a36",
+      "#9a6e52",
+      "#c49a7a",
+      "#e0bfa0"
+    ],
+    "acento_guardiao": [
+      "#4a1a16",
+      "#7a2a22",
+      "#a63a2c"
+    ],
+    "acento_arcanista": [
+      "#22203a",
+      "#3a3462",
+      "#5a5090"
+    ],
+    "acento_patrulheiro": [
+      "#1f2a1a",
+      "#34472a",
+      "#56703e"
+    ],
+    "acento_lamina": [
+      "#1e2230",
+      "#323a52",
+      "#4f5c80"
+    ],
+    "acento_comandante": [
+      "#3a1414",
+      "#6a2020",
+      "#9a3a1c"
+    ],
+    "acento_invocadora": [
+      "#2a1a30",
+      "#48305a",
+      "#6e4a86"
+    ],
+    "acento_punho": [
+      "#2e1a10",
+      "#5a2e14",
+      "#8a4a1e"
+    ]
+  },
+  "monstro": {
+    "carne": [
+      "#3a2420",
+      "#5a3a30",
+      "#7a5446"
+    ],
+    "quitina": [
+      "#1a1820",
+      "#2e2a38",
+      "#4a4458"
+    ],
+    "pelo": [
+      "#2a2622",
+      "#4a433b",
+      "#6e655a"
+    ],
+    "brasa_monstro": [
+      "#7a2a10",
+      "#c8501a"
+    ],
+    "musgo_monstro": [
+      "#2a3a20",
+      "#46602e",
+      "#6a8a40"
+    ]
+  },
+  "efeitos": {
+    "_regra": "Skills e efeitos de mapa. Saturados podem ser, mas nunca iguais às cores de runa: cada elemento tem a sua.",
+    "fogo": [
+      "#c8401a",
+      "#ff7a2a",
+      "#ffc870"
+    ],
+    "gelo": [
+      "#4a7aa0",
+      "#8fc0e0",
+      "#d8eef8"
+    ],
+    "raio": [
+      "#5a6ad0",
+      "#a8b8ff",
+      "#eef0ff"
+    ],
+    "veneno": [
+      "#3a5a1a",
+      "#7aa83a",
+      "#c8e07a"
+    ],
+    "sombra": [
+      "#2a1a3a",
+      "#5a3a7a",
+      "#9a7ac0"
+    ],
+    "sagrado": [
+      "#8a6a2a",
+      "#e8c27a",
+      "#fff0c8"
+    ],
+    "sangue": [
+      "#5a1010",
+      "#a62020",
+      "#e05040"
+    ],
+    "vida": [
+      "#2a6a2a",
+      "#8fe08f"
+    ]
+  },
+  "interface": {
+    "_regra": "Igual ao docs/UI_GUIDE.md: carvão, ferro e bronze com um acento (brasa/âmbar).",
+    "carvao": [
+      "#0d0b0c",
+      "#16120f",
+      "#241c16",
+      "#33281f"
+    ],
+    "ferro": [
+      "#2b241f",
+      "#4a3f36",
+      "#6e6052"
+    ],
+    "bronze": [
+      "#4e3b24",
+      "#8a6a3e",
+      "#c49a5a"
+    ],
+    "brasa": "#ff6a1a",
+    "ambar": "#ffb347",
+    "ouro": "#e8c27a",
+    "texto": [
+      "#efe6d4",
+      "#b9ad97",
+      "#7d7366",
+      "#55504a"
+    ],
+    "vida": [
+      "#c8261c",
+      "#ff5a3a"
+    ],
+    "mana": [
+      "#2457c8",
+      "#6ab0ff"
+    ],
+    "experiencia": "#d4a94a",
+    "ok": "#8fe08f",
+    "perigo": "#ff6a5a",
+    "info": "#8fd0ff",
+    "grupo": "#8fd0ff",
+    "pk": "#ff6a5a",
+    "pk_alto": "#c8261c",
+    "comum": "#e8e2d0"
+  },
+  "reservado_itens": {
+    "_regra": "Só no item e no corpo do herói pelo nível do item (guia de arte, Princípio 2). Nunca em cenário, monstro, skill ou interface fora do item.",
+    "runa_7": "#bfe3ff",
+    "runa_9": "#ffd36a",
+    "runa_11": "#ff8a2a",
+    "runa_13": "#a77bff",
+    "runa_15": "#7af0ff",
+    "ascendente": "#6dff9e",
+    "epico": "#ff8a3a"
+  },
+  "ambiente_mapas": {
+    "_sobre": "Luz e névoa por mapa (guia de arte, seções 2 e 4). Sol, céu (luz de cima), chão (luz de baixo) e névoa; início e fim da névoa em metros e força (0 a 1).",
+    "vale_noite": {
+      "sol": "#404d73",
+      "ceu": "#2b3654",
+      "chao": "#120f12",
+      "nevoa": "#0d111c",
+      "nevoa_inicio": 34,
+      "nevoa_fim": 82,
+      "nevoa_forca": 0.88
+    },
+    "vale_dia": {
+      "sol": "#ffedcc",
+      "ceu": "#8c9cb4",
+      "chao": "#453d30",
+      "nevoa": "#9aa8b8",
+      "nevoa_inicio": 45,
+      "nevoa_fim": 130,
+      "nevoa_forca": 0.55
+    },
+    "pantano": {
+      "sol": "#9eb38c",
+      "ceu": "#526154",
+      "chao": "#24261c",
+      "nevoa": "#2b362b",
+      "nevoa_inicio": 10,
+      "nevoa_fim": 46,
+      "nevoa_forca": 0.92
+    },
+    "cripta": {
+      "sol": "#7f8799",
+      "ceu": "#646c80",
+      "chao": "#1e1c22",
+      "nevoa": "#0c0d12",
+      "nevoa_inicio": 12,
+      "nevoa_fim": 40,
+      "nevoa_forca": 0.95
+    },
+    "escarpa": {
+      "sol": "#c7d6f2",
+      "ceu": "#8094b3",
+      "chao": "#4d5261",
+      "nevoa": "#5c6b85",
+      "nevoa_inicio": 18,
+      "nevoa_fim": 62,
+      "nevoa_forca": 0.9
+    }
+  }
+}
