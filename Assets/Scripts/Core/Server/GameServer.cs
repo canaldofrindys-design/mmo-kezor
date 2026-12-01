@@ -106,6 +106,8 @@ namespace Kezor.Core.Server
         private readonly Dictionary<int, Pathfinder> _paths = new Dictionary<int, Pathfinder>();
         public IReadOnlyDictionary<int, MapDefinition> Maps => _maps;
         public MapDefinition MapOf(int id) => _maps.TryGetValue(id, out var m) ? m : Map;
+        /// <summary>Buscas A* feitas por este World desde o início (diagnóstico e testes).</summary>
+        public int PathSearches { get { int n = 0; foreach (var p in _paths.Values) n += p.Searches; return n; } }
         private Pathfinder PathOf(int mapId)
         {
             if (!_paths.TryGetValue(mapId, out var p)) _paths[mapId] = p = new Pathfinder(MapOf(mapId));
@@ -150,6 +152,8 @@ namespace Kezor.Core.Server
             /// <summary>Caminho calculado pelo A* até o destino atual (null = linha reta).</summary>
             public List<(float x, float z)>? Path;
             public float PathTx = float.NaN, PathTz = float.NaN;
+            /// <summary>O A* não achou caminho até (PathTx, PathTz): não tenta de novo a cada tick até o destino mudar.</summary>
+            public bool PathFailed;
             public double PortalReadyAt;
             /// <summary>Baú aberto (perto da guardiã): recebe @VAULT quando muda.</summary>
             public bool VaultOpen;
@@ -765,10 +769,12 @@ namespace Kezor.Core.Server
             bool routed = false;
             if (!map.LineClear(c.X, c.Z, tx, tz))
             {
-                if (s.Path == null || float.IsNaN(s.PathTx) || MathK.Dist(s.PathTx, s.PathTz, tx, tz) > 1f)
-                {
+                bool newTarget = float.IsNaN(s.PathTx) || MathK.Dist(s.PathTx, s.PathTz, tx, tz) > 1f;
+                if (newTarget || (s.Path == null && !s.PathFailed))
+                {   // destino sem caminho: segue reto (como antes), mas sem refazer o A* a cada tick (era o pico de tick com 100 heróis)
                     s.Path = PathOf(c.MapId).Find(c.X, c.Z, tx, tz);
                     s.PathTx = tx; s.PathTz = tz;
+                    s.PathFailed = s.Path == null;
                 }
                 while (s.Path != null && s.Path.Count > 1 && MathK.Dist(c.X, c.Z, s.Path[0].x, s.Path[0].z) < 0.25f) s.Path.RemoveAt(0);
                 if (s.Path != null && s.Path.Count > 0)
@@ -777,7 +783,7 @@ namespace Kezor.Core.Server
                     routed = s.Path.Count > 1;
                 }
             }
-            else s.Path = null;
+            else { s.Path = null; s.PathFailed = false; }
             float sx = wx - c.X, sz = wz - c.Z, sd = (float)Math.Sqrt(sx * sx + sz * sz);
             if (sd < 0.0001f) return true;
             // dentro da vila e das zonas seguras o herói caminha (sem montaria); fora delas, corre

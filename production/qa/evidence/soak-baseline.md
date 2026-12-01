@@ -76,3 +76,35 @@ Kezor.Bots --port 55992 --count 100 --scenario praca --seconds 60 --prefix botb 
 - Desligamento com SIGTERM depois da rodada: "Todos os personagens salvos" nos dois canais.
 
 Falta a medida que vale para a meta: VPS, bots em outra máquina (story 003 do soak).
+
+## Soak de 10 min em combate e o pico de tick que ele achou (2026-12-01)
+
+**Rodada longa** (antes da correção): 2 canais × 100 bots em combate, 600 s medidos, mesmo container.
+
+| Medida | Canal 1 | Canal 2 |
+|---|---|---|
+| No mundo / caídos | 100/100, 0 | 100/100, 0 |
+| Banda por cliente (média) | 12,8 KB/s | 18,1 KB/s |
+| PING p50 / p99 / máx | 20,6 / 43,2 / 141 ms | 20,7 / 43,7 / 166 ms |
+| Ids fora de sincronia | 0 | 0 |
+
+- **Memória estável**: o processo ficou entre 185 e 350 MB de RSS nos 10 minutos (o coletor de lixo do .NET derruba e volta), sem
+  crescer. Sem sinal de vazamento.
+- **Problema achado**: no primeiro minuto (bots entrando e saindo da vila), `tick p99 171 ms, máx 210 ms`, 157 ticks atrasados; depois
+  o p99 ficou entre 18 e 23 ms, colado na meta de 25 ms. Medindo por partes do tick, até **343 ms num tick só no laço dos heróis**.
+- **Causa**: (1) quando o destino do `MOVE` não tinha caminho (um ponto dentro de um prédio, que cai num pátio fechado), o A*
+  esgotava as 30 000 células e era **refeito a cada tick** enquanto o herói andava; (2) o A* usava `Dictionary`/`SortedSet` (aloca
+  por nó); (3) `IsBlocked`, chamado centenas de vezes por `LineClear`, conferia os 75 obstáculos e 117 retângulos da vila um a um.
+- **Correção**: destino sem caminho fica marcado até mudar (o herói segue reto, como antes, mas sem refazer a busca); A* com arrays
+  reaproveitados e heap binário; `IsBlocked` com uma grade de 8 m que só confere os obstáculos daquela célula (o teste exato é o
+  mesmo; `PathingPerfTests` compara com a conferência antiga em 20 000 pontos de cada mapa). Num banco de 200 buscas na vila: 734 →
+  151 ms no total; caminho com desvio 2,7 → 0,17 ms cada. Os 491 testes caíram de 45 s para 28 s.
+
+**Depois da correção** (2 canais × 100 bots em combate, 150 s medidos):
+
+| Minuto | tick p50 / p99 / máx | atrasados |
+|---|---|---|
+| 1º (entrada) | 0,8 / **9,6** / 33 ms (antes 3,0 / 171 / 210) | 25 de 1 795 (antes 157 de 1 484) |
+| 2º | 0,7 / **3,7** / 20 ms (antes ~2 / 18–23 / 25–61) | 10 de 1 796 |
+
+Nenhum `AVISO: tick lento`. Banda e PING iguais (19,1 KB/s, p99 44 ms).
