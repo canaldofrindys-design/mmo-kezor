@@ -9,7 +9,7 @@ using Kezor.Core.Server;
 
 namespace Kezor.Bots
 {
-    public enum Scenario { Praca, Combate, Bau }
+    public enum Scenario { Praca, Combate, Bau, Troca }
 
     /// <summary>
     /// Um jogador de mentira: conecta (TLS se houver pin), entra com a conta botNNNN (cria na primeira vez), cria o herói se
@@ -31,6 +31,13 @@ namespace Kezor.Bots
         private readonly bool _walker;
         private string? _retryCmd;      // REGISTER/AUTH recusado com "servidor ocupado": manda de novo em _retryAt
         private double _retryAt;
+        private readonly bool _leader;        // troca: o bot ímpar pede, o par aceita
+        private readonly string _partner = "";
+        private bool _offered;
+        private double _tradeOpenedAt = -1, _nextInvite;
+
+        /// <summary>Trocas que este bot viu concluídas ("OK troca concluída").</summary>
+        public int TradesDone;
 
         /// <summary>Vezes que o servidor respondeu "ocupado" (limite do worker de senha, ADR-0012) e o bot tentou de novo.</summary>
         public int BusyRetries;
@@ -55,6 +62,8 @@ namespace Kezor.Bots
             _rng = new Random(seed);
             _walker = _rng.NextDouble() < 0.10;   // praça: 10% andam em volta
             _conn = new TcpClientConnection(host, port, pins);
+            _leader = index % 2 == 1;
+            _partner = $"{Cap(prefix)}{(_leader ? index + 1 : index - 1):D4}";
         }
 
         private static string Cap(string s) => s.Length == 0 ? "B" : char.ToUpperInvariant(s[0]) + s.Substring(1);
@@ -135,6 +144,7 @@ namespace Kezor.Bots
                     _stage = Stage.InWorld; EnteredAt = now; _nextAction = now + _rng.NextDouble() * 2; _nextPing = now + 1 + _rng.NextDouble() * 4;
                     break;
                 case Stage.InWorld:
+                    if (reply == "OK troca concluída") TradesDone++;
                     if (cmd == "PING" && reply == "OK pong")
                         PingMs.Add((Stopwatch.GetTimestamp() - sentAt) * 1000.0 / Stopwatch.Frequency);
                     break;
@@ -155,6 +165,7 @@ namespace Kezor.Bots
                 Send($"MOVE {Protocol.F(x)} {Protocol.F(z)}", now);
             }
             else if (_scenario == Scenario.Bau) ActVault(now, me);
+            else if (_scenario == Scenario.Troca) ActTrade(now, me);
             else
             {
                 _nextAction = now + 2;
@@ -189,6 +200,39 @@ namespace Kezor.Bots
                 int slot = Array.FindIndex(_state.Vault, it => it != null);
                 if (slot >= 0) Send($"VTAKE {slot} 1", now);
             }
+        }
+
+        /// <summary>
+        /// Troca (conferência de conservação, Persistência 009): os bots andam em pares (1 com 2, 3 com 4...). O ímpar pede, o
+        /// par vai até ele e aceita; cada um oferece um pouco de ouro e uma pilha da mochila, trava e confirma. Ouro e itens só
+        /// mudam de dono. Troca parada há mais de 15 s é cancelada.
+        /// </summary>
+        private void ActTrade(double now, EntityState me)
+        {
+            _nextAction = now + 0.4 + _rng.NextDouble() * 0.4;
+            if (!_state.TradeOpen)
+            {
+                _offered = false; _tradeOpenedAt = -1;
+                if (!_leader && _state.TradeInviteFrom == _partner) { Send("TRADE ACCEPT", now); return; }
+                var other = _state.Entities.Values.FirstOrDefault(x => x.Name == _partner);
+                if (other == null) return;
+                float d2 = (other.X - me.X) * (other.X - me.X) + (other.Z - me.Z) * (other.Z - me.Z);
+                if (!_leader && d2 > 4f) { Send($"MOVE {Protocol.F(other.X + 1f)} {Protocol.F(other.Z)}", now); _nextAction = now + 1; return; }
+                if (_leader && d2 <= 9f && now >= _nextInvite) { _nextInvite = now + 3; Send("TRADE " + _partner, now); }
+                return;
+            }
+            if (_tradeOpenedAt < 0) _tradeOpenedAt = now;
+            if (now - _tradeOpenedAt > 15) { Send("TRADE CANCEL", now); return; }
+            if (!_offered)
+            {
+                _offered = true;
+                if (_state.Me.Gold > 0) Send($"TRADE GOLD {1 + _rng.Next((int)Math.Min(500, _state.Me.Gold))}", now);
+                int slot = Array.FindIndex(_state.Inventory, it => it != null && it.Quantity > 1);
+                if (slot >= 0 && _rng.Next(2) == 0) Send($"TRADE ADD {slot}", now);
+                return;
+            }
+            if (!_state.MyTradeLocked) Send("TRADE LOCK", now);
+            else if (_state.TheirTradeLocked && !_state.MyTradeConfirmed) Send("TRADE CONFIRM", now);
         }
 
         private static readonly Kezor.Core.World.NpcDefinition VaultNpc = Kezor.Core.World.MapDefinition.Brasalume().Npcs.First(n => n.Role == "vault");

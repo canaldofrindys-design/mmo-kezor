@@ -49,3 +49,29 @@ Nas 6 quedas nada sumiu nem duplicou: o ouro mudou de lugar (o progresso até o 
 - Achado na rodada: com `--autosave` menor que o tempo de espalhar o salvamento (5 s), o ciclo novo apagava a fila do anterior e os
   últimos heróis nunca gravavam. Corrigido (o resto da fila grava na hora) e coberto por
   `AutosaveShorterThanTheSpread_StillSavesEveryHeroEachCycle`, visto falhando antes da correção.
+
+## Rodada 2: trocas e baú juntos, com herói e conta numa transação (2026-12-01)
+
+Depois do commit `2162ed2` (herói e conta gravados juntos no SQLite, `IAtomicSaver`) e do cenário novo `Kezor.Bots --scenario troca`
+(bots em pares: o ímpar pede, o par aceita; cada lado oferece até 500 de ouro e às vezes uma pilha da mochila, trava e confirma).
+Num teste de 30 s com 40 bots de troca saíram 181 trocas concluídas, sem nenhum bot caído.
+
+Cada ciclo: servidor com `--autosave 2`, 40 bots trocando (`bott`) e 30 no baú (`botv`) ao mesmo tempo, `kill -9` no segundo indicado,
+depois `Kezor.Server --audit`. Referência (dois desligamentos limpos seguidos): 70 contas, 70 heróis, ouro 1 400 000, 1 960 itens em
+5 tipos/níveis, resumo `46613c1ab44ef73c`.
+
+| Queda (kill -9) | Ouro nos heróis | Ouro nos baús | Itens | Resumo |
+|---|---|---|---|---|
+| 7 s | 1 350 011 | 49 989 | 1 960 | `46613c1ab44ef73c` |
+| 13 s | 1 332 357 | 67 643 | 1 960 | `46613c1ab44ef73c` |
+| 19 s | 1 314 948 | 85 052 | 1 960 | `46613c1ab44ef73c` |
+| 9 s | 1 310 505 | 89 495 | 1 960 | `46613c1ab44ef73c` |
+| 16 s | 1 293 985 | 106 015 | 1 960 | `46613c1ab44ef73c` |
+| 11 s | 1 283 047 | 116 953 | 1 960 | `46613c1ab44ef73c` |
+| 22 s | 1 264 699 | 135 301 | 1 960 | `46613c1ab44ef73c` |
+| 5 s | 1 263 946 | 136 054 | 1 960 | `46613c1ab44ef73c` |
+
+Nas 8 quedas o resumo ficou igual. Agora a janela entre gravar o herói e a conta (ou os dois heróis de uma troca) não existe mais no
+SQLite: é uma transação, e `SqlTransactionTests.SaveTogether_FailingAccountWrite_LeavesTheHeroUnsaved` prova o tudo ou nada.
+Ainda falta para o AC-2 da story 009 ao pé da letra: as 1 000 trocas e baús seguidos num só ciclo (aqui cada ciclo tem de 5 a 22 s)
+e repetir com o gravador (Persistência 007 parte 2). Script usado: liga o servidor, sobe os dois grupos de bots, `kill -9`, confere.
