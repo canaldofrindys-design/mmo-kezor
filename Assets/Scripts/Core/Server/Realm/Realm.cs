@@ -24,6 +24,13 @@ namespace Kezor.Core.Server.Realm
         /// <summary>Quanto tempo depois da queda o código de volta ainda vale (ADR-0012).</summary>
         public static readonly TimeSpan ResumeWindow = TimeSpan.FromMinutes(10);
 
+        /// <summary>
+        /// Sessão de mentira que trava uma conta offline enquanto o canal do GM grava a moderação no banco (<see cref="GmReply.ApplyHere"/>).
+        /// Sem ela, outro canal podia carregar a conta antes da gravação e desfazer o BAN ao salvar o herói. O canal solta com
+        /// <c>LogoutNotice(WorldId, GmLockSession, conta)</c>; se o canal cair, o <see cref="WorldStopped"/> solta.
+        /// </summary>
+        public const int GmLockSession = int.MinValue;
+
         /// <summary>Quem é dono de uma conta online.</summary>
         public readonly struct Owner
         {
@@ -54,6 +61,8 @@ namespace Kezor.Core.Server.Realm
         private readonly Dictionary<int, IWorld> _worlds = new Dictionary<int, IWorld>();
         private readonly Dictionary<string, Owner> _online = new Dictionary<string, Owner>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Token> _tokens = new Dictionary<string, Token>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>RESUME que tomou a conta de outra conexão: espera o dono antigo salvar e soltar (LogoutNotice ou WorldStopped).</summary>
+        private readonly Dictionary<string, Owner> _takeover = new Dictionary<string, Owner>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<long, Job> _jobs = new Dictionary<long, Job>();
         private readonly IPasswordWorker? _passwords;
@@ -200,23 +209,39 @@ namespace Kezor.Core.Server.Realm
             }
             _tokens.Remove(name);   // uso único
             if (_online.TryGetValue(name, out var old) && !(old.WorldId == m.WorldId && old.SessionId == m.SessionId))
-            {
+            {   // o dono antigo derruba e salva o herói; só depois do LogoutNotice dele a conta passa para esta sessão
+                if (_takeover.TryGetValue(name, out var before))   // outro RESUME já esperava: esse perde
+                    Reply(new LoginReply(before.WorldId, before.SessionId, name, false, AlreadyConnected));
+                _takeover[name] = new Owner(m.WorldId, m.SessionId);
                 if (_worlds.TryGetValue(old.WorldId, out var w))
                     w.Deliver(new KickNotice(old.WorldId, old.SessionId, "Sua conta entrou de novo em outra conexão.", "conta conectada em outra conexão"));
-                _online.Remove(name);
+                else Release(name);
+                return;
             }
-            _online[name] = new Owner(m.WorldId, m.SessionId);
-            Reply(new LoginReply(m.WorldId, m.SessionId, name, true, "") { ResumeToken = NewToken(name) });
+            Grant(name, new Owner(m.WorldId, m.SessionId));
+        }
+
+        private void Grant(string name, Owner to)
+        {
+            _online[name] = to;
+            Reply(new LoginReply(to.WorldId, to.SessionId, name, true, "") { ResumeToken = NewToken(name) });
+        }
+
+        /// <summary>O dono soltou a conta: passa para o RESUME que esperava, ou abre a janela do código de volta.</summary>
+        private void Release(string name, bool gmLock = false)
+        {
+            _online.Remove(name);
+            if (_takeover.TryGetValue(name, out var next)) { _takeover.Remove(name); Grant(name, next); }
+            else if (!gmLock) StartResumeWindow(name);
         }
 
         private void Logout(LogoutNotice o)
         {
             var name = (o.Account ?? "").Trim();
             if (_online.TryGetValue(name, out var owner) && owner.WorldId == o.WorldId && owner.SessionId == o.SessionId)
-            {
-                _online.Remove(name);
-                StartResumeWindow(name);
-            }
+                Release(name, o.SessionId == GmLockSession);
+            else if (_takeover.TryGetValue(name, out var want) && want.WorldId == o.WorldId && want.SessionId == o.SessionId)
+                _takeover.Remove(name);   // quem esperava caiu antes: o dono antigo fica (o kick dele já foi)
         }
 
         /// <summary>Canal parado: as contas dele ficam livres para entrar em outro canal (o código de volta continua valendo 10 min).</summary>
@@ -224,7 +249,10 @@ namespace Kezor.Core.Server.Realm
         {
             var gone = new List<string>();
             foreach (var kv in _online) if (kv.Value.WorldId == worldId) gone.Add(kv.Key);
-            foreach (var name in gone) { _online.Remove(name); StartResumeWindow(name); }
+            var waiting = new List<string>();
+            foreach (var kv in _takeover) if (kv.Value.WorldId == worldId) waiting.Add(kv.Key);
+            foreach (var name in waiting) _takeover.Remove(name);
+            foreach (var name in gone) Release(name);
             var jobs = new List<long>();
             foreach (var kv in _jobs) if (kv.Value.WorldId == worldId) jobs.Add(kv.Key);
             foreach (var id in jobs) { if (_jobs[id].Kind == JobKind.Register) _reserved.Remove(_jobs[id].Account); _jobs.Remove(id); }
@@ -265,6 +293,7 @@ namespace Kezor.Core.Server.Realm
                 return;
             }
             if (g.Action == GmAction.Kick) { Reply(GmAnswer(g, false, $"{name} não está conectado", false, null)); return; }
+            _online[name] = new Owner(g.WorldId, GmLockSession);   // ninguém entra até o canal do GM gravar e soltar
             Reply(GmAnswer(g, true, "", true, hash));
         }
 

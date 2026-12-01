@@ -103,6 +103,7 @@ Migration Plan passos 4 e 5. Hoje `AdminBan` (`GameServer.Admin.cs`) só derruba
 - No jogo, o comando GM continua pedindo herói no mundo (como antes); o resultado sai na ordem das respostas da sessão.
 - Testes em `RealmLoginTests.cs` (seção Login seguro 007): BAN no canal 1 derruba e grava a conta no canal 2 e apaga o RESUME; BAN de conta offline; conta fora da lista do Realm recusada; GM não bane GM pelo jogo, o console pode; MUTE chega ao herói no outro canal; PASS; `resetpass`. Vistos falhando sem o roteamento pelo Realm.
 - **Desvio**: a story fala em "lote do ADR-0011" ao gravar a conta; enquanto o GameServer não usa o gravador (Persistência 007), grava pelo repositório atual.
+- **Revisão (2026-12-01)**: conta offline: entre o Realm responder `ApplyHere` e o canal do GM gravar, um login em outro canal carregava a conta sem o BAN e, ao salvar, desfazia o banimento. Agora o Realm trava a conta (`Realm.GmLockSession`) até o canal do GM gravar e mandar o `LogoutNotice` (sempre, mesmo se a gravação falhar; `WorldStopped` também solta). Quem tenta entrar nesse intervalo de milissegundos recebe "esta conta já está conectada". Teste `GmBanOfOfflineAccount_LoginOnOtherChannelWaitsUntilTheBanIsSaved`, visto falhando antes da correção.
 
 ---
 

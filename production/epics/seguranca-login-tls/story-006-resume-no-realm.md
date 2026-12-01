@@ -99,6 +99,7 @@ Migration Plan passo 4. Hoje `_tokens` vive em cada `GameServer` (`GameServer.Se
 - `GM BAN`/`banir` manda `RevokeResume`; banida, a conta também é recusada na resposta do login (o World relê a conta e confere `BannedUntil`). `PASS` (troca de senha) é da story 007, que só precisa mandar o mesmo `RevokeResume`.
 - Testes em `RealmLoginTests.cs`: código do canal 1 no canal 2 e uso único, prazo de 10 min + 1 s, KickNotice para a conexão antiga em outro canal, ban revoga o código, `WorldStopped` solta as contas.
 - **Desvio**: o arquivo de teste é `RealmLoginTests.cs` (junto com os do 005), não `ResumeRealmTests.cs`.
+- **Revisão (2026-12-01)**: na primeira versão o Realm passava a conta para a sessão nova logo depois do `KickNotice`. Em outro canal, o canal novo podia carregar o herói antes de o antigo salvar (save velho; ao salvar depois, um desfazia o outro). Agora o RESUME que toma a conta espera o `LogoutNotice` do dono antigo (que sai depois do save) ou o `WorldStopped` dele. Testes `ResumeOnOtherChannel_WaitsForTheOldChannelToSaveBeforeAnswering` (visto falhando antes da correção) e `ResumeWaitingForAChannelThatStops_IsAnsweredWhenTheChannelStops`. Se o canal antigo travar sem cair, o RESUME fica esperando; o cliente cai no prazo dele e entra com senha.
 
 ---
 

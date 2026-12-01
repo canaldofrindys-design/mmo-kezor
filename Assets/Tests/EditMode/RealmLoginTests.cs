@@ -335,6 +335,39 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void ResumeOnOtherChannel_WaitsForTheOldChannelToSaveBeforeAnswering()
+        {
+            // o canal novo só carrega a conta depois que o antigo derrubou e salvou o herói (senão carrega um save velho)
+            using var r = new Rig();
+            StringAssert.StartsWith("OK", r.Ask(r.W1, 1, $"REGISTER alex {Pass}"));
+            var token = r.Token(r.W1, 1);
+
+            Assert.AreSame(GameServer.Deferred, r.W2.Handle(7, $"RESUME alex {token}"));
+            for (int i = 0; i < 5; i++) { r.Realm.Pump(); r.W2.Tick(0f); }   // o canal 1 ainda não rodou o tick
+            Assert.IsNull(r.Reply(r.W2, 7), "não responde antes de o canal antigo soltar a conta");
+            Assert.IsNotNull(r.W1.GetSession(1));
+
+            r.Until(() => r.W1.GetSession(1) == null);
+            r.Until(() => r.Reply(r.W2, 7) is string got && got.StartsWith("OK chars"));
+            Assert.IsTrue(r.Realm.TryGetOwner("alex", out var o)); Assert.AreEqual(2, o.WorldId); Assert.AreEqual(7, o.SessionId);
+        }
+
+        [Test]
+        public void ResumeWaitingForAChannelThatStops_IsAnsweredWhenTheChannelStops()
+        {
+            using var r = new Rig();
+            StringAssert.StartsWith("OK", r.Ask(r.W1, 1, $"REGISTER alex {Pass}"));
+            var token = r.Token(r.W1, 1);
+
+            Assert.AreSame(GameServer.Deferred, r.W2.Handle(7, $"RESUME alex {token}"));
+            r.Realm.Pump();
+            r.Realm.Post(new WorldStopped(1));   // o canal 1 caiu antes de tratar o aviso
+            string? got = null;
+            for (int i = 0; i < 5 && got == null; i++) { r.Realm.Pump(); r.W2.Tick(0f); got = r.Reply(r.W2, 7); }
+            StringAssert.StartsWith("OK chars", got);
+        }
+
+        [Test]
         public void BanRevokesTheResumeCode()
         {
             using var r = new Rig();
@@ -439,6 +472,31 @@ namespace Kezor.Tests
 
             StringAssert.StartsWith("OK conta alex banida", r.Ask(r.W1, 1, "GM BAN alex 3 teste"));
             Assert.IsTrue(r.Accounts.Load("alex")!.IsBanned(T0.UtcDateTime));
+        }
+
+        [Test]
+        public void GmBanOfOfflineAccount_LoginOnOtherChannelWaitsUntilTheBanIsSaved()
+        {
+            // sem a trava, o canal 2 carregava a conta antes de o canal 1 gravar o BAN e, ao salvar o herói, desfazia o banimento
+            using var r = new Rig(realmGm: new[] { "chefe" });
+            EnterWithHero(r, r.W1, 1, "chefe", "Chefe");
+            StringAssert.StartsWith("OK", r.Ask(r.W2, 2, $"REGISTER alex {Pass}"));
+            r.W2.Disconnect(2); r.Round();
+
+            Assert.AreSame(GameServer.Deferred, r.W1.Handle(1, "GM BAN alex 3 teste"));
+            r.Realm.Pump();   // o Realm respondeu "aplique aí", mas o canal 1 ainda não rodou o tick
+            Assert.IsFalse(r.Accounts.Load("alex")!.IsBanned(T0.UtcDateTime));
+            Assert.AreSame(GameServer.Deferred, r.W2.Handle(3, $"AUTH alex {Pass}"));
+            string? early = null;
+            var sw = Stopwatch.StartNew();
+            while (early == null && sw.ElapsedMilliseconds < 5000) { r.Realm.Pump(); r.W2.Tick(0f); early = r.Reply(r.W2, 3); Thread.Sleep(2); }
+            Assert.AreEqual("ERR " + Realm.AlreadyConnected, early);
+
+            r.Until(() => r.Reply(r.W1, 1) != null);   // o canal 1 grava o BAN e solta a conta
+            Assert.IsTrue(r.Accounts.Load("alex")!.IsBanned(T0.UtcDateTime));
+            r.Realm.Pump();   // o Realm lê o aviso que solta a conta
+            Assert.IsFalse(r.Realm.TryGetOwner("alex", out _));
+            StringAssert.StartsWith("ERR esta conta está banida", r.Ask(r.W2, 4, $"AUTH alex {Pass}"));
         }
 
         [Test]

@@ -50,7 +50,11 @@ namespace Kezor.Core.Server
         {
             string answer;
             if (!r.Ok) answer = "ERR " + r.Text;
-            else if (r.ApplyHere) answer = ApplyAction(r.Action, r.Account, r.Amount, r.Reason, r.By, r.Hash);
+            else if (r.ApplyHere)
+            {   // a conta está offline e travada no Realm até gravarmos; solta mesmo se a gravação falhar
+                try { answer = ApplyAction(r.Action, r.Account, r.Amount, r.Reason, r.By, r.Hash); }
+                finally { _realm?.Post(new LogoutNotice(WorldId, Realm.Realm.GmLockSession, r.Account)); }
+            }
             else answer = $"OK {r.Account}: {r.Text}";
             if (r.SessionId == 0) { LogLine($"GM {r.By}: {answer}"); return; }
             if (_sessions.TryGetValue(r.SessionId, out var s) && _pendingLogin.TryGetValue(r.SessionId, out var p)) CompletePending(s, p, answer);
