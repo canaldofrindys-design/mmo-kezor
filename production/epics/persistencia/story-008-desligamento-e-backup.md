@@ -1,0 +1,96 @@
+# Story 008: Desligamento ordenado e backup com o servidor ligado
+
+> **Epic**: Persistência de personagens e contas
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: M (4–6 h)
+> **Manifest Version**: 2026-11-30
+> **Last Updated**: —
+
+## Context
+
+**GDD**: — (técnico; requisitos nos GDDs de plataforma, itens e inventário)
+**Requirement**: `TR-platform-002`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0011: Persistência: SQLite e MySQL com transação, gravada fora da thread do jogo
+**ADR Decision Summary**: SQLite (padrão) e MySQL; um `PersistenceWriter` com thread própria é o único que lê e grava, recebe snapshots versionados em `SaveBatch` e grava cada lote numa transação; snapshot mais velho nunca sobrescreve um mais novo.
+**ADR Version**: 2026-11-30
+
+**Engine**: Unity 6.6 (6000.6.7f1); servidor .NET 8 | **Risk**: LOW
+**Engine Notes**: Nada de API da Unity. Pacotes de banco (`Microsoft.Data.Sqlite`, `MySqlConnector`) só em `Build/Headless/Data`, nunca no Core. Editor sem domain reload: a thread do gravador para com `Join` em `OnDisable`/`OnApplicationQuit`/`beforeAssemblyReload`.
+
+**Control Manifest Rules (this layer)**:
+- Required: só o `PersistenceWriter` chama repositório; World e Realm mandam `SaveBatch`/`LoadRequest` (ADR-0011)
+- Required: cada lote numa transação (`IUnitOfWork`; `Dispose` sem `Commit` desfaz) (ADR-0011)
+- Forbidden: pacote de banco no Core; gravar na thread do jogo (ADR-0011, ADR-0003)
+- Guardrail: o autosave não muda o tick (diferença < 1 ms na média com 100 bots) (ADR-0011, ADR-0014)
+
+---
+
+## Acceptance Criteria
+
+- [ ] Desligamento na ordem da Decisão 9: para de aceitar comandos → todos geram `SaveBatch` → backup → `DrainAndStop` (10 s; o `Program.cs` espera 15 s no SIGTERM e 4,5 s ao fechar a janela).
+- [ ] `BackupItem` com o servidor ligado gera um arquivo que abre e tem todas as contas.
+- [ ] Editor: entrar e sair do Play 20 vezes sem thread do gravador viva nem `.tmp` sobrando.
+- [ ] ADR-0005 fica marcado `Superseded by ADR-0011` (conferir; já está no índice).
+
+---
+
+## Implementation Notes
+
+Migration Plan passos 5 e 8.
+
+---
+
+## Out of Scope
+
+*Handled by neighbouring stories — do not implement here:*
+
+- Épico Soak: medir o tick com autosave
+
+---
+
+## Files
+
+- `Build/Headless/Program.cs`
+- `Assets/Scripts/Client/ServerBootstrap.cs`
+- `production/qa/evidence/persistencia-play-20-vezes.md`
+
+---
+
+## QA Test Cases
+
+*Escritos pelo qa-lead (QL-STORY-READY, review_mode full) na criação da story. Implementar contra estes casos.*
+
+- **AC-1**: Ordem do desligamento
+  - Given: host com heróis online
+  - When: SIGTERM
+  - Then: log na ordem da Decisão 9 e todos gravados
+  - Edge cases: banco lento: o que não gravou vai para `pending/`
+- **AC-2**: Backup ligado
+  - Given: servidor com 3 contas
+  - When: `BackupItem`
+  - Then: o arquivo abre e tem as 3
+  - Edge cases: —
+- **AC-3**: Play 20 vezes (manual)
+  - Setup: editor sem domain reload
+  - Verify: Play/Stop 20 vezes
+  - Pass condition: zero thread do gravador e zero `.tmp`
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**: Integration: teste em `Build/Tests` + nota manual em `production/qa/evidence/`
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: production/epics/persistencia/story-007-gameserver-usa-o-gravador.md, production/epics/persistencia/story-005-sql-com-transacao.md
+- Unlocks: production/epics/persistencia/story-009-conservacao-com-queda.md

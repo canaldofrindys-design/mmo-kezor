@@ -16,7 +16,7 @@ namespace Kezor.Server.Data
     /// renascimentos, ban...) e o registro completo em JSON na coluna data (o mesmo formato dos saves em arquivo).
     /// Abre uma conexão por operação (o pool do driver reaproveita); chamado só pela thread do jogo.
     /// </summary>
-    public sealed class SqlRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository
+    public sealed partial class SqlRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository
     {
         public enum Kind { Sqlite, MySql }
         public Kind Provider { get; }
@@ -32,7 +32,7 @@ namespace Kezor.Server.Data
             var rest = spec.Substring(i + 1).Trim();
             return kind switch
             {
-                "sqlite" => new SqlRepository(Kind.Sqlite, new SqliteConnectionStringBuilder { DataSource = rest, Cache = SqliteCacheMode.Shared, Pooling = true }.ToString()),
+                "sqlite" => new SqlRepository(Kind.Sqlite, new SqliteConnectionStringBuilder { DataSource = rest, Cache = SqliteCacheMode.Shared, Pooling = true, DefaultTimeout = 5 }.ToString()),
                 "mysql" or "mariadb" => new SqlRepository(Kind.MySql, rest),
                 _ => throw new ArgumentException($"banco desconhecido: {kind} (use sqlite ou mysql)"),
             };
@@ -49,6 +49,7 @@ namespace Kezor.Server.Data
             }
             else EnsureMySqlDatabase();
             CreateSchema();
+            MigrateSchema();   // schema_version (SqlRepository.Persistence.cs)
         }
 
         /// <summary>Descrição sem senha, para o registro.</summary>
@@ -82,9 +83,12 @@ namespace Kezor.Server.Data
             return c;
         }
 
-        private static int Exec(DbConnection c, string sql, params (string, object?)[] ps)
+        private static int Exec(DbConnection c, string sql, params (string, object?)[] ps) => Exec(c, null, sql, ps);
+
+        private static int Exec(DbConnection c, DbTransaction? tx, string sql, params (string, object?)[] ps)
         {
             using var cmd = c.CreateCommand();
+            cmd.Transaction = tx;
             cmd.CommandText = sql;
             foreach (var (n, v) in ps) { var p = cmd.CreateParameter(); p.ParameterName = n; p.Value = v ?? DBNull.Value; cmd.Parameters.Add(p); }
             return cmd.ExecuteNonQuery();
@@ -160,10 +164,11 @@ namespace Kezor.Server.Data
             return SaveData.CharacterFromJson(o, _nextId++);
         }
 
-        public void Save(Character ch)
+        public void Save(Character ch) { using var c = Connect(); Write(c, null, ch); }
+
+        private void Write(DbConnection c, DbTransaction? tx, Character ch)
         {
-            using var c = Connect();
-            Exec(c, Upsert("characters", "name", "account", "class", "level", "rebirths", "updated", "data"),
+            Exec(c, tx, Upsert("characters", "name", "account", "class", "level", "rebirths", "updated", "data"),
                 ("@name", Key(ch.Name)), ("@account", Key(ch.AccountName)), ("@class", (int)ch.Class), ("@level", ch.Level), ("@rebirths", ch.Rebirths),
                 ("@updated", Now()), ("@data", MiniJson.Write(SaveData.CharacterToJson(ch, includeVault: ch.AccountName == ""), pretty: false)));
         }
@@ -184,10 +189,11 @@ namespace Kezor.Server.Data
             return SaveData.AccountFromJson(o);
         }
 
-        public void Save(Account a)
+        public void Save(Account a) { using var c = Connect(); Write(c, null, a); }
+
+        private void Write(DbConnection c, DbTransaction? tx, Account a)
         {
-            using var c = Connect();
-            Exec(c, Upsert("accounts", "name", "password_hash", "created", "banned_until", "data"),
+            Exec(c, tx, Upsert("accounts", "name", "password_hash", "created", "banned_until", "data"),
                 ("@name", Key(a.Name)), ("@password_hash", a.PasswordHash), ("@created", a.Created.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss")),
                 ("@banned_until", a.BannedUntil.HasValue ? a.BannedUntil.Value.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss") : null),
                 ("@data", MiniJson.Write(SaveData.AccountToJson(a), pretty: false)));
@@ -200,10 +206,11 @@ namespace Kezor.Server.Data
             return Query(c, "SELECT data FROM guilds").Select(r => MiniJson.Read((string)r[0]!)).OfType<IDictionary<string, object?>>().Select(GuildSave.FromJson).ToList();
         }
 
-        public void SaveGuild(Guild g)
+        public void SaveGuild(Guild g) { using var c = Connect(); Write(c, null, g); }
+
+        private void Write(DbConnection c, DbTransaction? tx, Guild g)
         {
-            using var c = Connect();
-            Exec(c, Upsert("guilds", "name", "data"), ("@name", g.Name.ToLowerInvariant()), ("@data", MiniJson.Write(GuildSave.ToJson(g), pretty: false)));
+            Exec(c, tx, Upsert("guilds", "name", "data"), ("@name", g.Name.ToLowerInvariant()), ("@data", MiniJson.Write(GuildSave.ToJson(g), pretty: false)));
         }
 
         public void DeleteGuild(string name)
@@ -225,11 +232,12 @@ namespace Kezor.Server.Data
                 .ToList();
         }
 
-        public void SaveRanking(IEnumerable<RankingEntry> entries)
+        public void SaveRanking(IEnumerable<RankingEntry> entries) { using var c = Connect(); Write(c, null, entries); }
+
+        private void Write(DbConnection c, DbTransaction? tx, IEnumerable<RankingEntry> entries)
         {
             var root = new Dictionary<string, object?> { ["v"] = 1, ["entries"] = entries.Select(e => (object?)Ranking.ToJson(e)).ToList() };
-            using var c = Connect();
-            Exec(c, Upsert("ranking", "id", "data"), ("@id", 1), ("@data", MiniJson.Write(root, pretty: false)));
+            Exec(c, tx, Upsert("ranking", "id", "data"), ("@id", 1), ("@data", MiniJson.Write(root, pretty: false)));
         }
 
         /// <summary>
@@ -252,29 +260,67 @@ namespace Kezor.Server.Data
         public int CountCharacters() { using var c = Connect(); return Convert.ToInt32(Query(c, "SELECT COUNT(*) FROM characters")[0][0]); }
 
         /// <summary>
-        /// Copia os saves em arquivos JSON (pasta com accounts/, characters/, guilds/ e ranking.json) para o banco.
-        /// Não apaga nada da pasta. Registros que já existem no banco com o mesmo nome são substituídos.
+        /// Copia os saves em arquivos JSON (pasta com accounts/, characters/, guilds/ e ranking.json) para o banco, tudo numa
+        /// transação (persistencia story 006): primeiro lê e confere todos os arquivos; se algum não abre, nada é gravado e sai
+        /// <see cref="ImportFailedException"/> com o nome do arquivo. Não apaga nada da pasta. Registros que já existem no banco
+        /// com o mesmo nome são substituídos. Roda antes de o servidor (e o gravador) começar.
         /// </summary>
         public (int accounts, int characters, int guilds) ImportJson(string folder, Action<string>? log = null)
         {
-            int na = 0, nc = 0, ng = 0;
-            var accDir = Path.Combine(folder, "accounts");
-            if (Directory.Exists(accDir))
-                foreach (var f in Directory.GetFiles(accDir, "*.json"))
-                    try { if (MiniJson.Read(File.ReadAllText(f)) is IDictionary<string, object?> o) { Save(SaveData.AccountFromJson(o)); na++; } }
-                    catch (Exception e) { log?.Invoke($"conta ignorada ({Path.GetFileName(f)}): {e.Message}"); }
-            var chDir = Path.Combine(folder, "characters");
-            if (Directory.Exists(chDir))
-                foreach (var f in Directory.GetFiles(chDir, "*.json"))
-                    try { if (MiniJson.Read(File.ReadAllText(f)) is IDictionary<string, object?> o) { Save(SaveData.CharacterFromJson(o, _nextId++)); nc++; } }
-                    catch (Exception e) { log?.Invoke($"personagem ignorado ({Path.GetFileName(f)}): {e.Message}"); }
+            var accounts = new List<Account>();
+            var characters = new List<Character>();
+            foreach (var f in JsonFiles(folder, "accounts")) accounts.Add(ReadJson(f, SaveData.AccountFromJson));
+            foreach (var f in JsonFiles(folder, "characters")) characters.Add(ReadJson(f, o => SaveData.CharacterFromJson(o, _nextId++)));
+            List<Guild> guilds = new List<Guild>();
+            List<RankingEntry>? ranking = null;
             if (Directory.Exists(Path.Combine(folder, "guilds")) || File.Exists(Path.Combine(folder, "ranking.json")))
             {
+                foreach (var f in JsonFiles(folder, "guilds")) ReadJson(f, o => o);   // confere cada arquivo antes de gravar
                 var json = new JsonFileRepository(folder);
-                foreach (var g in json.LoadAllGuilds()) { SaveGuild(g); ng++; }
-                if (File.Exists(Path.Combine(folder, "ranking.json"))) SaveRanking(json.LoadRanking());
+                guilds = json.LoadAllGuilds().ToList();
+                if (File.Exists(Path.Combine(folder, "ranking.json")))
+                {
+                    ReadJson(Path.Combine(folder, "ranking.json"), o => o);
+                    ranking = json.LoadRanking().ToList();
+                }
             }
-            return (na, nc, ng);
+
+            using var c = Connect();
+            using var tx = c.BeginTransaction();
+            try
+            {
+                foreach (var a in accounts) Write(c, tx, a);
+                foreach (var ch in characters) Write(c, tx, ch);
+                foreach (var g in guilds) Write(c, tx, g);
+                if (ranking != null) Write(c, tx, ranking);
+                tx.Commit();
+            }
+            catch (Exception e) { throw new ImportFailedException("erro ao gravar no banco: " + e.Message, e); }   // o Dispose do tx desfaz
+            return (accounts.Count, characters.Count, guilds.Count);
         }
+
+        private static IEnumerable<string> JsonFiles(string folder, string sub)
+        {
+            var dir = Path.Combine(folder, sub);
+            return Directory.Exists(dir) ? Directory.GetFiles(dir, "*.json").OrderBy(f => f, StringComparer.Ordinal) : Enumerable.Empty<string>();
+        }
+
+        private static T ReadJson<T>(string file, Func<IDictionary<string, object?>, T> parse)
+        {
+            string name = Path.GetFileName(Path.GetDirectoryName(file) ?? "") + "/" + Path.GetFileName(file);
+            try
+            {
+                if (!(MiniJson.Read(File.ReadAllText(file)) is IDictionary<string, object?> o)) throw new InvalidDataException("não é um objeto JSON");
+                return parse(o);
+            }
+            catch (Exception e) when (!(e is ImportFailedException)) { throw new ImportFailedException($"{name}: {e.Message}", e, name); }
+        }
+    }
+
+    /// <summary>A importação dos saves em JSON parou: nada foi gravado. <see cref="FileName"/> diz qual arquivo não abriu (se foi isso).</summary>
+    public sealed class ImportFailedException : Exception
+    {
+        public string? FileName { get; }
+        public ImportFailedException(string message, Exception inner, string? file = null) : base(message, inner) { FileName = file; }
     }
 }

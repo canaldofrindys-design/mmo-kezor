@@ -1,0 +1,9 @@
+{
+  "name": "Kezor.PlayModeTests",
+  "references": [ "Kezor.Core", "Kezor.Client", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime" ],
+  "includePlatforms": [],
+  "overrideReferences": true,
+  "precompiledReferences": [ "nunit.framework.dll" ],
+  "autoReferenced": false,
+  "defineConstraints": [ "UNITY_INCLUDE_TESTS" ]
+}

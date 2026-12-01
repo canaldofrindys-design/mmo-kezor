@@ -80,7 +80,7 @@ namespace Kezor.Core.Server
             }
             else a = _accounts.Load(p[1]);
             if (a == null) return "ERR conta não encontrada";
-            if (a.IsBanned(DateTime.UtcNow)) return $"ERR esta conta está banida {Until(a.BannedUntil)}" + (a.BanReason.Length > 0 ? ": " + a.BanReason : "");
+            if (a.IsBanned(WallNow)) return $"ERR esta conta está banida {Until(a.BannedUntil)}" + (a.BanReason.Length > 0 ? ": " + a.BanReason : "");
             s.Account = a;
             IssueToken(s);   // o código é de uso único: cada volta ganha outro
             LogLine($"voltou: {a.Name} (sessão {s.Id}{(s.Address != "" ? ", " + s.Address : "")})");

@@ -5,6 +5,7 @@ using System.Text;
 using Kezor.Core.Characters;
 using Kezor.Core.Combat;
 using Kezor.Core.Items;
+using Kezor.Core.Time;
 using Kezor.Core.World;
 using static Kezor.Core.Server.Protocol;
 
@@ -19,13 +20,20 @@ namespace Kezor.Core.Server
         public readonly HashSet<string> GmAccounts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Registro do servidor (entradas, saídas, GM, trocas). Null = sem registro. O servidor dedicado escreve no console.</summary>
         public Action<string>? Log;
-        public float SnapshotInterval = 0.1f;
+        /// <summary>Snapshot a cada N ticks, por contador (ADR-0014): com 33,3 ms por tick, 3 = 10 Hz.</summary>
+        public int SnapshotEveryTicks = 3;
+        /// <summary>Teto do dt de um tick (ADR-0014): um tick lento não faz o mundo pular; o tempo de jogo fica para trás.</summary>
+        public float MaxTickDt = 0.1f;
         public float ViewRange = 60f;   // AOI: a câmera mais alta mostra mais chão
-        public float EventFirstDelay = 180f;
-        public float EventInterval = 900f;
+        /// <summary>Relógio de parede (UTC) da agenda dos eventos (ADR-0013). Testes passam um <see cref="FakeClock"/>.</summary>
+        public IClock Clock = new SystemClock();
+        /// <summary>Horários fixos dos eventos. Null = os do GDD (Invasão toda hora cheia, Fenda nas meias horas ímpares, Brasília).</summary>
+        public EventSchedule? Schedule;
+        /// <summary>Carência em tempo de jogo depois de ligar: a agenda não dispara antes disso (os testes usam 99999 para desligar).</summary>
+        public float EventFirstDelay;
         public float EventDuration = 300f;
-        /// <summary>Fenda da Geada Rubra (Escarpa): primeira abertura, intervalo entre aberturas e tempo para fechar (segundos).</summary>
-        public float RiftFirstDelay = 900f, RiftInterval = 2400f, RiftDuration = 600f;
+        /// <summary>Fenda da Geada Rubra (Escarpa): tempo para fechar (segundos). Quando abre vem da agenda.</summary>
+        public float RiftDuration = 600f;
         /// <summary>Exige conta (REGISTER/AUTH) para criar e jogar. Todo servidor de verdade (dedicado e o deste PC) liga isto;
         /// desligado só nos testes automáticos, que criam heróis direto.</summary>
         public bool RequireAccounts;
@@ -39,6 +47,13 @@ namespace Kezor.Core.Server
         public int MaxPlayers = 500;
         /// <summary>Taxa de experiência do servidor (MU oficial = 1x). Multiplica toda a experiência de monstros.</summary>
         public float ExperienceRate = 1f;
+
+        // VERTICAL SLICE - NOT FOR PRODUCTION ("Primeiro brilho", prototypes/kezor-vertical-slice/PLAN.md, 2026-11-30)
+        /// <summary>Multiplica a chance de runa por abate (1 = MU). A fatia usa <see cref="SliceRuneDropRate"/>.</summary>
+        public int RuneDropRate = 1;
+        /// <summary>Modo fatia: herói novo nasce no nível <see cref="SliceStartLevel"/> com a arma inicial +<see cref="SliceStartWeaponLevel"/>.</summary>
+        public bool SliceStart;
+        public const int SliceRuneDropRate = 5, SliceStartLevel = 15, SliceStartWeaponLevel = 6;
     }
 
     /// <summary>
@@ -51,7 +66,7 @@ namespace Kezor.Core.Server
         public const float AttackCooldownSeconds = 0.6f;
         public const float PickRange = 2.5f;
         public const float RangeTolerance = 0.6f;
-        public const float ReservedSeconds = 15f, GroundItemSeconds = 90f;
+        public const float ReservedSeconds = 30f, GroundItemSeconds = 90f; // reserva 30 s (decidido por Alex Lima em 2026-11-29)
 
         private readonly IRandom _rng;
         private readonly ICharacterRepository _repo;
@@ -67,8 +82,12 @@ namespace Kezor.Core.Server
         private readonly Dictionary<int, GroundItem> _ground = new Dictionary<int, GroundItem>();
         private readonly Dictionary<int, Party> _parties = new Dictionary<int, Party>();
         private readonly Dictionary<int, int> _partyOf = new Dictionary<int, int>(); // charId -> partyId
-        private int _nextCharId = 1, _nextEntityId = 10_000, _nextPartyId = 1;
-        private double _time, _snapshotAcc;
+        /// <summary>Um contador de ids para todas as entidades deste World, que nunca reusa (ADR-0014).</summary>
+        private readonly EntityIds _ids = new EntityIds();
+        private int _nextPartyId = 1;
+        private double _time;
+        private long _tickCount;
+        private readonly List<Session> _tickSessions = new List<Session>();
         /// <summary>Último golpe de um jogador em outro (atacante, vítima) → tempo. Base da legítima defesa do PK.</summary>
         private readonly Dictionary<(int, int), double> _pvpHits = new Dictionary<(int, int), double>();
         /// <summary>Legítima defesa: quem foi atacado nos últimos 60 s pode revidar e matar sem virar PK.</summary>
@@ -86,6 +105,8 @@ namespace Kezor.Core.Server
             return p;
         }
         public const float PortalCooldown = 2f;
+        /// <summary>Convite de grupo vence em 30 s (decidido por Alex Lima em 2026-11-29).</summary>
+        public const double PartyInviteSeconds = 30;
         public double Time => _time;
         public IReadOnlyDictionary<int, Monster> Monsters => _monsters;
         public IReadOnlyDictionary<int, GroundItem> GroundItems => _ground;
@@ -108,7 +129,13 @@ namespace Kezor.Core.Server
             public readonly Dictionary<int, double> SkillReadyAt = new Dictionary<int, double>();
             public int SentInvVersion = -1;
             public string LastMe = "";
+            /// <summary>O que o cliente já tem de cada entidade à vista (ADR-0014 Decisão 6): id → assinaturas do último envio.</summary>
+            public readonly Dictionary<int, KnownEntity> Known = new Dictionary<int, KnownEntity>();
+            /// <summary>O próximo @S recomeça do zero (<c>!</c>): PLAY, troca de mapa, RESUME ou REFRESH.</summary>
+            public bool Restart = true;
+            public double LastRefreshAt = -999;
             public int PendingInviteFrom;
+            public double PendingInviteAt;
             /// <summary>Conta autenticada nesta conexão (null = convidado).</summary>
             public Account? Account;
             /// <summary>IP de onde veio a conexão ("" em testes sem rede).</summary>
@@ -135,7 +162,8 @@ namespace Kezor.Core.Server
             if (_rankRepo != null) { try { _ranking.Load(_rankRepo.LoadRanking()); } catch (Exception e) { Console.Error.WriteLine("[Kezor] ranking: " + e.Message); } }
             _forge = new ArcaneForge(_rng);
             _maps = MapDefinition.CreateAll();
-            _eventTimer = _opt.EventFirstDelay;
+            _schedule = _opt.Schedule ?? DefaultSchedule(_opt.Log);
+            _scheduleCursor = new ScheduleCursor(_opt.Clock.UtcNow);   // ligar no meio de um horário: aquele não acontece
             foreach (var map in _maps.Values.OrderBy(mm => mm.Id))
                 foreach (var g in map.Spawns)
                     for (int i = 0; i < g.Count; i++)
@@ -157,7 +185,7 @@ namespace Kezor.Core.Server
         public Monster Spawn(MonsterDefinition def, int mapId, float x, float z)
         {
             var map = MapOf(mapId);
-            var m = new Monster(_nextEntityId++, def, map.ClampCoord(x), map.ClampCoord(z)) { MapId = map.Id };
+            var m = new Monster(_ids.Next(), def, map.ClampCoord(x), map.ClampCoord(z)) { MapId = map.Id };
             m.StateTimer = _rng.Range(0.5f, 4f);
             _monsters[m.Id] = m;
             return m;
@@ -232,6 +260,7 @@ namespace Kezor.Core.Server
                 if (cmd == "PLAY") return Play(s, parts);
                 if (cmd == "DELCHAR") return DeleteChar(s, parts);
                 if (cmd == "PING") return "OK pong";
+                if (cmd == "REFRESH") return Refresh(s);
                 if (cmd == "HELLO") return Hello(s, parts);
                 if (cmd == "RESUME") return Resume(s, parts);
                 if (cmd == "SELECT") return BackToSelect(s);
@@ -314,7 +343,7 @@ namespace Kezor.Core.Server
             if (name.Length < 3 || name.Length > 12 || !name.All(char.IsLetterOrDigit)) return "ERR nome deve ter 3-12 letras/números";
             if (_repo.Load(name) != null) return "ERR nome em uso";
             if (!ClassDefinition.TryParse(p[2], out var cls)) return "ERR classe inválida (GUA, ARC ou PAT)";
-            var c = new Character(_nextCharId++, name, cls) { Gold = StartingGold };
+            var c = new Character(_ids.Next(), name, cls) { Gold = StartingGold };
             var starter = cls switch
             {
                 CharacterClass.Warden => ItemDatabase.IronBlade,
@@ -325,11 +354,12 @@ namespace Kezor.Core.Server
                 CharacterClass.EmberFist => ItemDatabase.RawhideFists,
                 _ => ItemDatabase.HuntingBow
             };
-            c.Inventory.TryAdd(new Item(starter), out var slot); c.Equip(slot, out _);
+            c.Inventory.TryAdd(new Item(starter) { Level = _opt.SliceStart ? ServerOptions.SliceStartWeaponLevel : 0 }, out var slot); c.Equip(slot, out _);
             c.Inventory.TryAdd(new Item(ItemDatabase.LeatherArmor), out slot); c.Equip(slot, out _);
             c.Inventory.TryAdd(new Item(ItemDatabase.LeatherBoots), out slot); c.Equip(slot, out _);
             c.Inventory.TryAdd(new Item(ItemDatabase.HealthPotion) { Quantity = 15 }, out _);
             c.Inventory.TryAdd(new Item(ItemDatabase.ManaPotion) { Quantity = 10 }, out _);
+            if (_opt.SliceStart) ApplySliceStart(c);
             c.Hp = c.MaxHp;
             if (s.Account != null)
             {   // com conta: o personagem entra na lista e o jogador escolhe com PLAY
@@ -357,7 +387,7 @@ namespace Kezor.Core.Server
             if (!ValidAccountName(name)) return "ERR a conta deve ter 3-16 letras/números";
             if (pass.Length < 6 || pass.Length > 64) return "ERR a senha deve ter 6-64 caracteres";
             if (_accounts.Load(name) != null) return "ERR conta já existe";
-            var a = new Account { Name = name, PasswordHash = PasswordHasher.Hash(pass, _opt.PasswordIterations) };
+            var a = new Account { Name = name, PasswordHash = PasswordHasher.Hash(pass, _opt.PasswordIterations), Created = WallNow };
             _accounts.Save(a);
             s.Account = a;
             IssueToken(s);
@@ -372,7 +402,7 @@ namespace Kezor.Core.Server
             var a = _accounts.Load(p[1]);
             if (LoginBlocked(s) is string wait) return wait;
             if (a == null || !PasswordHasher.Verify(p[2], a.PasswordHash)) { LoginFailed(s, p[1]); return "ERR conta ou senha incorretas"; }
-            if (a.IsBanned(DateTime.UtcNow))
+            if (a.IsBanned(WallNow))
             {
                 LogLine($"login recusado (conta banida): {a.Name} (sessão {s.Id})");
                 return $"ERR esta conta está banida {Until(a.BannedUntil)}" + (a.BanReason.Length > 0 ? ": " + a.BanReason : "");
@@ -417,6 +447,7 @@ namespace Kezor.Core.Server
             s.Account.Characters.Remove(name);
             _accounts.Save(s.Account);
             _repo.Delete(name);
+            _ranking.Remove(name);   // personagem apagado sai do ranking
             return $"OK {name} foi apagado";
         }
 
@@ -432,10 +463,11 @@ namespace Kezor.Core.Server
             if (OnlineCount >= _opt.MaxPlayers) return "ERR servidor lotado, tente outro canal";
             var c = _repo.Load(name);
             if (c == null) return "ERR personagem não encontrado";
-            c.Id = _nextCharId++;
+            c.Id = _ids.Next();
             c.AccountName = s.Account.Name;
             c.Vault = s.Account.Vault;          // baú da conta, o mesmo para todos os personagens
             EnterWorld(s, c, keepPosition: true);
+            if (_opt.SliceStart) s.Outbox.Add(SliceObjectiveNotice);   // VERTICAL SLICE - NOT FOR PRODUCTION
             LogLine($"entrou: {c.Name} nv {c.Level} (conta {s.Account.Name}) · {OnlineCount} online");
             return $"OK bem-vindo, {c.Name}";
         }
@@ -481,7 +513,7 @@ namespace Kezor.Core.Server
             // Herói salvo volta exatamente onde saiu (se o lugar não existir mais, o ponto livre mais perto); novo nasce na praça
             if (keepPosition && (c.X > 0 || c.Z > 0)) SaveData.FixPosition(c, map.LayoutVersion);
             else { c.X = map.RespawnX + _rng.Range(-2, 2); c.Z = map.RespawnZ + _rng.Range(-2, 2); }
-            s.SentInvVersion = -1; s.LastMe = ""; s.SentAscVersion = int.MinValue;
+            s.SentInvVersion = -1; s.LastMe = ""; s.SentAscVersion = int.MinValue; s.Restart = true;
             s.PortalReadyAt = _time + PortalCooldown;
             _ranking.Update(c);
             Push(s, $"@WELCOME {c.Id} {map.Id}");
@@ -518,6 +550,8 @@ namespace Kezor.Core.Server
             var map = MapOf(a.MapId);
             if (map.InSafeZone(a.X, a.Z) || map.InSafeZone(b.X, b.Z)) return "PvP proibido na vila";
             if (_partyOf.TryGetValue(a.Id, out var pa) && _partyOf.TryGetValue(b.Id, out var pb) && pa == pb) return "não pode atacar o seu grupo";
+            var ga = GuildOf(a.Name);   // sem fogo amigo na guilda (decidido por Alex Lima em 2026-11-29)
+            if (ga != null && ga == GuildOf(b.Name)) return "não pode atacar a sua guilda";
             if (b.Level < 6) return "jogadores abaixo do nível 6 são protegidos";
             return "";
         }
@@ -631,10 +665,12 @@ namespace Kezor.Core.Server
         public void Tick(float dt)
         {
             if (dt <= 0) return;
-            if (dt > 0.5f) dt = 0.5f;
+            if (dt > _opt.MaxTickDt) dt = _opt.MaxTickDt;
             _time += dt;
 
-            foreach (var s in _sessions.Values.ToList())
+            _tickSessions.Clear();
+            _tickSessions.AddRange(_sessions.Values);   // cópia reaproveitada: a sessão pode sair no meio do laço
+            foreach (var s in _tickSessions)
             {
                 var c = s.Character;
                 if (c == null) continue;
@@ -651,6 +687,7 @@ namespace Kezor.Core.Server
             TickBanners();
             TickWars();
             TickGround();
+            TickSchedule();
             TickEvent(dt);
             TickRift(dt);
 
@@ -660,12 +697,7 @@ namespace Kezor.Core.Server
                 if (_autosaveAcc >= _opt.AutosaveSeconds) { _autosaveAcc = 0; SaveAll(); }
             }
 
-            _snapshotAcc += dt;
-            if (_snapshotAcc >= _opt.SnapshotInterval)
-            {
-                _snapshotAcc = 0;
-                SendSnapshots();
-            }
+            if (_tickCount++ % Math.Max(1, _opt.SnapshotEveryTicks) == 0) SendSnapshots();   // por contador, não por soma de dt
         }
 
         /// <summary>
@@ -736,7 +768,7 @@ namespace Kezor.Core.Server
             if (s == null) return;
             s.ClearIntent(); s.Path = null;
             s.PortalReadyAt = _time + PortalCooldown;
-            s.LastMe = "";
+            s.LastMe = ""; s.Restart = true;
             Push(s, $"@WELCOME {c.Id} {dest.Id}");
             Sys(s, $"Você chegou a {dest.Name}.");
         }
@@ -769,6 +801,14 @@ namespace Kezor.Core.Server
                 if (!c.HasSkill(skill) || skill.MissingRequirement(c.Level, c.Stats) != "") { s.PendingSkill = -1; return; }   // trocou a arma no caminho
                 if (c.Mp < skill.ManaCost) { Sys(s, "Mana insuficiente."); s.PendingSkill = -1; return; }
                 if (c.Vigor < skill.VigorCost) { Sys(s, "Vigor insuficiente."); s.PendingSkill = -1; return; }
+                if (t is Monster low && c.Level < low.Def.MinAttackerLevel)
+                {   // Invasão: herói abaixo do nível não fere (dano 0) e não gasta nada
+                    s.LastAttackTime = _time;
+                    BroadcastNear(t.MapId, t.X, t.Z, $"@EV HIT;{c.Id};{t.Id};{(int)HitType.Miss};0;{skill.Id}");
+                    Sys(s, $"Só heróis de nível {low.Def.MinAttackerLevel} ou mais ferem {low.Name}.");
+                    s.AutoTargetId = 0; s.PendingSkill = -1;
+                    return;
+                }
                 DoAttack(s, c, t, skill);
                 s.PendingSkill = -1;
                 return;
@@ -821,7 +861,7 @@ namespace Kezor.Core.Server
                 BroadcastNear(target.MapId, target.X, target.Z, $"@EV FX;{c.Id};{skill.Id};{F(target.X)};{F(target.Z)}");
                 foreach (var m in _monsters.Values.ToList())
                 {
-                    if (m == target || m.IsDead || m.IsSummon || m.MapId != target.MapId) continue;
+                    if (m == target || m.IsDead || m.IsSummon || m.MapId != target.MapId || c.Level < m.Def.MinAttackerLevel) continue;
                     if (MathK.Dist(m.X, m.Z, target.X, target.Z) > skill.AreaRadius) continue;
                     var ah = CombatResolver.Resolve(c, m, skill, _rng);
                     HitOne(m, ah, skill);
@@ -896,11 +936,11 @@ namespace Kezor.Core.Server
             if (ks.LifeOnKill > 0) killer.Hp = Math.Min(killer.MaxHp, killer.Hp + killer.MaxHp * ks.LifeOnKill / 8);
             if (ks.ManaOnKill > 0) killer.Mp = Math.Min(killer.MaxMp, killer.Mp + killer.MaxMp * ks.ManaOnKill / 8);
 
-            foreach (var it in DropSystem.Roll(m.Def, _rng))
+            foreach (var it in DropSystem.Roll(m.Def, _rng, _opt.RuneDropRate))
             {
                 var g = new GroundItem
                 {
-                    Id = _nextEntityId++, Item = it, MapId = m.MapId,
+                    Id = _ids.Next(), Item = it, MapId = m.MapId,
                     X = MapOf(m.MapId).ClampCoord(m.X + _rng.Range(-1.2f, 1.2f)), Z = MapOf(m.MapId).ClampCoord(m.Z + _rng.Range(-1.2f, 1.2f)),
                     OwnerId = owner.Id, OwnerPartyId = _partyOf.TryGetValue(owner.Id, out var op) ? op : 0,
                     ReservedUntil = _time + ReservedSeconds, ExpiresAt = _time + GroundItemSeconds
@@ -988,7 +1028,7 @@ namespace Kezor.Core.Server
                     case MonsterState.Chase:
                     {
                         var t = CharById(m.TargetId);
-                        if (t == null || t.IsDead || t.MapId != m.MapId || map.InSafeZone(t.X, t.Z) || (!m.Temporary && MathK.Dist(m.X, m.Z, m.SpawnX, m.SpawnZ) > Monster.LeashRange))
+                        if (t == null || t.IsDead || t.MapId != m.MapId || map.InSafeZone(t.X, t.Z) || t.Level < m.Def.MinAttackerLevel || (!m.Temporary && MathK.Dist(m.X, m.Z, m.SpawnX, m.SpawnZ) > Monster.LeashRange))
                         { m.State = MonsterState.Return; m.TargetId = 0; break; }
                         float d = MathK.Dist(m.X, m.Z, t.X, t.Z);
                         if (d > m.Def.AttackRange) StepMonster(m, map, t.X, t.Z, m.Def.MoveSpeed * slow, dt, m.Def.AttackRange * 0.85f);
@@ -1074,7 +1114,7 @@ namespace Kezor.Core.Server
             foreach (var s in Online)
             {
                 var c = s.Character!;
-                if (c.IsDead || c.MapId != m.MapId || MapOf(c.MapId).InSafeZone(c.X, c.Z)) continue;
+                if (c.IsDead || c.MapId != m.MapId || MapOf(c.MapId).InSafeZone(c.X, c.Z) || c.Level < m.Def.MinAttackerLevel) continue;
                 float d = MathK.Dist(m.X, m.Z, c.X, c.Z);
                 if (d < bd) { bd = d; best = c; }
             }
@@ -1098,39 +1138,130 @@ namespace Kezor.Core.Server
         {
             bool mine = g.OwnerId == c.Id || (g.OwnerPartyId != 0 && _partyOf.TryGetValue(c.Id, out var p) && p == g.OwnerPartyId);
             if (!mine && _time < g.ReservedUntil) { Sys(s, "Este item está reservado para outro jogador."); return; }
-            if (!c.Inventory.TryAdd(g.Item, out _)) { Sys(s, "Inventário cheio."); return; }
+            if (!c.Inventory.TryAdd(g.Item, out _))
+            {   // mochila cheia: completa as pilhas que já tem; o resto fica no chão (inventario-e-bau story 004)
+                int moved = c.Inventory.FillStacks(g.Item);
+                if (moved == 0) { Sys(s, "Inventário cheio."); return; }
+                Sys(s, $"Obteve: {moved}x {g.Item.Def.Name}. Inventário cheio: {g.Item.Quantity} ficaram no chão.");
+                return;
+            }
             _ground.Remove(g.Id);
             Sys(s, $"Obteve: {g.Item.DisplayName}");
             if (Notable(g.Item)) LogLine($"item: {c.Name} pegou {g.Item.DisplayName} ({MapOf(c.MapId).Name})");
         }
 
         // ------------------------------------------------------------ snapshots
+        // Assinaturas e linhas guardadas por entidade (ADR-0014 Decisão 5); ids são únicos no World (story 004).
+        private readonly Dictionary<int, SnapEntity> _snap = new Dictionary<int, SnapEntity>();
+        private int _snapRound;
+
+        /// <summary>Entrada do snapshot da entidade, com as assinaturas deste envio. <paramref name="infoChanged"/>: a ficha
+        /// <c>+</c> tem de ser remontada; <paramref name="moveChanged"/>: a linha <c>~</c> também.</summary>
+        private SnapEntity SnapOf(int id, int map, ulong info, ulong move, out bool infoChanged, out bool moveChanged)
+        {
+            if (!_snap.TryGetValue(id, out var e)) { e = new SnapEntity { Id = id }; _snap[id] = e; infoChanged = moveChanged = true; }
+            else { infoChanged = e.InfoSig != info; moveChanged = e.MoveSig != move; }
+            e.InfoSig = info; e.MoveSig = move; e.Map = map; e.Seen = _snapRound;
+            if (infoChanged) e.PlusBuilds++;
+            if (moveChanged) e.MoveBuilds++;
+            return e;
+        }
+
+        public const double RefreshCooldown = 10;
+
+        /// <summary><c>REFRESH</c>: o cliente perdeu o fio (id desconhecido num <c>~</c>/<c>-</c>); o próximo @S recomeça com <c>!</c>.</summary>
+        private string Refresh(Session s)
+        {
+            if (s.Character == null) return "ERR faça LOGIN ou CREATE primeiro";
+            if (_time - s.LastRefreshAt < RefreshCooldown) return "ERR aguarde para pedir de novo";
+            s.LastRefreshAt = _time; s.Restart = true; s.LastMe = "";
+            return "OK";
+        }
+
+        /// <summary>Por que a entidade saiu da vista: 1 morreu, 2 mudou de mapa, 0 o resto (saiu do alcance, logout, pegou, venceu).</summary>
+        private int GoneReason(int id, int viewerMap)
+        {
+            if (_snap.TryGetValue(id, out var e) && e.Seen == _snapRound) return e.Map != viewerMap ? 2 : 0;
+            if (_monsters.TryGetValue(id, out var m) && m.IsDead) return 1;
+            return 0;
+        }
+
+        /// <summary>Para teste: a entrada guardada de uma entidade no último snapshot (ou null).</summary>
+        public SnapEntity? SnapEntry(int id) => _snap.TryGetValue(id, out var e) ? e : null;
+
         private void SendSnapshots()
         {
-            var ents = new List<(int map, float x, float z, string s)>();
+            _snapRound++;
+            var ents = new List<SnapEntity>();
             foreach (var o in Online)
             {
                 var c = o.Character!;
                 int party = _partyOf.TryGetValue(c.Id, out var pid) ? pid : 0;
-                ents.Add((c.MapId, c.X, c.Z, $"P;{c.Id};{c.Name};{F(c.X)};{F(c.Z)};{c.Hp};{c.MaxHp};{c.Level};{(int)c.Class};{party};{c.Infamy};{WeaponId(c)};{Appearance.Encode(c)};{GuildOf(c.Name)?.Name ?? ""};{Clean(ShopTitle(o))};{(int)c.Facing}"));
+                int weapon = WeaponId(c);
+                string app = Appearance.Encode(c), guild = GuildOf(c.Name)?.Name ?? "", shop = Clean(ShopTitle(o));
+                var e = SnapOf(c.Id, c.MapId, EntitySig.Player(c.Id, c.Name, c.Level, (int)c.Class, party, c.Infamy, weapon, app, guild, shop, c.Rebirths),
+                               EntitySig.Move(c.X, c.Z, c.Hp, c.MaxHp, (int)c.Facing), out bool info, out bool move);
+                if (info) e.Plus = $"+;P;{c.Id};{c.Name};{c.Level};{(int)c.Class};{party};{c.Infamy};{weapon};{app};{guild};{shop};{c.Rebirths}";
+                if (move) e.Move = $"~;{c.Id};{F(c.X)};{F(c.Z)};{c.Hp};{c.MaxHp};{(int)c.Facing}";
+                e.X = c.X; e.Z = c.Z; ents.Add(e);
             }
             foreach (var m in _monsters.Values)
-                if (!m.IsDead) ents.Add((m.MapId, m.X, m.Z, $"M;{m.Id};{m.Def.Id};{F(m.X)};{F(m.Z)};{m.Hp};{m.MaxHp};{m.OwnerId}"));
+            {
+                if (m.IsDead) continue;
+                var e = SnapOf(m.Id, m.MapId, EntitySig.Monster(m.Id, m.Def.Id, m.OwnerId, m.Lives), EntitySig.Move(m.X, m.Z, m.Hp, m.MaxHp, 0), out bool info, out bool move);
+                if (info) e.Plus = $"+;M;{m.Id};{m.Def.Id};{m.OwnerId}";
+                if (move) e.Move = $"~;{m.Id};{F(m.X)};{F(m.Z)};{m.Hp};{m.MaxHp};0";
+                e.X = m.X; e.Z = m.Z; ents.Add(e);
+            }
             foreach (var b in _banners.Values)
-                ents.Add((b.MapId, b.X, b.Z, $"B;{b.Id};{(int)b.Kind};{F(b.X)};{F(b.Z)};{Clean(b.OwnerName)};{F(b.Radius)};{b.Value}"));
+            {
+                string owner = Clean(b.OwnerName);
+                var e = SnapOf(b.Id, b.MapId, EntitySig.Banner(b.Id, (int)b.Kind, owner, b.Radius, b.Value), EntitySig.Move(b.X, b.Z, 0, 0, 0), out bool info, out bool move);
+                if (info) e.Plus = $"+;B;{b.Id};{(int)b.Kind};{owner};{F(b.Radius)};{b.Value}";
+                if (move) e.Move = $"~;{b.Id};{F(b.X)};{F(b.Z)};0;0;0";
+                e.X = b.X; e.Z = b.Z; ents.Add(e);
+            }
             foreach (var g in _ground.Values)
-                ents.Add((g.MapId, g.X, g.Z, $"D;{g.Id};{g.Item.Def.Id};{F(g.X)};{F(g.Z)};{g.Item.Level};{(int)g.Item.Rarity};{Clean(g.Item.DisplayName)}"));
+            {
+                string name = Clean(g.Item.DisplayName);
+                var e = SnapOf(g.Id, g.MapId, EntitySig.Drop(g.Id, g.Item.Def.Id, g.Item.Level, (int)g.Item.Rarity, name), EntitySig.Move(g.X, g.Z, 0, 0, 0), out bool info, out bool move);
+                if (info) e.Plus = $"+;D;{g.Id};{g.Item.Def.Id};{g.Item.Level};{(int)g.Item.Rarity};{name}";
+                if (move) e.Move = $"~;{g.Id};{F(g.X)};{F(g.Z)};0;0;0";
+                e.X = g.X; e.Z = g.Z; ents.Add(e);
+            }
+            if (_snap.Count > ents.Count)
+            {   // entidade que sumiu (morreu, saiu, expirou) perde a entrada; volta com ficha nova
+                List<int>? gone = null;
+                foreach (var kv in _snap) if (kv.Value.Seen != _snapRound) (gone ??= new List<int>()).Add(kv.Key);
+                if (gone != null) foreach (var id in gone) _snap.Remove(id);
+            }
 
             var sb = new StringBuilder();
+            List<int>? left = null;
             foreach (var s in Online)
             {
                 var c = s.Character!;
-                sb.Clear().Append("@S ").Append(F((float)_time));
-                foreach (var e in ents)
-                    if (e.map == c.MapId && Math.Abs(e.x - c.X) <= _opt.ViewRange && Math.Abs(e.z - c.Z) <= _opt.ViewRange) sb.Append(ListSep).Append(e.s);
-                s.Outbox.Add(sb.ToString());
+                // @ME antes do @S (no recomeço o cliente precisa do mapa novo antes do "!"); sem X e Z: a posição vem do "~" do herói
                 var me = MeLine(s, c);
                 if (me != s.LastMe) { s.Outbox.Add(me); s.LastMe = me; }
+                sb.Clear().Append("@S ").Append(F((float)_time));
+                if (s.Restart) { s.Known.Clear(); s.Restart = false; sb.Append(ListSep).Append('!'); }
+                foreach (var e in ents)
+                {
+                    if (e.Map != c.MapId || Math.Abs(e.X - c.X) > _opt.ViewRange || Math.Abs(e.Z - c.Z) > _opt.ViewRange) continue;
+                    if (!s.Known.TryGetValue(e.Id, out var k)) { k = new KnownEntity(); s.Known[e.Id] = k; k.Info = ~e.InfoSig; k.Move = ~e.MoveSig; }
+                    k.Seen = _snapRound;
+                    if (k.Info != e.InfoSig) { sb.Append(ListSep).Append(e.Plus); k.Info = e.InfoSig; }
+                    if (k.Move != e.MoveSig) { sb.Append(ListSep).Append(e.Move); k.Move = e.MoveSig; }
+                }
+                if (s.Known.Count > 0)
+                {
+                    left?.Clear();
+                    foreach (var kv in s.Known) if (kv.Value.Seen != _snapRound) (left ??= new List<int>()).Add(kv.Key);
+                    if (left != null)
+                        foreach (var id in left) { sb.Append(ListSep).Append("-;").Append(id).Append(Sep).Append(GoneReason(id, c.MapId)); s.Known.Remove(id); }
+                }
+                s.Outbox.Add(sb.ToString());
                 if (c.Inventory.Version != s.SentInvVersion) SendInventory(s);
                 if (c.Ascension.Version != s.SentAscVersion) SendAscension(s, c);
                 if (s.VaultOpen)
@@ -1162,9 +1293,9 @@ namespace Kezor.Core.Server
             var cs = c.GetCombatStats();
             int party = _partyOf.TryGetValue(c.Id, out var pid) ? pid : 0;
             return $"@ME {c.Id};{Clean(c.Name)};{(int)c.Class};{c.Level};{c.Experience};{Character.ExpToNext(c.Level)};{c.Hp};{c.MaxHp};{c.Mp};{c.MaxMp};{c.Gold};{c.FreePoints};" +
-                   $"{c.Stats.Strength};{c.Stats.Agility};{c.Stats.Vitality};{c.Stats.Energy};{c.Rebirths};{cs.MinDamage};{cs.MaxDamage};{cs.MinMagic};{cs.MaxMagic};{cs.Defense};{cs.AttackRate};{cs.DefenseRate};{party};{c.Infamy};{F(c.X)};{F(c.Z)};{c.MapId};{EffectsField(s, c)};" +
+                   $"{c.Stats.Strength};{c.Stats.Agility};{c.Stats.Vitality};{c.Stats.Energy};{c.Rebirths};{cs.MinDamage};{cs.MaxDamage};{cs.MinMagic};{cs.MaxMagic};{cs.Defense};{cs.AttackRate};{cs.DefenseRate};{party};{c.Infamy};;;{c.MapId};{EffectsField(s, c)};" +
                    $"{(int)c.Vigor};{c.MaxVigor};{(int)c.Shield};{c.MaxShield};{string.Join(",", c.QuickSlots)};" +
-                   $"{string.Join(",", c.KnownSkills().Select(k => k.Id))};{string.Join(",", c.SkillBar)}";
+                   $"{string.Join(",", c.KnownSkills().Select(k => k.Id))};{string.Join(",", c.SkillBar)};{c.Stats.Command}";
         }
 
         public static string ItemFields(Item it) =>

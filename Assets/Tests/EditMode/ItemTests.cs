@@ -90,7 +90,7 @@ namespace Kezor.Tests
             Assert.IsTrue(r.Success);
             Assert.AreEqual(10, it.Level);
             Assert.AreEqual(60, r.RatePercent);
-            Assert.AreEqual(10_000_000 - 2_000_000, gold);
+            Assert.AreEqual(10_000_000 - ForgeCost.Scale(2_000_000, ItemDatabase.IronBlade), gold);   // fator do nível de drop (story itens 002)
             Assert.AreEqual(3, r.Consumed.Count);
             CollectionAssert.Contains(r.Outputs, it);
         }

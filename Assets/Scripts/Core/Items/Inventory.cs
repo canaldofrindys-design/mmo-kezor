@@ -116,6 +116,26 @@ namespace Kezor.Core.Items
             return true;
         }
 
+        /// <summary>
+        /// Completa as pilhas que já existem com o item (empilhável) e tira a quantidade dele. Devolve quanto passou.
+        /// Pegar do chão com a mochila cheia: o que não couber continua no chão (como no OpenMU).
+        /// Story: production/epics/inventario-e-bau/story-004-pilha-que-nao-cabe.md
+        /// </summary>
+        public int FillStacks(Item item)
+        {
+            if (item.Def.MaxStack <= 1) return 0;
+            int moved = 0;
+            for (int slot = 0; slot < _slots.Length && item.Quantity > 0; slot++)
+            {
+                var s = _slots[slot];
+                if (s == null || s == item || s.Def != item.Def || s.Quantity >= s.Def.MaxStack) continue;
+                int n = System.Math.Min(s.Def.MaxStack - s.Quantity, item.Quantity);
+                s.Quantity += n; item.Quantity -= n; moved += n;
+            }
+            if (moved > 0) Version++;
+            return moved;
+        }
+
         /// <summary>Põe o item com o canto em <paramref name="slot"/> se couber (retorna false se não couber).</summary>
         public bool Put(int slot, Item item)
         {

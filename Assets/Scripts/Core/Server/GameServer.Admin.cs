@@ -46,7 +46,11 @@ namespace Kezor.Core.Server
         }
 
         private static string Until(DateTime? t) => t == null || t.Value.Year >= Account.PermanentBan.Year ? "para sempre"
-            : "até " + t.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+            : "até " + TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(t.Value, DateTimeKind.Utc), Kezor.Core.Time.ServerZone.Resolve())
+                .ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture) + " (Brasília)";
+
+        /// <summary>Hora de parede (UTC) pelo relógio do servidor (ADR-0013): banimento, silêncio e criação de conta.</summary>
+        private DateTime WallNow => _opt.Clock.UtcNow.UtcDateTime;
 
         private void Kick(Session s, string message, string reason = "desconectado por um GM")
         {
@@ -71,7 +75,7 @@ namespace Kezor.Core.Server
             var a = FindAccount(who, out var online);
             if (a == null) return $"ERR conta ou herói {Clean(who)} não encontrado";
             if (_opt.GmAccounts.Contains(a.Name) && by != "console") return "ERR não dá para banir outro GM pelo jogo (use o console do servidor)";
-            a.BannedUntil = days <= 0 ? Account.PermanentBan : DateTime.UtcNow.AddDays(days);
+            a.BannedUntil = days <= 0 ? Account.PermanentBan : WallNow.AddDays(days);
             a.BanReason = Clean(reason);
             _accounts.Save(a);
             if (online != null) Kick(online, $"Sua conta foi banida {Until(a.BannedUntil)}" + (reason.Length > 0 ? ": " + Clean(reason) : "."), "conta banida");
@@ -95,7 +99,7 @@ namespace Kezor.Core.Server
             var a = FindAccount(who, out var online);
             if (a == null) return $"ERR conta ou herói {Clean(who)} não encontrado";
             if (minutes <= 0) minutes = 24 * 60;
-            a.MutedUntil = DateTime.UtcNow.AddMinutes(minutes);
+            a.MutedUntil = WallNow.AddMinutes(minutes);
             _accounts.Save(a);
             if (online != null) Sys(online, $"Seu chat foi bloqueado por um GM por {minutes} minuto(s).");
             LogLine($"GM {by}: silenciou {a.Name} por {minutes} min");
@@ -118,7 +122,7 @@ namespace Kezor.Core.Server
         {
             var a = FindAccount(who, out var online);
             if (a == null) return $"ERR conta ou herói {Clean(who)} não encontrado";
-            var now = DateTime.UtcNow;
+            var now = WallNow;
             var c = online?.Character;
             var where = c != null ? $"{c.Name} nv{c.Level} {MapOf(c.MapId).Name} ({c.X:0},{c.Z:0}) ouro {c.Gold:N0}" : "fora do jogo";
             return $"OK conta {a.Name} · heróis {string.Join(", ", a.Characters)} · {where}" +
@@ -130,7 +134,7 @@ namespace Kezor.Core.Server
         private string? MutedError(Session s)
         {
             var a = s.Account;
-            if (a == null || !a.IsMuted(DateTime.UtcNow)) return null;
+            if (a == null || !a.IsMuted(WallNow)) return null;
             return $"ERR seu chat está bloqueado {Until(a.MutedUntil)}";
         }
 

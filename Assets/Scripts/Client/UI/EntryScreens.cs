@@ -161,7 +161,7 @@ namespace Kezor.Client.UI
             "Cinco golpes seguidos no mesmo alvo soltam o Fluxo de Brasa do Punho.",
             "Itens Ascendentes brilham em verde e trazem opções especiais.",
             "Fora da vila há PvP a partir do nível 6. Matar inocentes dá infâmia.",
-            "A Invasão das Cinzas ataca o portão sul de tempos em tempos.",
+            "A Invasão das Cinzas ataca o portão sul toda hora cheia (horário de Brasília, nível 20+).",
             "Passe o mouse sobre um item para comparar com o que você está usando.",
             "Pressione M para ver o mapa e viajar entre as regiões.",
         };

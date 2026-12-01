@@ -18,8 +18,7 @@ namespace Kezor.Core.Items
         public bool CanStore(Item it, out string error)
         {
             error = "";
-            if (it.Def.Bound) { error = "item vinculado não pode ir para o baú"; return false; }
-            return true;
+            return ItemRules.CanLeaveOwner(it, LeaveReason.Vault, out error);
         }
 
         public bool AddGold(long amount, out string error)

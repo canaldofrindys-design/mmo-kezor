@@ -6,7 +6,7 @@
  │ KezorGame: entrada do jogador → comandos de texto            │  TCP   │ TcpServerHost (threads só enfileiram) │
  │ ClientState: espelho do mundo montado a partir do servidor   │◄──────►│ GameServer (1 thread, tick fixo)      │
  │ EntityView/Models/WorldBuilder/Effects: só visual            │ linhas │  · sessões, movimento, IA, combate    │
- │ HUD IMGUI: orbes, skills, chat, inventário, forja, loja       │ UTF-8  │  · drops, grupo, PvP, evento          │
+ │ HUD UI Toolkit: orbes, skills, chat, inventário, forja, loja  │ UTF-8  │  · drops, grupo, PvP, evento          │
  └───────────────────────────────────────────────────────────────┘        └────────────────────────────────────────┘
           ▲ só multiplayer: até no "Servidor deste PC" o cliente abre um TcpServerHost local e entra nele por TCP como os outros
 ```
@@ -29,7 +29,7 @@ e proibição de entrar na vila) → expiração de itens → agendador de event
 Hosts chamam `Tick` e depois `Pump/Flush` na mesma thread: a lógica não tem locks.
 
 ## Protocolo (texto, uma mensagem por linha)
-Cliente → servidor: `REGISTER conta senha · AUTH conta senha · CHARS · PLAY nome · CREATE nome GUA|ARC|PAT · LOGIN nome (convidado) · WARP [destino] · MOUNT · VAULT · VPUT slot [qtd] · VTAKE slot [qtd] · VGOLDIN n · VGOLDOUT n · VCLOSE · TRADE nome|ACCEPT|DECLINE|ADD slot|REMOVE slot|GOLD n|LOCK|CONFIRM|CANCEL · GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR guilda|WARACCEPT|WARDECLINE|WARINFO · GSAY texto · SHOP OPEN nome|ADD slot preço|REMOVE slot|CLOSE|VIEW jogador|BUY jogador slot preço · RANKING GERAL|GUA|ARC|PAT|GUILDAS · MOVE x z · STOP · ATTACK id · SKILL skill id · PICK id · ADD STR|AGI|VIT|ENE n ·
+Cliente → servidor: `REGISTER conta senha · AUTH conta senha · CHARS · PLAY nome · CREATE nome GUA|ARC|PAT|LAM|COM|INV|PUN · LOGIN nome (só com RequireAccounts desligado, usado nos testes) · WARP [destino] · MOUNT · VAULT · VPUT slot [qtd] · VTAKE slot [qtd] · VGOLDIN n · VGOLDOUT n · VCLOSE · TRADE nome|ACCEPT|DECLINE|ADD slot|REMOVE slot|GOLD n|LOCK|CONFIRM|CANCEL · GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR guilda|WARACCEPT|WARDECLINE|WARINFO · GSAY texto · SHOP OPEN nome|ADD slot preço|REMOVE slot|CLOSE|VIEW jogador|BUY jogador slot preço · RANKING GERAL|GUA|ARC|PAT|GUILDAS · MOVE x z · STOP · ATTACK id · SKILL skill id · PICK id · ADD STR|AGI|VIT|ENE n ·
 EQUIP slot · UNEQUIP RightHand|LeftHand|Helm|Armor|Pants|Gloves|Boots · USE slot · RUNE runa alvo · FORGEPREVIEW a,b,c · FORGE a,b,c ·
 BUY itemId [qtd] · SELL slot · REPAIR · REBIRTH · SAY texto · PARTY INVITE nome|ACCEPT|LEAVE · STATS · LOOK · INV · HELP · GM ...`
 
@@ -43,7 +43,7 @@ Servidor → cliente:
 | `@RANK tipo\|pos;nome;…` | top 10 do ranking pedido |
 | `@WELCOME id mapa` | entrou no mundo ou trocou de mapa (o cliente refaz o cenário) |
 | `@VAULT ouro\|I;slot;item…` / `@VAULT CLOSE` | conteúdo do baú enquanto está aberto (perto da guardiã) |
-| `@S t\|P;…\|M;…\|D;…` | snapshot 10 Hz das entidades **do mesmo mapa** num raio de 45 u (AOI). P = jogador (com o campo de aparência), M = monstro, D = item no chão |
+| `@S t\|P;…\|M;…\|D;…` | snapshot 10 Hz das entidades **do mesmo mapa** num raio de 60 m (AOI, `ViewRange`). P = jogador (com o campo de aparência), M = monstro, D = item no chão |
 | `@ME …` | status do próprio personagem (só quando muda) |
 | `@INV ouro\|I;slot;item…\|E;slot;item…` | inventário/equipamento (quando a versão muda) |
 | `@EV TIPO;…` | eventos: `HIT`, `FX` (área), `DIE`, `LVL`, `EXP`, `GOLD`, `CHAT`, `SYS`, `PARTY`, `INVITE`, `EVENT` |
@@ -62,7 +62,7 @@ Números sempre em **cultura invariante** (ponto decimal), testado com `pt-BR`. 
   Colisão: muralha, obstáculos circulares e, nas masmorras, retângulos de chão (`Floors`). O cliente desenha a partir dos mesmos dados.
 - `Pathfinder`: A* numa grade de 1 m por mapa (calculada uma vez), 8 vizinhos sem cortar quina e caminho suavizado; usado quando a
   linha reta do jogador bate em algo. Portais e `WARP` chamam `Transfer`, que manda `@WELCOME` com o mapa novo.
-- Contas: `Account` (hash PBKDF2-SHA256, até 3 personagens, baú). `IAccountRepository` + `ICharacterRepository`:
+- Contas: `Account` (hash PBKDF2-SHA256, até 5 personagens, baú). `IAccountRepository` + `ICharacterRepository`:
   em memória (local/testes) ou `JsonFileRepository` (pastas `accounts/` e `characters/`, escrita atômica via `.tmp`). JSON próprio
   (`MiniJson`), porque o Core não usa pacotes. Salva ao desconectar, a cada `AutosaveSeconds` e em `SaveAll()` no desligamento.
 

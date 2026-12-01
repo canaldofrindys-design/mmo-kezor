@@ -15,7 +15,8 @@ namespace Kezor.Core.Server
         public const int CreateMinLevel = 50;
         public string Name = "";
         public readonly Dictionary<string, GuildRank> Members = new Dictionary<string, GuildRank>(StringComparer.OrdinalIgnoreCase);
-        public DateTime Created = DateTime.UtcNow;
+        /// <summary>Quando a guilda foi criada (UTC). Quem cria preenche pelo relógio do servidor (ADR-0013).</summary>
+        public DateTime Created;
         /// <summary>Resultado das guerras de guilda.</summary>
         public int Wins, Losses, Draws;
         public string Leader => Members.FirstOrDefault(kv => kv.Value == GuildRank.Leader).Key ?? "";

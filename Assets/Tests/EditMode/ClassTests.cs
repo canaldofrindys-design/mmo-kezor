@@ -185,7 +185,7 @@ namespace Kezor.Tests
             Assert.AreEqual(walk * 1.2f, cmd.MoveSpeed, 0.01f);
             // aparece no snapshot para quem está perto
             var view = new ClientState();
-            gs.Tick(0.2f);
+            for (int k = 0; k < 3; k++) gs.Tick(0.05f);   // snapshot a cada 3 ticks (ADR-0014)
             foreach (var l in gs.DrainOutbox(3)!) view.Process(l);
             Assert.AreEqual(2, view.Entities.Values.Count(e => e.Kind == EntityKind.Banner));
             for (int i = 0; i < 420; i++) gs.Tick(0.05f);

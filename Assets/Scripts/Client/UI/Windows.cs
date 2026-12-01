@@ -148,6 +148,7 @@ namespace Kezor.Client.UI
     {
         private readonly Label _head, _sub, _free;
         private readonly Dictionary<string, Label> _stat = new Dictionary<string, Label>();
+        private VisualElement _cmdRow = null!;
         private readonly List<Button> _plus = new List<Button>();
         private readonly Label _derived, _note;
         private readonly VisualElement _skills;
@@ -160,9 +161,10 @@ namespace Kezor.Client.UI
             _sub = Kz.Text("", "kz-text-2", Body);
             Kz.El("kz-divider", Body);
             _free = Kz.Text("", "kz-text", Body);
-            foreach (var (label, code) in new[] { ("Força", "STR"), ("Agilidade", "AGI"), ("Vitalidade", "VIT"), ("Energia", "ENE") })
+            foreach (var (label, code) in new[] { ("Força", "STR"), ("Agilidade", "AGI"), ("Vitalidade", "VIT"), ("Energia", "ENE"), ("Comando", "CMD") })
             {
                 var r = Row(Body, "win-row--stat");
+                if (code == "CMD") _cmdRow = r;   // só o Comandante vê
                 Kz.Text(label, "kz-text win-stat__label", r);
                 _stat[code] = Kz.Text("", "kz-text kz-num win-stat__value", r);
                 foreach (int n in new[] { 1, 10, 100 })
@@ -191,6 +193,8 @@ namespace Kezor.Client.UI
             _sub.Set($"{def.DisplayName}  ·  Nível {m.Level}  ·  Renascimentos {m.Rebirths}" + (m.Infamy >= 2 ? $"  ·  <color=#ff6a5a>Assassino {m.Infamy - 1}º grau</color>" : m.Infamy == 1 ? "  ·  <color=#ff9a3c>Aviso de PK</color>" : ""));
             _free.Set(m.FreePoints > 0 ? $"Pontos livres: <color=#ffb347><b>{m.FreePoints}</b></color>" : "Pontos livres: <color=#7d7366>0</color>");
             _stat["STR"].Set(m.Str.ToString()); _stat["AGI"].Set(m.Agi.ToString()); _stat["VIT"].Set(m.Vit.ToString()); _stat["ENE"].Set(m.Ene.ToString());
+            _stat["CMD"].Set(m.Cmd.ToString());
+            _cmdRow.style.display = m.Class == CharacterClass.Commander ? DisplayStyle.Flex : DisplayStyle.None;
             foreach (var b in _plus) b.SetEnabled(m.FreePoints > 0);
             _derived.Set($"Vida <b>{m.Hp}/{m.MaxHp}</b>     Mana <b>{m.Mp}/{m.MaxMp}</b>\n" +
                          $"Dano físico <b>{m.MinDmg}~{m.MaxDmg}</b>" + (m.MaxMag > 0 ? $"     Dano mágico <b>{m.MinMag}~{m.MaxMag}</b>" : "") + "\n" +
@@ -361,7 +365,7 @@ namespace Kezor.Client.UI
                 if (d.IsSkillBook) _bookRows.Add((r, d));
             }
             Kz.El("kz-divider", Body);
-            _sell = Kz.Btn("", () => { if (G._selSlot >= 0 && S.Inventory[G._selSlot] != null) { G.Send($"SELL {G._selSlot}"); G._selSlot = -1; } }, "kz-btn", Body);
+            _sell = Kz.Btn("", () => { if (G._selSlot >= 0 && S.Inventory[G._selSlot] != null) { int sl = G._selSlot; G._selSlot = -1; G.SellSlot(sl); } }, "kz-btn", Body);
         }
 
         public override bool Wanted => G._showShop;
@@ -664,7 +668,7 @@ namespace Kezor.Client.UI
     // ====================================================================== mapa e viagem
     public sealed class MapWindow : GameWindow
     {
-        private readonly VisualElement _map, _markers;
+        private readonly VisualElement _map, _markers, _npcLayer;
         private readonly VisualElement _warps;
         private readonly Label _here;
         private int _for = -1;
@@ -676,6 +680,7 @@ namespace Kezor.Client.UI
             var left = Kz.El("win-mapbox", row, pick: true);
             _map = Kz.El("win-map", left);
             _markers = Kz.El("win-map", left);
+            _npcLayer = Kz.El("win-map", left);   // nomes dos NPCs: clicar anda até ele (montado uma vez por mapa)
             var right = Kz.El("win-col", row, pick: true);
             _here = Kz.Text("", "kz-h2", right);
             Kz.Text("Viagem rápida (custa ouro; não funciona logo depois de lutar):", "kz-text-2", right);
@@ -688,6 +693,7 @@ namespace Kezor.Client.UI
                 Kz.Btn("Viajar", () => G.Send($"WARP {code}"), "kz-btn kz-btn--small", r);
             }
             Kz.El("kz-divider", right);
+            Kz.Text("Clique no nome de um NPC para ir até ele.", "kz-text-3", right);
             Kz.Text("<color=#ffd36a>●</color> NPC   <color=#ff6a1a>◆</color> portal   <color=#ffffff>●</color> você   <color=#e33a2a>●</color> monstros perto", "kz-text-3", right);
         }
 
@@ -697,7 +703,7 @@ namespace Kezor.Client.UI
         public override void Refresh()
         {
             var map = G.Map;
-            if (_for != map.Id) { _for = map.Id; _map.style.backgroundImage = new StyleBackground(MinimapTexture.Build(map)); }
+            if (_for != map.Id) { _for = map.Id; _map.style.backgroundImage = new StyleBackground(MinimapTexture.Build(map)); BuildNpcLabels(map); }
             _here.Set(map.Name);
             _markers.Clear();
             float k = Px / map.Size;
@@ -709,9 +715,25 @@ namespace Kezor.Client.UI
                 if (diamond) e.style.rotate = new Rotate(45); else { e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = s / 2; }
             }
             foreach (var p in map.Portals) M(p.X, p.Z, WorldBuilder.PortalColor(p.TargetMap), 10, true);
-            foreach (var n in map.Npcs) M(n.X, n.Z, new Color(1f, 0.83f, 0.35f), 6);
+            foreach (var n in map.Npcs) M(n.X, n.Z, new Color(1f, 0.83f, 0.35f), n.Role == "deco" || n.Role == "guard" ? 5 : 8);
             foreach (var e in S.Entities.Values) if (e.Kind == EntityKind.Monster && e.OwnerId == 0) M(e.X, e.Z, new Color(0.9f, 0.23f, 0.17f), 4);
             M(S.Me.X, S.Me.Z, Color.white, 9);
+        }
+
+        /// <summary>Nome de cada NPC com serviço (loja, forja, baú, guilda) ao lado do ponto; clicar fecha o mapa e anda até ele.</summary>
+        private void BuildNpcLabels(MapDefinition map)
+        {
+            _npcLayer.Clear();
+            float k = Px / map.Size;
+            foreach (var n in map.Npcs)
+            {
+                if (n.Role == "deco" || n.Role == "guard") continue;
+                var npc = n;
+                var b = Kz.Btn(n.Name, () => { G.WalkToNpc(npc); Close(); }, "kz-btn kz-btn--small", _npcLayer);
+                b.style.position = Position.Absolute;
+                b.style.left = n.X * k + 6; b.style.top = (map.Size - n.Z) * k - 10;
+                b.tooltip = "Ir até " + n.Name;
+            }
         }
     }
 
@@ -843,7 +865,7 @@ namespace Kezor.Client.UI
                 "• Itens Ascendentes têm opções especiais; [Sorte] aumenta o crítico e o refino.");
             Section("Mundo",
                 "• A vila de Brasalume é área segura. Fora dela há PvP (nível 6+) e monstros mais fortes longe da vila.\n" +
-                "• A Invasão das Cinzas ataca o portão sul de tempos em tempos: derrote o Arauto para ganhar runas.\n" +
+                "• A Invasão das Cinzas ataca o portão sul toda hora cheia (horário de Brasília, nível 20+): derrote o Arauto para ganhar runas.\n" +
                 "• Grupo (P) divide experiência. Chat: Enter. /p texto = grupo, /g texto = guilda, /w Nome texto = sussurro, /online = quem está jogando.\n" +
                 "• Opções (O) ▸ Conexão: trocar de personagem ou de servidor. No servidor deste PC, a sua conta tem comandos GM (/gm level 50).");
             Kz.Btn("Entendi", Close, "kz-btn kz-btn--primary", Body);

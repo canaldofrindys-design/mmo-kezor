@@ -41,6 +41,8 @@ namespace Kezor.Core.Server
         }
 
         public void Load(IEnumerable<RankingEntry> entries) { foreach (var e in entries) _entries[e.Name] = e; }
+        /// <summary>Tira do ranking um personagem apagado.</summary>
+        public void Remove(string name) { if (_entries.Remove(name)) Dirty = true; }
         public void MarkSaved() => Dirty = false;
         public RankingEntry? Get(string name) => _entries.TryGetValue(name, out var e) ? e : null;
 

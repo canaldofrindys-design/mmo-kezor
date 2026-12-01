@@ -47,6 +47,20 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void GuildMembersCannotAttackEachOther()
+        {
+            var gs = NewServer();
+            var lead = Join(gs, 1, "Chefe");
+            var mate = Join(gs, 2, "Colega");
+            gs.Handle(1, "GUILD CREATE Brasas");
+            gs.Handle(1, "GUILD INVITE Colega"); gs.Handle(2, "GUILD ACCEPT");
+            lead.X = 30; lead.Z = 30; mate.X = 31; mate.Z = 30;   // fora da vila
+            StringAssert.Contains("guilda", gs.Handle(1, $"ATTACK {mate.Id}"));
+            gs.Handle(2, "GUILD LEAVE");
+            StringAssert.StartsWith("OK", gs.Handle(1, $"ATTACK {mate.Id}"));
+        }
+
+        [Test]
         public void InviteRanksKickChatAndSnapshotName()
         {
             var gs = NewServer();

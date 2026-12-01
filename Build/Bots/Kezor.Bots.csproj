@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Bots de carga para o soak (épico soak-100-bots): falam o protocolo de texto pela rede como o cliente. Fora do Unity. -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Core/Kezor.Core.csproj" /></ItemGroup>
+</Project>

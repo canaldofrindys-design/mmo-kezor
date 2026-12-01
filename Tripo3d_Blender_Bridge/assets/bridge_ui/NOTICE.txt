@@ -1,0 +1,37 @@
+UI reference: user-supplied tripo-dcc-bridge-ui.html (2026-11-02).
+
+Runtime artwork uses PNG; existing development-only JPEG thumbnails remain
+unchanged. SVG/WebP source copies and unreferenced assets are not bundled.
+
+brand-symbol.png comes from the official Tripo design-system `tripo` icon:
+https://assets.cdn.tripo3d.com/fe-tripo-tools/icon.json
+brand-wordmark.png preserves the current site/Studio header wordmark:
+https://github.com/vast-enterprise/fe-tripo-homepage/blob/main/public/images/logo/tripo-wordmark.webp
+Source versions and hashes are maintained in the parent Tripo3D-DCC-Hub
+repository under llmdoc/blender/reference/brand-sources.json.
+These are Tripo brand assets, not an additional license grant.
+
+The refresh (restore glyph) and download/install PNG icons come from the
+same official design-system collection. Their provenance is maintained in
+llmdoc/blender/reference/official-ui-icons.json in the parent repository.
+
+Development-only JPEG thumbnails and avatar PNG were extracted from the
+supplied reference for local UI reproduction and are excluded from release
+archives. Account and cloud actions remain presentation-only.
+
+Plus Jakarta Sans and JetBrains Mono were embedded in the supplied HTML.
+Their SIL Open Font License texts are bundled alongside the runtime fonts.
+https://github.com/tokotype/PlusJakartaSans
+https://github.com/JetBrains/JetBrainsMono
+
+Other icon geometry: lucide-react 0.546.0, embedded in the supplied HTML.
+The lucide license is bundled as lucide-LICENSE.txt. Icons are rasterized once;
+the plugin has no React, browser, SVG or third-party runtime dependency.
+The chevron-down is the downward counterpart of the embedded chevron-right.
+The circle-question-mark uses a 2.4 stroke width for small-size readability.
+
+icon-trash.png and icon-globe-check.png use the same Lucide geometry as
+Tripo3D-Maya-Bridge/Tripo3d_Maya_Bridge/assets/icons/trash.svg and globe-check.svg.
+They are 128px transparent white masks tinted by Blender at draw time.
+
+All UI assets stay local; opening the panel performs no remote image/font requests.

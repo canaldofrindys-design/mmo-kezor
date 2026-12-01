@@ -42,3 +42,38 @@ __pycache__/
 
 Tools/servidor-local.txt
 Art/previews/_mock/
+
+# Claude Code Game Studios (clone de referencia do template)
+/Claude-Code-Game-Studios/
+
+# Claude Code local (arquivos de sessao, nao versionar)
+.claude/settings.local.json
+.claude/agent-memory/
+.claude/worktrees/
+CLAUDE.local.md
+project.local.yaml
+production/session-logs/
+production/session-state/
+.scratch/
+
+# Grandes demais para o GitHub
+/Build/MuProtoUnity_Data/resources.assets
+/Build/MuProtoUnity_Data/resources.assets.resS
+/Builds/blender/kezor_comandante_previa.blend1
+/Builds/blender/kezor_comandante_t1.blend1
+/Builds/blender/kezor_comandante_t3.blend
+/Builds/blender/kezor_comandante_t4.blend
+/Builds/blender/kezor_comandante_t4.blend1
+/Builds/blender/kezor_couro_set.blend
+/Builds/blender/kezor_couro_set.blend1
+/Builds/blender/kezor_invocadora_previa.blend
+/Builds/blender/kezor_invocadora_previa.blend1
+/Builds/blender/kezor_invocadora_t3.blend
+/Builds/blender/kezor_invocadora_t4.blend
+/Builds/blender/kezor_invocadora_t4.blend1
+/Builds/blender/kezor_lamina_previa.blend
+/Builds/blender/kezor_lamina_previa.blend1
+/Builds/blender/kezor_lamina_t4.blend
+/Builds/blender/kezor_trama_set.blend
+/Builds/blender/kezor_trama_set.blend1
+/Builds/blender/triplo/veu_botas.glb

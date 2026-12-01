@@ -5,6 +5,7 @@ using System.Text;
 using Kezor.Core.Characters;
 using Kezor.Core.Combat;
 using Kezor.Core.Items;
+using Kezor.Core.Time;
 using Kezor.Core.World;
 using static Kezor.Core.Server.Protocol;
 
@@ -16,7 +17,7 @@ namespace Kezor.Core.Server
         {
             var cs = c.GetCombatStats();
             return $"OK {c.Name} [{c.Def.DisplayName}] Nv {c.Level} Renasc. {c.Rebirths} Exp {c.Experience}/{Character.ExpToNext(c.Level)} " +
-                   $"HP {c.Hp}/{c.MaxHp} MP {c.Mp}/{c.MaxMp} Ouro {c.Gold} | FOR {c.Stats.Strength} AGI {c.Stats.Agility} VIT {c.Stats.Vitality} ENE {c.Stats.Energy} Livres {c.FreePoints} | " +
+                   $"HP {c.Hp}/{c.MaxHp} MP {c.Mp}/{c.MaxMp} Ouro {c.Gold} | FOR {c.Stats.Strength} AGI {c.Stats.Agility} VIT {c.Stats.Vitality} ENE {c.Stats.Energy}{(c.Class == CharacterClass.Commander ? $" COM {c.Stats.Command}" : "")} Livres {c.FreePoints} | " +
                    $"Dano {cs.MinDamage}-{cs.MaxDamage} Magia {cs.MinMagic}-{cs.MaxMagic} Def {cs.Defense} TA {cs.AttackRate} TD {cs.DefenseRate} | Pos {F(c.X)},{F(c.Z)}";
         }
 
@@ -26,6 +27,7 @@ namespace Kezor.Core.Server
             {
                 "STR" or "FOR" => StatType.Strength, "AGI" => StatType.Agility,
                 "VIT" => StatType.Vitality, "ENE" => StatType.Energy,
+                "CMD" or "COM" => StatType.Command,
                 _ => throw new FormatException()
             };
             return c.AddPoints(t, Int(p, 2), out var err) ? $"OK {t} = {c.Stats.Get(t)}" : "ERR " + err;
@@ -180,13 +182,13 @@ namespace Kezor.Core.Server
             int slot = Int(p, 1);
             var it = c.Inventory.Get(slot);
             if (it == null) return "ERR slot vazio";
-            if (it.Def.Bound) return "ERR este item não pode ser largado";
+            if (!ItemRules.CanLeaveOwner(it, LeaveReason.Drop, out var bound)) return "ERR " + bound;
             if (c.IsDead) return "ERR você está caído";
             c.Inventory.Remove(slot);
             var map = MapOf(c.MapId);
             var g = new GroundItem
             {
-                Id = _nextEntityId++, Item = it, MapId = c.MapId,
+                Id = _ids.Next(), Item = it, MapId = c.MapId,
                 X = map.ClampCoord(c.X + _rng.Range(-0.6f, 0.6f)), Z = map.ClampCoord(c.Z + _rng.Range(-0.6f, 0.6f)),
                 OwnerId = c.Id, OwnerPartyId = 0, ReservedUntil = _time + ReservedSeconds, ExpiresAt = _time + GroundItemSeconds
             };
@@ -357,6 +359,10 @@ namespace Kezor.Core.Server
             return $"OK comprou {def.Name} x{qty} por {cost} ouro";
         }
 
+        /// <summary>Itens que pedem confirmação para vender ao NPC: refino +7 ou mais, ou Ascendente.</summary>
+        public const int SellConfirmMinLevel = 7;
+        public static bool NeedsSellConfirm(Item it) => it.Level >= SellConfirmMinLevel || it.Rarity == ItemRarity.Ascended;
+
         public static long SellPrice(Item it)
         {
             if (it.Def.ShopPrice > 0 && it.Level == 0) return Math.Max(1, (long)it.Def.ShopPrice * it.Quantity / 4);
@@ -372,6 +378,9 @@ namespace Kezor.Core.Server
             var it = c.Inventory.Get(slot);
             if (it == null) return "ERR slot vazio";
             long price = SellPrice(it);
+            bool confirmed = p.Length > 2 && p[2].ToUpperInvariant() == "SIM";
+            if (NeedsSellConfirm(it) && !confirmed)   // aviso antes de vender item valioso (decidido por Alex Lima em 2026-11-29)
+                return $"ERR confirme: {it.DisplayName} vale só {price:N0} ouro na loja. Clique em Vender de novo para confirmar";
             c.Inventory.Remove(slot);
             c.Gold += price;
             return $"OK vendeu {it.DisplayName} por {price} ouro";
@@ -381,7 +390,7 @@ namespace Kezor.Core.Server
         {
             var town = RequireTown(c); if (town != "") return town;
             long cost = 0;
-            foreach (var it in c.Equipment.Values) cost += (it.MaxDurability - it.Durability) * (20L + it.Level * 15);
+            foreach (var it in c.Equipment.Values) cost += ForgeCost.Scale((it.MaxDurability - it.Durability) * (20L + it.Level * 15), it.Def);
             if (c.Gold < cost) return $"ERR ouro insuficiente ({cost})";
             c.Gold -= cost;
             foreach (var it in c.Equipment.Values) it.Durability = it.MaxDurability;
@@ -417,7 +426,7 @@ namespace Kezor.Core.Server
                 if (_partyOf.ContainsKey(t.Id)) return "ERR jogador já está em um grupo";
                 if (_partyOf.TryGetValue(c.Id, out var pid) && (_parties[pid].LeaderId != c.Id || _parties[pid].IsFull)) return "ERR só o líder convida, e o grupo tem no máximo 5";
                 var ts = SessionOf(t.Id)!;
-                ts.PendingInviteFrom = c.Id;
+                ts.PendingInviteFrom = c.Id; ts.PendingInviteAt = _time;
                 Push(ts, $"@EV INVITE;{c.Name}");
                 return $"OK convite enviado para {t.Name}";
             }
@@ -425,8 +434,9 @@ namespace Kezor.Core.Server
             if (sub == "ACCEPT")
             {
                 var inviter = CharById(s.PendingInviteFrom);
+                bool late = _time - s.PendingInviteAt > PartyInviteSeconds;
                 s.PendingInviteFrom = 0;
-                if (inviter == null) return "ERR convite expirado";
+                if (inviter == null || late) return "ERR convite expirado";
                 if (_partyOf.ContainsKey(c.Id)) return "ERR você já está em um grupo";
                 if (!_partyOf.TryGetValue(inviter.Id, out var pid))
                 {
@@ -487,7 +497,7 @@ namespace Kezor.Core.Server
                     foreach (var d in new[] { ItemDatabase.RuneOfDawn, ItemDatabase.RuneOfDawn, ItemDatabase.RuneOfDawn, ItemDatabase.RuneOfEclipse, ItemDatabase.RuneOfEclipse, ItemDatabase.VitalRune, ItemDatabase.VortexCrystal })
                         c.Inventory.TryAdd(new Item(d), out _);
                     return "OK runas adicionadas";
-                case "EVENT": _eventTimer = 0.01f; return "OK evento iniciando";
+                case "EVENT": return "OK " + StartInvasionNow();
                 case "RIFT": if (_riftActive) return "ERR a fenda já está aberta"; StartRift(); return "OK fenda aberta na Escarpa";
                 case "HEAL": c.Hp = c.MaxHp; c.Mp = c.MaxMp; return "OK";
                 case "SKILLS":
@@ -521,35 +531,57 @@ namespace Kezor.Core.Server
             }
         }
 
+        // ------------------------------------------------------------ agenda (ADR-0013): horários fixos do dia, fuso de Brasília
+        private readonly EventSchedule _schedule;
+        private readonly ScheduleCursor _scheduleCursor;
+        private static EventSchedule DefaultSchedule(Action<string>? log)
+        {
+            var zone = ServerZone.Resolve(log);   // o log de início diz o fuso escolhido
+            return EventSchedule.Default(zone, new SiegeCalendar(zone));
+        }
+
+        /// <summary>Próximo início de um evento da agenda (<see cref="EventSchedule.Invasion"/> ou <see cref="EventSchedule.Rift"/>).</summary>
+        public DateTimeOffset? NextEventStart(string eventId) => _schedule.NextStart(eventId, _opt.Clock.UtcNow);
+
+        /// <summary>Cada horário da agenda dispara uma vez: aviso 30 s antes e o início. Evento já aberto (GM) pula o horário.</summary>
+        private void TickSchedule()
+        {
+            var due = _scheduleCursor.Advance(_schedule, _opt.Clock.UtcNow, _opt.Log);
+            if (due.Count == 0 || _time < _opt.EventFirstDelay) return;   // carência depois de ligar: o horário passa sem disparar
+            foreach (var o in due)
+            {
+                if (o.EventId == EventSchedule.Invasion)
+                {
+                    if (_eventActive) { if (!o.IsWarning) LogLine("agenda: Invasão já aberta, horário pulado"); continue; }
+                    if (o.IsWarning) SysAll($"[Evento] O céu escurece ao sul de Brasalume... a Invasão das Cinzas começa em 30 segundos! (nível {MonsterCatalog.InvasionMinLevel}+)");
+                    else StartInvasion();
+                }
+                else if (o.EventId == EventSchedule.Rift)
+                {
+                    if (_riftActive || !_maps.ContainsKey(MapDefinition.EscarpId)) { if (!o.IsWarning) LogLine("agenda: Fenda já aberta, horário pulado"); continue; }
+                    if (o.IsWarning) SysAll($"[Evento] O gelo racha na Escarpa... a {RiftName} se abre em 30 segundos! (nível 80+, /warp ESCARPA)");
+                    else StartRift();
+                }
+            }
+        }
+
         // ------------------------------------------------------------ evento: Invasão das Cinzas
-        private float _eventTimer;
-        private bool _eventActive, _eventWarned;
+        private bool _eventActive;
         private double _eventEnds;
         private readonly List<int> _eventMonsters = new List<int>();
         public bool EventActive => _eventActive;
 
         private void TickEvent(float dt)
         {
-            if (_eventActive)
+            if (!_eventActive) return;   // quando começa vem da agenda (TickSchedule)
+            _eventMonsters.RemoveAll(id => !_monsters.ContainsKey(id));
+            if (_eventMonsters.Count == 0) { _eventActive = false; return; }
+            if (_time >= _eventEnds)
             {
-                _eventMonsters.RemoveAll(id => !_monsters.ContainsKey(id));
-                if (_eventMonsters.Count == 0) { _eventActive = false; _eventTimer = _opt.EventInterval; return; }
-                if (_time >= _eventEnds)
-                {
-                    foreach (var id in _eventMonsters) _monsters.Remove(id);
-                    _eventMonsters.Clear(); _eventActive = false; _eventTimer = _opt.EventInterval;
-                    SysAll("As cinzas se dispersaram... a Invasão terminou sem vencedor.");
-                }
-                return;
+                foreach (var id in _eventMonsters) _monsters.Remove(id);
+                _eventMonsters.Clear(); _eventActive = false;
+                SysAll("As cinzas se dispersaram... a Invasão terminou sem vencedor.");
             }
-            _eventTimer -= dt;
-            if (!_eventWarned && _eventTimer <= 30f && _eventTimer > 0.5f)
-            {
-                _eventWarned = true;
-                SysAll("[Evento] O céu escurece ao sul de Brasalume... a Invasão das Cinzas começa em 30 segundos!");
-            }
-            if (_eventTimer > 0) return;
-            StartInvasion();
         }
 
         /// <summary>Console do servidor: começa a Invasão das Cinzas agora.</summary>
@@ -562,7 +594,7 @@ namespace Kezor.Core.Server
 
         private void StartInvasion()
         {
-            _eventActive = true; _eventWarned = false;
+            _eventActive = true;
             _eventEnds = _time + _opt.EventDuration;
             float cx = Map.SafeX, cz = Map.SafeZ - Map.SafeRadius - 10;
             var boss = Spawn(MonsterCatalog.AshHerald, cx, cz);
@@ -574,7 +606,7 @@ namespace Kezor.Core.Server
                 var m = Spawn(MonsterCatalog.Ashling, cx + (float)Math.Cos(a) * 5, cz + (float)Math.Sin(a) * 5);
                 _eventMonsters.Add(m.Id);
             }
-            SysAll("[Evento] A Invasão das Cinzas chegou ao portão sul! Derrote o Arauto das Cinzas para ganhar runas.");
+            SysAll($"[Evento] A Invasão das Cinzas chegou ao portão sul! Derrote o Arauto das Cinzas para ganhar runas. (nível {MonsterCatalog.InvasionMinLevel}+)");
             Broadcast("@EV EVENT;1;Invasão das Cinzas");
         }
 

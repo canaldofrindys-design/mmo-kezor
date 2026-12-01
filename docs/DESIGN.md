@@ -42,11 +42,9 @@ não podem ser alvo, e somem ao acabar o tempo, se a dona sair, morrer ou trocar
 **Maldições**: lentidão reduz a velocidade do monstro; chaga dá dano por segundo creditado a quem lançou.
 **Fluxo de Brasa** (Punho, nv 10+): 5 golpes no mesmo alvo com no máximo 1,5 s entre eles → explosão extra de (FOR+AGI)×0,8 (acerto Combo).
 
-**Equilíbrio** (teste `NewClassesAreBalancedAgainstTheOriginalThree`): 60 s contra um alvo de nível 100, nível 100, atributos de
-cada classe e arma de nível médio. DPS: Guardião 110, Arcanista 129, Patrulheiro 135 (média 125); Lâmina 165, Comandante 138
-(sem contar a aura no grupo), Invocadora 146 (com ecos e chaga), Punho 166. Todas ficam entre 0,7× e 1,4× da média das três originais.
+**Equilíbrio**: como no MU, as classes não são equilibradas entre si em cada fase (o antigo teste de equilíbrio entre classes foi removido).
 
-**Combo do Guardião** (nv 10+): 3 skills seguidas, com pelo menos 2 diferentes, em até 3 s → golpe extra de (FOR+AGI)×1,5.
+**Combo do Guardião** (nv 10+): 3 skills seguidas, com pelo menos 2 diferentes, em até 3 s → golpe extra de (FOR+AGI+ENE)÷2 (fórmula do MU).
 
 ### Tipos de acerto
 Normal (aleatório mín–máx) · **Crítico** (dano máximo; +5% por item com Sorte) · **Golpe Ascendente** (máx +20%; itens Ascendentes) · **Combo**.
@@ -63,7 +61,7 @@ Dano = base × %skill + fixo − defesa − redução%; piso = max(1, nível/10)
 | Runa | Uso | Sucesso | Falha |
 |---|---|---|---|
 | Runa da Aurora | +0→+6 | 100% | — |
-| Runa do Eclipse | +6→+9 | 50% (75% com Sorte) | +6 cai para +5; +7/+8 voltam a +0 |
+| Runa do Eclipse | +0→+8 | 50% (75% com Sorte) | +7/+8 voltam a +0; abaixo disso cai 1 nível |
 | Runa Vital | opção +4 (até +28) | 50% | opção zerada |
 | Cristal do Vórtice | catalisador da Forja | — | — |
 
@@ -72,10 +70,10 @@ Dano = base × %skill + fixo − defesa − redução%; piso = max(1, nível/10)
 |---|---|---|---|---|---|
 | +10 | 60% | 75% | 1+1 | 1 | 2 kk |
 | +11 | 55% | 75% | 2+2 | 1 | 4 kk |
-| +12 | 50% | 70% | 3+3 | 1 | 6 kk |
-| +13 | 45% | 65% | 4+4 | 1 | 8 kk |
-| +14 | 40% | 60% | 5+5 | 1 | 10 kk |
-| +15 | 35% | 55% | 6+6 | 1 | 12 kk |
+| +12 | 50% | 75% | 3+3 | 1 | 6 kk |
+| +13 | 45% | 70% | 4+4 | 1 | 8 kk |
+| +14 | 40% | 65% | 5+5 | 1 | 10 kk |
+| +15 | 35% | 60% | 6+6 | 1 | 12 kk |
 Falha destrói o item; runas sempre consumidas. Chance de levar +9 a +15 sem Sorte ≈ 1%.
 **Arma do Vórtice**: equipamentos +4~+8 + 1 Cristal do Vórtice (+8% por Aurora, +5% por Eclipse); taxa = Σ(nível·4 + opção·3 + Sorte 5), máx. 80% → Lâmina do Vórtice.
 
@@ -130,7 +128,7 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção.
   área de visão (AOI) 60 m.
 - **Noite do Vale**: luar azul fraco; a luz quente vem de até 8 luzes locais (braseiros dos portões, postes, forja, fonte,
   portais) somadas no shader. Emissivo acima de 1 no buffer HDR (refino +11/+13/+15, épicas, asas de 3º nível, faíscas)
-  com bloom próprio do pipeline Built-in; liga/desliga e intensidade nas Opções.
+  com o Bloom da URP; liga/desliga e intensidade nas Opções.
 - **Bosque Cinzento**: quanto mais longe da vila, mais forte. Estradas nos 4 sentidos; cantos queimados no sudeste e noroeste.
 
 | Monstro | Nv | HP | Onde | Comportamento |
@@ -141,8 +139,8 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção.
 | Ossada Errante | 22 | 620 | sudoeste, nordeste | agressiva |
 | Golem de Basalto | 35 | 1500 | cantos queimados | agressivo, lento, forte |
 
-Drops por abate: item 12% (refino até +min(nv/10, 6), Sorte 10%, Skill 30% em armas, opção 25%, Ascendente 1%) · runa 2,5% · poção 9% · ouro sempre.
-Grupo: até 5, exp dividida por nível com +15% por membro no raio de 25 u.
+Drops por abate: item 12% (refino até +min(nv/10, 6), Sorte 10%, Skill 30% em armas, opção 25%, Ascendente 0,1%, chefe 20%) · runa 2,5% · poção 9% · ouro com 50% de chance (exp ganha + 7).
+Grupo: até 5 no raio de 25 u; bônus do MU de 160/180/200/220% (2 a 5 membros) ou 230/270/300% com classes todas diferentes (3+), dividido por nível.
 
 ## Evento: Invasão das Cinzas
 A cada 15 min (primeira aos 3–4 min) com aviso 30 s antes: o **Arauto das Cinzas** (nv 30, 6000 HP) e 8 **Crias das Cinzas** surgem
@@ -238,7 +236,7 @@ Saves antigos são reempacotados ao carregar; o que não couber na mochila vai p
 
 ## HUD v4: Vigor, Escudo e atalhos Q W E R
 - **Vigor** (AG do MU, barra vertical amarela ao lado do Cristal de Vida): máximo pela fórmula do MU de cada classe
-  (ex.: Guardião ENE + 0,3·VIT + 0,2·AGI + 0,15·FOR). Cada skill gasta 6; o ataque básico não gasta. A cada 3 s volta
+  (ex.: Guardião ENE + 0,3·VIT + 0,2·AGI + 0,15·FOR). Cada skill gasta o AG próprio (o do MU; as skills só do Kezor gastam 6); o ataque básico não gasta. A cada 3 s volta
   2 + 5% do máximo (Guardião) ou 3% (demais), +3 na zona segura. Sem vigor a skill é recusada ("vigor insuficiente").
 - **Escudo** (SD do MU, barra vertical azul ao lado do Cristal de Mana): 1,2·(FOR+AGI+VIT+ENE) + defesa + Nv²/30. Só segura
   golpes de **jogadores**: 90% vai no escudo e 10% na vida (o número mostrado é o dano inteiro). Monstros batem direto na vida.

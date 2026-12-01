@@ -51,7 +51,7 @@ namespace Kezor.Core.Server
                     if (c.Level < Guild.CreateMinLevel) return $"ERR requer nível {Guild.CreateMinLevel}";
                     if (c.Gold < Guild.CreateCost) return $"ERR custa {Guild.CreateCost:N0} de ouro";
                     c.Gold -= Guild.CreateCost; c.Inventory.Touch();
-                    var ng = new Guild { Name = p[2] };
+                    var ng = new Guild { Name = p[2], Created = WallNow };
                     ng.Members[c.Name] = GuildRank.Leader;
                     _guilds[ng.Name] = ng;
                     SaveGuild(ng);

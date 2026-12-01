@@ -71,7 +71,7 @@ namespace Kezor.Core.Items
             return Math.Min(r, MaxRate);
         }
 
-        public long GoldCost(IReadOnlyList<Item> items) => GoldFor(Target(items)!.Level + 1);
+        public long GoldCost(IReadOnlyList<Item> items) { var t = Target(items)!; return ForgeCost.Scale(GoldFor(t.Level + 1), t.Def); }
 
         public void Execute(IReadOnlyList<Item> items, bool success, ForgeResult result)
         {
@@ -97,6 +97,21 @@ namespace Kezor.Core.Items
                 result.Message = "falhou: o item foi destruído";
             }
         }
+    }
+
+    /// <summary>
+    /// Fator de custo pelo nível de drop do item (GDD items-and-forge §4, decidido em 2026-11-29):
+    /// <c>1 + nível de drop ÷ 50</c>, no refino superior, na Arma do Vórtice e no conserto. Um item de nível de drop 100
+    /// custa o triplo de um de nível 0. Item que não dropa (nível 999: asas, épicas, prêmios) conta como 100, o teto.
+    /// </summary>
+    public static class ForgeCost
+    {
+        public const int MaxDropLevel = 100;
+
+        public static int DropLevelOf(ItemDefinition d) => d.DropLevel >= 999 ? MaxDropLevel : Math.Clamp(d.DropLevel, 0, MaxDropLevel);
+
+        /// <summary>Ouro base × fator, arredondado para baixo.</summary>
+        public static long Scale(long baseGold, ItemDefinition d) => baseGold * (50 + DropLevelOf(d)) / 50;
     }
 
     /// <summary>
@@ -128,7 +143,11 @@ namespace Kezor.Core.Items
             return Math.Min(r, MaxRate);
         }
 
-        public long GoldCost(IReadOnlyList<Item> items) => 10_000L * SuccessRate(items);
+        public long GoldCost(IReadOnlyList<Item> items)
+        {   // fator do item principal: o de maior nível de drop (GDD items-and-forge §4)
+            var main = items.Where(i => i.Def.IsUpgradable).OrderByDescending(i => ForgeCost.DropLevelOf(i.Def)).First();
+            return ForgeCost.Scale(10_000L * SuccessRate(items), main.Def);
+        }
 
         public void Execute(IReadOnlyList<Item> items, bool success, ForgeResult result)
         {
@@ -308,11 +327,22 @@ namespace Kezor.Core.Items
 
         public IForgeRecipe? FindRecipe(IReadOnlyList<Item> items) => _recipes.FirstOrDefault(r => r.Matches(items));
 
+        public const string RuneByBagHint =
+            "Runas da Aurora, do Eclipse e Vital não vão na Forja: na mochila, clique na runa e solte em cima do item. A Forja é para +10 ou mais.";
+
+        /// <summary>Sem receita: explica o erro mais comum (runa simples com item até +8 posta na Forja) em vez de "combinação inválida".</summary>
+        private static ForgeResult NoRecipe(IReadOnlyList<Item> items)
+        {
+            bool simpleRune = items.Any(i => i.Def.Rune == RuneType.Dawn || i.Def.Rune == RuneType.Eclipse || i.Def.Rune == RuneType.Vital);
+            bool lowItem = items.Any(i => i.Def.IsUpgradable && i.Level <= 8);
+            return ForgeResult.Fail(simpleRune && lowItem ? RuneByBagHint : "combinação inválida");
+        }
+
         /// <summary>Pré-visualização (taxa e custo) sem consumir nada.</summary>
         public ForgeResult Preview(IReadOnlyList<Item> items)
         {
             var r = FindRecipe(items);
-            if (r == null) return ForgeResult.Fail("combinação inválida");
+            if (r == null) return NoRecipe(items);
             return new ForgeResult { Success = true, RecipeName = r.Name, RatePercent = r.SuccessRate(items), GoldCost = r.GoldCost(items), Message = "ok" };
         }
 
@@ -321,7 +351,7 @@ namespace Kezor.Core.Items
         {
             if (items.Count == 0 || items.Distinct().Count() != items.Count) return ForgeResult.Fail("itens inválidos");
             var r = FindRecipe(items);
-            if (r == null) return ForgeResult.Fail("combinação inválida");
+            if (r == null) return NoRecipe(items);
             long cost = r.GoldCost(items);
             if (gold < cost) return ForgeResult.Fail($"ouro insuficiente ({cost})");
             gold -= cost;

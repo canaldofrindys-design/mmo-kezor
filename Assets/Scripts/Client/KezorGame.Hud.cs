@@ -13,6 +13,21 @@ namespace Kezor.Client
         internal bool _showChar, _showInv, _showShop, _showForge, _showParty, _showHelp, _showMinimap = true;
         private bool _chatOpen;
         internal int _selSlot = -1, _runeMode = -1;
+        private int _sellConfirmSlot = -1;
+        private float _sellConfirmUntil;
+
+        /// <summary>Vende o item do espaço. Item valioso: o servidor avisa e o segundo clique em 10 s confirma.</summary>
+        internal void SellSlot(int slot)
+        {
+            bool confirm = slot == _sellConfirmSlot && UnityEngine.Time.unscaledTime < _sellConfirmUntil;
+            _sellConfirmSlot = -1;
+            Send(confirm ? $"SELL {slot} SIM" : $"SELL {slot}", r =>
+            {
+                if (!r.StartsWith("ERR confirme")) return;
+                _sellConfirmSlot = slot; _sellConfirmUntil = UnityEngine.Time.unscaledTime + 10f;
+                _selSlot = slot;   // mantém o item selecionado para o segundo clique
+            });
+        }
         internal readonly List<int> _forgeSel = new List<int>();
         internal string _forgePreview = "";
         private bool _helpShownOnce;

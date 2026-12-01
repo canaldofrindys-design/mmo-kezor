@@ -17,6 +17,8 @@ namespace Kezor.Client
         private GameServer? _hostServer;
         private TcpServerHost? _hostTcp;
         private int _hostPort;
+        /// <summary>Ritmo do servidor deste PC: 30 ticks/s por consulta no Update, no máximo 1 por frame (ADR-0014).</summary>
+        private TickLoop? _hostLoop;
         /// <summary>Este jogo está hospedando um servidor agora.</summary>
         public bool Hosting => _hostTcp != null;
         public int HostPort => _hostPort;
@@ -29,6 +31,10 @@ namespace Kezor.Client
         /// Garante um servidor neste PC na porta. Devolve false (com o motivo) só se não deu para abrir nem há outro servidor
         /// ouvindo nela. "alreadyRunning" = outra janela/processo já serve essa porta (o jogo só conecta).
         /// </summary>
+        /// <summary>VERTICAL SLICE - NOT FOR PRODUCTION. Liga o modo fatia no servidor deste PC.</summary>
+        internal static bool SliceMode =>
+            PlayerPrefs.GetInt("kezor.slice", 0) == 1 || Array.IndexOf(Environment.GetCommandLineArgs(), "-kezorSlice") >= 0;
+
         internal bool EnsureHost(int port, out bool alreadyRunning, out string error)
         {
             alreadyRunning = false; error = "";
@@ -42,6 +48,8 @@ namespace Kezor.Client
                 {
                     RequireAccounts = true, ServerName = "Servidor de " + Environment.UserName, Channel = 1, MaxPlayers = 50,
                     AllowGm = Application.isEditor,   // testando no editor: comandos /GM liberados (itens, nível, ouro...)
+                    // VERTICAL SLICE - NOT FOR PRODUCTION: menu Kezor/Modo fatia ou argumento -kezorSlice
+                    RuneDropRate = SliceMode ? ServerOptions.SliceRuneDropRate : 1, SliceStart = SliceMode,
                 });
                 var tcp = new TcpServerHost(game, port);
                 tcp.Start();
@@ -70,7 +78,11 @@ namespace Kezor.Client
         private void PumpHost()
         {
             if (_hostServer == null || _hostTcp == null) return;
-            _hostServer.Tick(Time.unscaledDeltaTime);
+            _hostLoop ??= new TickLoop(System.Diagnostics.Stopwatch.GetTimestamp, System.Diagnostics.Stopwatch.Frequency);
+            // ainda não é hora do tick (a 144 FPS, 1 tick a cada ~5 frames); até 4 ms antes vale, para um frame que chega um
+            // pouquinho cedo não pular o tick inteiro (o prazo seguinte continua na mesma fase)
+            if (_hostLoop.NextDelayMs() > 4) return;
+            _hostServer.Tick(_hostLoop.BeginTick());
             _hostTcp.Pump();
         }
 
@@ -79,7 +91,7 @@ namespace Kezor.Client
             if (_hostServer == null) return;
             try { _hostServer.SaveAll(); } catch (Exception e) { Debug.LogWarning("[Kezor] salvar ao fechar o servidor: " + e.Message); }
             _hostTcp?.Dispose();
-            _hostTcp = null; _hostServer = null; _hostPort = 0;
+            _hostTcp = null; _hostServer = null; _hostPort = 0; _hostLoop = null;
         }
 
         /// <summary>

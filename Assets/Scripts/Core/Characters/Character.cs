@@ -195,7 +195,8 @@ namespace Kezor.Core.Characters
         {
             get
             {
-                int hp = (int)(Def.HpConst + Def.HpPerLevel * Level + Def.HpPerVitality * Stats.Vitality);
+                // +0,001: 1,3f·20 vira 25,99998 em float e o (int) cortaria para baixo
+                int hp = (int)(Def.HpConst + Def.HpPerLevel * Level + Def.HpPerVitality * Stats.Vitality + 0.001f);
                 foreach (var it in Equipment.Values)
                     if (it.Durability > 0 && (it.Ascended & AscendedOption.MaxHpPlus) != 0) hp += hp * 4 / 100;
                 hp += hp * Ascension.Total(AscEffect.HpPct) / 100;
@@ -207,7 +208,7 @@ namespace Kezor.Core.Characters
         {
             get
             {
-                int mp = (int)(Def.MpConst + Def.MpPerLevel * Level + Def.MpPerEnergy * (Stats.Energy - Def.MpEnergyOffset));
+                int mp = (int)(Def.MpConst + Def.MpPerLevel * Level + Def.MpPerEnergy * (Stats.Energy - Def.MpEnergyOffset) + 0.001f);
                 foreach (var it in Equipment.Values)
                     if (it.Durability > 0 && (it.Ascended & AscendedOption.MaxMpPlus) != 0) mp += mp * 4 / 100;
                 mp += mp * Ascension.Total(AscEffect.MpPct) / 100;
@@ -362,6 +363,7 @@ namespace Kezor.Core.Characters
             error = "";
             if (amount <= 0) { error = "quantidade inválida"; return false; }
             if (amount > FreePoints) { error = "pontos insuficientes"; return false; }
+            if (stat == StatType.Command && Class != CharacterClass.Commander) { error = "só o Comandante tem Comando"; return false; }
             if (Stats.Get(stat) + amount > MaxStatValue) { error = "atributo no limite"; return false; }
             Stats.Add(stat, amount);
             FreePoints -= amount;
@@ -557,8 +559,18 @@ namespace Kezor.Core.Characters
                 if (kv.Key == EquipSlot.Wings || kv.Key == EquipSlot.Mount || kv.Key == EquipSlot.Pet || kv.Value.Def.IsJewel) continue; // não se desgastam
                 bool isWeapon = kv.Key == EquipSlot.RightHand;
                 if (isWeapon != attacking) continue;
-                if (kv.Value.Durability > 0 && rng.Roll(attacking ? 4 : 2)) { kv.Value.Durability--; Inventory.Touch(); }
+                if (kv.Value.Durability > 0 && rng.Roll(attacking ? 4 : 2))
+                {
+                    int band = DurabilityBand(kv.Value);
+                    kv.Value.Durability--;
+                    if (DurabilityBand(kv.Value) != band) Inventory.Touch();   // só ao cruzar a faixa a linha vai ao cliente (sem tráfego por golpe)
+                }
             }
         }
+
+        /// <summary>Faixa de durabilidade que muda os status: 2 = normal (≥ 20%), 1 = abaixo de 20% (metade), 0 = quebrado.
+        /// Story: production/epics/itens-runas-forja/story-005-durabilidade-chega-ao-cliente.md</summary>
+        public static int DurabilityBand(Item it) =>
+            it.Def.BaseDurability == 0 ? 2 : it.Durability <= 0 ? 0 : it.Durability * 5 < it.MaxDurability ? 1 : 2;
     }
 }

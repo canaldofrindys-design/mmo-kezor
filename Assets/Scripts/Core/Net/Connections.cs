@@ -79,7 +79,9 @@ namespace Kezor.Core.Net
         public string Error => _error;
         public string ByeReason => _bye;
 
-        public TcpClientConnection(string host, int port)
+        /// <param name="pins">Pins SPKI do servidor (lista embutida). Com pins a conexão é TLS 1.2 e só aceita esse servidor;
+        /// pin errado = <see cref="ClientTls.Insecure"/> e nenhuma linha sai (ADR-0012).</param>
+        public TcpClientConnection(string host, int port, string[]? pins = null)
         {
             var t = new Thread(() =>
             {
@@ -88,7 +90,7 @@ namespace Kezor.Core.Net
                     _tcp.NoDelay = true;
                     _tcp.Connect(host, port);
                     try { _tcp.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true); } catch { }
-                    var s = _tcp.GetStream();
+                    var s = ClientTls.Open(_tcp.GetStream(), host, pins);
                     var r = new StreamReader(s, Encoding.UTF8);
                     lock (_lock) _w = new StreamWriter(s, new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
                     _connected = true;
@@ -100,6 +102,7 @@ namespace Kezor.Core.Net
                     }
                     _error = _bye != "" ? _bye : "conexão encerrada pelo servidor";
                 }
+                catch (System.Security.Authentication.AuthenticationException) { if (_error == "") _error = ClientTls.Insecure; try { _tcp.Close(); } catch { } }
                 catch (Exception e) { if (_error == "") _error = _bye != "" ? _bye : e.Message; }
                 _connected = false;
             }) { IsBackground = true, Name = "Kezor-Net" };

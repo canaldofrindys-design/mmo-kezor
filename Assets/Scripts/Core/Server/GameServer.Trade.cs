@@ -68,6 +68,9 @@ namespace Kezor.Core.Server
             if (other == null || other == c) return "ERR jogador não encontrado";
             var os = SessionOf(other.Id)!;
             if (_tradeOf.ContainsKey(os.Id)) return "ERR o jogador já está numa troca";
+            // loja aberta não recebe nem faz pedido de troca: evita trapaça (decidido por Alex Lima em 2026-11-29)
+            if (ShopOpen(os)) return "ERR o jogador está com a loja aberta";
+            if (ShopOpen(s)) return "ERR feche a sua loja para trocar";
             if (other.MapId != c.MapId || MathK.Dist(c.X, c.Z, other.X, other.Z) > TradeRange) return "ERR chegue mais perto para trocar";
             if (c.IsDead || other.IsDead) return "ERR ninguém caído pode trocar";
             _tradeInvite[os.Id] = s.Id;
@@ -82,6 +85,7 @@ namespace Kezor.Core.Server
             if (!_sessions.TryGetValue(fromId, out var fs) || fs.Character == null) return "ERR o jogador saiu";
             var a = fs.Character;
             if (_tradeOf.ContainsKey(s.Id) || _tradeOf.ContainsKey(fs.Id)) return "ERR alguém já está numa troca";
+            if (ShopOpen(s) || ShopOpen(fs)) return "ERR feche a loja para trocar";
             if (a.MapId != c.MapId || MathK.Dist(c.X, c.Z, a.X, a.Z) > TradeRange) return "ERR chegue mais perto para trocar";
             var t = new Trade();
             t.Sides[0] = new TradeSide { SessionId = fs.Id };
@@ -106,7 +110,7 @@ namespace Kezor.Core.Server
             int slot = Int(p, 2);
             var it = c.Inventory.Get(slot);
             if (it == null) return "ERR slot vazio";
-            if (it.Def.Bound) return "ERR item vinculado não pode ser trocado";
+            if (!ItemRules.CanLeaveOwner(it, LeaveReason.Trade, out var bound)) return "ERR " + bound;
             var me = t.Of(s.Id);
             if (me.Items.Any(e => e.slot == slot)) return "ERR item já está na troca";
             if (me.Items.Count >= 12) return "ERR no máximo 12 itens por troca";

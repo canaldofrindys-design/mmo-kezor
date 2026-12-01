@@ -13,16 +13,31 @@ using Kezor.Server.Data;
 //   --db          banco de dados: sqlite:<arquivo> (padrão: <data>/kezor.db), mysql:<conexão> (ex.: mysql:Server=localhost;Database=kezor;User ID=kezor;Password=...)
 //                 ou json (arquivos .json na pasta data, como o servidor do PC). Na primeira vez num banco vazio, os saves
 //                 .json da pasta data são copiados para o banco automaticamente (nada é apagado).
+//   --gen-cert    <arquivo.pfx> [--force]: gera o certificado do TLS e imprime o pin SPKI (ADR-0012), depois sai.
+//   --max-per-ip  conexões do mesmo IP (padrão 10; 0 = sem limite). Para o soak de bots.
+//   --cert        <arquivo.pfx>: liga o TLS (ou KEZOR_CERT). --allow-plaintext: texto puro só para teste local.
 //   --gm-account  conta com comandos GM (pode repetir). --gm libera GM para todo mundo (só para teste).
 //   Também lê variáveis de ambiente: KEZOR_PORT, KEZOR_DATA, KEZOR_DB, KEZOR_NAME, KEZOR_GM_ACCOUNTS (separadas por vírgula).
 //   Todo jogador entra com conta (REGISTER/AUTH), escolhe o herói (CHARS/PLAY) e joga no mesmo mundo.
-// No console: ajuda | online | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo]
+// No console: ajuda | online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo]
 //             | desbanir <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair
 //   (num serviço do Linux o console não é usado; os mesmos comandos existem no jogo como /gm para as contas GM).
 // Registro em <data>/logs/kezor-AAAA-MM-DD.log: entradas e saídas, trocas, compras em lojas, itens raros, ações de GM e banimentos.
 
 string Arg(string flag, string def) { int i = Array.IndexOf(args, flag); return i >= 0 && i + 1 < args.Length ? args[i + 1] : def; }
 string Env(string key, string def) { var v = Environment.GetEnvironmentVariable(key); return string.IsNullOrWhiteSpace(v) ? def : v.Trim(); }
+// --gen-cert <arquivo.pfx> [--force]: gera o certificado do TLS (ECDSA P-256) e imprime o pin para o servers.json (ADR-0012).
+// Guarde o PFX fora do repositório e faça backup dele junto com o do banco. Senha do PFX opcional em KEZOR_CERT_PASSWORD.
+if (Array.IndexOf(args, "--gen-cert") >= 0)
+{
+    var certPath = Arg("--gen-cert", "");
+    if (certPath.Length == 0 || certPath.StartsWith("--")) { Console.Error.WriteLine("uso: Kezor.Server --gen-cert <arquivo.pfx> [--force]"); return 2; }
+    var pin = Kezor.Server.Security.CertTool.Generate(certPath, Array.IndexOf(args, "--force") >= 0, Env("KEZOR_CERT_PASSWORD", "") is var pw && pw.Length > 0 ? pw : null, out var certError);
+    if (pin == null) { Console.Error.WriteLine(certError); return 1; }
+    Console.WriteLine($"Certificado gravado em {Path.GetFullPath(certPath)}");
+    Console.WriteLine($"Pin SPKI (vai em \"pins\" no servers.json do cliente): {pin}");
+    return 0;
+}
 // Registro: na tela (no Linux vai para o journal do systemd) e em <data>/logs/kezor-AAAA-MM-DD.log (um arquivo por dia).
 string? logDir = null;
 void Log(string text)
@@ -42,7 +57,11 @@ int max = int.TryParse(Arg("--max", "500"), out var mx) ? mx : 500;
 // taxa de experiência (MU oficial = 1x): --exp 10 ou KEZOR_EXP=10
 float expRate = float.TryParse(Arg("--exp", Env("KEZOR_EXP", "1")), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var er) && er > 0 ? er : 1f;
 
-var options = new ServerOptions { AllowGm = gm, RequireAccounts = true, ServerName = name, Channel = channel, MaxPlayers = max, Log = Log, ExperienceRate = expRate };
+// VERTICAL SLICE - NOT FOR PRODUCTION: --slice ou KEZOR_SLICE=1 (runa x5, herói novo nível 15 com arma +6)
+bool slice = Array.IndexOf(args, "--slice") >= 0 || Env("KEZOR_SLICE", "0") == "1";
+var options = new ServerOptions { AllowGm = gm, RequireAccounts = true, ServerName = name, Channel = channel, MaxPlayers = max, Log = Log, ExperienceRate = expRate,
+    RuneDropRate = slice ? ServerOptions.SliceRuneDropRate : 1, SliceStart = slice };
+if (slice) Log("MODO FATIA (Vertical Slice) ligado");
 for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "--gm-account") options.GmAccounts.Add(args[i + 1]);
 foreach (var a in Env("KEZOR_GM_ACCOUNTS", "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) options.GmAccounts.Add(a);
 
@@ -64,9 +83,18 @@ else
     int accounts = sql.CountAccounts();
     if (accounts == 0 && Directory.Exists(Path.Combine(data, "accounts")) && Directory.GetFiles(Path.Combine(data, "accounts"), "*.json").Length > 0)
     {   // primeira vez com banco: traz os saves em arquivo
-        var (na, nc, ng) = sql.ImportJson(data, Log);
-        Log($"Saves em arquivo copiados para o banco: {na} conta(s), {nc} personagem(ns), {ng} guilda(s). Os arquivos continuam na pasta.");
-        accounts = na;
+        // numa transação e antes de o jogo começar (persistencia story 006): se um arquivo não abre, nada é gravado e o servidor não sobe
+        try
+        {
+            var (na, nc, ng) = sql.ImportJson(data, Log);
+            Log($"Saves em arquivo copiados para o banco: {na} conta(s), {nc} personagem(ns), {ng} guilda(s). Os arquivos continuam na pasta.");
+            accounts = na;
+        }
+        catch (ImportFailedException e)
+        {
+            Log($"ERRO: a cópia dos saves em arquivo para o banco parou e nada foi gravado ({e.Message}). Conserte ou tire esse arquivo da pasta {data} e inicie de novo.");
+            return 1;
+        }
     }
     repo = sql;
     Log($"Banco: {sql.Describe()} · {accounts} conta(s), {sql.CountCharacters()} personagem(ns)");
@@ -78,7 +106,35 @@ void Backup()
     try { var f = sq.Backup(Path.Combine(data, "backups")); if (f != null) Log("Backup do banco: " + f); }
     catch (Exception e) { Log("Falha no backup do banco: " + e.Message); }
 }
-using var host = new TcpServerHost(game, port);
+// TLS (ADR-0012): --cert <arquivo.pfx> ou KEZOR_CERT (senha opcional em KEZOR_CERT_PASSWORD). Gere com --gen-cert.
+// Sem certificado o servidor ainda fala texto puro, com aviso, até o cliente ganhar TLS (story 003 do épico Login seguro
+// e TLS). Quando o cliente tiver TLS, RefusePlaintext passa a true e só --allow-plaintext (teste local) liga o texto puro.
+const bool RefusePlaintext = false;
+bool allowPlaintext = Array.IndexOf(args, "--allow-plaintext") >= 0;
+string certPathArg = Arg("--cert", Env("KEZOR_CERT", ""));
+IStreamWrapper? tls = null;
+if (certPathArg.Length > 0)
+{
+    try
+    {
+        var pwd = Env("KEZOR_CERT_PASSWORD", "");
+        var tlsWrapper = new Kezor.Server.Security.TlsStreamWrapper(Kezor.Server.Security.CertTool.Load(certPathArg, pwd.Length > 0 ? pwd : null));
+        tls = tlsWrapper;
+        Log($"TLS ligado ({Path.GetFullPath(certPathArg)}). Pin SPKI: {tlsWrapper.Pin}");
+    }
+    catch (Exception e) { Log($"ERRO: não foi possível carregar o certificado {certPathArg}: {e.Message}"); return 1; }
+}
+else if (RefusePlaintext && !allowPlaintext)
+{
+    Log("ERRO: sem certificado (--cert ou KEZOR_CERT). Gere um com --gen-cert, ou use --allow-plaintext só para teste local.");
+    return 1;
+}
+else
+    Log("AVISO: servidor em TEXTO PURO: senhas e códigos de volta passam legíveis na rede. Gere o certificado com --gen-cert e inicie com --cert." +
+        (allowPlaintext ? " (--allow-plaintext)" : ""));
+using var host = new TcpServerHost(game, port, tls);
+// --max-per-ip <n> (ou KEZOR_MAX_PER_IP): conexões do mesmo IP (padrão 10). O soak de bots roda de uma máquina só e precisa de mais.
+if (int.TryParse(Arg("--max-per-ip", Env("KEZOR_MAX_PER_IP", "")), out var perIp) && perIp >= 0) { host.MaxConnectionsPerAddress = perIp; Log($"Limite por IP: {(perIp == 0 ? "sem limite" : perIp.ToString())}"); }
 try { host.Start(); }
 catch (Exception e) { Log($"ERRO: não foi possível abrir a porta {port}: {e.Message}"); return 1; }
 Log($"Kezor {Protocol.GameVersion}: servidor \"{name}\" canal {channel} ouvindo na porta {port}" +
@@ -98,16 +154,38 @@ var console = new ConcurrentQueue<string>();
 if (!Console.IsInputRedirected)
     new Thread(() => { string? l; while ((l = Console.ReadLine()) != null) console.Enqueue(l.Trim()); }) { IsBackground = true, Name = "Kezor-Console" }.Start();
 
-var sw = Stopwatch.StartNew(); double last = 0, nextStatus = 300, nextBackup = 60;
+// Laço com prazo fixo de 33,3 ms (ADR-0014): dorme até o prazo (Sleep até 2 ms antes e SpinWait no fim), dt real com teto
+// de 0,1 s, nada de ticks colados. Mede jogo, comandos e total; a cada minuto confere o p99 e a cada 5 min escreve no log.
+using var winTimer = new Kezor.Server.WinTimer();
+var loop = new TickLoop(Stopwatch.GetTimestamp, Stopwatch.Frequency);
+var sw = Stopwatch.StartNew(); double nextStatus = 300, nextBackup = 60, nextStats = 60;
+TickStats? lastMinute = null;
 while (running)
 {
-    double now = sw.Elapsed.TotalSeconds;
-    game.Tick((float)Math.Min(now - last, 0.5)); last = now;
-    host.Pump();
+    double wait = loop.NextDelayMs();
+    if (wait > 2.5) Thread.Sleep((int)(wait - 2));
+    while (loop.NextDelayMs() > 0) Thread.SpinWait(64);
+    float dt = loop.BeginTick();
+    game.Tick(dt);
+    loop.Mark(TickPart.Game);
+    host.Pump();   // comandos, snapshots e envio
+    loop.Mark(TickPart.Pump);
     while (console.TryDequeue(out var cmd)) if (cmd.Length > 0) Log(ConsoleCommand(cmd));
+    loop.Mark(TickPart.Total);
+    double now = sw.Elapsed.TotalSeconds;
     if (now >= nextBackup) { nextBackup = now + 6 * 3600; game.SaveAll(); Backup(); }   // cópia do banco a cada 6 h
-    if (now >= nextStatus) { nextStatus = now + 300; Log($"{game.OnlineCount} jogador(es) online, {host.ConnectionCount} conexão(ões)."); }
-    Thread.Sleep(33); // ~30 ticks/s
+    if (now >= nextStats)
+    {
+        nextStats = now + 60;
+        lastMinute = loop.TakeStats();
+        if (lastMinute.P99Ms[(int)TickPart.Total] > 25) Log($"AVISO: tick lento no último minuto: {lastMinute.Describe()}");
+    }
+    if (now >= nextStatus)
+    {
+        nextStatus = now + 300;
+        Log($"{game.OnlineCount} jogador(es) online, {host.ConnectionCount} conexão(ões)." + (lastMinute != null ? $" Último minuto: {lastMinute.Describe()}." : "") +
+            $" Rede (5 min): {host.TakeTraffic().Describe()}");
+    }
 }
 game.SaveAll();
 host.Flush();
@@ -125,8 +203,9 @@ string ConsoleCommand(string line)
     string After(int i) => i < words.Length ? string.Join(" ", words, i, words.Length - i) : "";
     switch (cmd)
     {
-        case "ajuda": case "help": return "Comandos: online | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo] | desbanir <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair";
+        case "ajuda": case "help": return "Comandos: online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo] | desbanir <conta> | silenciar <nome> [minutos] | liberar <nome> | evento | fenda | sair";
         case "online": return game.AdminOnline();
+        case "status": { var st = loop.TakeStats(); lastMinute = st; return $"{game.OnlineCount} jogador(es) online, {host.ConnectionCount} conexão(ões). Desde a última medição: {st.Describe()}" + (winTimer.Active ? " (timer do Windows em 1 ms)" : "") + $". Rede: {host.TakeTraffic().Describe()}"; }
         case "salvar": case "save": game.SaveAll(); return "Tudo salvo.";
         case "backup": game.SaveAll(); Backup(); return "Backup feito.";
         case "aviso": case "announce": return rest.Length == 0 ? "Use: aviso <texto>" : game.Announce(rest);

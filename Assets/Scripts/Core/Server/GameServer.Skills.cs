@@ -57,7 +57,7 @@ namespace Kezor.Core.Server
                 {
                     foreach (var old in _banners.Values.Where(b => b.OwnerId == c.Id && b.Kind == sk.Buff).ToList()) _banners.Remove(old.Id);
                     int value = sk.BuffValue + (sk.Buff == BuffKind.Speed ? 0 : c.Stats.Energy / 50);   // a energia fortalece a aura
-                    var b = new Banner { Id = _nextEntityId++, OwnerId = c.Id, OwnerName = c.Name, MapId = c.MapId, X = c.X, Z = c.Z, Radius = sk.AuraRadius, Kind = sk.Buff, Value = value, Expires = _time + sk.Duration };
+                    var b = new Banner { Id = _ids.Next(), OwnerId = c.Id, OwnerName = c.Name, MapId = c.MapId, X = c.X, Z = c.Z, Radius = sk.AuraRadius, Kind = sk.Buff, Value = value, Expires = _time + sk.Duration };
                     _banners[b.Id] = b;
                     break;
                 }
@@ -144,6 +144,7 @@ namespace Kezor.Core.Server
                                               .OrderBy(m => MathK.Dist(m.X, m.Z, e.X, e.Z)).FirstOrDefault();
                 e.TargetId = target?.Id ?? 0;
             }
+            if (target != null && owner.Level < target.Def.MinAttackerLevel) { target = null; e.TargetId = 0; }   // Invasão: o eco do herói baixo também não fere
             if (target == null)
             {
                 if (MathK.Dist(e.X, e.Z, owner.X, owner.Z) > 2.5f) StepMonster(e, map, owner.X, owner.Z, e.Def.MoveSpeed, dt, 1.8f);

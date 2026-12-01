@@ -62,6 +62,8 @@ namespace Kezor.Client
         /// <summary>Nome do servidor e canal onde o jogador entrou (para a interface).</summary>
         internal string _serverLabel = "";
         internal string _host = "127.0.0.1", _port = Protocol.DefaultPort.ToString();
+        /// <summary>Pins SPKI do servidor escolhido (servers.json embutido); com pins a conexão é TLS (ADR-0012).</summary>
+        internal string[] _pins = System.Array.Empty<string>();
         internal string _loginError = "";
         internal bool _connecting;
         private float _connectStarted;
@@ -158,7 +160,7 @@ namespace Kezor.Client
             State.MyId = 0;
             if (!int.TryParse(_port, out var port) || port < 1 || port > 65535) { _loginError = "Porta inválida"; return; }
             if (_host.Trim().Length == 0) { _loginError = "Endereço do servidor vazio"; return; }
-            _conn = new TcpClientConnection(_host.Trim(), port);
+            _conn = new TcpClientConnection(_host.Trim(), port, _pins);
             _connecting = true; _connectStarted = Time.time;
             PingMs = -1; _pingSentAt = -1; _nextPing = Time.unscaledTime + 5f;
         }
@@ -292,6 +294,8 @@ namespace Kezor.Client
                 State.Process(line);
                 if (line.Length > 0 && line[0] != '@' && _replyHandlers.Count > 0) _replyHandlers.Dequeue()?.Invoke(line);
             }
+            // id desconhecido num "~"/"-" do @S: pede o mundo de novo (no máximo 1 a cada 10 s, ADR-0014)
+            if (State.RefreshWanted && _conn != null) { State.RefreshWanted = false; Send("REFRESH"); }
         }
 
         /// <summary>Conectou: confere a versão do jogo e entra na conta (ou volta para ela depois de uma queda).</summary>
@@ -656,14 +660,7 @@ namespace Kezor.Client
                     if (_hoverNpc != null)
                     {
                         if (MathK.Dist(me.X, me.Z, _hoverNpc.X, _hoverNpc.Z) < 4f) OpenNpc(_hoverNpc);
-                        else
-                        {   // anda até um ponto ao lado do NPC, do lado da praça (onde não há balcão, forja nem parede)
-                            _pendingNpc = _hoverNpc;
-                            var dir = new Vector2(_map.SafeX - _hoverNpc.X, _map.SafeZ - _hoverNpc.Z);
-                            if (_map.SafeRadius <= 0 || dir.sqrMagnitude < 0.01f) dir = new Vector2(0, -1);
-                            dir.Normalize();
-                            Send($"MOVE {Protocol.F(_hoverNpc.X + dir.x * 3.2f)} {Protocol.F(_hoverNpc.Z + dir.y * 3.2f)}");
-                        }
+                        else WalkToNpc(_hoverNpc);
                     }
                     else if (_hoverId != 0 && _hoverKind == EntityKind.Drop) Send($"PICK {_hoverId}");
                     else if (_hoverId != 0 && TryOpenShopOf(_hoverId)) { }
@@ -758,6 +755,17 @@ namespace Kezor.Client
                 if (d < bd) { bd = d; best = e; }
             }
             if (best != null) Send($"PICK {best.Id}");
+        }
+
+        /// <summary>Anda até um ponto ao lado do NPC, do lado da praça (onde não há balcão, forja nem parede), e abre ao chegar.
+        /// Usado pelo clique no NPC e pelo clique no nome dele no mapa (M).</summary>
+        internal void WalkToNpc(NpcDefinition n)
+        {
+            _pendingNpc = n;
+            var dir = new Vector2(_map.SafeX - n.X, _map.SafeZ - n.Z);
+            if (_map.SafeRadius <= 0 || dir.sqrMagnitude < 0.01f) dir = new Vector2(0, -1);
+            dir.Normalize();
+            Send($"MOVE {Protocol.F(n.X + dir.x * 3.2f)} {Protocol.F(n.Z + dir.y * 3.2f)}");
         }
 
         internal void OpenNpc(NpcDefinition n)

@@ -24,6 +24,8 @@ namespace Kezor.Core.Server
             public string Title = "";
             public bool Open;
             public readonly List<(int slot, Item item, long price)> Listings = new List<(int, Item, long)>();
+            /// <summary>Como cada item estava ao ser anunciado (refino, opções...). Se mudar, o anúncio sai (runa falhou, forja etc.).</summary>
+            public readonly Dictionary<int, string> Seen = new Dictionary<int, string>();
         }
 
         private readonly Dictionary<int, PersonalShop> _shops = new Dictionary<int, PersonalShop>();   // sessão -> loja
@@ -57,11 +59,12 @@ namespace Kezor.Core.Server
                     if (p.Length < 4 || !TryPL(p[3], out var price) || price <= 0 || price > ShopMaxPrice) return "ERR preço inválido";
                     var it = c.Inventory.Get(slot);
                     if (it == null) return "ERR slot vazio";
-                    if (it.Def.Bound) return "ERR item vinculado não pode ser vendido";
+                    if (!ItemRules.CanLeaveOwner(it, LeaveReason.PersonalShop, out var bound)) return "ERR " + bound;
                     shop ??= _shops[s.Id] = new PersonalShop();
                     if (shop.Listings.Any(l => l.slot == slot)) return "ERR item já está à venda";
                     if (shop.Listings.Count >= ShopMaxListings) return $"ERR no máximo {ShopMaxListings} itens";
                     shop.Listings.Add((slot, it, price));
+                    shop.Seen[slot] = ItemFields(it);
                     return $"OK {it.DisplayName} à venda por {price:N0}";
                 }
                 case "REMOVE":
@@ -107,7 +110,7 @@ namespace Kezor.Core.Server
             if (idx < 0) return "ERR item já foi vendido";
             var (_, item, listed) = shop.Listings[idx];
             if (listed != price) return "ERR o preço mudou; abra a vitrine de novo";       // nada de trocar o preço na última hora
-            if (!ReferenceEquals(owner.Inventory.Get(slot), item)) { shop.Listings.RemoveAt(idx); return "ERR item não está mais à venda"; }
+            if (!ReferenceEquals(owner.Inventory.Get(slot), item) || Changed(shop, slot, item)) { shop.Listings.RemoveAt(idx); return "ERR item não está mais à venda"; }
             if (buyer.Gold < price) return "ERR ouro insuficiente";
             owner.Inventory.Remove(slot);
             if (!buyer.Inventory.TryAdd(item, out _)) { owner.Inventory.Put(slot, item); return "ERR mochila cheia"; }
@@ -121,6 +124,9 @@ namespace Kezor.Core.Server
             SaveCharacter(s); SaveCharacter(os);
             return $"OK comprou {item.DisplayName} por {price:N0}";
         }
+
+        /// <summary>O item anunciado mudou desde o anúncio (ex.: runa falhou e o +8 virou +0 no mesmo espaço)?</summary>
+        private static bool Changed(PersonalShop shop, int slot, Item item) => shop.Seen.TryGetValue(slot, out var f) && f != ItemFields(item);
 
         private static bool CanStack(Inventory inv, Item it)
         {
@@ -149,7 +155,7 @@ namespace Kezor.Core.Server
             {
                 if (!_sessions.TryGetValue(kv.Key, out var s) || s.Character == null) { _shops.Remove(kv.Key); continue; }
                 var c = s.Character; var shop = kv.Value;
-                shop.Listings.RemoveAll(l => !ReferenceEquals(c.Inventory.Get(l.slot), l.item));
+                shop.Listings.RemoveAll(l => !ReferenceEquals(c.Inventory.Get(l.slot), l.item) || Changed(shop, l.slot, l.item));
                 if (shop.Open && (shop.Listings.Count == 0 || c.IsDead || !MapOf(c.MapId).InSafeZone(c.X, c.Z))) shop.Open = false;
             }
         }

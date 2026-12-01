@@ -33,6 +33,7 @@ namespace Kezor.Core.Net
         public Appearance Appearance = new Appearance();
         public int ItemLevel; public ItemRarity Rarity;
         public double LastSeen;
+        public int Rebirths;
     }
 
     public sealed class GameEvent
@@ -52,7 +53,7 @@ namespace Kezor.Core.Net
     {
         public int Id; public string Name = ""; public CharacterClass Class;
         public int Level; public long Exp, ExpNext; public int Hp, MaxHp, Mp, MaxMp; public long Gold; public int FreePoints;
-        public int Str, Agi, Vit, Ene, Rebirths, MinDmg, MaxDmg, MinMag, MaxMag, Defense, AttackRate, DefenseRate, PartyId, Infamy;
+        public int Str, Agi, Vit, Ene, Cmd, Rebirths, MinDmg, MaxDmg, MinMag, MaxMag, Defense, AttackRate, DefenseRate, PartyId, Infamy;
         /// <summary>Vigor e Escudo (HUD v4) e os atalhos de consumível Q, W, E, R (id do item; 0 = vazio).</summary>
         public int Vigor, MaxVigor, Shield, MaxShield;
         public readonly int[] Quick = new int[4];
@@ -148,7 +149,8 @@ namespace Kezor.Core.Net
                     var w = body.Split(' ');
                     MyId = PI(w[0]);
                     int map = w.Length > 1 ? PI(w[1]) : 1;
-                    if (map != MapId) { MapId = map; Entities.Clear(); VaultOpen = false; MapVersion++; }
+                    // só o "!" do @S apaga entidades (ADR-0014 Decisão 7); aqui o mapa novo só sobe a versão
+                    if (map != MapId) { MapId = map; VaultOpen = false; MapVersion++; }
                     break;
                 }
                 case "@VAULT": ParseVault(body); break;
@@ -171,47 +173,87 @@ namespace Kezor.Core.Net
             }
         }
 
+        /// <summary>Entidade que saiu no último @S e por quê (0 saiu da vista, 1 morreu, 2 mudou de mapa); a vista pode tocar a morte.</summary>
+        public event Action<EntityState, int>? EntityRemoved;
+        /// <summary>O cliente perdeu o fio do @S (id desconhecido num <c>~</c>/<c>-</c>): o jogo manda <c>REFRESH</c> e zera a flag.</summary>
+        public bool RefreshWanted;
+        /// <summary>Quantos <c>~</c>/<c>-</c> chegaram com id desconhecido desde o começo (diagnóstico; o soak espera 0).</summary>
+        public int UnknownIds;
+        private double _lastRefreshLocal = -999;
+        public const double RefreshCooldown = 10;
+
+        private void WantRefresh(string why)
+        {
+            UnknownIds++;
+            if (LocalTime - _lastRefreshLocal < RefreshCooldown) return;
+            _lastRefreshLocal = LocalTime; RefreshWanted = true;
+            AddLog("sys", "Sincronizando o mundo com o servidor (" + why + ").");
+        }
+
+        /// <summary>@S com ficha e movimento (ADR-0014): <c>!</c> recomeça, <c>+</c> cria ou atualiza a ficha, <c>~</c> mexe em quem
+        /// existe e <c>-</c> apaga. Entidade parada e sem mudança não vem.</summary>
         private void ParseSnapshot(string body)
         {
             var parts = body.Split(ListSep);
             ServerTime = PF(parts[0]); _serverTimeAtLocal = LocalTime;
             for (int i = 1; i < parts.Length; i++)
             {
-                var f = parts[i].Split(Sep);
-                int id = PI(f[1]);
-                if (!Entities.TryGetValue(id, out var e)) { e = new EntityState { Id = id }; Entities[id] = e; }
-                e.LastSeen = ServerTime;
+                var item = parts[i];
+                if (item == "!") { Entities.Clear(); continue; }
+                var f = item.Split(Sep);
+                if (f.Length < 2) continue;
                 switch (f[0])
                 {
-                    case "P":
-                        e.Kind = EntityKind.Player; e.Name = f[2]; e.X = PF(f[3]); e.Z = PF(f[4]); e.Hp = PI(f[5]); e.MaxHp = PI(f[6]);
-                        e.Level = PI(f[7]); e.TypeId = PI(f[8]); e.PartyId = PI(f[9]); e.Infamy = PI(f[10]); e.WeaponId = PI(f[11]);
-                        var look = f.Length > 12 ? f[12] : "";
-                        if (look != e.Look) { e.Look = look; e.Appearance = Appearance.Parse(look); }
-                        e.Guild = f.Length > 13 ? f[13] : "";
-                        e.Shop = f.Length > 14 ? f[14] : "";
-                        e.Facing = f.Length > 15 && int.TryParse(f[15], out var fy) ? fy : 0;
+                    case "+": ParsePlus(f); break;
+                    case "~":
+                    {
+                        int id = PI(f[1]);
+                        if (!Entities.TryGetValue(id, out var e)) { WantRefresh("~ " + id); break; }
+                        e.X = PF(f[2]); e.Z = PF(f[3]); e.Hp = PI(f[4]); e.MaxHp = PI(f[5]);
+                        if (e.Kind == EntityKind.Player && int.TryParse(f[6], out var dir)) e.Facing = dir;
+                        e.LastSeen = ServerTime;
+                        if (id == MyId || id == Me.Id) { Me.X = e.X; Me.Z = e.Z; }
                         break;
-                    case "M":
-                        e.Kind = EntityKind.Monster; e.TypeId = PI(f[2]); e.X = PF(f[3]); e.Z = PF(f[4]); e.Hp = PI(f[5]); e.MaxHp = PI(f[6]);
-                        e.OwnerId = f.Length > 7 ? PI(f[7]) : 0;
-                        var md = World.MonsterCatalog.Get(e.TypeId);
-                        e.Name = md?.Name ?? "?"; e.Level = md?.Level ?? 0;
+                    }
+                    case "-":
+                    {
+                        int id = PI(f[1]);
+                        if (!Entities.TryGetValue(id, out var e)) { WantRefresh("- " + id); break; }
+                        Entities.Remove(id);
+                        EntityRemoved?.Invoke(e, f.Length > 2 ? PI(f[2]) : 0);
                         break;
-                    case "B":
-                        e.Kind = EntityKind.Banner; e.TypeId = PI(f[2]); e.X = PF(f[3]); e.Z = PF(f[4]); e.Name = f[5];
-                        e.Radius = f.Length > 6 ? PF(f[6]) : 6f; e.Level = f.Length > 7 ? PI(f[7]) : 0;
-                        break;
-                    case "D":
-                        e.Kind = EntityKind.Drop; e.TypeId = PI(f[2]); e.X = PF(f[3]); e.Z = PF(f[4]); e.ItemLevel = PI(f[5]);
-                        e.Rarity = (ItemRarity)PI(f[6]); e.Name = f[7];
-                        break;
+                    }
                 }
             }
-            // remove o que saiu do snapshot
-            List<int>? gone = null;
-            foreach (var e in Entities.Values) if (e.LastSeen < ServerTime) (gone ??= new List<int>()).Add(e.Id);
-            if (gone != null) foreach (var id in gone) Entities.Remove(id);
+        }
+
+        private void ParsePlus(string[] f)
+        {
+            int id = PI(f[2]);
+            if (!Entities.TryGetValue(id, out var e)) { e = new EntityState { Id = id }; Entities[id] = e; }
+            e.LastSeen = ServerTime;
+            switch (f[1])
+            {
+                case "P":   // +;P;id;nome;nível;classe;grupo;infâmia;arma;aparência;guilda;loja;renascimentos
+                    e.Kind = EntityKind.Player; e.Name = f[3]; e.Level = PI(f[4]); e.TypeId = PI(f[5]); e.PartyId = PI(f[6]); e.Infamy = PI(f[7]);
+                    e.WeaponId = PI(f[8]);
+                    if (f[9] != e.Look) { e.Look = f[9]; e.Appearance = Appearance.Parse(f[9]); }
+                    e.Guild = f[10]; e.Shop = f[11]; e.Rebirths = f.Length > 12 ? PI(f[12]) : 0;
+                    break;
+                case "M":   // +;M;id;def;dono
+                {
+                    e.Kind = EntityKind.Monster; e.TypeId = PI(f[3]); e.OwnerId = PI(f[4]);
+                    var md = World.MonsterCatalog.Get(e.TypeId);
+                    e.Name = md?.Name ?? "?"; e.Level = md?.Level ?? 0;
+                    break;
+                }
+                case "B":   // +;B;id;tipo;dono;raio;valor
+                    e.Kind = EntityKind.Banner; e.TypeId = PI(f[3]); e.Name = f[4]; e.Radius = PF(f[5]); e.Level = PI(f[6]);
+                    break;
+                case "D":   // +;D;id;item;nível;raridade;nome
+                    e.Kind = EntityKind.Drop; e.TypeId = PI(f[3]); e.ItemLevel = PI(f[4]); e.Rarity = (ItemRarity)PI(f[5]); e.Name = f[6];
+                    break;
+            }
         }
 
         private void ParseMe(string body)
@@ -222,8 +264,10 @@ namespace Kezor.Core.Net
             m.Hp = PI(f[k++]); m.MaxHp = PI(f[k++]); m.Mp = PI(f[k++]); m.MaxMp = PI(f[k++]); m.Gold = PL(f[k++]); m.FreePoints = PI(f[k++]);
             m.Str = PI(f[k++]); m.Agi = PI(f[k++]); m.Vit = PI(f[k++]); m.Ene = PI(f[k++]); m.Rebirths = PI(f[k++]);
             m.MinDmg = PI(f[k++]); m.MaxDmg = PI(f[k++]); m.MinMag = PI(f[k++]); m.MaxMag = PI(f[k++]); m.Defense = PI(f[k++]);
-            m.AttackRate = PI(f[k++]); m.DefenseRate = PI(f[k++]); m.PartyId = PI(f[k++]); m.Infamy = PI(f[k++]); m.X = PF(f[k++]); m.Z = PF(f[k++]);
-            if (k < f.Length) { int map = PI(f[k++]); if (map != MapId) { MapId = map; Entities.Clear(); MapVersion++; } }
+            m.AttackRate = PI(f[k++]); m.DefenseRate = PI(f[k++]); m.PartyId = PI(f[k++]); m.Infamy = PI(f[k++]);
+            // X e Z vazios desde o 0.19: a posição do próprio herói vem do "~" dele no @S
+            { var xs = f[k++]; var zs = f[k++]; if (xs.Length > 0) m.X = PF(xs); if (zs.Length > 0) m.Z = PF(zs); }
+            if (k < f.Length) { int map = PI(f[k++]); if (map != MapId) { MapId = map; MapVersion++; } }
             Effects.Clear(); Cooldowns.Clear();
             if (k < f.Length && f[k].Length > 0)
                 foreach (var e in f[k].Split(','))
@@ -252,6 +296,7 @@ namespace Kezor.Core.Net
                 var b = f[k++].Split(',');
                 for (int i = 0; i < m.SkillBar.Length; i++) m.SkillBar[i] = i < b.Length && b[i].Length > 0 ? PI(b[i]) : 0;
             }
+            m.Cmd = k < f.Length && f[k].Length > 0 ? PI(f[k++]) : 0;   // Comando (só o Comandante; servidores antigos não mandam)
         }
 
         // ----- Árvore da Ascensão (@ASC liberado;nível;exp;próximo;pontos;nó:rank,...) -----

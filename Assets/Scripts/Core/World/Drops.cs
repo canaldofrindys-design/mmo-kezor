@@ -54,11 +54,12 @@ namespace Kezor.Core.World
 
         public static Item RandomRune(IRandom rng) => new Item(RunePool[rng.Next(0, RunePool.Length)]);
 
-        public static List<Item> Roll(MonsterDefinition m, IRandom rng)
+        /// <param name="runeRate">Multiplicador da chance de runa (1 = MU; a Vertical Slice usa 10).</param>
+        public static List<Item> Roll(MonsterDefinition m, IRandom rng, int runeRate = 1)
         {
             var drops = new List<Item>();
             for (int i = 0; i < m.GuaranteedRunes; i++) drops.Add(RandomRune(rng));
-            if (rng.RollPerMil(RuneChancePerMil)) drops.Add(RandomRune(rng));
+            if (rng.RollPerMil(Math.Min(1000, RuneChancePerMil * Math.Max(1, runeRate)))) drops.Add(RandomRune(rng));
             if (rng.RollPerMil(PotionChancePerMil))
             {
                 var p = m.Level >= 70 && rng.Roll(50) ? (rng.Roll(65) ? ItemDatabase.SupremeHealthPotion : ItemDatabase.GreaterManaPotion)

@@ -18,6 +18,8 @@ sem depender do seu PC. O jogo mostra o servidor na tela de login, como nos MMOs
 
 Atualizar é igual: rode o `Publicar-Servidor.bat` de novo. Ele salva todos os jogadores, faz backup dos saves e troca só o programa.
 
+> **Versão do jogo muda junto.** Quando o `GameVersion` muda (agora é **0.19**, com o snapshot novo), o servidor recusa cliente de versão diferente no login. Publique o servidor e mande o build novo para os amigos no mesmo dia; quem ficar com o build velho vê a mensagem de versão e não entra.
+
 ## 3. Jogar
 - Dê Play (ou abra o build): o servidor aparece no topo da lista do login com população e ping.
 - Crie a conta no servidor online (marque "Criar conta nova"). A conta GM que você informou tem os comandos `/gm`.
@@ -36,6 +38,13 @@ Ao parar ou atualizar, ele salva todos os jogadores antes de sair. Comandos úte
 - ver o que está acontecendo (entradas, saídas, avisos): `journalctl -u kezor-server -f`
 - reiniciar / parar: `systemctl restart kezor-server` / `systemctl stop kezor-server`
 - mudar contas GM ou nome: edite `/etc/kezor/kezor.env` e reinicie.
+
+## Conexão segura (TLS) — em preparação
+O servidor dedicado já sabe falar TLS (ADR-0012). **Ainda não ligue no VPS**: o cliente só ganha TLS na story 003 do épico Login seguro e TLS; até lá, ligar o certificado deixa o jogo sem conseguir entrar.
+- Gerar o certificado (uma vez, guarde o arquivo e faça backup dele junto com o do banco, **fora do repositório**): `Kezor.Server --gen-cert /etc/kezor/kezor.pfx`. Ele imprime o **pin SPKI**, que vai em `"pins": ["..."]` no `servers.json` do cliente.
+- Ligar: `--cert /etc/kezor/kezor.pfx` ou `KEZOR_CERT=/etc/kezor/kezor.pfx` no `kezor.env` (senha do PFX opcional em `KEZOR_CERT_PASSWORD`). O log de início mostra `TLS ligado` e o pin.
+- Sem certificado, o log de início avisa que o servidor está em texto puro. Quando o cliente tiver TLS, o servidor passa a recusar iniciar sem certificado (só `--allow-plaintext`, para teste local).
+- O servidor de dentro do Unity (`ServerBootstrap`) agora escuta só em `127.0.0.1` (este PC).
 
 ## Banco de dados
 O servidor online guarda contas, heróis, guildas e ranking num **banco SQL**:

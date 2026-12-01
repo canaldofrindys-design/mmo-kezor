@@ -8,16 +8,19 @@ namespace Kezor.Core.Characters
     [Flags]
     public enum ClassMask { None = 0, Warden = 1, Arcanist = 2, Ranger = 4, Bladeweaver = 8, Commander = 16, Invoker = 32, EmberFist = 64, All = 127 }
 
-    public enum StatType { Strength, Agility, Vitality, Energy }
+    /// <summary>Command (Comando) é o 5º atributo, só do Comandante (GDD classes-and-attributes §3.4).</summary>
+    public enum StatType { Strength, Agility, Vitality, Energy, Command }
 
     public struct Attributes
     {
         public int Strength, Agility, Vitality, Energy;
-        public Attributes(int str, int agi, int vit, int ene) { Strength = str; Agility = agi; Vitality = vit; Energy = ene; }
+        /// <summary>Comando: só o Comandante (inicial 25); 0 nas outras classes.</summary>
+        public int Command;
+        public Attributes(int str, int agi, int vit, int ene) { Strength = str; Agility = agi; Vitality = vit; Energy = ene; Command = 0; }
         public int Get(StatType t) => t switch
         {
             StatType.Strength => Strength, StatType.Agility => Agility,
-            StatType.Vitality => Vitality, _ => Energy
+            StatType.Vitality => Vitality, StatType.Command => Command, _ => Energy
         };
         public void Add(StatType t, int v)
         {
@@ -26,6 +29,7 @@ namespace Kezor.Core.Characters
                 case StatType.Strength: Strength += v; break;
                 case StatType.Agility: Agility += v; break;
                 case StatType.Vitality: Vitality += v; break;
+                case StatType.Command: Command += v; break;
                 default: Energy += v; break;
             }
         }
@@ -38,6 +42,9 @@ namespace Kezor.Core.Characters
     /// </summary>
     public sealed class ClassDefinition
     {
+        /// <summary>Comando inicial do Comandante (e depois do renascimento).</summary>
+        public const int InitialCommand = 25;
+
         public CharacterClass Class;
         public string DisplayName = "";
         public string Code = "";
@@ -74,6 +81,7 @@ namespace Kezor.Core.Characters
         /// <summary>Multiplicador das skills: SkillMultiplier + SkillMultiplierPerEnergy·ENE.</summary>
         public float SkillMultiplier = 1f, SkillMultiplierPerEnergy;
         public float BasicRange;                       // alcance do ataque básico (unidades do mundo)
+        /// <summary>Velocidade de movimento: igual para todas as classes (decidido por Alex Lima em 2026-11-29).</summary>
         public float MoveSpeed = 5.5f;
         /// <summary>Resumo do papel para a tela de criação.</summary>
         public string Role = "";
@@ -122,7 +130,7 @@ namespace Kezor.Core.Characters
             HpConst = 39, HpPerLevel = 1f, HpPerVitality = 2f, MpConst = 6, MpPerLevel = 1.5f, MpPerEnergy = 1.5f,
             AgEne = 0.2f, AgVit = 0.3f, AgAgi = 0.2f, AgStr = 0.3f,
             StrDivMin = 14, StrDivMax = 8, AgiDamageDivMin = 7, AgiDamageDivMax = 4, AgiDivDefense = 10, AgiDivDefenseRate = 4,
-            AttackSpeedDiv = 50, MagicSpeedDiv = 50, BasicRange = 8f, MoveSpeed = 6f
+            AttackSpeedDiv = 50, MagicSpeedDiv = 50, BasicRange = 8f
         };
 
         // Papel no MU: Magic Gladiator
@@ -136,12 +144,12 @@ namespace Kezor.Core.Characters
             StrDivMin = 6, StrDivMax = 4, EnePhysDivMin = 12, EnePhysDivMax = 8, EneDivMin = 9, EneDivMax = 4,
             AgiDivDefense = 5, AgiDivDefenseRate = 3, AttackSpeedDiv = 15, MagicSpeedDiv = 20, SkillMultiplier = 2f, BasicRange = 2.4f
         };
-        // Papel no MU: Dark Lord (o atributo Comando ainda não existe no Kezor)
+        // Papel no MU: Dark Lord (5º atributo Comando, inicial 25 como no MU)
         public static readonly ClassDefinition Commander = new ClassDefinition
         {
             Class = CharacterClass.Commander, DisplayName = "Comandante do Estandarte", Code = "COM", Role = "Suporte e controle",
             Lore = "Veteranos que lutam de lança na mão e estandarte nas costas. Fincam bandeiras que inflamam o grupo e dão ordens de ataque em área. A energia fortalece as auras.",
-            BaseStats = new Attributes(26, 20, 20, 15), PointsPerLevel = 7,
+            BaseStats = new Attributes(26, 20, 20, 15) { Command = InitialCommand }, PointsPerLevel = 7,
             HpConst = 48.5f, HpPerLevel = 1.5f, HpPerVitality = 2f, MpConst = 38, MpPerLevel = 1f, MpPerEnergy = 1.5f, MpEnergyOffset = 15,
             AgEne = 0.15f, AgVit = 0.1f, AgAgi = 0.2f, AgStr = 0.3f,
             StrDivMin = 7, StrDivMax = 5, EnePhysDivMin = 14, EnePhysDivMax = 10, AgiDivDefense = 7, AgiDivDefenseRate = 7,
@@ -169,7 +177,7 @@ namespace Kezor.Core.Characters
             AgEne = 1f, AgVit = 0.3f, AgAgi = 0.2f, AgStr = 0.15f,
             StrDivMin = 7, StrDivMax = 5, VitPhysDivMin = 15, VitPhysDivMax = 12, AgiDivDefense = 8, AgiDivDefenseRate = 10,
             ArPerLevel = 3f, ArPerAgi = 1.25f, ArStrDiv = 6, AttackSpeedDiv = 9, MagicSpeedDiv = 9,
-            SkillMultiplier = 0.5f, SkillMultiplierPerEnergy = 0.001f, BasicRange = 1.9f, MoveSpeed = 5.8f
+            SkillMultiplier = 0.5f, SkillMultiplierPerEnergy = 0.001f, BasicRange = 1.9f
         };
 
         public static readonly ClassDefinition[] All = { Warden, Arcanist, Ranger, Bladeweaver, Commander, Invoker, EmberFist };

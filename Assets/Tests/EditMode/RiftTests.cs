@@ -17,8 +17,10 @@ namespace Kezor.Tests
 
     public class RiftTests
     {
-        private static GameServer NewServer(float firstRift = 99999) =>
-            new GameServer(new SystemRandom(11), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999, RiftFirstDelay = firstRift });
+        // Agenda com horário fixo (ADR-0013): sem relógio falso, a agenda fica desligada pela carência
+        private static GameServer NewServer(Kezor.Core.Time.FakeClock? clock = null) =>
+            new GameServer(new SystemRandom(11), options: clock == null ? new ServerOptions { AllowGm = true, EventFirstDelay = 99999 }
+                                                                        : new ServerOptions { AllowGm = true, Clock = clock });
 
         private static bool IsRift(Monster m) => m.MapId == MapDefinition.EscarpId &&
             (m.Def == MonsterCatalog.RiftShard || m.Def == MonsterCatalog.CrimsonFrostColossus);
@@ -72,7 +74,8 @@ namespace Kezor.Tests
         [Test]
         public void RiftOpensOnTimerWithWavesThenColossusAndRewardsTopDamage()
         {
-            var gs = NewServer(firstRift: 40);
+            var clock = new Kezor.Core.Time.FakeClock(new System.DateTimeOffset(2026, 12, 1, 4, 29, 25, System.TimeSpan.Zero));   // terça 01:29:25 em Brasília (a fenda abre 35 s depois)
+            var gs = NewServer(clock);
             gs.Handle(1, "CREATE Rubra GUA");
             gs.Handle(2, "CREATE Ajuda ARC");
             var a = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
@@ -82,7 +85,7 @@ namespace Kezor.Tests
             foreach (var m in gs.Monsters.Values) if (m.MapId == MapDefinition.EscarpId) m.Hp = 0;   // sem distração
             var sa = gs.GetSession(1)!;
 
-            for (int i = 0; i < 300 && !gs.RiftActive; i++) { a.Hp = a.MaxHp; b.Hp = b.MaxHp; gs.Tick(0.2f); }
+            for (int i = 0; i < 300 && !gs.RiftActive; i++) { a.Hp = a.MaxHp; b.Hp = b.MaxHp; clock.Advance(System.TimeSpan.FromSeconds(0.2)); gs.Tick(0.2f); }
             Assert.IsTrue(gs.RiftActive, "a fenda abre sozinha pelo relógio");
             Assert.IsTrue(sa.Outbox.Any(l => l.Contains("se abre em 30 segundos")), "aviso antes");
             Assert.IsTrue(sa.Outbox.Any(l => l == "@EV EVENT;1;" + GameServer.RiftName));
@@ -122,7 +125,7 @@ namespace Kezor.Tests
             StringAssert.StartsWith("OK", gs.Handle(1, "GM RIFT"));
             Assert.IsTrue(gs.RiftActive);
             StringAssert.StartsWith("ERR", gs.Handle(1, "GM RIFT"));
-            for (int i = 0; i < 1400 && gs.RiftActive; i++) gs.Tick(0.5f);
+            for (int i = 0; i < 7000 && gs.RiftActive; i++) gs.Tick(0.1f);   // dt tem teto de 0,1 s por tick (ADR-0014)
             Assert.IsFalse(gs.RiftActive, "fecha sozinha depois do tempo limite");
             Assert.IsFalse(gs.Monsters.Values.Any(IsRift), "os monstros da fenda somem");
         }

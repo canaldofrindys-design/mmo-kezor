@@ -55,6 +55,42 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void ListedItemThatChangesIsUnlisted()
+        {
+            var (gs, s, b, sword) = Market();   // espada +7
+            gs.Handle(1, $"SHOP ADD {sword} 250000");
+            gs.Handle(1, "SHOP OPEN Bancada");
+            var it = s.Inventory.Get(sword)!; it.Luck = !it.Luck;   // o item mudou no mesmo espaço (como uma runa que falha)
+            StringAssert.StartsWith("ERR", gs.Handle(2, $"SHOP BUY Vendedor {sword} 250000"), "não paga pelo item que foi anunciado de outro jeito");
+            Assert.AreEqual(1_000_000, b.Gold);
+        }
+
+        [Test]
+        public void OpenShopCannotTrade()
+        {
+            var (gs, s, b, sword) = Market();
+            gs.Handle(1, $"SHOP ADD {sword} 1000");
+            gs.Handle(1, "SHOP OPEN Bancada");
+            StringAssert.Contains("loja", gs.Handle(2, "TRADE Vendedor"), "quem está com a loja aberta não recebe pedido de troca");
+            StringAssert.Contains("loja", gs.Handle(1, "TRADE Freguesa"), "nem faz pedido");
+            gs.Handle(1, "SHOP CLOSE");
+            StringAssert.StartsWith("OK", gs.Handle(2, "TRADE Vendedor"));
+        }
+
+        [Test]
+        public void SellingValuableItemNeedsConfirmation()
+        {
+            var (gs, s, _, sword) = Market();   // espada +7 na vila
+            long gold = s.Gold;
+            StringAssert.StartsWith("ERR confirme", gs.Handle(1, $"SELL {sword}"));
+            Assert.AreEqual(ItemDatabase.StormBlade, s.Inventory.Get(sword)?.Def, "sem confirmar, o item fica");
+            StringAssert.StartsWith("OK", gs.Handle(1, $"SELL {sword} SIM"));
+            Assert.Greater(s.Gold, gold);
+            s.Inventory.TryAdd(new Item(ItemDatabase.StormBlade, 0), out var plain);
+            StringAssert.StartsWith("OK", gs.Handle(1, $"SELL {plain}"), "item comum vende direto");
+        }
+
+        [Test]
         public void PriceChangeItemMovedAndFullBagAreRejected()
         {
             var (gs, s, b, sword) = Market();

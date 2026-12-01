@@ -207,7 +207,8 @@ namespace Kezor.Client.UI
                     if (p.Task != null && !p.Task.IsCompleted) continue;
                     if (!force && Time.unscaledTime - p.At < StatusEvery) continue;
                     string host = s.Host; int port = s.Kind == ServerKind.Host ? HostPortValue() : c.Port;
-                    p.Task = Task.Run(() => ServerStatusProbe.Probe(host, port, 1500));
+                    var pins = s.Kind == ServerKind.Remote ? s.Pins : System.Array.Empty<string>();
+                    p.Task = Task.Run(() => ServerStatusProbe.Probe(host, port, 1500, pins));
                     p.At = Time.unscaledTime;
                 }
             }
@@ -271,6 +272,7 @@ namespace Kezor.Client.UI
             if (_password.value.Length == 0) { G._loginError = "Digite a senha."; return; }
             PlayerPrefs.SetString(PrefAccount, _account.value.Trim()); PlayerPrefs.Save();   // a senha nunca é salva
             G._host = s.Kind == ServerKind.Direct ? _ipHost.value.Trim() : s.Host;
+            G._pins = s.Kind == ServerKind.Remote ? s.Pins : System.Array.Empty<string>();
             G._port = (s.Kind == ServerKind.Host ? HostPortValue() : s.Kind == ServerKind.Direct ? DirectPortValue() : c.Port).ToString();
             G._serverLabel = s.Kind == ServerKind.Host ? "Servidor deste PC" : s.Kind == ServerKind.Direct ? $"{G._host}:{G._port}" : $"{s.Name} · {c.Name}";
             G._account = _account.value.Trim(); G._password = _password.value; G._registering = _register.value;

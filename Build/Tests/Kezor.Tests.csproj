@@ -3,12 +3,14 @@
   <ItemGroup><Compile Include="../../Assets/Tests/EditMode/**/*.cs" /></ItemGroup>
   <!-- testes do banco SQL do servidor dedicado (fora do Unity) -->
   <ItemGroup><Compile Include="../Headless/Data/**/*.cs" /></ItemGroup>
+  <!-- certificado do TLS do servidor dedicado (ADR-0012) -->
+  <ItemGroup><Compile Include="../Headless/Security/**/*.cs" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../Core/Kezor.Core.csproj" /></ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
-    <PackageReference Include="MySqlConnector" Version="2.4.0" />
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
   </ItemGroup>
 </Project>

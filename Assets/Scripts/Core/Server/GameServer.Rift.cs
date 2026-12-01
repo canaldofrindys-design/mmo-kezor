@@ -8,7 +8,7 @@ using Kezor.Core.World;
 namespace Kezor.Core.Server
 {
     /// <summary>
-    /// Evento "Fenda da Geada Rubra" na Escarpa (nível 80+): de tempos em tempos uma fenda se abre no planalto central.
+    /// Evento "Fenda da Geada Rubra" na Escarpa (nível 80+): nas meias horas ímpares (agenda, ADR-0013) uma fenda se abre no planalto central.
     /// Saem duas ondas de Estilhaços e depois o Colosso da Geada Rubra. Quem mais causou dano no evento inteiro
     /// ganha prêmio (runas e ouro) direto no inventário, mesmo que não tenha dado o último golpe.
     /// </summary>
@@ -17,8 +17,7 @@ namespace Kezor.Core.Server
         public const string RiftName = "Fenda da Geada Rubra";
         public const int RiftWaveSize = 8, RiftRewardedPlayers = 5;
 
-        private float _riftTimer = -1;
-        private bool _riftActive, _riftWarned;
+        private bool _riftActive;
         private int _riftWave;
         private double _riftEnds;
         private readonly HashSet<int> _riftMonsters = new HashSet<int>();
@@ -30,33 +29,21 @@ namespace Kezor.Core.Server
         private void TickRift(float dt)
         {
             if (!_maps.ContainsKey(MapDefinition.EscarpId)) return;
-            if (_riftTimer < 0) _riftTimer = _opt.RiftFirstDelay;
-            if (_riftActive)
+            if (!_riftActive) return;   // quando abre vem da agenda (TickSchedule) ou do GM
+            _riftMonsters.RemoveWhere(id => !_monsters.ContainsKey(id));
+            if (_time >= _riftEnds) { EndRift(null); return; }
+            if (_riftMonsters.Count == 0)
             {
-                _riftMonsters.RemoveWhere(id => !_monsters.ContainsKey(id));
-                if (_time >= _riftEnds) { EndRift(null); return; }
-                if (_riftMonsters.Count == 0)
-                {
-                    if (_riftWave < 2) SpawnRiftWave(_riftWave + 1);
-                    else if (_riftWave == 2) SpawnRiftWave(3);
-                }
-                return;
+                if (_riftWave < 2) SpawnRiftWave(_riftWave + 1);
+                else if (_riftWave == 2) SpawnRiftWave(3);
             }
-            _riftTimer -= dt;
-            if (!_riftWarned && _riftTimer <= 30f && _riftTimer > 0.5f)
-            {
-                _riftWarned = true;
-                SysAll($"[Evento] O gelo racha na Escarpa... a {RiftName} se abre em 30 segundos! (nível 80+, /warp ESCARPA)");
-            }
-            if (_riftTimer > 0) return;
-            StartRift();
         }
 
         /// <summary>Abre a fenda agora (GM RIFT ou o relógio do evento).</summary>
         public void StartRift()
         {
             if (_riftActive || !_maps.ContainsKey(MapDefinition.EscarpId)) return;
-            _riftActive = true; _riftWarned = false; _riftWave = 0;
+            _riftActive = true; _riftWave = 0;
             _riftDamage.Clear(); _riftMonsters.Clear();
             _riftEnds = _time + _opt.RiftDuration;
             SpawnRiftWave(1);
@@ -103,7 +90,6 @@ namespace Kezor.Core.Server
             foreach (var id in _riftMonsters) _monsters.Remove(id);
             _riftMonsters.Clear();
             _riftActive = false; _riftWave = 0;
-            _riftTimer = _opt.RiftInterval;
             Broadcast("@EV EVENT;0;" + RiftName);
             if (killer == null)
             {
@@ -136,7 +122,7 @@ namespace Kezor.Core.Server
             if (c.Inventory.TryAdd(it, out _)) return;
             var g = new GroundItem
             {
-                Id = _nextEntityId++, Item = it, MapId = c.MapId, X = c.X, Z = c.Z,
+                Id = _ids.Next(), Item = it, MapId = c.MapId, X = c.X, Z = c.Z,
                 OwnerId = c.Id, OwnerPartyId = 0, ReservedUntil = _time + 120, ExpiresAt = _time + 300
             };
             _ground[g.Id] = g;

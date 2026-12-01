@@ -80,7 +80,7 @@ namespace Kezor.Client.UI
             _equipBtn = Kz.Btn("Equipar", () => { G.Send($"EQUIP {G._selSlot}"); G._selSlot = -1; }, "kz-btn kz-btn--small", actions);
             _useBtn = Kz.Btn("Usar", () => G.Send($"USE {G._selSlot}"), "kz-btn kz-btn--small", actions);
             _runeBtn = Kz.Btn("Aplicar runa", () => G._runeMode = G._selSlot, "kz-btn kz-btn--small kz-btn--primary", actions);
-            _sellBtn = Kz.Btn("Vender", () => { G.Send($"SELL {G._selSlot}"); G._selSlot = -1; }, "kz-btn kz-btn--small", actions);
+            _sellBtn = Kz.Btn("Vender", () => { int sl = G._selSlot; G._selSlot = -1; G.SellSlot(sl); }, "kz-btn kz-btn--small", actions);
             _cancelBtn = Kz.Btn("Cancelar", () => { G._runeMode = -1; G._selSlot = -1; }, "kz-btn kz-btn--small", actions);
 
             // ---------------- rodapé: caixa de ouro e botões quadrados (fechar à esquerda; reparar, forja e expandir à direita)

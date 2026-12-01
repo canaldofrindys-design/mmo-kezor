@@ -22,7 +22,7 @@ namespace Kezor.Client
             _name = name; _classIndex = classIndex;
             _helpShownOnce = true; _showHelp = false;
             if (!EnsureHost(Kezor.Core.Server.Protocol.DefaultPort, out _, out var hostErr)) { Debug.LogWarning("[Kezor] DevSetup: " + hostErr); yield break; }
-            _host = "127.0.0.1"; _port = Kezor.Core.Server.Protocol.DefaultPort.ToString(); _serverLabel = "Servidor deste PC";
+            _host = "127.0.0.1"; _port = Kezor.Core.Server.Protocol.DefaultPort.ToString(); _serverLabel = "Servidor deste PC"; _pins = System.Array.Empty<string>();
             for (int attempt = 0; attempt < 2 && _loginStage != LoginStage.Characters; attempt++)
             {   // primeiro tenta entrar; se a conta ainda não existe, cria
                 _account = "dev"; _password = "kezor-dev"; _registering = attempt == 1;

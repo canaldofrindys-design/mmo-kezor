@@ -356,11 +356,26 @@ namespace Kezor.Client.UI
             }
             switch (from.Zone, to.Zone)
             {
-                case (DragZone.Bag, DragZone.Bag): if (cell >= 0) SendSwap($"IMOVE {from.Index} {cell}", to.Grid!); break;
+                case (DragZone.Bag, DragZone.Bag):
+                    if (cell < 0) break;
+                    {   // runa (Aurora, Eclipse, Vital) solta em cima de um equipamento: aplica a runa, como no MU (DropIntent, testado)
+                        int target = to.Grid!.AnchorAt(cell);
+                        var tIt = target >= 0 && target != from.Index ? to.Grid.ItemAt(target) : null;
+                        var cmd = DropIntent.BagToBag(from.Index, it, target, tIt, cell);
+                        if (cmd.StartsWith("RUNE")) { g._selSlot = -1; Send(cmd); break; }
+                        SendSwap(cmd, to.Grid!);
+                    }
+                    break;
                 case (DragZone.Vault, DragZone.Vault): if (cell >= 0) SendSwap($"VMOVE {from.Index} {cell}", to.Grid!); break;
                 case (DragZone.Bag, DragZone.Vault): Send(cell >= 0 ? $"VPUT {from.Index} {it.Quantity} {cell}" : $"VPUT {from.Index}"); break;
                 case (DragZone.Vault, DragZone.Bag): Send(cell >= 0 ? $"VTAKE {from.Index} {it.Quantity} {cell}" : $"VTAKE {from.Index}"); break;
-                case (DragZone.Bag, DragZone.Equip): Send($"EQUIP {from.Index}"); break;
+                case (DragZone.Bag, DragZone.Equip):
+                    {
+                        var eq = DropIntent.BagToEquip(from.Index, it, out var hint);
+                        if (eq == null) { g.State.AddLog("err", hint); break; }
+                        Send(eq);
+                    }
+                    break;
                 case (DragZone.Equip, DragZone.Bag): Send($"UNEQUIP {from.Slot}"); break;
                 case (DragZone.Bag, DragZone.TradeMine): Send($"TRADE ADD {from.Index}"); break;
                 case (DragZone.TradeMine, DragZone.Bag): Send($"TRADE REMOVE {from.Index}"); break;

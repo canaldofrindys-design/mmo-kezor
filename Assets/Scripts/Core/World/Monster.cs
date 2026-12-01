@@ -25,19 +25,24 @@ namespace Kezor.Core.World
         public int[] SpecialDrops = Array.Empty<int>();
         /// <summary>Flutua (mariposa, espectro): o cliente anima como o Arauto.</summary>
         public bool Hover;
+        /// <summary>Nível mínimo do herói para ferir e ser escolhido como alvo (Invasão: 20). 0 = sem limite.</summary>
+        public int MinAttackerLevel;
     }
 
     /// <summary>Bestiário original de Kezor.</summary>
     public static class MonsterCatalog
     {
+        /// <summary>Nível mínimo da Invasão das Cinzas (GDD maps-and-events §3; recomendação aplicada, Alex confirma).</summary>
+        public const int InvasionMinLevel = 20;
+
         public static readonly MonsterDefinition MossSlime = new MonsterDefinition { Id = 1, Name = "Lodo Musgoso", Level = 2, Hp = 60, MinDamage = 4, MaxDamage = 7, Defense = 1, AttackRate = 10, DefenseRate = 3, Experience = 40, RespawnSeconds = 5, GoldDropMax = 200, Aggressive = false, MoveSpeed = 1.6f, AttackInterval = 2f };
         public static readonly MonsterDefinition AshWolf = new MonsterDefinition { Id = 2, Name = "Lobo Cinzento", Level = 8, Hp = 180, MinDamage = 11, MaxDamage = 16, Defense = 5, AttackRate = 40, DefenseRate = 9, Experience = 160, RespawnSeconds = 8, GoldDropMax = 600, MoveSpeed = 4.2f, AttackInterval = 1.3f };
         public static readonly MonsterDefinition Weaver = new MonsterDefinition { Id = 3, Name = "Aranha Tecelã", Level = 14, Hp = 330, MinDamage = 20, MaxDamage = 28, Defense = 10, AttackRate = 75, DefenseRate = 16, Experience = 380, RespawnSeconds = 9, GoldDropMax = 1100, MoveSpeed = 3.6f };
         public static readonly MonsterDefinition Wanderer = new MonsterDefinition { Id = 4, Name = "Ossada Errante", Level = 22, Hp = 620, MinDamage = 34, MaxDamage = 46, Defense = 18, AttackRate = 120, DefenseRate = 25, Experience = 900, RespawnSeconds = 10, GoldDropMax = 2000, MoveSpeed = 3f };
         public static readonly MonsterDefinition BasaltGolem = new MonsterDefinition { Id = 5, Name = "Golem de Basalto", Level = 35, Hp = 1500, MinDamage = 60, MaxDamage = 80, Defense = 35, AttackRate = 180, DefenseRate = 40, Experience = 2600, RespawnSeconds = 20, GoldDropMax = 4000, MoveSpeed = 2.2f, AttackInterval = 2.2f, AttackRange = 2.4f, Scale = 1.6f };
         // Evento: Invasão das Cinzas
-        public static readonly MonsterDefinition Ashling = new MonsterDefinition { Id = 50, Name = "Cria das Cinzas", Level = 18, Hp = 400, MinDamage = 25, MaxDamage = 34, Defense = 12, AttackRate = 90, DefenseRate = 18, Experience = 520, RespawnSeconds = -1, GoldDropMax = 1500, MoveSpeed = 4f, AggroRange = 10f };
-        public static readonly MonsterDefinition AshHerald = new MonsterDefinition { Id = 51, Name = "Arauto das Cinzas", Level = 30, Hp = 6000, MinDamage = 45, MaxDamage = 70, Defense = 25, AttackRate = 160, DefenseRate = 30, Experience = 9000, RespawnSeconds = -1, GoldDropMax = 30000, MoveSpeed = 2.8f, AggroRange = 12f, AttackRange = 2.6f, Scale = 1.9f, Boss = true, GuaranteedRunes = 3 };
+        public static readonly MonsterDefinition Ashling = new MonsterDefinition { Id = 50, Name = "Cria das Cinzas", Level = 18, Hp = 400, MinDamage = 25, MaxDamage = 34, Defense = 12, AttackRate = 90, DefenseRate = 18, Experience = 520, RespawnSeconds = -1, MinAttackerLevel = InvasionMinLevel, GoldDropMax = 1500, MoveSpeed = 4f, AggroRange = 10f };
+        public static readonly MonsterDefinition AshHerald = new MonsterDefinition { Id = 51, Name = "Arauto das Cinzas", Level = 30, Hp = 6000, MinDamage = 45, MaxDamage = 70, Defense = 25, AttackRate = 160, DefenseRate = 30, Experience = 9000, RespawnSeconds = -1, MinAttackerLevel = InvasionMinLevel, GoldDropMax = 30000, MoveSpeed = 2.8f, AggroRange = 12f, AttackRange = 2.6f, Scale = 1.9f, Boss = true, GuaranteedRunes = 3 };
 
         // Pântano de Turfa Negra (nível 20-45)
         public static readonly MonsterDefinition PeatCrawler = new MonsterDefinition { Id = 6, Name = "Rastejante da Turfa", Level = 24, Hp = 750, MinDamage = 38, MaxDamage = 50, Defense = 20, AttackRate = 130, DefenseRate = 27, Experience = 1100, RespawnSeconds = 9, GoldDropMax = 2300, MoveSpeed = 2.6f };
@@ -104,6 +109,8 @@ namespace Kezor.Core.World
         public int OwnerId;
         public double ExpiresAt;
         public float Power = 1f;
+        /// <summary>Quantas vezes renasceu: renascer com o mesmo id muda a ficha do snapshot (ADR-0014 Decisão 5).</summary>
+        public int Lives;
         public bool IsSummon => OwnerId != 0;
         /// <summary>Maldições: lentidão até SlowUntil e dano por segundo até DotUntil (crédito para DotOwner).</summary>
         public int SlowPercent; public double SlowUntil;
@@ -123,7 +130,7 @@ namespace Kezor.Core.World
 
         public void Respawn()
         {
-            Hp = Def.Hp; X = SpawnX; Z = SpawnZ; DamageBy.Clear();
+            Hp = Def.Hp; X = SpawnX; Z = SpawnZ; DamageBy.Clear(); Lives++;
             State = MonsterState.Idle; TargetId = 0; StateTimer = 1f; Path = null;
         }
 

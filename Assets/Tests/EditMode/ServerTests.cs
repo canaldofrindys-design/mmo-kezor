@@ -218,7 +218,7 @@ namespace Kezor.Tests
             StringAssert.StartsWith("OK", gs.Handle(1, $"FORGE {w},{b},{s},{ch}"));
             Assert.AreEqual(10, c.Inventory.Get(w)!.Level);
             Assert.IsNull(c.Inventory.Get(b));
-            Assert.AreEqual(100_000_000 - 2_000_000, c.Gold);
+            Assert.AreEqual(100_000_000 - ForgeCost.Scale(2_000_000, ItemDatabase.StormBlade), c.Gold);   // fator do nível de drop (story itens 002)
 
             c.Inventory.TryAdd(new Item(ItemDatabase.LeatherHelm), out var helm);
             c.Inventory.TryAdd(new Item(ItemDatabase.RuneOfDawn), out var dawn);
@@ -271,6 +271,20 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void PartyInviteExpiresAfter30Seconds()
+        {
+            var gs = NewServer(3);
+            gs.Handle(1, "CREATE Lider GUA");
+            gs.Handle(2, "CREATE Atrasado ARC");
+            StringAssert.StartsWith("OK", gs.Handle(1, "PARTY INVITE atrasado"));
+            Run(gs, 31f);
+            StringAssert.StartsWith("ERR", gs.Handle(2, "PARTY ACCEPT"), "convite de mais de 30 s deve vencer");
+            StringAssert.StartsWith("OK", gs.Handle(1, "PARTY INVITE atrasado"));
+            Run(gs, 5f);
+            StringAssert.StartsWith("OK", gs.Handle(2, "PARTY ACCEPT"));
+        }
+
+        [Test]
         public void PvpBlockedInTownAndForParty()
         {
             var gs = NewServer();
@@ -316,8 +330,10 @@ namespace Kezor.Tests
             var gs = NewServer(3);
             var m = gs.Monsters.Values.First();
             m.Hp = 0; m.RespawnTimer = 2;
-            gs.Tick(0.5f); gs.Tick(0.5f); Assert.IsTrue(m.IsDead);
-            gs.Tick(0.5f); gs.Tick(0.5f); gs.Tick(0.1f); Assert.IsFalse(m.IsDead);
+            for (int i = 0; i < 10; i++) gs.Tick(0.1f);   // dt tem teto de 0,1 s por tick (ADR-0014)
+            Assert.IsTrue(m.IsDead);
+            for (int i = 0; i < 11; i++) gs.Tick(0.1f);
+            Assert.IsFalse(m.IsDead);
         }
 
         [Test]

@@ -1,0 +1,826 @@
+# Technical Requirement ID Registry
+#
+# PURPOSE: Persistent, stable IDs for every GDD technical requirement.
+# Prevents TR-ID renumbering across /architecture-review runs, which would
+# break story references.
+#
+# RULES:
+#   - IDs are PERMANENT. Never renumber, never delete (use status: deprecated).
+#   - Add new entries only at the END of each system's list.
+#   - When a GDD requirement is reworded (same intent): update `requirement`
+#     text and add a `revised` date. The ID stays the same.
+#   - When a requirement is removed from the GDD: set status: deprecated.
+#   - When a requirement is split or replaced: set
+#     status: "superseded-by: TR-[system]-NNN" with the new TR-ID(s), quoted:
+#     unquoted, the second colon makes the file invalid YAML.
+#
+# WRITTEN BY: /architecture-review (appends new entries, never overwrites)
+# READ BY:    /create-stories (embed IDs in stories)
+#             /dev-story (current requirement text before implementing)
+#             /story-done (look up current requirement text at review time)
+#             /story-readiness (validate TR-ID exists and is active)
+#             /create-epics (trace requirements to ADR coverage)
+#             /test-helpers (map requirements to tested systems)
+#             /adopt (brownfield audit: is the registry there)
+#             /create-architecture (reuses registered IDs in its baseline)
+#
+# ID FORMAT: TR-[system]-[NNN]
+#   [system] = a short lowercase slug for the system. It is an alias: the
+#   system's key (system_overrides and the like) is its GDD filename stem
+#   NNN = three-digit zero-padded sequence per system, starting at 001
+#
+# Kezor slugs: classes = classes-and-attributes, combat = combat-and-skills,
+#   progression, items = items-and-forge, monsters = monsters-and-drops,
+#   maps = maps-and-events, inventory = inventory-and-vault, party = party-and-pk,
+#   guilds = guilds-and-war, economy = social-economy, siege = castle-siege,
+#   platform = systems-index (systems 20-25) and game-concept.
+# Created 2026-11-30 by /architecture-review from the provisional baseline in
+#   docs/architecture/architecture.md (58 IDs kept as they were) plus 39 new IDs.
+#
+# STATUS VALUES: active | deprecated | "superseded-by: TR-[system]-NNN"
+#
+# LAYOUT: the one shape .claude/scripts/registry.sh reads. requirements: holds
+#   a block list, or [] while it is empty. Each entry starts "- id: TR-..." with
+#   the dash at column 0, as in the examples (or 2, the same for every entry);
+#   its fields sit two columns past the dash. Quote a value that holds ": ". A
+#   line in any other shape is reported as unsupported layout, with its number.
+
+version: 1
+last_updated: "2026-11-30"
+
+requirements:
+- id: TR-classes-001
+  system: classes
+  gdd: design/gdd/classes-and-attributes.md
+  requirement: "7 classes com definição estática (ClassDefinition: atributos iniciais, pontos por nível, constantes, alcance, movimento) lida por servidor e cliente"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-classes-002
+  system: classes
+  gdd: design/gdd/classes-and-attributes.md
+  requirement: "Vida, mana, AG e SD recalculados (truncados) a partir de atributos, nível, itens e Ascensão; não salvos"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-classes-003
+  system: classes
+  gdd: design/gdd/classes-and-attributes.md
+  requirement: "Classe, atributos (incluindo o Comando do Comandante) e pontos livres persistem no personagem"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-classes-004
+  system: classes
+  gdd: design/gdd/classes-and-attributes.md
+  requirement: "Distribuição de pontos só pelo servidor (comando validado); não existe comando para tirar pontos"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-classes-005
+  system: classes
+  gdd: design/gdd/classes-and-attributes.md
+  requirement: "5º atributo Comando só para o Comandante (inicial 25, máx. 32 767, volta a 25 no renascimento) no modelo, no comando de pontos e na janela Personagem"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-classes-006
+  system: classes
+  gdd: design/gdd/classes-and-attributes.md
+  requirement: "Ticks de vitais no servidor: mana e AG a cada 3 s; SD 10%/s só na área segura após 6 s sem apanhar; fim de combate após 5 s"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-classes-007
+  system: classes
+  gdd: design/gdd/classes-and-attributes.md
+  requirement: "Status de combate em camadas (atributos, itens, conjunto, asas, mascote, Ascensão, buffs), recalculados quando uma camada muda"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-001
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "Resolução de golpe no servidor (acerto TA/TD, dano físico/mágico/híbrido, crítico, excelente, defesa, absorção, SD) com RNG só do servidor (IRandom)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-002
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "Catálogo de skills (48 + ataque básico) com custo de mana/AG, recarga, alcance, área, buffs, DoT, lentidão, invocação"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-003
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "HitType numerado no protocolo; valores novos sempre no fim"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-004
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "Skills aprendidas e atalhos (1–0, QWER) persistem; buffs e vitais não"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-005
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "Permissão de ataque herói × herói vem da regra única (party-and-pk §3.4); skill em área passa alvo por alvo, com o redutor do cerco"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-006
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "Estruturas do cerco como alvos sem esquiva (TD = defesa)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-007
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "Estado temporal por herói no servidor: intervalo de golpe max(0,2; 0,8·50/(50+vel)), recargas, janela de combo de 3 s, Fluxo de Brasa e fila de skills"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-008
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "Ecos da Invocadora como entidades aliadas do servidor (A*, até 2, 30 s), sem ser alvo, escalando com o Power de quem invocou; abate e DoT creditados a ela"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-009
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "Auras e buffs de grupo por raio, um de cada tipo, o maior vence, sem somar"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-combat-010
+  system: combat
+  gdd: design/gdd/combat-and-skills.md
+  requirement: "VFX de skill no cliente (SkillVfx, shader Kezor/Fx) disparados pelo id da skill e pelo HitType recebidos"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-progression-001
+  system: progression
+  gdd: design/gdd/progression.md
+  requirement: "Curva de experiência até 400, renascimento até 50, experiência parada no 400 antes do R = 50"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-progression-002
+  system: progression
+  gdd: design/gdd/progression.md
+  requirement: "Árvore da Ascensão (3 ramos × 15 nós, ranks, 200 níveis, custo de reset) liberada no 400 com R = 50, permanente ao renascer, bônus aplicados no combate"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-progression-003
+  system: progression
+  gdd: design/gdd/progression.md
+  requirement: "Nível, experiência, renascimentos, pontos e Ascensão persistem"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-progression-004
+  system: progression
+  gdd: design/gdd/progression.md
+  requirement: "Taxa de experiência configurável por servidor (ExperienceRate, 1x padrão)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-progression-005
+  system: progression
+  gdd: design/gdd/progression.md
+  requirement: "Personagem antigo carrega sob regras novas: tabela nova vale dali em diante, Ascensão antiga guardada sem ganho até R = 50 (save com versão)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-progression-006
+  system: progression
+  gdd: design/gdd/progression.md
+  requirement: "Experiência em inteiro de 64 bits no Core, no protocolo e no save"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-items-001
+  system: items
+  gdd: design/gdd/items-and-forge.md
+  requirement: "Banco de itens estático (ItemDatabase) com tipo, slot, base, requisitos, durabilidade, nível de drop, classes, tamanho, tier, bônus de asas e vinculado (Bound)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-items-002
+  system: items
+  gdd: design/gdd/items-and-forge.md
+  requirement: "Instância de item com nível 0–15, Sorte, Skill, opção 0–7, até 2 Ascendentes sem repetir, durabilidade e quantidade"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-items-003
+  system: items
+  gdd: design/gdd/items-and-forge.md
+  requirement: "Receitas da Forja (refino +10~+15, Vórtice, asas, asas de classe, Pedra da Vida) só na vila, chance e custo no servidor, sorteio no servidor; prévia sem efeito"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-items-004
+  system: items
+  gdd: design/gdd/items-and-forge.md
+  requirement: "Resultado da Forja e débito de ouro e itens acontecem juntos (sem estado parcial)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-items-005
+  system: items
+  gdd: design/gdd/items-and-forge.md
+  requirement: "Todos os campos do item persistem na mochila, equipamento ou baú"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-items-006
+  system: items
+  gdd: design/gdd/items-and-forge.md
+  requirement: "Brilho de refino e aura de Ascendente desenhados pelo cliente a partir dos campos do item"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-items-007
+  system: items
+  gdd: design/gdd/items-and-forge.md
+  requirement: "Runas (Aurora, Eclipse, Vital) aplicadas com sorteio do servidor; fora da faixa ou no máximo, recusa sem consumir"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-items-008
+  system: items
+  gdd: design/gdd/items-and-forge.md
+  requirement: "Status efetivo do item calculado dos campos e não salvo; durabilidade < 20% corta pela metade e 0 anula, e a mudança chega ao cliente"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-items-009
+  system: items
+  gdd: design/gdd/items-and-forge.md
+  requirement: "Item vinculado recusado em baú, troca, loja pessoal e queda do PK, por uma checagem única"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-monsters-001
+  system: monsters
+  gdd: design/gdd/monsters-and-drops.md
+  requirement: "Monstros com máquina de estados (Parado, Vagando, Perseguindo, Voltando), coleira de 16 u e aggro; ao voltar, enche a vida e zera o dano"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-monsters-002
+  system: monsters
+  gdd: design/gdd/monsters-and-drops.md
+  requirement: "A* sobre a grade de bloqueio do mapa, com área segura proibida"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-monsters-003
+  system: monsters
+  gdd: design/gdd/monsters-and-drops.md
+  requirement: "Dano por herói guardado no monstro (TopDamager) para dono do drop e placares; se o maior saiu, vale o último golpe"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-monsters-004
+  system: monsters
+  gdd: design/gdd/monsters-and-drops.md
+  requirement: "Tabela de drops por dados e trocável (chances provisórias): itens, runas, poções, joias, ouro, garantidos de chefe e drops do cerco"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-monsters-005
+  system: monsters
+  gdd: design/gdd/monsters-and-drops.md
+  requirement: "Item no chão reservado ao dono e ao grupo por 30 s, some aos 90 s"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-monsters-006
+  system: monsters
+  gdd: design/gdd/monsters-and-drops.md
+  requirement: "Nada de monstro ou chão persiste; tudo é recriado quando o servidor sobe"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-monsters-007
+  system: monsters
+  gdd: design/gdd/monsters-and-drops.md
+  requirement: "DropSystem com RNG injetável e semente fixa para testes EditMode determinísticos"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-monsters-008
+  system: monsters
+  gdd: design/gdd/monsters-and-drops.md
+  requirement: "Eventos de morte e recompensa (@EV DIE, GOLD, EXP) do servidor para o cliente"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-maps-001
+  system: maps
+  gdd: design/gdd/maps-and-events.md
+  requirement: "MapDefinition com obstáculos, bloqueio, área segura, portais, spawns e renascer, igual no servidor e no cliente"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-maps-002
+  system: maps
+  gdd: design/gdd/maps-and-events.md
+  requirement: "Uma Transfer para portal, /warp e morte (desmonta, limpa caminho, espera de 2 s, solta aggro); /warp confere nível, custo, 5 s após ataque, PK, e recusa o mapa 5"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-maps-003
+  system: maps
+  gdd: design/gdd/maps-and-events.md
+  requirement: "AOI de 60 m: o cliente só recebe o que está perto"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-maps-004
+  system: maps
+  gdd: design/gdd/maps-and-events.md
+  requirement: "Agenda por horário fixo (fuso de Brasília), aviso 30 s antes, sem Invasão no sábado 21:00, horário perdido não roda, testável com relógio falso"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-maps-005
+  system: maps
+  gdd: design/gdd/maps-and-events.md
+  requirement: "Placar de dano da Fenda (só online) e prêmio no inventário ou no chão (120/300 s)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-maps-006
+  system: maps
+  gdd: design/gdd/maps-and-events.md
+  requirement: "Posição salva com LayoutVersion; posição dentro de parede vai para o ponto livre mais próximo"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-maps-007
+  system: maps
+  gdd: design/gdd/maps-and-events.md
+  requirement: "Posição de login conforme o mapa salvo, a hora e o acesso (mapa 5 → Fonte de Brasas); a instância some se o servidor reiniciar"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-maps-008
+  system: maps
+  gdd: design/gdd/maps-and-events.md
+  requirement: "Anúncio do servidor para todos os mapas e canais (evento, vitória, abate PvP)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-maps-009
+  system: maps
+  gdd: design/gdd/maps-and-events.md
+  requirement: "Velocidade a pé limitada a 2,2 m/s (TownWalkSpeed) na área segura, decidida pelo servidor"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-inventory-001
+  system: inventory
+  gdd: design/gdd/inventory-and-vault.md
+  requirement: "Grade 8 × 8 por herói, item pela casa do canto, retangular sem rotação, pilhas, mover e trocar entre itens do mesmo tamanho"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-inventory-002
+  system: inventory
+  gdd: design/gdd/inventory-and-vault.md
+  requirement: "Baú 8 × 15 e até 2 000 000 000 de ouro por conta, compartilhado pelos personagens"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-inventory-003
+  system: inventory
+  gdd: design/gdd/inventory-and-vault.md
+  requirement: "Uma sessão por conta em todo o servidor (todos os canais)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-inventory-004
+  system: inventory
+  gdd: design/gdd/inventory-and-vault.md
+  requirement: "CanReceive simula a entrada, já tirando o que sai, antes de troca e compra"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-inventory-005
+  system: inventory
+  gdd: design/gdd/inventory-and-vault.md
+  requirement: "Versão da grade; o servidor reenvia a grade quando a versão muda"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-inventory-006
+  system: inventory
+  gdd: design/gdd/inventory-and-vault.md
+  requirement: "Mochila salva com o personagem e baú com a conta, sem perder item entre as duas gravações"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-inventory-007
+  system: inventory
+  gdd: design/gdd/inventory-and-vault.md
+  requirement: "Toda operação de mochila e baú é um comando (IMOVE, VPUT, VTAKE, VGOLDIN…) com OK/ERR; o cliente só mostra"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-inventory-008
+  system: inventory
+  gdd: design/gdd/inventory-and-vault.md
+  requirement: "Sessão do baú presa à distância da NPC (6,5 m), conferida a cada tick; o servidor fecha e avisa (@VAULT CLOSE)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-party-001
+  system: party
+  gdd: design/gdd/party-and-pk.md
+  requirement: "Grupo até 5; experiência para vivos no mesmo mapa a até 25 m, TopDamager sempre recebe, média de nível, bônus por 3+ classes, divisão por nível; convite de 30 s"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-party-002
+  system: party
+  gdd: design/gdd/party-and-pk.md
+  requirement: "Regra única e ordenada de quem pode atacar quem (mesmo herói/outro mapa/caído → vila → guilda ou aliança → grupo, exceto cerco → nível < 6), por alvo"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-party-003
+  system: party
+  gdd: design/gdd/party-and-pk.md
+  requirement: "Grau de PK e infâmia persistem e caem só com o herói online, 3 h por grau"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-party-004
+  system: party
+  gdd: design/gdd/party-and-pk.md
+  requirement: "Registro de acertos (atacante, vítima, hora) com janela de 60 s para legítima defesa, e exceções por guerra e cerco"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-party-005
+  system: party
+  gdd: design/gdd/party-and-pk.md
+  requirement: "Morte do PK (proposta): sorteio de 10/25/50% entre mochila e equipamento, sem vinculados; item cai sem dono antes da Transfer"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-party-006
+  system: party
+  gdd: design/gdd/party-and-pk.md
+  requirement: "O snapshot leva o grupo e a infâmia de cada herói (cor do nome e ícone)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-party-007
+  system: party
+  gdd: design/gdd/party-and-pk.md
+  requirement: "Chat de grupo entre mapas (/p)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-guilds-001
+  system: guilds
+  gdd: design/gdd/guilds-and-war.md
+  requirement: "Cargos (líder, oficial, membro); limite = nível do líder ÷ 10 (+ Comando ÷ 10, até 80), recalculado no renascimento sem expulsar; guerra por abates de 600 s com placar"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-guilds-002
+  system: guilds
+  gdd: design/gdd/guilds-and-war.md
+  requirement: "Guildas visíveis e iguais em todos os canais (membro em canal diferente)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-guilds-003
+  system: guilds
+  gdd: design/gdd/guilds-and-war.md
+  requirement: "Aliança de até 3 com guilda principal, sem fogo amigo e com chat; cofre da guilda: todos depositam, só o líder saca até 50 000 000; dissolver só com cofre vazio"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-guilds-004
+  system: guilds
+  gdd: design/gdd/guilds-and-war.md
+  requirement: "Guildas persistem; travas de quinta 12:00 a sábado 21:10 em LEAVE, KICK, DISBAND e aliança"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-guilds-005
+  system: guilds
+  gdd: design/gdd/guilds-and-war.md
+  requirement: "Chat de guilda e aliança (/g, /a, até 120 caracteres) e avisos entregues a todos os destinatários online em qualquer canal"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-guilds-006
+  system: guilds
+  gdd: design/gdd/guilds-and-war.md
+  requirement: "Guerra por abates só na memória (some no reinício); só o resultado final é salvo; abates no cerco não contam"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-guilds-007
+  system: guilds
+  gdd: design/gdd/guilds-and-war.md
+  requirement: "Nome da guilda (depois brasão e título) no snapshot de cada herói, desenhado acima da cabeça"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-guilds-008
+  system: guilds
+  gdd: design/gdd/guilds-and-war.md
+  requirement: "O personagem líder não pode ser apagado (Contas pergunta à Guilda)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-economy-001
+  system: economy
+  gdd: design/gdd/social-economy.md
+  requirement: "Troca com confirmação dupla e execução atômica (até 12 itens; mudança destrava; cancela a 6 m, troca de mapa, morte, desconexão)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-economy-002
+  system: economy
+  gdd: design/gdd/social-economy.md
+  requirement: "Loja na vila, até 16 anúncios, compra atômica pelo preço anunciado (ouro e runas), anúncio sai se o item mudar; vinculados recusados"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-economy-003
+  system: economy
+  gdd: design/gdd/social-economy.md
+  requirement: "Mercadora com catálogo, preço, revenda e conserto; imposto do castelo (0–10%) sobre compra e forja vai ao cofre da dona"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-economy-004
+  system: economy
+  gdd: design/gdd/social-economy.md
+  requirement: "Ranking salvo e comum a todos os canais; pontuação 400 × R + nível + 100 × Ascensão; geral, por classe e de guildas; apagado sai"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-economy-005
+  system: economy
+  gdd: design/gdd/social-economy.md
+  requirement: "Troca e venda na loja gravam os dois personagens na hora e vão para um log, que gera o relatório de ouro em circulação"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-economy-006
+  system: economy
+  gdd: design/gdd/social-economy.md
+  requirement: "Linhas da economia (@TRADE, @PSHOP com runas, @RANK, SHOP ADD) e a placa da loja no snapshot"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-001
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "Ciclo semanal por relógio de Brasília: inscrição dom 00:00–seg 23:59, Insígnias ter–qua, anúncio qui 12:00, preparação até sáb 20:59, batalha sáb 21:00–21:10, travas até 21:10"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-002
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "Instância única da batalha com limite de 100, de todos os canais, vaga guardada no canal de origem até 21:15"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-003
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "Portões, estátuas, torres e armas de cerco com vida e defesa; cura da estátua sem atacante a 15 m; melhorias pagas só na preparação"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-004
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "Um selo por vez, só com o escudo desligado; selador e 2 pedestais por 30 s; ordem fixa no tick; inversão de lados, renasceres, estátuas e escudo"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-005
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "Persistem a dona da Fortaleza, os níveis das estruturas e o imposto (que começa em 0% para a nova dona); o cofre é da guilda"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-006
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "Lado = aliança (até 4 lados); grupo ignorado, área em outro lado × 0,4, buff só no mesmo lado, sem PK nem perda de item"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-007
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "Listas de 25 por aliança com até 2 seladores, cada herói numa lista, travadas às 21:00; sem lista, os 25 de maior nível online"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-008
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "A batalha não persiste: reinício cancela, a dona antiga fica, e o caso vai ao log"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-009
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "Snapshot da instância com lado e cor de cada herói, estruturas, selo, placar e tempo; Pedra da Vida como renascer destrutível"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-siege-010
+  system: siege
+  gdd: design/gdd/castle-siege.md
+  requirement: "Cerco com 100 jogadores no mapa dentro do orçamento de quadro (teste de carga)"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-platform-001
+  system: platform
+  gdd: design/gdd/systems-index.md
+  requirement: "Login com hash PBKDF2, bloqueio por tentativas, banimento, lista de servidores e canais"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-platform-002
+  system: platform
+  gdd: design/gdd/systems-index.md
+  requirement: "Salvar ao sair, a cada AutosaveSeconds e no desligamento; backup do banco"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-platform-003
+  system: platform
+  gdd: design/gdd/systems-index.md
+  requirement: "Texto por linha, respostas na ordem, snapshot a 10 Hz, tick de ~30 Hz, meta de 100 jogadores por canal"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-platform-004
+  system: platform
+  gdd: design/gdd/systems-index.md
+  requirement: "HUD, janelas e login em UI Toolkit, só desenhando o ClientState"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-platform-005
+  system: platform
+  gdd: design/gdd/systems-index.md
+  requirement: "Kezor.Core em C# puro (netstandard2.1, sem UnityEngine), igual no servidor, nos testes e no cliente"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-platform-006
+  system: platform
+  gdd: design/gdd/game-concept.md
+  requirement: "Cliente PC Windows x64; servidor dedicado Linux x64 em .NET 8"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-platform-007
+  system: platform
+  gdd: design/gdd/game-concept.md
+  requirement: "Cliente a 60 fps com 100 heróis na tela, câmera isométrica e clique para mover"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-platform-008
+  system: platform
+  gdd: design/gdd/systems-index.md
+  requirement: "Visual do herói montado do snapshot (equipamento, asas, montaria, mascote, refino), VFX de skill em código e bloom"
+  created: 2026-11-30
+  revised: ""
+  status: active
+
+- id: TR-platform-009
+  system: platform
+  gdd: design/gdd/systems-index.md
+  requirement: "Mundo visual e áudio: noite, ambiente e sons com licença registrada (SONS_LICENCAS.md)"
+  created: 2026-11-30
+  revised: ""
+  status: active

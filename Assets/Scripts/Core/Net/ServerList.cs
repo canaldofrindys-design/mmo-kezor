@@ -25,6 +25,8 @@ namespace Kezor.Core.Net
         public string Id = "", Name = "", Host = "", Region = "";
         public ServerKind Kind = ServerKind.Remote;
         public readonly List<ChannelEntry> Channels = new List<ChannelEntry>();
+        /// <summary>Pins SPKI aceitos (até dois, para a troca de chave; ADR-0012). Vazio = servidor local, texto só em loopback.</summary>
+        public string[] Pins = Array.Empty<string>();
     }
 
     /// <summary>
@@ -53,6 +55,9 @@ namespace Kezor.Core.Net
                 s.Id = e.S("id").Trim();
                 if (s.Id.Length == 0) s.Id = s.Name.ToLowerInvariant().Replace(' ', '-');
                 if (!used.Add(s.Id)) continue;
+                var pins = e.A("pins").OfType<string>().Select(x => x.Trim()).Where(Kezor.Core.Server.Security.SpkiPin.IsValid).ToList();
+                if (pins.Count > MaxPins) { error = $"servers.json: {s.Name} tem {pins.Count} pins (máximo {MaxPins}); usando os {MaxPins} primeiros"; pins.RemoveRange(MaxPins, pins.Count - MaxPins); }
+                s.Pins = pins.ToArray();
                 foreach (var c in e.A("channels").OfType<IDictionary<string, object?>>())
                 {
                     int port = (int)c.L("port");
@@ -72,6 +77,8 @@ namespace Kezor.Core.Net
         }
 
         public const string DefaultId = "kezor";
+        /// <summary>Até dois pins por servidor: o atual e o próximo, durante a troca de chave (ADR-0012).</summary>
+        public const int MaxPins = 2;
 
         /// <summary>A lista do arquivo; se estiver vazia (arquivo faltando ou estragado), o servidor padrão "Kezor" neste PC.</summary>
         public static List<ServerEntry> WithDefault(List<ServerEntry> list)
@@ -121,7 +128,8 @@ namespace Kezor.Core.Net
     /// </summary>
     public static class ServerStatusProbe
     {
-        public static ServerStatus Probe(string host, int port, int timeoutMs = 1500)
+        /// <param name="pins">Os mesmos pins da conexão do jogo: com pins a sonda também usa TLS e confere o pin (ADR-0012).</param>
+        public static ServerStatus Probe(string host, int port, int timeoutMs = 1500, string[]? pins = null)
         {
             var sw = Stopwatch.StartNew();
             try
@@ -129,8 +137,14 @@ namespace Kezor.Core.Net
                 using var tcp = new TcpClient { NoDelay = true };
                 var connect = tcp.ConnectAsync(host, port);
                 if (!connect.Wait(timeoutMs) || !tcp.Connected) return new ServerStatus { Error = "sem resposta" };
-                var stream = tcp.GetStream();
-                stream.ReadTimeout = Math.Max(100, timeoutMs - (int)sw.ElapsedMilliseconds);
+                var raw = tcp.GetStream();
+                // prazos antes do handshake, para o TLS também caber nos timeoutMs
+                raw.ReadTimeout = Math.Max(100, timeoutMs - (int)sw.ElapsedMilliseconds);
+                raw.WriteTimeout = Math.Max(100, timeoutMs - (int)sw.ElapsedMilliseconds);
+                Stream stream;
+                try { stream = ClientTls.Open(raw, host, pins); }
+                catch (System.Security.Authentication.AuthenticationException) { return new ServerStatus { Error = ClientTls.Insecure }; }
+                if (sw.ElapsedMilliseconds >= timeoutMs) return new ServerStatus { Error = "sem resposta" };
                 var w = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
                 var r = new StreamReader(stream, Encoding.UTF8);
                 var sent = Stopwatch.StartNew();

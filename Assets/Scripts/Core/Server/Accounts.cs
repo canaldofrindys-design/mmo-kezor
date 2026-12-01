@@ -13,7 +13,8 @@ namespace Kezor.Core.Server
         public string PasswordHash = "";
         public readonly List<string> Characters = new List<string>();
         public Vault Vault = new Vault();
-        public DateTime Created = DateTime.UtcNow;
+        /// <summary>Quando a conta foi criada (UTC). Quem cria preenche pelo relógio do servidor (ADR-0013).</summary>
+        public DateTime Created;
         /// <summary>Banimento "para sempre" (uma data bem distante, que cabe em qualquer banco e fuso).</summary>
         public static readonly DateTime PermanentBan = new DateTime(9000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         /// <summary>Banida até esta data (UTC). <see cref="PermanentBan"/> = para sempre. Null = livre.</summary>

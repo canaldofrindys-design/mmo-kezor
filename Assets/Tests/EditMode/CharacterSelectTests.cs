@@ -55,8 +55,10 @@ namespace Kezor.Tests
             StringAssert.Contains("confirmação", gs.Handle(1, "DELCHAR Ciro ciro"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "DELCHAR Ciro"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "DELCHAR Outro Outro"));
+            gs.Ranking.Load(new[] { new RankingEntry { Name = "Ciro", Level = 50 } });
             StringAssert.StartsWith("OK", gs.Handle(1, "DELCHAR Ciro Ciro"));
             Assert.AreEqual("OK chars ", gs.Handle(1, "CHARS"));
+            Assert.IsNull(gs.Ranking.Get("Ciro"), "personagem apagado sai do ranking");
             StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ciro ARC"), "o nome fica livre de novo");
             // dentro do mundo não apaga
             gs.Handle(1, "PLAY Ciro");
