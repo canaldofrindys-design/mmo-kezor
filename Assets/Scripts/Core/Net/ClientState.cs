@@ -128,6 +128,8 @@ namespace Kezor.Core.Net
         /// <summary>Muda quando o mapa muda (o cliente reconstrói o mundo).</summary>
         public int MapVersion;
         public bool EventRunning; public string EventName = "";
+        /// <summary>Vigília da Chama (<c>@EV VIGIL;chama;máx;onda;ondas;ativo</c>): estado da Pira para a barra do HUD no Santuário.</summary>
+        public int VigilFlame, VigilFlameMax, VigilWave, VigilWaves; public bool VigilActive;
 
         public void AddLog(string channel, string text)
         {
@@ -538,6 +540,10 @@ namespace Kezor.Core.Net
                         }
                     break;
                 case "EVENT": EventRunning = f[0] == "1"; EventName = f.Length > 1 ? f[1] : ""; break;
+                case "VIGIL":
+                    if (f.Length < 5) break;
+                    VigilFlame = PI(f[0]); VigilFlameMax = PI(f[1]); VigilWave = PI(f[2]); VigilWaves = PI(f[3]); VigilActive = f[4] == "1";
+                    break;
                 case "TRADEREQ": TradeInviteFrom = f[0]; AddLog("sys", $"{f[0]} quer trocar com você."); break;
                 case "WAR":
                     WarA = f[0]; WarB = f[1]; WarScoreA = PI(f[2]); WarScoreB = PI(f[3]); WarEndsLocal = LocalTime + PF(f[4]); WarInviteFrom = "";

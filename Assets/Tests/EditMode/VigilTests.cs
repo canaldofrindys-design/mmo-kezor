@@ -143,6 +143,20 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void ClientReadsThePyreState()
+        {
+            var view = new Kezor.Core.Net.ClientState();
+            view.Process("@EV VIGIL;76;100;3;5;1");
+            Assert.AreEqual(76, view.VigilFlame); Assert.AreEqual(100, view.VigilFlameMax);
+            Assert.AreEqual(3, view.VigilWave); Assert.AreEqual(5, view.VigilWaves);
+            Assert.IsTrue(view.VigilActive);
+            view.Process("@EV VIGIL;0;100;5;5;0");
+            Assert.IsFalse(view.VigilActive);
+            view.Process("@EV VIGIL;1");   // linha truncada: ignora
+            Assert.AreEqual(0, view.VigilFlame);
+        }
+
+        [Test]
         public void LoginInsideTheSanctumOutsideTheEventLandsInTheVale()
         {
             var gs = NewServer();

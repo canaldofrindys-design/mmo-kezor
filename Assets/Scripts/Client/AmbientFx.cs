@@ -33,6 +33,9 @@ namespace Kezor.Client
                 case MapDefinition.BrokenCitadelId:   // fagulhas de brasa subindo das rachaduras
                     fx._follow = Cloud(go.transform, "Fagulhas", KezorLook.Hex(KezorPalette.CidadelaPartida.Brasa), 50, new Vector3(34, 4, 34), 0.05f, 0.3f, true);
                     break;
+                case MapDefinition.VigilId:   // brasas da Pira subindo pelo pátio
+                    fx._follow = Cloud(go.transform, "Brasas", KezorLook.Hex(KezorPalette.SantuarioVigilia.Chama), 70, new Vector3(36, 5, 36), 0.06f, 0.45f, true);
+                    break;
                 case MapDefinition.GloomMarshId:   // luzes-fátuas frias, poucas e lentas
                     fx._follow = Cloud(go.transform, "Fátuas", KezorLook.Hex(KezorPalette.PantanoLugubre.Fatua), 40, new Vector3(46, 3, 46), 0.08f, 0.35f, true);
                     break;

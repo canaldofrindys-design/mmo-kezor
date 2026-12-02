@@ -24,3 +24,4 @@ Engine: Unity 6000.6.7f1
 | Dunas de Sal Rubro (mapa 8, 200–250) | Core | dunas-de-sal-rubro | design/gdd/map-salt-dunes.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
 | Pântano Lúgubre (mapa 9, 250–300) | Core | pantano-lugubre | design/gdd/map-gloom-marsh.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
 | Cidadela Partida (mapa 10, 300–400) | Core | cidadela-partida | design/gdd/map-broken-citadel.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Vigília da Chama (evento, Santuário, 150+) | Core | vigilia-da-chama | design/gdd/event-vigil.md | 2 (2 Complete; captura no Unity com Alex) | In Review |

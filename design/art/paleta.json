@@ -99,7 +99,8 @@
     "pico": "#9fd4f0",
     "dunas": "#e8907a",
     "lugubre": "#6fb8a0",
-    "cidadela": "#e07a3a"
+    "cidadela": "#e07a3a",
+    "vigilia": "#f08a4a"
   },
   "cripta_vidro_negro": {
     "_regra": "Brilho frio do vidro negro da Cripta (tapete e gema do trono).",
@@ -167,6 +168,17 @@
     "basalto": "#24211f",
     "brasa": "#e0702a",
     "tapete": "#2a1a14"
+  },
+  "santuario_vigilia": {
+    "_regra": "Pedra queimada do Santuário da Vigília, a Pira acesa no centro e brasas nos braseiros (laranja do Kezor). Nada violeta nem dourado vivo (cores do refino).",
+    "pedra": [
+      "#3a3230",
+      "#4a403b"
+    ],
+    "cinza": "#5c5450",
+    "chama": "#ff7a24",
+    "nucleo": "#ffc07a",
+    "ferro": "#2a2624"
   },
   "heroi": {
     "metal": [
@@ -452,6 +464,15 @@
       "nevoa_inicio": 14,
       "nevoa_fim": 46,
       "nevoa_forca": 0.95
+    },
+    "vigilia": {
+      "sol": "#d0a080",
+      "ceu": "#5a3a2c",
+      "chao": "#231814",
+      "nevoa": "#1c120e",
+      "nevoa_inicio": 18,
+      "nevoa_fim": 60,
+      "nevoa_forca": 0.9
     }
   }
 }

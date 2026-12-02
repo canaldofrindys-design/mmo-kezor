@@ -231,6 +231,12 @@ namespace Kezor.Client
             { 36, (4, new Color(0.8f, 0.8f, 0.82f)) },     // Juiz Sem Rosto: ossada cinza
             { 37, (12, new Color(1.35f, 0.85f, 0.55f)) },  // Arauto da Ruptura: espectro cor de brasa
             { 59, (52, new Color(0.95f, 0.8f, 0.7f)) },    // Rei Partido: soberano cinza e brasa
+            // Vigília da Chama (design/gdd/event-vigil.md §3.6), até os modelos próprios
+            { 38, (9, new Color(1.45f, 0.95f, 0.55f)) },   // Faísca Faminta: mariposa cor de brasa
+            { 39, (8, new Color(0.6f, 0.52f, 0.48f)) },    // Carvoeiro Oco: carniçal de carvão
+            { 40, (7, new Color(1.25f, 0.7f, 0.5f)) },     // Atiçador de Cinzas: bruxa laranja-cinza
+            { 41, (5, new Color(0.75f, 0.6f, 0.5f)) },     // Bruto de Escória: golem de escória
+            { 62, (51, new Color(1.4f, 0.75f, 0.45f)) },   // Devorador de Brasas: arauto em chamas
         };
 
         private static readonly Dictionary<int, string> MonsterNames = new Dictionary<int, string>

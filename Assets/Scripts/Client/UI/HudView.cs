@@ -328,9 +328,16 @@ namespace Kezor.Client.UI
             TickToasts();
             foreach (var kv in _menuBtns) kv.Value.SetClass("hud-menu__btn--on", G.IsOpen(kv.Key));
             _minimap.Show(G.MinimapOn);
-            _eventRibbon.Show(S.EventRunning);
-            if (S.EventRunning) _eventText.Set($"⚔  {S.EventName} em andamento — portão sul!");
+            bool vigil = S.MapId == MapDefinition.VigilId && S.VigilActive;
+            _eventRibbon.Show(S.EventRunning || vigil);
+            if (vigil) _eventText.Set($"🔥  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");
+            else if (S.EventRunning) _eventText.Set($"⚔  {S.EventName} em andamento — {EventHint(S.EventName)}");
         }
+
+        /// <summary>Onde ir em cada evento (o nome vem do servidor no <c>@EV EVENT</c>).</summary>
+        private static string EventHint(string name) =>
+            name.StartsWith("Vigília") ? "defenda a Pira (/warp VIGILIA)" :
+            name.StartsWith("Fenda") ? "na Escarpa (/warp ESCARPA)" : "portão sul!";
 
         private void TickBuffs()
         {
@@ -578,8 +585,8 @@ namespace Kezor.Client.UI
             _lastLevel = me.Level;
             if (_lastMap >= 0 && S.MapId != _lastMap) Toast(G.Map.Name, "level", 2.6f);
             _lastMap = S.MapId;
-            if (S.EventRunning && !_lastEvent) Toast($"⚔ {S.EventName}: defenda o portão sul!", "event", 4f);
-            if (!S.EventRunning && _lastEvent) Toast("A invasão terminou.", "", 3f);
+            if (S.EventRunning && !_lastEvent) Toast($"⚔ {S.EventName}: {EventHint(S.EventName)}", "event", 4f);
+            if (!S.EventRunning && _lastEvent) Toast("O evento terminou.", "", 3f);
             _lastEvent = S.EventRunning;
             if (!string.IsNullOrEmpty(S.PendingInvite) && S.PendingInvite != _lastInvite) Toast($"{S.PendingInvite} convidou você para um grupo  (P)", "", 5f);
             _lastInvite = S.PendingInvite ?? "";

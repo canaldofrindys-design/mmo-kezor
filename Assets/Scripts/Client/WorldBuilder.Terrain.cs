@@ -70,6 +70,7 @@ namespace Kezor.Client
             float jit = Mathf.PerlinNoise(x * 0.9f + 5.1f, z * 0.9f + 2.3f);
             if (_map.Id == MapDefinition.EscarpId || _map.Id == MapDefinition.FrostPeakId) return FrostColor(x, z, h, slope, jit, out w);
             if (_map.Id == MapDefinition.SaltDunesId) return DunesColor(x, z, h, slope, jit, out w);
+            if (_map.Id == MapDefinition.VigilId) return VigilColor(x, z, h, slope, jit, out w);
             if (_map.Id == MapDefinition.SwampId || _map.Id == MapDefinition.GloomMarshId)
             {   // pântano: lama (terra) com manchas de musgo (grama)
                 var sc = SwampColor(x, z, h, jit);

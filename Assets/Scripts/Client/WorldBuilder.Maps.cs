@@ -27,6 +27,7 @@ namespace Kezor.Client
             MapDefinition.SaltDunesId => KezorLook.Hex(KezorPalette.Portais.Dunas),
             MapDefinition.GloomMarshId => KezorLook.Hex(KezorPalette.Portais.Lugubre),
             MapDefinition.BrokenCitadelId => KezorLook.Hex(KezorPalette.Portais.Cidadela),
+            MapDefinition.VigilId => KezorLook.Hex(KezorPalette.Portais.Vigilia),
             _ => KezorLook.Hex(KezorPalette.Portais.Vila),
         };
 
