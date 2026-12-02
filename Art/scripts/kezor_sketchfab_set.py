@@ -82,7 +82,50 @@ WEIGHT_MIX = {}
 HIDE_ZMIN = {}
 
 
-def transfer_weights(src, dst, allowed, mix=None):
+def rigid_islands(o, max_height=0.3):
+    """Placa de metal se move inteira: cada parte solta da malha (ilha) recebe a média dos pesos dos seus vértices, então
+    ombreira, braçal e joelheira giram com o osso em vez de esticar como pele. Ilhas altas (bota inteira, cota de malha) e
+    as que pegam as duas pernas (saia) continuam com o peso de cada vértice. Visto no piloto do Cavaleiro (2026-12-01)."""
+    me = o.data
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+    seen = [False] * len(bm.verts)
+    comps = []
+    for v in bm.verts:
+        if seen[v.index]:
+            continue
+        st, comp = [v], []
+        seen[v.index] = True
+        while st:
+            a = st.pop(); comp.append(a.index)
+            for e in a.link_edges:
+                b = e.other_vert(a)
+                if not seen[b.index]:
+                    seen[b.index] = True; st.append(b)
+        comps.append(comp)
+    bm.free()
+    names = {g.index: g.name for g in o.vertex_groups}
+    n = 0
+    for comp in comps:
+        zs = [me.vertices[i].co.z for i in comp]
+        strong = {names[g.group] for i in comp for g in me.vertices[i].groups if g.weight > 0.3}
+        if max(zs) - min(zs) > max_height or {'LegL', 'LegR'} <= strong:
+            continue
+        acc = {}
+        for i in comp:
+            for g in me.vertices[i].groups:
+                acc[g.group] = acc.get(g.group, 0.0) + g.weight
+        tot = sum(acc.values()) or 1.0
+        avg = {k: w / tot for k, w in acc.items() if w / tot > 0.02}
+        s = sum(avg.values()) or 1.0
+        for gi in acc:
+            o.vertex_groups[gi].remove(comp)
+        for gi, w in avg.items():
+            o.vertex_groups[gi].add(comp, w / s, 'REPLACE')
+        n += 1
+    return n
+
+
+def transfer_weights(src, dst, allowed, mix=None, rigid=True):
     for g in list(dst.vertex_groups):
         dst.vertex_groups.remove(g)
     for g in src.vertex_groups:
@@ -96,6 +139,8 @@ def transfer_weights(src, dst, allowed, mix=None):
     m.layers_vgroup_select_dst = 'NAME'
     with bpy.context.temp_override(object=dst, active_object=dst, selected_objects=[dst]):
         bpy.ops.object.modifier_apply(modifier=m.name)
+    if rigid:
+        rigid_islands(dst)
     encode_uv(dst, allowed, mix)
 
 
@@ -292,7 +337,8 @@ def _dup(o, name):
     return c
 
 
-def build_parts(set_name, P, decimate_gloves=0.4):
+def build_parts(set_name, P, decimate_gloves=1.0):
+    # decimate_gloves < 1 reduz as manoplas: em 0,4 elas viraram blocos (piloto do Cavaleiro); só use se o orçamento exigir
     """P: dict com PA_Helmet, PA_Breastplate, PA_Shoulders, PA_Arms, PA_Gloves, PA_Legs já vestidos no corpo."""
     for x in [x for x in bpy.data.objects if x.name.startswith('KZS_')]:
         bpy.data.objects.remove(x, do_unlink=True)
