@@ -72,8 +72,8 @@ herói veterano prova que passou da Escarpa.
 - A experiência por abate **não é um número do monstro**: vem da fórmula do MU pelo nível (`GameServer.BaseExpFor`, coluna acima),
   vezes 1,0–1,5 sorteado, o bônus de grupo e a taxa do servidor. O campo `Experience` do monstro é só informativo.
 - Taxa de ataque e de defesa seguem a Escarpa: ataque `≈ 5 × nível`, defesa `≈ 1,4 × nível` (tabela em Formulas).
-- O chefe é como o Soberano: 2,2× de tamanho, sempre deixa ouro, um item, **4 runas garantidas** e um drop especial da lista do
-  Colosso (asas de 3º nível, o Amuleto do Coração do Colosso), até existir o tier de itens do 120+ (Open Questions).
+- O chefe é como o Soberano: 2,2× de tamanho, sempre deixa ouro, um item, **4 runas garantidas** e um drop especial: uma das
+  7 armas da faixa do Ossário ou o Amuleto do Coração do Colosso (`items-high-tier.md` §3.1).
 - Drops comuns: as regras de `monsters-and-drops.md` §3.1 valem sem mudança (item com nível de drop ≤ nível do monstro + 5, refino
   até +6, Runa da Muralha 1‰ etc.).
 
@@ -143,8 +143,8 @@ fica respeitada).
 
 ## Open Questions and Follow-Up Work
 
-1. **Itens do 120+**: hoje o item de maior nível de drop é 80, então os monstros das Catacumbas deixam os mesmos itens da Escarpa.
-   Um tier de armas e armaduras para 120–200 é trabalho do GDD de itens (`items-and-forge.md`).
+1. ✅ **Itens do 120+**: armas da faixa do Ossário (nível de drop 140), que o Arquiconde sempre deixa, e o Anel do Ossário
+   (`items-high-tier.md`). Antes o item de maior nível de drop era 80.
 2. **Modelos próprios** dos monstros e do chefe (Blender), no lugar das tintas.
 3. ✅ Portal para o Pico da Geada Eterna (mapa 7) no fundo do Salão do Trono (`map-frost-peak.md` §3.1).
 

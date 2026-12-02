@@ -69,8 +69,8 @@ jogo.
 
 - A experiência por abate vem da fórmula do MU pelo nível (`GameServer.BaseExpFor`), vezes 1,0–1,5, o bônus de grupo e a taxa do
   servidor. O campo `Experience` do monstro é só informativo.
-- A Rainha é como o Arquiconde: 2,2× de tamanho, sempre deixa ouro, um item, **4 runas garantidas** e um drop especial da lista do
-  Colosso, até existir o tier de itens do 120+.
+- A Rainha é como o Arquiconde: 2,2× de tamanho, sempre deixa ouro, um item, **4 runas garantidas** e um drop especial: uma das
+  7 armas da faixa do Ossário ou o Amuleto do Coração do Colosso (`items-high-tier.md` §3.1).
 - Drops comuns: regras de `monsters-and-drops.md` §3.1 sem mudança.
 
 ### 3.3 Cliente

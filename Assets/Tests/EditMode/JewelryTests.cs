@@ -86,8 +86,8 @@ namespace Kezor.Tests
             Assert.Greater(ItemDatabase.BasaltRing.ShopPrice, 0);
             Assert.Greater(ItemDatabase.LumeAmulet.ShopPrice, 0);
             Assert.AreEqual(0, ItemDatabase.RunicAshAmulet.ShopPrice);
-            Assert.AreEqual(5, ItemDatabase.All.Count(d => d.Kind == ItemKind.Ring));
-            Assert.AreEqual(3, ItemDatabase.All.Count(d => d.Kind == ItemKind.Amulet));
+            Assert.AreEqual(7, ItemDatabase.All.Count(d => d.Kind == ItemKind.Ring));   // + Ossário e Selo do Rei Partido (items-high-tier.md)
+            Assert.AreEqual(4, ItemDatabase.All.Count(d => d.Kind == ItemKind.Amulet));   // + Miragem de Sal
 
             // salvar e carregar mantém os dois dedos e o amuleto
             var c = Hero();

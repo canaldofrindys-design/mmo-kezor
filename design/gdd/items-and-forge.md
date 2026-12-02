@@ -104,7 +104,7 @@ Também: runa 2,5%, poção 9%, Pena 4% (nv 14+), orbe/pergaminho 1,5% (chefe 30
 > **Dono das chances de drop:** `monsters-and-drops.md` (decidido: seguir o MU, valores do OpenMU). Os números acima são os
 > atuais do código e ficam aqui só como referência.
 
-**Custo que escala com o nível do item (revisão cruzada de 2026-11-29; Alex Lima aprovou; ainda não está no código):**
+**Custo que escala com o nível do item (revisão cruzada de 2026-11-29; Alex Lima aprovou; no código em `ForgeCost`, com teto no nível de drop 100):**
 - Hoje o ouro que entra cresce com a experiência, mas a forja e o conserto custam o mesmo em qualquer nível.
 - Novo fator: `fator = 1 + nível de drop do item ÷ 50`. Um item de nível de drop 100 custa o triplo de um item inicial.
 - O fator multiplica:
@@ -235,6 +235,8 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 ---
 
 ## Open Questions and Follow-Up Work
+
+> Itens do nível 120+ (armas de três faixas e joias do roteiro): [items-high-tier.md](items-high-tier.md).
 
 1. ~~`ResetToZero`~~: **decidido**, fica só como opção; o padrão é destruir.
 2. **Ouro por monstro**: a chance de 50% é a do MU? (marcado "a confirmar" em MECANICAS_MU §6)

@@ -74,7 +74,8 @@ continua sentado no trono, esperando quem chegou ao fim do caminho.
 
 - A faixa tem 100 níveis; os monstros ficam a cerca de 20 níveis um do outro.
 - Experiência pela fórmula `BaseExpFor`; o campo `Experience` é só informativo e bate com ela.
-- O Rei é como os chefes anteriores: 2,3× de tamanho, ouro, item, **4 runas garantidas** e um drop especial da lista do Colosso.
+- O Rei é como os chefes anteriores: 2,3× de tamanho, ouro, item, **4 runas garantidas** e um drop especial: uma das 7 armas da
+  Cidadela Partida ou o Selo do Rei Partido (`items-high-tier.md` §3.1).
 - Drops comuns: regras de `monsters-and-drops.md` §3.1 sem mudança.
 
 ### 3.3 Cliente

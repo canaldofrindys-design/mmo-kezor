@@ -74,7 +74,7 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition BoneButcher = new MonsterDefinition { Id = 19, Name = "Carniceiro de Ossos", Level = 144, Hp = 13800, MinDamage = 330, MaxDamage = 400, Defense = 145, AttackRate = 710, DefenseRate = 194, Experience = 10992, RespawnSeconds = 15, GoldDropMax = 23000, MoveSpeed = 2.4f, AttackInterval = 2.0f, AttackRange = 2.6f, Scale = 1.5f };
         public static readonly MonsterDefinition OssuaryPriest = new MonsterDefinition { Id = 20, Name = "Sacerdote Ossário", Level = 152, Hp = 13000, MinDamage = 360, MaxDamage = 430, Defense = 140, AttackRate = 750, DefenseRate = 205, Experience = 12312, RespawnSeconds = 13, GoldDropMax = 25000, MoveSpeed = 3.2f, AttackRange = 2.4f };
         public static readonly MonsterDefinition OssuaryArchcount = new MonsterDefinition { Id = 55, Name = "Arquiconde de Ossário", Level = 158, Hp = 160000, MinDamage = 380, MaxDamage = 470, Defense = 160, AttackRate = 780, DefenseRate = 215, Experience = 13304, RespawnSeconds = 300, GoldDropMax = 400000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
-            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+            SpecialDrops = new[] { 77, 78, 79, 80, 81, 82, 83, 607 } };
 
         // Pico da Geada Eterna (nível 160-200; design/gdd/map-frost-peak.md §3.2). Experience é informativo: a exp vem de BaseExpFor
         public static readonly MonsterDefinition BlizzardHarpy = new MonsterDefinition { Id = 21, Name = "Harpia da Nevasca", Level = 164, Hp = 14200, MinDamage = 400, MaxDamage = 480, Defense = 156, AttackRate = 810, DefenseRate = 221, Experience = 14432, RespawnSeconds = 12, GoldDropMax = 28000, MoveSpeed = 4.6f, Hover = true, AttackInterval = 1.2f };
@@ -82,7 +82,7 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition FrostHermit = new MonsterDefinition { Id = 23, Name = "Eremita da Geada", Level = 184, Hp = 16600, MinDamage = 460, MaxDamage = 550, Defense = 170, AttackRate = 910, DefenseRate = 248, Experience = 18338, RespawnSeconds = 13, GoldDropMax = 34000, MoveSpeed = 3.2f, AttackRange = 2.4f };
         public static readonly MonsterDefinition HibernalKnight = new MonsterDefinition { Id = 24, Name = "Cavaleiro Hibernal", Level = 194, Hp = 17800, MinDamage = 490, MaxDamage = 590, Defense = 190, AttackRate = 960, DefenseRate = 262, Experience = 20402, RespawnSeconds = 13, GoldDropMax = 37000, MoveSpeed = 3.6f };
         public static readonly MonsterDefinition EternalFrostQueen = new MonsterDefinition { Id = 56, Name = "Rainha da Geada Eterna", Level = 198, Hp = 280000, MinDamage = 520, MaxDamage = 640, Defense = 200, AttackRate = 980, DefenseRate = 267, Experience = 21284, RespawnSeconds = 300, GoldDropMax = 500000, MoveSpeed = 2.8f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Hover = true, Boss = true, GuaranteedRunes = 4,
-            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+            SpecialDrops = new[] { 77, 78, 79, 80, 81, 82, 83, 607 } };
 
         // Dunas de Sal Rubro (nível 200-250; design/gdd/map-salt-dunes.md §3.2). Experience é informativo: a exp vem de BaseExpFor
         public static readonly MonsterDefinition SaltScorpion = new MonsterDefinition { Id = 25, Name = "Escorpião de Sal", Level = 206, Hp = 19200, MinDamage = 525, MaxDamage = 630, Defense = 192, AttackRate = 1020, DefenseRate = 278, Experience = 23104, RespawnSeconds = 12, GoldDropMax = 40000, MoveSpeed = 4.4f, AttackInterval = 1.2f };
@@ -90,7 +90,7 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition ParchedNomad = new MonsterDefinition { Id = 27, Name = "Nômade Ressequido", Level = 230, Hp = 22100, MinDamage = 600, MaxDamage = 715, Defense = 214, AttackRate = 1140, DefenseRate = 311, Experience = 29012, RespawnSeconds = 13, GoldDropMax = 48000, MoveSpeed = 3.6f };
         public static readonly MonsterDefinition SandSeer = new MonsterDefinition { Id = 28, Name = "Vidente das Areias", Level = 242, Hp = 23500, MinDamage = 630, MaxDamage = 760, Defense = 225, AttackRate = 1200, DefenseRate = 327, Experience = 32218, RespawnSeconds = 13, GoldDropMax = 52000, MoveSpeed = 3.2f, AttackRange = 2.4f };
         public static readonly MonsterDefinition CrimsonSaltTyrant = new MonsterDefinition { Id = 57, Name = "Tirano de Sal Rubro", Level = 248, Hp = 490000, MinDamage = 660, MaxDamage = 800, Defense = 235, AttackRate = 1230, DefenseRate = 335, Experience = 33976, RespawnSeconds = 300, GoldDropMax = 650000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
-            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+            SpecialDrops = new[] { 84, 85, 86, 87, 88, 89, 90, 607 } };
 
         // Pântano Lúgubre (nível 250-300; design/gdd/map-gloom-marsh.md §3.2). Experience é informativo: a exp vem de BaseExpFor
         public static readonly MonsterDefinition GloomLeech = new MonsterDefinition { Id = 29, Name = "Sanguessuga Lúgubre", Level = 256, Hp = 25200, MinDamage = 675, MaxDamage = 810, Defense = 238, AttackRate = 1270, DefenseRate = 346, Experience = 36267, RespawnSeconds = 12, GoldDropMax = 56000, MoveSpeed = 4.2f, AttackInterval = 1.2f };
@@ -98,7 +98,7 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition Lamenter = new MonsterDefinition { Id = 31, Name = "Lamentadora", Level = 280, Hp = 28100, MinDamage = 745, MaxDamage = 895, Defense = 260, AttackRate = 1390, DefenseRate = 378, Experience = 43587, RespawnSeconds = 13, GoldDropMax = 64000, MoveSpeed = 3.4f, Hover = true, AttackRange = 2.4f };
         public static readonly MonsterDefinition DrownedWarden = new MonsterDefinition { Id = 32, Name = "Guardião Afogado", Level = 292, Hp = 29500, MinDamage = 785, MaxDamage = 940, Defense = 272, AttackRate = 1450, DefenseRate = 394, Experience = 47499, RespawnSeconds = 13, GoldDropMax = 68000, MoveSpeed = 3.6f };
         public static readonly MonsterDefinition AncientDrowner = new MonsterDefinition { Id = 58, Name = "Afogador Ancestral", Level = 298, Hp = 860000, MinDamage = 800, MaxDamage = 970, Defense = 280, AttackRate = 1480, DefenseRate = 402, Experience = 49401, RespawnSeconds = 300, GoldDropMax = 850000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
-            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+            SpecialDrops = new[] { 84, 85, 86, 87, 88, 89, 90, 607 } };
 
         // Cidadela Partida (nível 300-400; design/gdd/map-broken-citadel.md §3.2). Experience é informativo: a exp vem de BaseExpFor
         public static readonly MonsterDefinition BrokenSentinel = new MonsterDefinition { Id = 33, Name = "Sentinela Partida", Level = 310, Hp = 31700, MinDamage = 837, MaxDamage = 1005, Defense = 288, AttackRate = 1540, DefenseRate = 419, Experience = 53559, RespawnSeconds = 12, GoldDropMax = 75000, MoveSpeed = 3.4f };
@@ -107,7 +107,7 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition FacelessJudge = new MonsterDefinition { Id = 36, Name = "Juiz Sem Rosto", Level = 370, Hp = 38900, MinDamage = 1017, MaxDamage = 1220, Defense = 344, AttackRate = 1840, DefenseRate = 500, Experience = 76869, RespawnSeconds = 13, GoldDropMax = 92000, MoveSpeed = 3.2f, AttackRange = 2.4f };
         public static readonly MonsterDefinition RuptureHerald = new MonsterDefinition { Id = 37, Name = "Arauto da Ruptura", Level = 388, Hp = 41000, MinDamage = 1071, MaxDamage = 1285, Defense = 361, AttackRate = 1930, DefenseRate = 524, Experience = 84843, RespawnSeconds = 13, GoldDropMax = 98000, MoveSpeed = 4.0f, Hover = true };
         public static readonly MonsterDefinition BrokenKing = new MonsterDefinition { Id = 59, Name = "Rei Partido", Level = 398, Hp = 1_500_000, MinDamage = 1100, MaxDamage = 1330, Defense = 370, AttackRate = 1980, DefenseRate = 537, Experience = 89184, RespawnSeconds = 300, GoldDropMax = 1_200_000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.3f, Boss = true, GuaranteedRunes = 4,
-            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+            SpecialDrops = new[] { 91, 92, 93, 94, 95, 96, 97, 610 } };
 
         // Vigília da Chama (evento, nível 150+; design/gdd/event-vigil.md §3.3). Não renascem; a exp vem de BaseExpFor
         public static readonly MonsterDefinition HungrySpark = new MonsterDefinition { Id = 38, Name = "Faísca Faminta", Level = 160, Hp = 13700, MinDamage = 387, MaxDamage = 465, Defense = 149, AttackRate = 790, DefenseRate = 216, Experience = 13707, RespawnSeconds = -1, GoldDropMax = 20000, MoveSpeed = 4.2f, Hover = true, AggroRange = 7f };

@@ -67,7 +67,8 @@ errado. No leste, as muralhas quebradas do Templo de Sal e, lá dentro, o Tirano
 - A faixa tem 50 níveis, então os monstros ficam a 12 níveis um do outro (em vez de 10).
 - Experiência pela fórmula `BaseExpFor`, como nos mapas anteriores; o campo `Experience` é só informativo (um teste confere que ele
   bate com a fórmula em todos os monstros do 120+).
-- O Tirano é como a Rainha: 2,2× de tamanho, ouro, item, **4 runas garantidas** e um drop especial da lista do Colosso.
+- O Tirano é como a Rainha: 2,2× de tamanho, ouro, item, **4 runas garantidas** e um drop especial: uma das 7 armas do
+  Sal Rubro ou o Amuleto do Coração do Colosso (`items-high-tier.md` §3.1).
 - Drops comuns: regras de `monsters-and-drops.md` §3.1 sem mudança.
 
 ### 3.3 Cliente
