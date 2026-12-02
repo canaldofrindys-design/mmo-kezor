@@ -37,7 +37,7 @@ Se a Unity pedir para mudar o *Active Input Handling*, deixe em **Input Manager 
 | Ranking | **K** (geral, por classe e de guildas) |
 | Pegar item | clicar no item ou **Espaço** |
 | Janelas | **C** personagem · **I** inventário · **P** grupo · **G** guilda · **K** ranking · **M** mapa e viagem · **O** opções · **H** ajuda · **Esc** fecha |
-| Chat | **Enter** (`/p texto` = grupo · `/g texto` = guilda · `/w Nome texto` = sussurro · `/online` = quem está jogando · `/comando` envia um comando cru, ex.: `/gm level 50`) |
+| Chat | **Enter** (`/p texto` = grupo · `/g texto` = guilda · `/w Nome texto` = sussurro · `/online` = quem está jogando · `/eventos` = horários dos eventos · `/comando` envia um comando cru, ex.: `/gm level 50`) |
 | Trocar personagem / servidor | **O** (Opções) ▸ Conexão |
 | Câmera | roda = zoom · botão do meio arrastando = girar |
 

@@ -925,7 +925,7 @@ namespace Kezor.Client.UI
             Section("Mundo",
                 "• A vila de Brasalume é área segura. Fora dela há PvP (nível 6+) e monstros mais fortes longe da vila.\n" +
                 "• A Invasão das Cinzas ataca o portão sul toda hora cheia (horário de Brasília, nível 20+): derrote o Arauto para ganhar runas.\n" +
-                "• Grupo (P) divide experiência. Chat: Enter. /p texto = grupo, /g texto = guilda, /w Nome texto = sussurro, /online = quem está jogando.\n" +
+                "• Grupo (P) divide experiência. Chat: Enter. /p texto = grupo, /g texto = guilda, /w Nome texto = sussurro, /online = quem está jogando, /eventos = horários dos eventos.\n" +
                 "• Opções (O) ▸ Conexão: trocar de personagem ou de servidor. No servidor deste PC, a sua conta tem comandos GM (/gm level 50).");
             Kz.Btn("Entendi", Close, "kz-btn kz-btn--primary", Body);
         }

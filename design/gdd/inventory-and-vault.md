@@ -169,7 +169,9 @@ família de heróis da conta, onde o item do personagem principal espera o alter
 
 1. ✅ **Dividir pilha ao pegar:** recomendação aplicada (story `inventario-e-bau/story-004`): completa as pilhas que existem; o que
    não couber e não tiver casa livre fica no chão (`Inventory.FillStacks`). Conferido no OpenMU em 2026-11-30 (ver "A conferir").
-2. **Expandir o baú:** o MU tem baú extra. Fica para depois?
+2. ✅ **Expandir o baú:** fica para depois (recomendação do Claude, 2026-12-02). No MU o baú extra vem da loja paga, e o Kezor não
+   tem loja paga nem item que o dê. O baú de 120 casas da conta continua. Revisitar se surgir uma loja de cosméticos ou um prêmio de evento
+   que peça mais espaço.
 
 ## Version History
 
