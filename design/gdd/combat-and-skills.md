@@ -129,8 +129,8 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 | Intervalo de golpe | `max(0,2; 0,8 × 50/(50 + velocidade))` s | velocidade de ataque | ⚠️ a confirmar (MU não publica) |
 | Velocidade de ataque | `AGI / divisor da classe` (+7 da opção excelente) | ritmo | ✅ MU (divisores em MECANICAS_MU §3) |
 | AG máximo | fórmula por classe (dono: `classes-and-attributes.md` §4) + Ascensão | custo das skills | ✅ MU |
-| Recuperação de AG | a cada 3 s: 2 (+3 na zona segura) + 5% do máx (Guardião) ou 3% (demais) | ritmo de skills | ⚠️ intervalo de 3 s a confirmar |
-| Recuperação de mana | 3,7% do máx a cada 3 s (dono: `classes-and-attributes.md` §4) | ritmo de magia | ⚠️ intervalo de 3 s a confirmar |
+| Recuperação de AG | a cada 3 s: 2 (+3 na zona segura) + 5% do máx (Guardião) ou 3% (demais) | ritmo de skills | ✅ 3 s conferido no OpenMU (2026-12-02) |
+| Recuperação de mana | 3,7% do máx a cada 3 s (dono: `classes-and-attributes.md` §4) | ritmo de magia | ✅ 3 s conferido no OpenMU (2026-12-02) |
 | Vida | não volta sozinha (poções, opções, descanso) | | ✅ MU |
 | Escudo SD máx | `1,2·(FOR+AGI+VIT+ENE) + defesa + Nv²/30` (+ Ascensão %) (dono: `classes-and-attributes.md` §4) | PvP | ✅ MU |
 | Escudo em PvP | 90% no SD, 10% na vida | só golpes de jogador | ✅ MU |
@@ -237,7 +237,7 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 
 ### Flagged Follow-Up Work
 - [x] Atualizar `docs/DESIGN.md` (custo de vigor, fórmula do combo): seções "HUD v4" e "Combate".
-- [ ] Conferir intervalo de golpe e intervalo de 3 s do AG.
+- [x] Intervalo de 3 s do AG e da mana conferido no OpenMU (2026-12-02). O intervalo de golpe continua a confirmar (linha "Intervalo de golpe" acima).
 - [x] Criar ADR: "Kezor.Core sem UnityEngine e servidor autoritativo" (ADR-0001 e ADR-0002).
 
 ---

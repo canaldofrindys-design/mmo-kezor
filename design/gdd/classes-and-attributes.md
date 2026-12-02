@@ -146,8 +146,8 @@ Desenho decidido por Claude a pedido de Alex Lima em 2026-11-29, seguindo o Dark
 |---|---|---|
 | SD máximo | `1,2·(FOR+AGI+VIT+ENE) + defesa + Nv²/30`, + % da Ascensão | ✅ MU |
 | Divisão do golpe no SD (PvP) | 90% SD, 10% vida | ✅ MU |
-| Recuperação de mana | 3,7% do máximo a cada 3 s | ⚠️ intervalo de 3 s a confirmar (MECANICAS_MU §2) |
-| Recuperação de AG | fração da classe + 2 (+3 na zona segura) a cada 3 s | ⚠️ intervalo a confirmar |
+| Recuperação de mana | 3,7% do máximo a cada 3 s | ✅ conferido no OpenMU em 2026-12-02 (`Stats.Regeneration.Interval` = 3 s; `CharacterClassInitialization`: mana 0,037, AG +2 e +3 na zona segura, Cavaleiro 0,05) |
+| Recuperação de AG | fração da classe + 2 (+3 na zona segura) a cada 3 s | ✅ idem |
 | Limite de atributo | 32 767 | ✅ MU |
 
 Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos gastos). Divisões são inteiras (arredondam para baixo).
@@ -219,7 +219,7 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 **Definition of Done**:
 - [x] Atributo Comando implementado para o Comandante (atributo, pontos, save e janela; os efeitos ainda não).
 - [ ] `docs/MECANICAS_MU.md` §1–3 atualizado (colunas "hoje").
-- [ ] Intervalo de 3 s da recuperação conferido com o OpenMU.
+- [x] Intervalo de 3 s da recuperação conferido com o OpenMU (2026-12-02). Diferença que fica: no MU o herói **sentado** recupera vida (3% a cada 5 s) e mais mana; o Kezor não tem a ação de sentar, então a vida só volta por poção, opção ou bônus.
 
 ---
 
