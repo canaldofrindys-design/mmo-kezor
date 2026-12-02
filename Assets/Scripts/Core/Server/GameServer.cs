@@ -376,7 +376,7 @@ namespace Kezor.Core.Server
         public int OnlineCount => _sessions.Values.Count(x => x.Character != null);
 
         /// <summary>STATUS (funciona sem login): "OK status nome;canal;online;máximo;versão" para a lista de servidores.</summary>
-        private string Status() => $"OK status {Clean(_opt.ServerName)};{_opt.Channel};{OnlineCount};{_opt.MaxPlayers};{Protocol.GameVersion}";
+        private string Status() => $"OK status {Clean(_opt.ServerName)};{_opt.Channel};{OccupiedSlots};{_opt.MaxPlayers};{Protocol.GameVersion}";   // vagas ocupadas: conta quem está no cerco e as vagas guardadas
 
         private string Create(Session s, string[] p)
         {

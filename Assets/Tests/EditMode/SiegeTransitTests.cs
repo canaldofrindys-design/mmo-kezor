@@ -363,6 +363,7 @@ namespace Kezor.Tests
             Assert.AreEqual("ERR canal lotado: o Canal 2 tem mais vagas", r);
             Assert.IsNull(t.W1.GetCharacter(3));
             Assert.AreEqual(2, t.W1.OccupiedSlots);
+            StringAssert.Contains(";1;2;2;", t.W1.Handle(8, "STATUS"), "a lista de servidores mostra o canal cheio");
         }
 
         [Test]
