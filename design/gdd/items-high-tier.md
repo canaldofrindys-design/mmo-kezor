@@ -13,7 +13,7 @@
 
 ## Summary
 
-Três faixas novas de armas, uma arma por classe em cada faixa (21 armas), e três joias. Cada faixa pertence a um trecho do roteiro:
+Três faixas novas de armas, uma arma por classe em cada faixa (21 armas), um escudo do Guardião por faixa e três joias. Cada faixa pertence a um trecho do roteiro:
 Ossário (Catacumbas e Pico, nível de drop 140), Sal Rubro (Dunas e Pântano Lúgubre, 210) e Cidadela Partida (Cidadela, 310). Os
 chefes do trecho sempre deixam uma arma da sua faixa; os monstros comuns as soltam pela regra geral de drop.
 
@@ -86,6 +86,17 @@ Partido no Rei), como antes faziam com as armas da Geada Rubra.
 Sem nível mínimo: como no MU, quem segura a arma são os atributos. Um herói do nível de drop da faixa tem pontos de sobra para os
 requisitos (5 pontos por nível: no 310 são mais de 1 500).
 
+**Escudos do Guardião** (como o Pavês do Juramento; mesmas faixas das armas)
+
+| Id | Escudo | Defesa | Requisitos | Dur. | Nível de drop |
+|---|---|---|---|---|---|
+| 122 | Pavês de Ossos | 32 | FOR 200 | 52 | 140 |
+| 123 | Escudo do Sal Rubro | 44 | FOR 290 | 58 | 210 |
+| 124 | Baluarte Partido | 60 | FOR 400 | 64 | 310 |
+
+O Pavês do Juramento (nível de drop 25) tem 16 de defesa; os escudos sobem cerca de 12 a 16 por faixa, como as peças de armadura
+dos conjuntos mais altos (o peitoral do Soberano tem 48).
+
 ### 3.3 Joias
 
 | Id | Joia | Efeito | Nível | Nível de drop | Valor |
@@ -96,10 +107,11 @@ requisitos (5 pontos por nível: no 310 são mais de 1 500).
 
 ### 3.4 Cliente
 
-- As armas reaproveitam modelos existentes com tinta (como a Geada Rubra), até haver modelos próprios:
+- As armas e os escudos reaproveitam modelos existentes com tinta (como a Geada Rubra), até haver modelos próprios:
   - Ossário: modelos da Geada Rubra, cor de osso amarelado.
   - Sal Rubro: modelos das armas épicas, sal rosado.
   - Cidadela Partida: modelos das armas épicas, brasa negra.
+  - Escudos: o Pavês do Juramento com a tinta da faixa.
 - Ícones: Kezor ▸ Gerar ícones monta os ícones pelos mesmos modelos (sem tinta, como os da Geada Rubra).
 
 ## Formulas
@@ -149,6 +161,7 @@ carrega a maior parte do dano no nível alto.
 - [x] O poder mágico sobe 12 por faixa (8 na espada do Lâmina) (teste).
 - [x] Os chefes do roteiro soltam a arma da sua faixa; só o Rei Partido solta o Selo (teste).
 - [x] Um monstro abaixo da faixa nunca solta arma ou joia acima do seu nível + 5 (teste).
+- [x] Os 3 escudos do Guardião seguem as faixas e a defesa sobe de faixa em faixa (teste).
 - [x] Um Guardião do 300 com os pontos certos empunha o Montante da Ruptura; um do 100 não (teste).
 - [ ] As armas aparecem na mão com a tinta da faixa e os ícones gerados (captura em `production/qa/evidence/`, editor Unity com Alex).
 
@@ -158,7 +171,6 @@ carrega a maior parte do dano no nível alto.
 2. **Teto do custo da Forja** (`ForgeCost.MaxDropLevel` = 100): subir para 310 faria a Forja de uma arma da Cidadela custar 7,2×
    em vez de 3×. Proposta: manter até o `/balance-check` da economia do fim do jogo.
 3. **Modelos próprios** das 21 armas, no lugar das tintas.
-4. **Escudos** do 120+ (Guardião e Comandante): ficam para a revisão de Alex.
 
 ## Version History
 

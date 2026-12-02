@@ -113,5 +113,16 @@ namespace Kezor.Tests
             Assert.IsTrue(veteran.CanEquip(item, out var err), err);
             Assert.IsFalse(rookie.CanEquip(item, out _));
         }
+
+        [Test]
+        public void GuardianShields_FollowTheBands_AndGrowInDefense()
+        {
+            var shields = new[] { ItemDatabase.OssuaryPavise, ItemDatabase.CrimsonSaltShield, ItemDatabase.BrokenBulwark };
+
+            CollectionAssert.AreEqual(new[] { 140, 210, 310 }, shields.Select(s => s.DropLevel).ToArray());
+            CollectionAssert.AreEqual(new[] { 32, 44, 60 }, shields.Select(s => s.Defense).ToArray());
+            Assert.IsTrue(shields.All(s => s.Kind == ItemKind.Shield && s.AllowedClasses == ClassMask.Warden));
+            Assert.Greater(shields[0].Defense, ItemDatabase.WardenShield.Defense);
+        }
     }
 }

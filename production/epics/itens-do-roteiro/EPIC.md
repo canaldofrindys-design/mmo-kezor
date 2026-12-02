@@ -21,6 +21,6 @@ classe, escaladas das armas da Geada Rubra, e três joias. Os chefes do roteiro 
 
 ## Definition of Done
 
-- [x] Critérios do GDD com teste em `HighTierItemTests` (13 casos), menos a captura.
+- [x] Critérios do GDD com teste em `HighTierItemTests` (15 casos), menos a captura.
 - [ ] Captura das armas na mão e dos ícones em `production/qa/evidence/` (editor Unity, com Alex).
 - [ ] Alex aprova as faixas, a fórmula e as joias.

@@ -317,6 +317,11 @@ namespace Kezor.Core.Items
         public static readonly ItemDefinition BrokenCrownCodex = HighTierWeapon(FrostboundCodex, 96, "Códice da Coroa Partida", 6);
         public static readonly ItemDefinition BlackEmberFists = HighTierWeapon(RimeEmberFists, 97, "Punhos da Brasa Negra", 6);
 
+        // Escudos do roteiro (Guardião): defesa e FOR na mesma faixa das armas (items-high-tier.md §3.2)
+        public static readonly ItemDefinition OssuaryPavise = Add(new ItemDefinition { Id = 122, Name = "Pavês de Ossos", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 32, ReqStrength = 200, BaseDurability = 52, AllowedClasses = W, DropLevel = 140, Tier = 4 });
+        public static readonly ItemDefinition CrimsonSaltShield = Add(new ItemDefinition { Id = 123, Name = "Escudo do Sal Rubro", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 44, ReqStrength = 290, BaseDurability = 58, AllowedClasses = W, DropLevel = 210, Tier = 5 });
+        public static readonly ItemDefinition BrokenBulwark = Add(new ItemDefinition { Id = 124, Name = "Baluarte Partido", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 60, ReqStrength = 400, BaseDurability = 64, AllowedClasses = W, DropLevel = 310, Tier = 6 });
+
         // Joias do roteiro: anel das Catacumbas e do Pico, amuleto das Dunas e do Pântano Lúgubre, anel só do Rei Partido.
         public static readonly ItemDefinition OssuaryRing = Add(new ItemDefinition { Id = 608, Name = "Anel do Ossário", Kind = ItemKind.Ring, Slot = EquipSlot.Ring1, JewelHp = 220, JewelResistPercent = 9, ReqLevel = 130, BaseDurability = 100, DropLevel = 150, Value = 4_000_000, Tier = 4 });
         public static readonly ItemDefinition SaltMirageAmulet = Add(new ItemDefinition { Id = 609, Name = "Amuleto da Miragem de Sal", Kind = ItemKind.Amulet, Slot = EquipSlot.Amulet, JewelHp = 300, JewelMp = 120, JewelDamagePercent = 12, ReqLevel = 210, BaseDurability = 100, DropLevel = 230, Value = 9_000_000, Tier = 5 });

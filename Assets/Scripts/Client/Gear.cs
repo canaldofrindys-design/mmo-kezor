@@ -39,6 +39,7 @@ namespace Kezor.Client
             // Cidadela Partida (tier 6): modelos das épicas em brasa negra
             { 91, "Arma_FendenteRubro" }, { 92, "Arma_CetroAuroraVelada" }, { 93, "Arma_ArcoSussurroBrasa" }, { 94, "Arma_LaminaAstralPartida" },
             { 95, "Arma_HasteJuramentoSolar" }, { 96, "Arma_SinoSilencioEterno" }, { 97, "Arma_NucleoBrasaViva" },
+            { 122, "Escudo_PavesJuramento" }, { 123, "Escudo_PavesJuramento" }, { 124, "Escudo_PavesJuramento" },
         };
 
         internal static readonly Dictionary<int, string> ExtraModels = new Dictionary<int, string>
@@ -192,7 +193,12 @@ namespace Kezor.Client
                     }
                 }
                 var sh = a[EquipSlot.LeftHand];
-                if (sh.Def != null && WeaponModels.TryGetValue(sh.Id, out var sm)) fx.Decorate(Attach(rig, "Equip/" + sm, rig.ArmL, out _), sh.Level, sh.Ascended);
+                if (sh.Def != null && WeaponModels.TryGetValue(sh.Id, out var sm))
+                {
+                    var ss = Attach(rig, "Equip/" + sm, rig.ArmL, out _);
+                    TintWeapon(ss, sh.Id);
+                    fx.Decorate(ss, sh.Level, sh.Ascended);
+                }
 
                 var helm = PieceFor(rig, fx, a[EquipSlot.Helm], "Elmo", rig.Head, hide: hide);
                 if (a[EquipSlot.Helm].Def is ItemDefinition hd && SetOf(hd) is string hs && ClosedHelms.Contains(hs)) HideHeadUnderHelm(rig, helm);
@@ -412,6 +418,7 @@ namespace Kezor.Client
             { 77, Bone }, { 78, Bone }, { 79, Bone }, { 80, Bone }, { 81, Bone }, { 82, Bone }, { 83, Bone },
             { 84, Salt }, { 85, Salt }, { 86, Salt }, { 87, Salt }, { 88, Salt }, { 89, Salt }, { 90, Salt },
             { 91, BlackEmber }, { 92, BlackEmber }, { 93, BlackEmber }, { 94, BlackEmber }, { 95, BlackEmber }, { 96, BlackEmber }, { 97, BlackEmber },
+            { 122, Bone }, { 123, Salt }, { 124, BlackEmber },
         };
 
         private static void TintWeapon(List<Renderer> rs, int itemId)
