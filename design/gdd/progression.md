@@ -108,7 +108,7 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 |---------|-----------|---------|-----------|
 | Exp total | `10·(N+8)·(N−1)²` (+ `1000·(N−247)·(N−256)²` se N > 256) | curva de nível | ✅ MU |
 | Exp por monstro | `(M+25)·M/3`, × `(M+10)/Nv` se Nv > M+10, + `(M−64)·(M/4)` se M ≥ 65; × 100–150% | ganho | ✅ MU |
-| Bônus de grupo | 160/180/200/220%; classes diferentes 230/270/300% | grupo | ⚠️ a confirmar (MECANICAS_MU §5) |
+| Bônus de grupo | 160/180/200/220%; classes diferentes 230/270/300% | grupo | ⚠️ tabela do MU clássico; o OpenMU troca por `1,05^(n−1)` configurável (`PartyExperienceBonus`, lido em 2026-12-02), então não serve de conferência. Fica a tabela clássica |
 | Custo de renascimento | `1 M × (R + 1)` | sumidouro de ouro | Kezor (servidor privado) |
 | Pontos do renascimento | `500 × R` | | Kezor |
 | Exp da Ascensão | `50 M + 5 M × nível` | curva própria | Kezor |

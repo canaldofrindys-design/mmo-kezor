@@ -138,7 +138,7 @@ Os dois itens estão definidos em `items-and-forge.md` §3.4 e são usados em `c
 
 | Formula | Expression | Purpose | Verified? |
 |---|---|---|---|
-| Ouro por morte | `exp do dono + 7`, 50% das mortes; × (1 + 40%·opções de zen) | sumidouro/fonte de ouro | ⚠️ fórmula do MU; a chance de 50% a confirmar no OpenMU |
+| Ouro por morte | `exp do dono + 7`, 50% das mortes; × (1 + 40%·opções de zen) | sumidouro/fonte de ouro | ✅ MU; 50% conferido no OpenMU em 2026-12-02 |
 | Ascendente | 1 ‰ dos itens que caem (chefe 200 ‰) | raridade | ✅ MU |
 | Refino do item que cai | `0 .. min(NvM/10, 6)` | qualidade do drop | Kezor `[inferred]` |
 | Pool de drop | nível de drop ≤ `NvM + 5` | faixa de item por mapa | Kezor |

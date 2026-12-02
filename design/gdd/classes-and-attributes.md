@@ -124,7 +124,7 @@ implementados em 2026-11-30 (story `classes-e-vitais/002`); requisitos e estanda
   pedem liderança no MU. Muralha e Vento são do Kezor e não pedem Comando. Quem já aprendeu a Fúria continua com o livro, mas só
   usa com comando 300.
 - **Itens**: cetros e equipamentos do Comandante pedem Comando onde o equivalente do MU pede.
-- **Guilda**: se o Comandante é líder, a guilda ganha `Comando ÷ 10` vagas além de `nível ÷ 10`, até 80 membros (regra do Dark Lord no MU, a conferir no OpenMU; ver `guilds-and-war.md` §3.5).
+- **Guilda**: se o Comandante é líder, a guilda ganha `Comando ÷ 10` vagas além de `nível ÷ 10`, até 80 membros (regra do Dark Lord no MU; no código; o OpenMU não traz essa regra, ver `guilds-and-war.md` §3.5).
 - **Fora por enquanto**: Corvo e Cavalo do Dark Lord (mascotes que usam Comando no MU). Entram junto com mascotes, se o autor quiser.
 - **Mudanças fora do Core**: janela Personagem (5º botão), protocolo (comando de adicionar pontos com COM) e o personagem salvo.
 
@@ -199,7 +199,7 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 | Atributos iniciais e pontos por nível | tabela 3.1 | MU | ❌ |
 | Constantes de vida, mana, AG, dano, defesa | tabela 4 | MU | ❌ |
 | `MaxStatValue` | 32 767 | MU | ❌ |
-| `RecoveryInterval` | 3 s | MU (a confirmar) | ⚠️ |
+| `RecoveryInterval` | 3 s | MU (OpenMU `Regeneration.Interval`) | ✅ |
 | `MoveSpeed` | 5,5 para todas | MU (decidido) | ❌ |
 | `BasicRange` por classe | 1,9 a 8 u | Kezor | ⚠️ |
 | `CombatSeconds` | 5 s | Kezor | ⚠️ |
@@ -237,7 +237,7 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 
 1. ~~Velocidade de movimento por classe~~: **decidido**, igual para todas (Alex Lima, 2026-11-29).
 2. ~~Redistribuir pontos~~: **decidido**, não existe (Alex Lima, 2026-11-29).
-3. ~~Comando~~: **decidido**, desenho na seção 3.4 (Claude, a pedido de Alex Lima, 2026-11-29). Falta conferir no OpenMU os requisitos por skill e a fórmula dos estandartes.
+3. ~~Comando~~: **decidido**, desenho na seção 3.4 (Claude, a pedido de Alex Lima, 2026-11-29). Requisitos por skill e fórmula dos estandartes conferidos no OpenMU e aplicados em 2026-12-02 (§3.4).
 
 ## Version History
 

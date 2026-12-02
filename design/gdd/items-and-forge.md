@@ -154,7 +154,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 | Custo de refino superior | `2 kk × (alvo − 9) × fator` | | ✅ (fator implementado em 2026-11-30, `ForgeCost`) |
 | Fator de custo | `1 + nível de drop do item ÷ 50` (refino superior, Arma do Vórtice: fator do item principal, o de maior nível de drop; conserto; item que não dropa conta como 100, o teto) | escala o ouro | ✅ implementado em 2026-11-30 (`ForgeCost`) |
 | Arma do Vórtice | `min(Σ(4·nv + 3·op + 5·Sorte) + 8·Aurora + 5·Eclipse, 80)` | | ✅ |
-| Ouro por monstro | `exp ganha + 7`, 50% de chance | economia | ⚠️ chance a confirmar |
+| Ouro por monstro | `exp ganha + 7`, 50% de chance | economia | ✅ OpenMU (grupo de ouro 0,5; `BaseMoneyDrop` 7), conferido em 2026-12-02 |
 
 **Clarifications**:
 - `docs/DESIGN.md` está desatualizado em três pontos: tabela de runas (diz Eclipse +6→+9 e "+6 cai para +5"; o código faz +0→+8 e cai 1 nível),
@@ -239,7 +239,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 > Itens do nível 120+ (armas de três faixas e joias do roteiro): [items-high-tier.md](items-high-tier.md).
 
 1. ~~`ResetToZero`~~: **decidido**, fica só como opção; o padrão é destruir.
-2. **Ouro por monstro**: a chance de 50% é a do MU? (marcado "a confirmar" em MECANICAS_MU §6)
+2. ~~**Ouro por monstro**: a chance de 50% é a do MU?~~ Sim: no OpenMU o grupo de ouro tem chance 0,5 e soma 7 à experiência (2026-12-02, `design/balance/drops-mu.md`).
 
 - [x] Atualizar `docs/DESIGN.md` (runas, Sorte na Forja, chance de Ascendente): seção "Itens".
 - [x] `/balance-check` no custo esperado de refino: `design/balance/custo-de-refino.md` (as runas são o custo; a Sorte divide o +15 por 16).
