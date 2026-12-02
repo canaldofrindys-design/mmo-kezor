@@ -329,7 +329,7 @@ Respondidas por Alex Lima em 2026-11-29:
 3. ~~Invasão aberta a todos?~~ Só níveis mais altos. Proposta: 20+.
 
 Pendente:
-4. Atualizar o `docs/DESIGN.md` para o mapa atual. É trabalho mecânico e não precisa de decisão.
+4. ~~Atualizar o `docs/DESIGN.md` para o mapa atual.~~ Feito em 2026-12-02 (eventos fixos, Escarpa, Fortaleza, cerco, faixas 120–400).
 
 ## Version History
 

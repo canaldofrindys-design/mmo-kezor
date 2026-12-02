@@ -142,9 +142,15 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção.
 Drops por abate: item 12% (refino até +min(nv/10, 6), Sorte 10%, Skill 30% em armas, opção 25%, Ascendente 0,1%, chefe 20%) · runa 2,5% · poção 9% · ouro com 50% de chance (exp ganha + 7).
 Grupo: até 5 no raio de 25 u; bônus do MU de 160/180/200/220% (2 a 5 membros) ou 230/270/300% com classes todas diferentes (3+), dividido por nível.
 
-## Evento: Invasão das Cinzas
-A cada 15 min (primeira aos 3–4 min) com aviso 30 s antes: o **Arauto das Cinzas** (nv 30, 6000 HP) e 8 **Crias das Cinzas** surgem
-no portão sul. O Arauto deixa 3 runas garantidas e item com 20% de chance de Ascendente. Some após 5 min se ninguém vencer.
+## Eventos (horários fixos de Brasília)
+- **Invasão das Cinzas**: toda hora cheia (00:00 a 23:00), aviso 30 s antes, só para **nível 20+** (abaixo disso o herói não fere
+  nem é alvo dos monstros dela). O **Arauto das Cinzas** (nv 30, 6000 HP) e 8 **Crias das Cinzas** surgem no portão sul. O Arauto
+  deixa 3 runas garantidas e item com 20% de chance de Ascendente. Some após 5 min se ninguém vencer. No sábado, a das 21:00 não
+  acontece (é a hora do cerco).
+- **Fenda da Geada Rubra**: a cada 2 h na meia hora ímpar (01:30, 03:30, ..., 23:30), 10 min, no centro da Escarpa: Estilhaços da
+  Fenda (95) e o chefe **Colosso da Geada Rubra** (115).
+- Se o servidor ligar no meio de um horário, o evento daquele horário não acontece. Para testar: `GM EVENT`.
+(Detalhes em `design/gdd/maps-and-events.md` §3.7–3.9.)
 
 ## Conjuntos de armadura (bônus com as 5 peças)
 | Conjunto | Classes | Bônus |
@@ -170,6 +176,8 @@ partículas: **Lâmina Astral Partida** (violeta), **Haste do Juramento Solar** 
 | Vale de Brasalume | 1+ | (vila, renascer) | vila murada, baú, loja, forja, evento |
 | Pântano de Turfa Negra | 20–45 | portal sudeste do Vale ou `/warp PANTANO` (30 k) | poças de turfa intransponíveis, névoa verde; Rastejante da Turfa (24), Bruxa do Junco (30), Carniçal Afogado (36), Mariposa Fátua (42) |
 | Cripta de Vidro Negro | 45–80 | portal nordeste do Vale ou `/warp CRIPTA` (120 k) | salões e corredores; Sentinela de Vidro (50), Aranha de Obsidiana (58), Espectro Vítreo (66); chefe **Soberano de Vidro Negro** (78, volta a cada 4 min, sempre deixa arma épica ou asas) |
+| Escarpa da Geada Rubra | 80–120 | portal leste do Pântano ou `/warp ESCARPA` (250 k) | planalto gelado com fendas e agulhas de gelo; Lince da Geada (82), Vigia de Gelo Rubro (90), Ossada Congelada (98), Serpe de Geada (106); no centro abre a Fenda |
+| Fortaleza de Cinzarrubra | — | portal leste do Vale (só a guilda dona e as aliadas; sem `/warp`) | castelo do cerco com 3 portões, 2 estátuas e 4 torres; na batalha de sábado vira a instância única do cerco (mapa 105) |
 
 Voltar ao Vale por `/warp VALE` é grátis. Morrer em qualquer mapa leva à vila.
 
@@ -194,7 +202,9 @@ Até 4 m de distância, até 12 itens e ouro de cada lado. Passo 1: travar; pass
 Itens vinculados não são trocados. A troca é cancelada se alguém se afastar, mudar de mapa ou cair.
 
 ## Guildas
-Fundar com Hadrik, o Arauto das Guildas (nível 50, 500 000 de ouro). Até 30 membros. Cargos: **Líder** (tudo), **Oficial**
+Fundar com Hadrik, o Arauto das Guildas (nível 50, 500 000 de ouro). O limite de membros cresce com o nível do líder (até 30).
+Aliança de até 3 guildas (chat `/a`) e cofre da guilda (qualquer membro deposita; só o líder saca, até 50 000 000 por vez).
+Guildas, guerra, aliança, cofre e ranking valem para todos os canais (são do Realm). Cargos: **Líder** (tudo), **Oficial**
 (convida e expulsa membros), **Membro**. Se o líder sair, a liderança passa a um oficial. Chat de guilda: `/g`. O nome da guilda
 aparece acima do herói.
 
@@ -210,10 +220,21 @@ Pontuação de herói = 400 × renascimentos + nível (desempate pela experiênc
 O líder declara; o líder da outra guilda tem 2 minutos para aceitar. Dura 10 minutos. Cada abate entre as duas guildas fora da vila
 vale 1 ponto e não dá infâmia. Vence quem fizer mais pontos (empate conta como empate); o resultado fica no histórico da guilda.
 
+## Cerco à Fortaleza de Cinzarrubra
+Semana do cerco (horário de Brasília): inscrição de domingo a segunda com o **Capitão Varek** (líder de aliança, nível 200 e 20
+membros); terça, Insígnias da Fortaleza; quinta 12:00 o anúncio das 3 atacantes e as travas de guilda; sexta e sábado a dona
+melhora portões e estátuas (Runas da Muralha e ouro) e cada aliança marca a lista de 25. **Sábado 21:00–21:10** a batalha: cada
+aliança é um lado (escudo azul para quem defende, espadas vermelha, âmbar e violeta para os atacantes, coroa para os líderes).
+Quem está na lista entra pelo portal do Vale numa instância única (até 100). Derrubados os portões e as estátuas, o escudo cai; o
+selador fica 30 s parado no pedestal central com os dois laterais ocupados pelo lado dele e o castelo muda de mãos (os lados se
+invertem). Às 21:10 vence quem segura o castelo. A dona cobra de 0 a 10% de imposto nas lojas de NPC. Pedra da Vida (forjada):
+ponto de renascer e cura do lado. Detalhes em `design/gdd/castle-siege.md`.
+
 ## Roteiro de conteúdo (próximos mapas, todos originais)
-- **Catacumbas de Ossário** (masmorra subterrânea, nv 40–70), **Pico da Geada Eterna** (gelo, nv 60–100),
-  **Dunas de Sal Rubro** (deserto, nv 90–140), **Pântano Lúgubre** (nv 130–180), **Cidadela Partida** (cidade em ruínas no céu, 200+).
-- Eventos: **Vigília da Chama** (defender a Fonte em ondas), **Arena do Crepúsculo** (PvP por rodadas), cerco entre guildas.
+Faixas do 120 ao 400, sem sobreposição (`design/gdd/maps-and-events.md` §3.9); cada mapa ganha o seu GDD antes dos números:
+- **Catacumbas de Ossário** (120–160, portal na Escarpa), **Pico da Geada Eterna** (160–200), **Dunas de Sal Rubro** (200–250),
+  **Pântano Lúgubre** (250–300), **Cidadela Partida** (300–400). Ids 6 a 10, nessa ordem.
+- Eventos: **Vigília da Chama** (defender a Fonte em ondas), **Arena do Crepúsculo** (PvP por rodadas), em horários fixos.
 
 
 ## Inventário em grade (itens por tamanho)
