@@ -24,6 +24,7 @@ namespace Kezor.Client
             MapDefinition.EscarpId => KezorLook.Hex(KezorPalette.Portais.Escarpa),
             MapDefinition.CatacombsId => KezorLook.Hex(KezorPalette.Portais.Catacumbas),
             MapDefinition.FrostPeakId => KezorLook.Hex(KezorPalette.Portais.Pico),
+            MapDefinition.SaltDunesId => KezorLook.Hex(KezorPalette.Portais.Dunas),
             _ => KezorLook.Hex(KezorPalette.Portais.Vila),
         };
 

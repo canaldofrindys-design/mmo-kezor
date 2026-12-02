@@ -84,6 +84,14 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition EternalFrostQueen = new MonsterDefinition { Id = 56, Name = "Rainha da Geada Eterna", Level = 198, Hp = 280000, MinDamage = 520, MaxDamage = 640, Defense = 200, AttackRate = 980, DefenseRate = 267, Experience = 21284, RespawnSeconds = 300, GoldDropMax = 500000, MoveSpeed = 2.8f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Hover = true, Boss = true, GuaranteedRunes = 4,
             SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
 
+        // Dunas de Sal Rubro (nível 200-250; design/gdd/map-salt-dunes.md §3.2). Experience é informativo: a exp vem de BaseExpFor
+        public static readonly MonsterDefinition SaltScorpion = new MonsterDefinition { Id = 25, Name = "Escorpião de Sal", Level = 206, Hp = 19200, MinDamage = 525, MaxDamage = 630, Defense = 192, AttackRate = 1020, DefenseRate = 278, Experience = 23104, RespawnSeconds = 12, GoldDropMax = 40000, MoveSpeed = 4.4f, AttackInterval = 1.2f };
+        public static readonly MonsterDefinition SaltGiant = new MonsterDefinition { Id = 26, Name = "Gigante de Sal", Level = 218, Hp = 23700, MinDamage = 560, MaxDamage = 675, Defense = 203, AttackRate = 1080, DefenseRate = 294, Experience = 25974, RespawnSeconds = 15, GoldDropMax = 44000, MoveSpeed = 2.4f, AttackInterval = 2.0f, AttackRange = 2.6f, Scale = 1.5f };
+        public static readonly MonsterDefinition ParchedNomad = new MonsterDefinition { Id = 27, Name = "Nômade Ressequido", Level = 230, Hp = 22100, MinDamage = 600, MaxDamage = 715, Defense = 214, AttackRate = 1140, DefenseRate = 311, Experience = 29012, RespawnSeconds = 13, GoldDropMax = 48000, MoveSpeed = 3.6f };
+        public static readonly MonsterDefinition SandSeer = new MonsterDefinition { Id = 28, Name = "Vidente das Areias", Level = 242, Hp = 23500, MinDamage = 630, MaxDamage = 760, Defense = 225, AttackRate = 1200, DefenseRate = 327, Experience = 32218, RespawnSeconds = 13, GoldDropMax = 52000, MoveSpeed = 3.2f, AttackRange = 2.4f };
+        public static readonly MonsterDefinition CrimsonSaltTyrant = new MonsterDefinition { Id = 57, Name = "Tirano de Sal Rubro", Level = 248, Hp = 490000, MinDamage = 660, MaxDamage = 800, Defense = 235, AttackRate = 1230, DefenseRate = 335, Experience = 33976, RespawnSeconds = 300, GoldDropMax = 650000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
+            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+
         // Ecos da Invocadora (aliados, temporários). Os números são a base; a força escala com a energia de quem invocou.
         public static readonly MonsterDefinition ShadowEcho = new MonsterDefinition { Id = 60, Name = "Eco Sombrio", Level = 1, Hp = 300, MinDamage = 10, MaxDamage = 16, Defense = 8, AttackRate = 60, DefenseRate = 15, RespawnSeconds = -1, MoveSpeed = 5.5f, AttackInterval = 1.2f, AttackRange = 2f, Hover = true, Aggressive = false };
         public static readonly MonsterDefinition LuminousEcho = new MonsterDefinition { Id = 61, Name = "Eco Luminoso", Level = 1, Hp = 700, MinDamage = 8, MaxDamage = 13, Defense = 20, AttackRate = 60, DefenseRate = 25, RespawnSeconds = -1, MoveSpeed = 5f, AttackInterval = 1.4f, AttackRange = 2.2f, Hover = true, Aggressive = false, Scale = 1.15f };
@@ -92,7 +100,8 @@ namespace Kezor.Core.World
             PeatCrawler, ReedHag, DrownedGhoul, WispMoth, GlassSentinel, ObsidianSpider, GlassWraith, BlackGlassSovereign, ShadowEcho, LuminousEcho,
             FrostLynx, RimeWarden, FrozenRevenant, RimeSerpent, RiftShard, CrimsonFrostColossus,
             BoneWarden, WanderingShroud, BoneButcher, OssuaryPriest, OssuaryArchcount,
-            BlizzardHarpy, PeakBrute, FrostHermit, HibernalKnight, EternalFrostQueen };
+            BlizzardHarpy, PeakBrute, FrostHermit, HibernalKnight, EternalFrostQueen,
+            SaltScorpion, SaltGiant, ParchedNomad, SandSeer, CrimsonSaltTyrant };
         public static MonsterDefinition? Get(int id) => Array.Find(All, m => m.Id == id);
     }
 

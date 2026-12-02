@@ -119,7 +119,7 @@ namespace Kezor.Tests
             Assert.AreEqual(MapDefinition.FrostPeakId, c.MapId);
             Assert.IsFalse(gs.MapOf(c.MapId).IsBlocked(c.X, c.Z));
 
-            var back = gs.MapOf(MapDefinition.FrostPeakId).Portals.Single();
+            var back = gs.MapOf(MapDefinition.FrostPeakId).Portals.Single(p => p.TargetMap == MapDefinition.CatacombsId);
             c.X = back.X; c.Z = back.Z;
             for (int i = 0; i < 30; i++) gs.Tick(0.1f);
             Assert.AreEqual(MapDefinition.CatacombsId, c.MapId);

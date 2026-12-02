@@ -96,7 +96,8 @@
     "cripta": "#8fa6c8",
     "escarpa": "#e05a5a",
     "catacumbas": "#c2a878",
-    "pico": "#9fd4f0"
+    "pico": "#9fd4f0",
+    "dunas": "#e8907a"
   },
   "cripta_vidro_negro": {
     "_regra": "Brilho frio do vidro negro da Cripta (tapete e gema do trono).",
@@ -123,6 +124,19 @@
     "rocha": [
       "#4a5260",
       "#6a7686"
+    ]
+  },
+  "dunas_sal_rubro": {
+    "_regra": "Areia avermelhada, crosta de sal clara e arenito do Templo de Sal das Dunas. Nada violeta nem dourado vivo (cores do refino).",
+    "areia": [
+      "#b0664a",
+      "#c8805e"
+    ],
+    "sal": "#f0dcd4",
+    "brilho": "#f0a090",
+    "arenito": [
+      "#8a5a44",
+      "#a87458"
     ]
   },
   "heroi": {
@@ -382,6 +396,15 @@
       "nevoa_inicio": 16,
       "nevoa_fim": 54,
       "nevoa_forca": 0.92
+    },
+    "dunas": {
+      "sol": "#ffd2a8",
+      "ceu": "#d89a7a",
+      "chao": "#6a4030",
+      "nevoa": "#c08870",
+      "nevoa_inicio": 22,
+      "nevoa_fim": 70,
+      "nevoa_forca": 0.85
     }
   }
 }

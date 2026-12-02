@@ -34,6 +34,7 @@ P = {
         'escarpa': '#e05a5a',
         'catacumbas': '#c2a878',
         'pico': '#9fd4f0',
+        'dunas': '#e8907a',
     },
     'cripta_vidro_negro': {
         'brilho': '#7f9cc0',
@@ -49,6 +50,12 @@ P = {
         'brilho': '#8fd0f0',
         'gelo': '#cfe8f5',
         'rocha': ['#4a5260', '#6a7686'],
+    },
+    'dunas_sal_rubro': {
+        'areia': ['#b0664a', '#c8805e'],
+        'sal': '#f0dcd4',
+        'brilho': '#f0a090',
+        'arenito': ['#8a5a44', '#a87458'],
     },
     'heroi': {
         'metal': ['#2a2d32', '#4a4f57', '#7a8089', '#b4bac2', '#e2e6ea'],
@@ -113,4 +120,4 @@ P = {
 }
 
 REGRAS = {'mundo_croma_max': 0.3, 'mundo_valor_max': 0.85, 'heroi_croma_max': 0.55, 'monstro_croma_max': 0.35, 'delta_e_no_padrao': 6, 'delta_e_perto': 14}
-AMBIENTES = {'vale_noite': {'sol': '#404d73', 'ceu': '#2b3654', 'chao': '#120f12', 'nevoa': '#0d111c', 'nevoa_inicio': 34, 'nevoa_fim': 82, 'nevoa_forca': 0.88}, 'vale_dia': {'sol': '#ffedcc', 'ceu': '#8c9cb4', 'chao': '#453d30', 'nevoa': '#9aa8b8', 'nevoa_inicio': 45, 'nevoa_fim': 130, 'nevoa_forca': 0.55}, 'pantano': {'sol': '#9eb38c', 'ceu': '#526154', 'chao': '#24261c', 'nevoa': '#2b362b', 'nevoa_inicio': 10, 'nevoa_fim': 46, 'nevoa_forca': 0.92}, 'cripta': {'sol': '#7f8799', 'ceu': '#646c80', 'chao': '#1e1c22', 'nevoa': '#0c0d12', 'nevoa_inicio': 12, 'nevoa_fim': 40, 'nevoa_forca': 0.95}, 'escarpa': {'sol': '#c7d6f2', 'ceu': '#8094b3', 'chao': '#4d5261', 'nevoa': '#5c6b85', 'nevoa_inicio': 18, 'nevoa_fim': 62, 'nevoa_forca': 0.9}, 'catacumbas': {'sol': '#9a8a70', 'ceu': '#5e564a', 'chao': '#1f1a15', 'nevoa': '#100d0a', 'nevoa_inicio': 12, 'nevoa_fim': 42, 'nevoa_forca': 0.95}, 'pico': {'sol': '#dbe8fa', 'ceu': '#9fb2cc', 'chao': '#5a6070', 'nevoa': '#7d8ca6', 'nevoa_inicio': 16, 'nevoa_fim': 54, 'nevoa_forca': 0.92}}
+AMBIENTES = {'vale_noite': {'sol': '#404d73', 'ceu': '#2b3654', 'chao': '#120f12', 'nevoa': '#0d111c', 'nevoa_inicio': 34, 'nevoa_fim': 82, 'nevoa_forca': 0.88}, 'vale_dia': {'sol': '#ffedcc', 'ceu': '#8c9cb4', 'chao': '#453d30', 'nevoa': '#9aa8b8', 'nevoa_inicio': 45, 'nevoa_fim': 130, 'nevoa_forca': 0.55}, 'pantano': {'sol': '#9eb38c', 'ceu': '#526154', 'chao': '#24261c', 'nevoa': '#2b362b', 'nevoa_inicio': 10, 'nevoa_fim': 46, 'nevoa_forca': 0.92}, 'cripta': {'sol': '#7f8799', 'ceu': '#646c80', 'chao': '#1e1c22', 'nevoa': '#0c0d12', 'nevoa_inicio': 12, 'nevoa_fim': 40, 'nevoa_forca': 0.95}, 'escarpa': {'sol': '#c7d6f2', 'ceu': '#8094b3', 'chao': '#4d5261', 'nevoa': '#5c6b85', 'nevoa_inicio': 18, 'nevoa_fim': 62, 'nevoa_forca': 0.9}, 'catacumbas': {'sol': '#9a8a70', 'ceu': '#5e564a', 'chao': '#1f1a15', 'nevoa': '#100d0a', 'nevoa_inicio': 12, 'nevoa_fim': 42, 'nevoa_forca': 0.95}, 'pico': {'sol': '#dbe8fa', 'ceu': '#9fb2cc', 'chao': '#5a6070', 'nevoa': '#7d8ca6', 'nevoa_inicio': 16, 'nevoa_fim': 54, 'nevoa_forca': 0.92}, 'dunas': {'sol': '#ffd2a8', 'ceu': '#d89a7a', 'chao': '#6a4030', 'nevoa': '#c08870', 'nevoa_inicio': 22, 'nevoa_fim': 70, 'nevoa_forca': 0.85}}

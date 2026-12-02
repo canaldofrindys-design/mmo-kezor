@@ -599,7 +599,7 @@ namespace Kezor.Core.World
             return m;
         }
 
-        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7;
+        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8;
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
@@ -698,6 +698,7 @@ namespace Kezor.Core.World
             { ValeId, Brasalume() }, { SwampId, Swamp() }, { CryptId, Crypt() }, { EscarpId, Escarpment() },
             { FortressId, Fortress(FortressId) }, { FortressBattleId, Fortress(FortressBattleId) }, { CatacombsId, Catacombs() },
             { FrostPeakId, FrostPeak() },
+            { SaltDunesId, SaltDunes() },
         };
 
         /// <summary>
@@ -769,6 +770,48 @@ namespace Kezor.Core.World
                 m.Obstacles.Add(new Obstacle(PeakX + PeakRingRadius * (float)Math.Cos(a), PeakZ + PeakRingRadius * (float)Math.Sin(a), PeakRockRadius));
             }
             m.Portals.Add(new Portal { X = 10, Z = 75, TargetMap = CatacombsId, TargetX = 119, TargetZ = 79, Label = "Catacumbas de Ossário" });
+            // atrás do cume, fora do aggro da Rainha (map-salt-dunes.md §3.1)
+            m.Portals.Add(new Portal { X = 143, Z = 75, TargetMap = SaltDunesId, TargetX = 22, TargetZ = 80, Label = "Dunas de Sal Rubro (nível 200+)" });
+            return m;
+        }
+
+        /// <summary>Templo de Sal das Dunas: quadrado de muralhas com uma passagem no meio de cada lado; o Tirano no centro.</summary>
+        public const float TempleX = 132f, TempleZ = 80f, TempleHalf = 12f, TempleGap = 5f, TempleWall = 0.75f;
+
+        /// <summary>
+        /// Dunas de Sal Rubro (nível 200-250; design/gdd/map-salt-dunes.md): deserto aberto de areia avermelhada e crostas de sal, com
+        /// poços de sal (obstáculos grandes) e colunas de sal (pequenos). No leste, as ruínas do Templo de Sal (quatro muralhas com uma
+        /// passagem em cada lado) guardam o Tirano. Chega-se pelo portal atrás do cume do Pico ou por /warp.
+        /// </summary>
+        public static MapDefinition SaltDunes()
+        {
+            var m = new MapDefinition { Id = SaltDunesId, Name = "Dunas de Sal Rubro", Size = 160, SafeRadius = -1, RespawnX = 18, RespawnZ = 80,
+                                        MinLevel = 200, WarpCost = 900_000, WarpCode = "DUNAS" };
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.SaltScorpion, 44, 40, 10, 6);
+            G(MonsterCatalog.SaltScorpion, 44, 120, 10, 6);
+            G(MonsterCatalog.SaltGiant, 76, 26, 9, 5);
+            G(MonsterCatalog.SaltGiant, 76, 134, 9, 5);
+            G(MonsterCatalog.ParchedNomad, 100, 50, 9, 6);
+            G(MonsterCatalog.ParchedNomad, 100, 110, 9, 6);
+            G(MonsterCatalog.SandSeer, 140, 40, 8, 6);
+            G(MonsterCatalog.SandSeer, 140, 120, 8, 6);
+            G(MonsterCatalog.CrimsonSaltTyrant, TempleX, TempleZ, 2, 1);
+            // poços de sal (grandes) e colunas de sal (pequenas), posições fixas; o cliente desenha as mesmas
+            foreach (var (x, z, r) in new (float, float, float)[] { (60, 80, 6f), (34, 56, 4f), (34, 104, 4f), (90, 80, 5f), (110, 18, 4.5f), (110, 142, 4.5f) })
+                m.Obstacles.Add(new Obstacle(x, z, r));
+            foreach (var (x, z) in new (float, float)[] { (52, 64), (52, 96), (70, 52), (70, 108), (88, 36), (88, 124), (118, 30), (118, 130), (150, 22), (150, 138), (112, 70), (112, 90) })
+                m.Obstacles.Add(new Obstacle(x, z, 1.2f));
+            // Templo de Sal: cada lado em dois trechos, com a passagem de TempleGap no meio
+            float seg = (2 * TempleHalf - TempleGap) / 2f, off = TempleHalf - seg / 2f;
+            foreach (var s in new[] { -1f, 1f })
+            {
+                m.Boxes.Add(new ObstacleBox(TempleX - off, TempleZ + s * TempleHalf, seg / 2f, TempleWall, 0));   // sul e norte
+                m.Boxes.Add(new ObstacleBox(TempleX + off, TempleZ + s * TempleHalf, seg / 2f, TempleWall, 0));
+                m.Boxes.Add(new ObstacleBox(TempleX + s * TempleHalf, TempleZ - off, TempleWall, seg / 2f, 0));   // oeste e leste
+                m.Boxes.Add(new ObstacleBox(TempleX + s * TempleHalf, TempleZ + off, TempleWall, seg / 2f, 0));
+            }
+            m.Portals.Add(new Portal { X = 10, Z = 80, TargetMap = FrostPeakId, TargetX = 138, TargetZ = 75, Label = "Pico da Geada Eterna" });
             return m;
         }
 

@@ -212,6 +212,12 @@ namespace Kezor.Client
             { 23, (7, new Color(0.85f, 1.0f, 1.3f)) },     // Eremita da Geada: bruxa azul-pálida
             { 24, (10, new Color(0.8f, 0.92f, 1.15f)) },   // Cavaleiro Hibernal: sentinela de aço frio
             { 56, (12, new Color(1.15f, 1.25f, 1.4f)) },   // Rainha da Geada Eterna: espectro branco e azul
+            // Dunas de Sal Rubro (design/gdd/map-salt-dunes.md §3.3), até os modelos próprios
+            { 25, (11, new Color(1.35f, 0.8f, 0.7f)) },    // Escorpião de Sal: aranha vermelho-sal
+            { 26, (5, new Color(1.3f, 1.0f, 0.95f)) },     // Gigante de Sal: golem rosa-sal
+            { 27, (8, new Color(1.25f, 1.0f, 0.75f)) },    // Nômade Ressequido: carniçal cor de areia
+            { 28, (7, new Color(1.3f, 0.8f, 0.65f)) },     // Vidente das Areias: bruxa vermelho-areia
+            { 57, (51, new Color(1.3f, 0.85f, 0.8f)) },    // Tirano de Sal Rubro: arauto rubro e branco
         };
 
         private static readonly Dictionary<int, string> MonsterNames = new Dictionary<int, string>

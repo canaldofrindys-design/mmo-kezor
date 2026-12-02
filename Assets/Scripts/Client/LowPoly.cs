@@ -209,6 +209,7 @@ namespace Kezor.Client
                 case Kezor.Core.World.MapDefinition.EscarpId: sun = Quaternion.Euler(40f, 30f, 0) * Vector3.forward; key = "escarpa"; break;
                 case Kezor.Core.World.MapDefinition.CatacombsId: sun = Quaternion.Euler(72f, -40f, 0) * Vector3.forward; key = "catacumbas"; break;
                 case Kezor.Core.World.MapDefinition.FrostPeakId: sun = Quaternion.Euler(35f, 50f, 0) * Vector3.forward; key = "pico"; break;
+                case Kezor.Core.World.MapDefinition.SaltDunesId: sun = Quaternion.Euler(28f, -70f, 0) * Vector3.forward; key = "dunas"; break;
                 default:
                     if (Day) { sun = Quaternion.Euler(52f, -35f, 0) * Vector3.forward; key = "vale_dia"; }   // dia claro: sol quente e alto
                     else { sun = Quaternion.Euler(50f, -35f, 0) * Vector3.forward; key = "vale_noite"; }      // luar frio; o calor vem dos braseiros

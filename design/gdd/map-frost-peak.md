@@ -119,7 +119,7 @@ Com a fórmula, um herói do mesmo nível do monstro precisa de 45 a 46 abates p
 | Drops e ouro (11) | este depende | regras de drop sem mudança; chefe com runas e drop especial |
 | Progressão (4) | este depende | curva `Total(N)` para calibrar a experiência |
 | Catacumbas (mapa 6) | depende deste | ganha o portal no Salão do Trono |
-| Dunas de Sal Rubro (mapa 8, futuro) | depende deste | portal no leste do Pico |
+| Dunas de Sal Rubro (mapa 8, `map-salt-dunes.md`) | depende deste | portal atrás do cume (143, 75), fora do aggro da Rainha |
 
 ## Tuning Knobs
 
@@ -146,10 +146,11 @@ Com a fórmula, um herói do mesmo nível do monstro precisa de 45 a 46 abates p
 
 1. **Itens do 120+**: continua a pergunta das Catacumbas (`items-and-forge.md`).
 2. **Modelos próprios** dos monstros e da Rainha (Blender), no lugar das tintas.
-3. O portal para as Dunas de Sal Rubro (mapa 8) entra quando o mapa 8 tiver GDD.
+3. ✅ Portal para as Dunas de Sal Rubro (mapa 8) atrás do cume (`map-salt-dunes.md` §3.1).
 
 ## Version History
 
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
+| 2026-12-02 | Claude | Portal das Dunas de Sal Rubro atrás do cume |
