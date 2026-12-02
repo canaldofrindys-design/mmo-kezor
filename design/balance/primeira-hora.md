@@ -9,8 +9,11 @@ Herói novo de cada classe, com o kit inicial. Caça no Vale o monstro mais fort
 a cada nível pela tela (`ADD`, e depois a divisão do GM KIT), usa a skill de dano, pega o que cai perto e veste o que for melhor,
 bebe poção (Q) abaixo de 40% da vida e, sem poção, volta à vila, compra até 30 Poções Rubras e espera a vida voltar.
 
-**Limites.** Ele se teleporta para perto do monstro (o tempo de caminhada não entra: é o tempo mínimo) e para no meio do grupo de 5
-ou 6 monstros, então todos atacam juntos. Por isso **o número de poções sai inflado**; um jogador puxa um ou dois. Só caça no Vale.
+**Limites.** Ele se teleporta para perto do monstro (o tempo de caminhada não entra: é o tempo mínimo). Só caça no Vale.
+
+Desde a segunda medição ele **puxa um monstro por vez**: entre os do nível mais alto que caça, escolhe o que tem menos vizinhos
+dentro do alcance de aggro e chega pelo lado de fora do grupo. A primeira medição parava no meio do grupo de 5 ou 6 monstros (ainda
+disponível com `--pack`), e por isso o número de poções saía inflado.
 
 ## Resultado (60 minutos)
 
@@ -26,7 +29,25 @@ ou 6 monstros, então todos atacam juntos. Por isso **o número de poções sai 
 
 (Duas rodadas a 10× com pequenas mudanças de posição deram as faixas mostradas.)
 
-## Leitura
+### Segunda medição: puxando um por vez
+
+| Classe | Taxa 1× (60 min) | Taxa 10× (60 min) | Poções/h a 10× |
+|---|---|---|---|
+| Guardião | nível 9, 5,2 abates/min | nível 19 | 411 |
+| Arcanista | nível 9, 5,3/min | nível 19 | 358 |
+| Patrulheiro | nível 9, 5,4/min | nível 20 em 35 min | 124 |
+| Lâmina | nível 12, 8,1/min | nível 20 em 5 min | 17 |
+| Comandante | nível 10, 9,9/min (26 min esperando a vida) | nível 20 em 27 min | 234 |
+| Invocadora | nível 9, 5,3/min | nível 19 | 328 |
+| Punho de Brasa | nível 10, 6,0/min | nível 20 em 9 min | 45 |
+
+Puxando um por vez, **Arcanista e Invocadora chegam ao nível 19 na primeira hora a 10×** (antes, 13). O buraco entre a Tecelã (14) e
+a Ossada (22) continua o trecho mais lento, mas não trava o guia. A 1× as classes ficam juntas (5 a 10 abates por minuto, nível 9 a 12
+em uma hora). **Decisão (Claude, 2026-12-02):** não mexer no balanço do começo agora. A diferença da Lâmina e do Punho a 10× vem de
+subirem de faixa mais cedo e pegarem o monstro mais forte antes; o ritmo das outras cabe na primeira hora. O número que decide é o do
+playtest real (ver Próximo passo).
+
+## Leitura (primeira medição, no meio do grupo)
 
 1. **A 10×, a taxa recomendada para o lançamento** (`horas-por-faixa.md`), o guia cabe na primeira hora para as classes de corpo a
    corpo: nível 20 entre 7 e 57 minutos. A 1× o guia leva várias sessões (a conta de `horas-por-faixa.md` dá 1,6 h do 1 ao 20 com

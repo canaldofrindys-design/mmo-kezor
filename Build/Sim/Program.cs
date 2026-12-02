@@ -90,7 +90,8 @@ if (mode == "novato")
     // de caminhada não entra, então o resultado é o tempo mínimo.
     double limit = double.Parse(Arg("--minutes", "90")) * 60;
     float rate = float.Parse(Arg("--exp", "1"), System.Globalization.CultureInfo.InvariantCulture);
-    Console.WriteLine($"Primeira hora, taxa {rate}×:");
+    bool pack = Array.IndexOf(args, "--pack") >= 0;
+    Console.WriteLine($"Primeira hora, taxa {rate}×{(pack ? ", no meio do grupo" : ", puxando um por vez")}:");
     foreach (var code in new[] { "GUA", "ARC", "PAT", "LAM", "COM", "INV", "PUN" })
     {
         var gs = new GameServer(new SystemRandom(7), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999, ExperienceRate = rate });
@@ -99,7 +100,7 @@ if (mode == "novato")
         var marks = new Dictionary<int, double>();
         double t = 0, idle = 0; int deaths = 0, potions = 0, target = 0, lastLevel = c.Level;
         void Spend() { if (c.FreePoints > 0) { gs.Handle(1, "ADD VIT 1"); GameServer.SpendKitPoints(c, 0); } }   // ADD pela tela (C, +)
-        int bought = 0, equipped = 0;
+        int bought = 0, equipped = 0, kills = 0;
         int Score(Item it) => it.Def.IsWeapon ? it.MaxDamage + it.MagicPowerPercent : it.Defense;
         void Loot()
         {   // pega o que caiu perto (só o que é dele ou livre) e veste o que for melhor, como um jogador
@@ -128,13 +129,27 @@ if (mode == "novato")
             var skill = Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
                 .Where(k => k.NeedsTarget && c.HasSkill(k) && k.MissingRequirement(c.Level, c.Stats) == "" && k.ManaCost <= c.Mp)
                 .OrderByDescending(k => k.DamagePercent + k.FlatDamage).FirstOrDefault();
-            if (target != 0 && (!gs.Monsters.TryGetValue(target, out var tm) || tm.IsDead)) { target = 0; Loot(); }
+            if (target != 0 && (!gs.Monsters.TryGetValue(target, out var tm) || tm.IsDead)) { target = 0; kills++; Loot(); }
             if (target == 0)
             {
-                var prey = gs.Monsters.Values.Where(m => m.MapId == 1 && !m.IsDead && !m.Def.Boss && m.OwnerId == 0 && m.Level <= c.Level + 1)
-                    .OrderByDescending(m => m.Level).ThenBy(m => (m.X - c.X) * (m.X - c.X) + (m.Z - c.Z) * (m.Z - c.Z)).FirstOrDefault();
+                var live = gs.Monsters.Values.Where(m => m.MapId == 1 && !m.IsDead).ToList();
+                float reach = Math.Clamp(ClassDefinition.Get(c.Class).BasicRange - 0.5f, 1.5f, 6f);   // magos e arqueiros atacam de longe
+                // Puxa um por vez, como um jogador: entre os do nível mais alto que ele caça, o que tem menos vizinhos por perto, e
+                // chega pelo lado de fora do grupo (oposto ao centro dos vizinhos). Com --pack, para no meio do grupo (modo antigo).
+                int Crowd(Monster m) => live.Count(o => o != m && MathK.Dist(o.X, o.Z, m.X, m.Z) < o.Def.AggroRange + reach);
+                var prey = live.Where(m => !m.Def.Boss && m.OwnerId == 0 && m.Level <= c.Level + 1)
+                    .OrderByDescending(m => m.Level).ThenBy(m => pack ? 0 : Crowd(m))
+                    .ThenBy(m => (m.X - c.X) * (m.X - c.X) + (m.Z - c.Z) * (m.Z - c.Z)).FirstOrDefault();
                 if (prey == null) { Step(gs); t += Dt; continue; }
-                c.X = prey.X + Math.Clamp(ClassDefinition.Get(c.Class).BasicRange - 0.5f, 1.5f, 6f); c.Z = prey.Z;   // magos e arqueiros atacam de longe
+                float dx = 1, dz = 0;
+                var near = live.Where(o => o != prey && MathK.Dist(o.X, o.Z, prey.X, prey.Z) < 15).ToList();
+                if (!pack && near.Count > 0)
+                {
+                    dx = prey.X - near.Average(o => o.X); dz = prey.Z - near.Average(o => o.Z);
+                    float len = MathF.Sqrt(dx * dx + dz * dz);
+                    if (len < 0.01f) { dx = 1; dz = 0; } else { dx /= len; dz /= len; }
+                }
+                c.X = prey.X + dx * reach; c.Z = prey.Z + dz * reach;
                 if (gs.Handle(1, "ATTACK " + prey.Id).StartsWith("OK")) target = prey.Id;
             }
             if (c.Hp < c.MaxHp * 2 / 5)
@@ -156,7 +171,7 @@ if (mode == "novato")
         if (c.Level != lastLevel) marks[c.Level] = t;
         string Mark(int lv) => marks.TryGetValue(lv, out var m) ? $"{m / 60:0} min" : "—";
         Console.WriteLine($"{code}: nível {c.Level} em {t / 60:0} min (nível 6: {Mark(6)}, 12: {Mark(12)}, 20: {Mark(20)}); passo do guia {c.Guide.Number}/10, " +
-                          $"{deaths} mortes, {potions} poções ({bought} compradas), {equipped} itens vestidos, {idle / 60:0.0} min esperando a vida, ouro {c.Gold:N0}");
+                          $"{kills} abates ({kills / Math.Max(1, (t - idle) / 60):0.0}/min caçando), {deaths} mortes, {potions} poções ({bought} compradas), {equipped} itens vestidos, {idle / 60:0.0} min esperando a vida, ouro {c.Gold:N0}");
     }
     return;
 }
