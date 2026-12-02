@@ -35,28 +35,51 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void UnlocksAtLevel400AndExperienceTurnsIntoAscension()
+        public void At400BeforeTheLastRebirth_ExperienceStops_AndAscensionStaysLocked()
+        {
+            // Arrange: herói sem renascimento no 399
+            var c = new Character(1, "Teto", CharacterClass.Warden);
+            c.RestoreProgress(399, 0, 0, 0);
+
+            // Act: chega ao 400 e continua matando
+            c.GainExperience(Character.ExpToNext(399));
+            int gained = c.GainExperience(AscensionTree.ExpToNext(0) * 3);
+
+            // Assert: MU, a experiência para no nível máximo; a Ascensão só depois do 50º renascimento
+            Assert.AreEqual(400, c.Level);
+            Assert.AreEqual(0, gained);
+            Assert.IsTrue(c.AtMaxLevelWithoutGain);
+            Assert.IsFalse(c.Ascension.Unlocked);
+            Assert.AreEqual(0, c.Ascension.Level);
+            Assert.IsFalse(c.Ascension.Learn(c.Class, 1000, out var err));
+            StringAssert.Contains($"{AscensionTree.UnlockRebirths} renascimentos", err);
+        }
+
+        [Test]
+        public void UnlocksAtLevel400WithTheLastRebirth_AndExperienceTurnsIntoAscension()
         {
             var c = new Character(1, "Ascendido", CharacterClass.Warden);
-            c.RestoreProgress(399, 0, 0, 0);
+            c.RestoreProgress(399, 0, Character.MaxRebirths, 0);
             Assert.IsFalse(c.Ascension.Unlocked);
-            Assert.IsFalse(c.Ascension.Learn(c.Class, 1000, out var err));
-            StringAssert.Contains("400", err);
             c.GainExperience(Character.ExpToNext(399));
             Assert.AreEqual(400, c.Level);
-            Assert.IsTrue(c.Ascension.Unlocked, "chegar ao 400 libera a Ascensão");
+            Assert.IsTrue(c.Ascension.Unlocked, "400 com 50 renascimentos libera a Ascensão");
             Assert.AreEqual(0, c.GainExperience(AscensionTree.ExpToNext(0) + AscensionTree.ExpToNext(1)), "no 400 não sobe mais de nível");
             Assert.AreEqual(2, c.Ascension.Level, "a experiência foi para a Ascensão");
             Assert.AreEqual(2, c.Ascension.Points, "1 ponto por nível");
             Assert.Greater(AscensionTree.ExpToNext(100), AscensionTree.ExpToNext(10), "curva própria crescente");
-            // permanente: renascer não apaga
-            c.Gold = Character.RebirthGoldCost(0);
-            Assert.IsTrue(c.TryRebirth(out var why), why);
-            Assert.AreEqual(1, c.Level);
-            Assert.IsTrue(c.Ascension.Unlocked); Assert.AreEqual(2, c.Ascension.Level);
-            // e só ganha Ascensão de novo quando voltar ao 400
-            c.GainExperience(1000);
-            Assert.AreEqual(2, c.Ascension.Level);
+            Assert.AreEqual(50_000_000L + 2 * 5_000_000L, AscensionTree.ExpToNext(2), "próximo nível = 50 M + 5 M × nível");
+        }
+
+        [Test]
+        public void HeroWhoAscendedUnderTheOldRule_KeepsIt_ButOnlyGainsAgainAt50Rebirths()
+        {
+            var c = new Character(1, "Antigo", CharacterClass.Warden);
+            c.RestoreProgress(400, 0, 10, 0);
+            c.Ascension.Unlocked = true; c.Ascension.Level = 2;
+            c.GainExperience(AscensionTree.ExpToNext(2) * 2);
+            Assert.IsTrue(c.Ascension.Unlocked, "mantém o que ganhou");
+            Assert.AreEqual(2, c.Ascension.Level, "não ganha antes do R = 50");
         }
 
         [Test]

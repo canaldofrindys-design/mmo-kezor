@@ -63,7 +63,7 @@ namespace Kezor.Core.Characters
         public bool CanLearnMastery(Character c, SkillDefinition s, out string error)
         {
             error = "";
-            if (!Unlocked) { error = $"a Maestria libera junto com a Ascensão, no nível {AscensionTree.UnlockLevel}"; return false; }
+            if (!Unlocked) { error = $"a Maestria libera junto com a Ascensão, no {AscensionTree.UnlockText}"; return false; }
             if (!SkillMastery.Eligible(s, c.Class)) { error = "essa skill não é da sua classe"; return false; }
             if (!c.HasSkill(s)) { error = $"aprenda {s.Name} antes de dominá-la"; return false; }
             int next = MasteryRank(s.Id) + 1;

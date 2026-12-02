@@ -63,17 +63,17 @@ Ver o herói renascer cada vez mais forte e carregar para sempre o que conquisto
 com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50.
 
 **Árvore da Ascensão** (`AscensionTree`, `Ascension`):
-- **Hoje (código):** libera ao chegar ao 400 pela primeira vez, e no 400 toda a experiência de abates vira Ascensão.
-  **Decidido:** libera só no 400 com R = 50 (ver as decisões abaixo). Permanente: renascer não apaga nível, pontos nem nós.
+- Libera só no 400 com R = 50 (decisão abaixo, no código desde 2026-12-02: `Character.AtMaxLevelWithoutGain`,
+  `AscensionTree.UnlockRebirths`). No 400, toda a experiência de abates vira Ascensão. Permanente.
 - Abaixo do 400 a Ascensão não recebe experiência.
 - Próximo nível = `50 M + 5 M × nível atual`. Máx. 200. 1 ponto por nível.
 - 3 ramos por classe (Bastião, Fúria e o ramo da classe), cada um com 15 nós em 5 linhas × 3 colunas; ranks 5 (última linha 3).
 - Cada nó pede o de cima; a linha N pede 5·N pontos gastos no ramo. 45 nós e 207 ranks por classe.
 - Reset: `max(1 M, 500 mil × pontos gastos)` de ouro.
 
-**Ranking** (hoje, código): pontuação = `400 × renascimentos + nível` (desempate pela experiência); geral, por classe e de guildas. A fórmula decidida está abaixo.
+**Ranking**: pontuação = `400 × renascimentos + nível + 100 × nível de Ascensão` (desempate pela experiência); geral, por classe e de guildas.
 
-**Decisões da revisão cruzada (Alex Lima aprovou as recomendações em 2026-11-29; ainda não estão no código):**
+**Decisões da revisão cruzada (Alex Lima aprovou as recomendações em 2026-11-29; no código desde 2026-12-02, menos o que diz "congelados"):**
 - **Objetivo do fim de jogo:** o Renascimento vem primeiro. O herói renasce até o máximo (50). A Ascensão é a etapa
   seguinte: libera só no nível 400 **depois do último renascimento** (R = 50), não mais no primeiro 400. Assim, os dois
   sistemas deixam de disputar a mesma experiência.
@@ -174,8 +174,8 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 - [ ] Grupo de 3 com classes comuns aplica 180%; grupo de 3 com 3 classes diferentes aplica 230%.
 - [ ] Renascer no 400 com R = 0 custa 1 000 000 e deixa o herói no nível 1 com os atributos base e 500 × R pontos livres (R já somado).
 - [ ] Renascer é recusado abaixo do 400, com R = 50 ou sem ouro, e nada muda.
-- [ ] (Decidido, a implementar) No 400 com R < 50, abates não dão experiência nem Ascensão.
-- [ ] (Decidido, a implementar) No 400 com R = 50, a experiência de abates vai para a Ascensão; o próximo nível custa 50 M + 5 M × nível.
+- [x] No 400 com R < 50, abates não dão experiência nem Ascensão (`AscensionTests.At400BeforeTheLastRebirth_...`).
+- [x] No 400 com R = 50, a experiência de abates vai para a Ascensão; o próximo nível custa 50 M + 5 M × nível (`AscensionTests.UnlocksAtLevel400WithTheLastRebirth_...`).
 - [ ] Renascer não muda o nível, os pontos nem os nós da Ascensão.
 - [x] A pontuação do ranking é `400 × R + nível + 100 × nível de Ascensão`.
 

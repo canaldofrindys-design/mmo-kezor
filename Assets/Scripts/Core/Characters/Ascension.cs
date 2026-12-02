@@ -52,6 +52,10 @@ namespace Kezor.Core.Characters
     public static class AscensionTree
     {
         public const int UnlockLevel = Character.MaxLevel;   // 400
+        /// <summary>Renascimentos para liberar a Ascensão: o último (progression.md, decisão de 2026-11-29).</summary>
+        public const int UnlockRebirths = Character.MaxRebirths;
+        /// <summary>Texto do requisito: "nível 400 com 50 renascimentos".</summary>
+        public static string UnlockText => $"nível {UnlockLevel} com {UnlockRebirths} renascimentos";
         public const int MaxLevel = 200;
         public const int PointsPerTier = 5;
         public const int Tiers = 5, Cols = 3;
@@ -211,7 +215,7 @@ namespace Kezor.Core.Characters
         public bool CanLearn(CharacterClass cls, AscNode n, out string error)
         {
             error = "";
-            if (!Unlocked) { error = $"a Ascensão libera no nível {AscensionTree.UnlockLevel}"; return false; }
+            if (!Unlocked) { error = $"a Ascensão libera no {AscensionTree.UnlockText}"; return false; }
             if ((n.Classes & ClassDefinition.MaskOf(cls)) == 0) { error = "esse ramo é de outra classe"; return false; }
             if (Points <= 0) { error = "sem pontos de Ascensão"; return false; }
             if (RankOf(n.Id) >= n.MaxRank) { error = "nó no máximo"; return false; }

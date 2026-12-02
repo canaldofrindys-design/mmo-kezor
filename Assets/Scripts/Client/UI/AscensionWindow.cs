@@ -167,7 +167,7 @@ namespace Kezor.Client.UI
             var req = new List<string>();
             if (n.Prereq != 0 && Rank(n.Prereq) == 0) req.Add($"<color=#ff6a5a>aprenda {AscensionTree.Get(n.Prereq)?.Name}</color>");
             if (SpentIn(n.Branch) < n.TierPoints) req.Add($"<color=#ff6a5a>{n.TierPoints} pontos no ramo ({SpentIn(n.Branch)})</color>");
-            if (!S.AscUnlocked) req.Add($"<color=#ff6a5a>nível {AscensionTree.UnlockLevel}</color>");
+            if (!S.AscUnlocked) req.Add($"<color=#ff6a5a>{AscensionTree.UnlockText}</color>");
             if (req.Count > 0) lines.Add("Requer: " + string.Join(" · ", req));
             else if (r < n.MaxRank) lines.Add(S.AscPoints > 0 ? "<color=#ffb347>Clique para aprender</color>" : "<color=#7d7366>Sem pontos livres</color>");
             return string.Join("\n", lines);
@@ -194,7 +194,7 @@ namespace Kezor.Client.UI
                 RefreshMastery();
             }
             _lockMsg.Show(!S.AscUnlocked);
-            _lockMsg.Set($"A Ascensão libera no nível {AscensionTree.UnlockLevel} (você está no {S.Me.Level}). No 400 toda a experiência vira Ascensão: 1 ponto por nível, até {AscensionTree.MaxLevel}.");
+            _lockMsg.Set($"A Ascensão libera no {AscensionTree.UnlockText} (você está no {S.Me.Level}, com {S.Me.Rebirths}). Antes disso, no 400 a experiência para: renasça para continuar. Depois, toda a experiência vira Ascensão: 1 ponto por nível, até {AscensionTree.MaxLevel}.");
             if (!_masteryMode)
             {
                 _reset.SetEnabled(spent > 0);

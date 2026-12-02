@@ -292,9 +292,9 @@ Saves antigos são reempacotados ao carregar; o que não couber na mochila vai p
   8 botões quadrados de menu, Escudo e Cristal de Mana; experiência em 20 segmentos de 5% com dica detalhada.
 
 ## Árvore da Ascensão (nível 400)
-- **Liberação**: ao chegar ao nível 400 pela primeira vez. É **permanente**: renascer não apaga o nível de Ascensão, os pontos
-  nem os nós, e os bônus continuam valendo no nível 1. A experiência de Ascensão só entra enquanto o herói está no 400.
-  No 400, toda a experiência de abates vira Ascensão.
+- **Liberação**: no nível 400 **depois do último renascimento** (50). Antes disso, no 400 a experiência para, como no MU
+  ("nível máximo: renasça para continuar"). Liberada, no 400 toda a experiência de abates vira Ascensão. Quem já tinha Ascensão
+  pela regra antiga mantém níveis, pontos e nós, mas só volta a ganhar com 50 renascimentos.
 - **Curva própria**: próximo nível = 50 M + 5 M × nível atual. Máximo 200. **1 ponto por nível.**
 - **Três ramos por classe**, cada um com 15 nós em 5 linhas × 3 colunas (ranks 5; última linha rank 3):
   - **Bastião** (comum): vida %, defesa, taxa de defesa, redução de dano, vigor, escudo;

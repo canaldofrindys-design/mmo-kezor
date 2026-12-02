@@ -143,7 +143,7 @@ namespace Kezor.Core.Server
             {
                 case "INFO":
                     s.SentAscVersion = int.MinValue;
-                    return a.Unlocked ? $"OK Ascensão {a.Level} ({a.Points} pontos livres)" : $"OK a Ascensão libera no nível {AscensionTree.UnlockLevel}";
+                    return a.Unlocked ? $"OK Ascensão {a.Level} ({a.Points} pontos livres)" : $"OK a Ascensão libera no {AscensionTree.UnlockText}";
                 case "LEARN":
                 {
                     int id = Int(p, 2);
@@ -179,7 +179,7 @@ namespace Kezor.Core.Server
             {
                 case "INFO":
                     s.SentAscVersion = int.MinValue;
-                    if (!a.Unlocked) return $"OK a Maestria libera junto com a Ascensão, no nível {AscensionTree.UnlockLevel}";
+                    if (!a.Unlocked) return $"OK a Maestria libera junto com a Ascensão, no {AscensionTree.UnlockText}";
                     var known = SkillCatalog.All.Where(k => SkillMastery.Eligible(k, c.Class) && a.MasteryRank(k.Id) > 0)
                                                 .Select(k => $"{k.Name} {a.MasteryRank(k.Id)}/{SkillMastery.MaxRank}");
                     return $"OK Maestria: {a.MasteryPoints} ponto(s) livre(s)" + (known.Any() ? " · " + string.Join(", ", known) : "");

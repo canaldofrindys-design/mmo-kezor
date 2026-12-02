@@ -139,6 +139,8 @@ namespace Kezor.Core.Server
             /// <summary>Recarga das skills com Cooldown (id -> quando volta).</summary>
             public readonly Dictionary<int, double> SkillReadyAt = new Dictionary<int, double>();
             public int SentInvVersion = -1;
+            /// <summary>Próximo aviso de "nível máximo: renasça" (no 400 sem o último renascimento).</summary>
+            public double MaxLevelNoticeAt;
             public string LastMe = "";
             /// <summary>O que o cliente já tem de cada entidade à vista (ADR-0014 Decisão 6): id → assinaturas do último envio.</summary>
             public readonly Dictionary<int, KnownEntity> Known = new Dictionary<int, KnownEntity>();
@@ -1006,6 +1008,12 @@ namespace Kezor.Core.Server
                 long exp = Math.Max(1, (long)(pool * r.Level / sumLv));
                 if (r == owner) ownerExp = exp;
                 int ascBefore = r.Ascension.Level;
+                if (r.AtMaxLevelWithoutGain)
+                {   // MU: no nível máximo a experiência para; aviso no máximo a cada 60 s
+                    var rs = SessionOf(r.Id);
+                    if (rs != null && _time >= rs.MaxLevelNoticeAt) { rs.MaxLevelNoticeAt = _time + 60; Sys(rs, "Nível máximo: renasça para continuar (REBIRTH)."); }
+                    continue;
+                }
                 int lv = r.GainExperience(exp);
                 if (r.Ascension.Level > ascBefore)
                 {

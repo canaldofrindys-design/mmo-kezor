@@ -344,10 +344,17 @@ namespace Kezor.Core.Characters
         public static long ExpToNext(int level) => TotalExpForLevel(level + 1) - TotalExpForLevel(level);
 
         /// <summary>Concede experiência e retorna quantos níveis foram ganhos.</summary>
+        /// <summary>No 400 com menos de 50 renascimentos: abates não dão experiência nem Ascensão ("renasça para continuar").</summary>
+        public bool AtMaxLevelWithoutGain => Level >= MaxLevel && Rebirths < MaxRebirths;
+
         public int GainExperience(long amount)
         {
             if (amount <= 0) return 0;
-            if (Level >= MaxLevel) { Ascension.Unlocked = true; Ascension.Gain(amount); return 0; }   // no 400 a experiência vira Ascensão
+            if (Level >= MaxLevel)
+            {   // no 400: com o último renascimento a experiência vira Ascensão; antes disso para, como no MU (progression.md)
+                if (!AtMaxLevelWithoutGain) { Ascension.Unlocked = true; Ascension.Gain(amount); }
+                return 0;
+            }
             Experience += amount;
             int gained = 0;
             while (Level < MaxLevel && Experience >= ExpToNext(Level))
@@ -356,7 +363,7 @@ namespace Kezor.Core.Characters
                 Level++; gained++;
                 FreePoints += Def.PointsPerLevel;
             }
-            if (Level >= MaxLevel) { Experience = 0; if (!Ascension.Unlocked) { Ascension.Unlocked = true; Ascension.Touch(); } }
+            if (Level >= MaxLevel) { Experience = 0; if (!Ascension.Unlocked && Rebirths >= MaxRebirths) { Ascension.Unlocked = true; Ascension.Touch(); } }
             if (gained > 0) { Hp = MaxHp; Mp = MaxMp; }
             return gained;
         }
