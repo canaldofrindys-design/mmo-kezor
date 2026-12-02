@@ -69,7 +69,7 @@ do canal (todos se veem, conversam, formam grupo, trocam itens, fazem guilda e P
 nele e os saves ficam no servidor. A tela de login mostra a lista oficial de servidores, que vai dentro do jogo
 (`Assets/StreamingAssets/servers.json`: nome, endereço e canais), com população e ping de cada canal.
 - Para testar, o servidor roda neste PC (`Tools/Iniciar-Servidor.bat`, endereço `127.0.0.1`). A conta GM informada nele tem
-  `/gm level 50`, `/gm gold 10000000`, `/gm runes`, `/gm event`, `/gm rift`, `/gm heal`, `/gm item <id> [nível]` e os comandos de moderação.
+  `/gm level 50`, `/gm gold 10000000`, `/gm runes`, `/gm event`, `/gm rift`, `/gm heal`, `/gm item <id> [nível]`, `/gm kit [refino]` (pontos e equipamento da faixa do nível, com poções em Q e W: depois de `/gm level`, para testar o `/ritmo`) e os comandos de moderação.
 - Para os amigos, publique no VPS (`Tools/Publicar-Servidor.bat`): ele troca o endereço do servidor Kezor no `servers.json` pelo IP do
   VPS. Gere o build depois disso e mande a pasta.
 
