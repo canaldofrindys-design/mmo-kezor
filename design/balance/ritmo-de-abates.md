@@ -204,6 +204,11 @@ O Eco Sombrio tinha força `1 + ENE/110 + nível/100` e golpe de 10–16 vezes a
 140: 1,1 → 2,0; 225: 1,4 → 3,1; 275: 1,2 → 2,0; 350: 0,4 → 0,6. Do 275 em diante ela ainda morre muito no simulador (manto de
 defesa baixa, parada no bando).
 
+O simulador também renova os buffs próprios (Casca e Fúria do Bosque etc.). No Patrulheiro não mudou nada: os buffs dele crescem com
+a energia (ENE/7, ENE/8), e a divisão de pontos de caça não põe energia. Ele fica em 1,5 a 2,1 abates por minuto, metade do Guardião:
+sem o multiplicador ×2 de skill das classes de corpo a corpo, como o elfo do MU, que caça melhor em grupo. Fica como está (DESIGN.md:
+as classes não são equilibradas entre si em cada fase).
+
 ## Recomendação (a que foi seguida)
 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são

@@ -212,7 +212,7 @@ carrega a maior parte do dano no nível alto.
 2. **Teto do custo da Forja** (`ForgeCost.MaxDropLevel` = 100): o balance check (`design/balance/custo-de-refino.md`) mostra que
    subir o teto para 310 mudaria o custo esperado do +15 em 9% a 23%, porque as runas são quase todo o custo. **Recomendação:
    manter o teto.**
-3. **Modelos próprios** das 21 armas, no lugar das tintas.
+3. **Modelos próprios** das 28 armas, no lugar das tintas.
 
 ## Version History
 

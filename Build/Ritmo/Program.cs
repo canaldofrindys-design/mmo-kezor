@@ -57,6 +57,11 @@ foreach (var L in levels)
         .Where(s => s.Kind == Kezor.Core.Combat.SkillKind.Summon && c.HasSkill(s) && s.MissingRequirement(c.Level, c.Stats) == "")
         .OrderByDescending(s => s.ReqEnergy).ToList() : new List<Kezor.Core.Combat.SkillDefinition>();
     double nextSummon = 0;
+    // buffs próprios (Casca do Bosque, Fúria etc.): renovados quando acabam, como um jogador faria
+    var buffs = useSkill ? Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
+        .Where(s => s.Kind == Kezor.Core.Combat.SkillKind.SelfBuff && c.HasSkill(s) && s.MissingRequirement(c.Level, c.Stats) == "").ToList()
+        : new List<Kezor.Core.Combat.SkillDefinition>();
+    var buffUntil = buffs.ToDictionary(b => b.Id, _ => 0.0);
     int kills = 0, deaths = 0, target = 0;
     var dead = new HashSet<int>();
     for (double t = 0; t < minutes * 60;)
@@ -72,6 +77,8 @@ foreach (var L in levels)
                 .OrderBy(m => (m.X - c.X) * (m.X - c.X) + (m.Z - c.Z) * (m.Z - c.Z)).FirstOrDefault();
             if (n != null && gs.Handle(1, "ATTACK " + n.Id).StartsWith("OK")) target = n.Id;
         }
+        foreach (var b in buffs)
+            if (t >= buffUntil[b.Id] && gs.Handle(1, $"SKILL {b.Id} 0").StartsWith("OK")) buffUntil[b.Id] = t + Math.Max(b.Duration - 1, 1);
         if (summons.Count > 0 && t >= nextSummon)
         {
             int mine = gs.Monsters.Values.Count(m => m.OwnerId == c.Id && !m.IsDead);
