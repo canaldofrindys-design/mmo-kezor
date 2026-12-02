@@ -68,9 +68,23 @@ Lamentadora tira ~400 por golpe (depois da redução de 26%) de um herói com 2 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são
   proposta minha ainda sem a revisão de Alex; um corte de vida e defesa muda a sensação do jogo inteiro do 100 em diante e mexe nas
   simulações já feitas da Vigília e da Fenda. É um ajuste de uma linha por monstro quando Alex decidir.
-- **Ajuste recomendado**, se o playtest confirmar: nos comuns da Escarpa e dos mapas 6 a 10, **vida ×0,5 e defesa ×0,7** (Tuning
-  Knobs de cada GDD de mapa), mirando 15 a 20 golpes por monstro do próprio nível, como no Vale e no Pântano. Depois, rodar
-  `Build/Ritmo` de novo (10 min de relógio para as 5 classes) e conferir 3 ou mais por minuto no Guardião +7 até o 225.
+- **Ajuste recomendado**, se o playtest confirmar: a Cripta (58) é a referência, porque ali o Guardião +7 precisa de ~40 golpes
+  básicos e faz 4 abates por minuto com skills. Com a defesa dos comuns ×0,7, a vida que dá os mesmos 40 golpes é
+  `vida = 40 × (dano médio do herói − defesa × 0,7)`:
+
+  | Monstro | Vida hoje | Vida para 40 golpes | Fator |
+  |---|---|---|---|
+  | Ossada Congelada (98, Escarpa) | 6 000 | ≈ 3 800 | ×0,6 |
+  | Carniceiro de Ossos (144, Catacumbas) | 13 800 | ≈ 4 700 | ×0,35 |
+  | Eremita da Geada (184, Pico) | 16 600 | ≈ 5 000 | ×0,3 |
+  | Nômade Ressequido (230, Dunas) | 22 100 | ≈ 6 500 | ×0,3 |
+  | Lamentadora (280, Pântano Lúgubre) | 28 100 | ≈ 6 400 | ×0,25 |
+  | Colosso Rachado (350, Cidadela) | 42 000 | ≈ 8 800 | ×0,2 |
+
+  Ou seja: **defesa ×0,7 em todos os comuns do 98 em diante, vida ×0,6 na Escarpa e de ×0,35 a ×0,2 nos mapas 6 a 10** (Tuning
+  Knobs de cada GDD de mapa). É um corte grande, por isso fica com Alex. As mortes do 180 em diante são o segundo botão (dano dos
+  monstros); medir de novo depois do corte de vida antes de mexer nele. Para conferir: `Build/Ritmo` (10 min de relógio para as 5
+  classes), meta de 3 ou mais por minuto no Guardião +7 até o 350 e menos de 1 morte em 10 min.
 - **No playtest**, o número a anotar é o mesmo: abates por minuto e mortes por hora num monstro do próprio nível, por classe.
 - `primeira-runa.md` usa 4 por minuto; com 2 por minuto (o ritmo medido do 100 ao 225) a primeira Runa do Eclipse em 1 h cai de 70%
   para 45%, e alguma runa continua caindo em 95 de cada 100 sessões de 1 h.
