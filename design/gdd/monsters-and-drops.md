@@ -109,7 +109,7 @@ zen soma +40% por opção, e o mascote Coletor soma o seu bônus.
 
 **Este GDD é o dono das chances de drop.** `items-and-forge.md` e `combat-and-skills.md` citam os números só como referência.
 
-**Drops do cerco ao castelo (revisão cruzada de 2026-11-29; proposta, ainda não está no código):**
+**Drops do cerco ao castelo (revisão cruzada de 2026-11-29; no código em `DropSystem.Roll`, depois dos outros drops):**
 
 | Item | Chance | Quem deixa cair |
 |---|---|---|

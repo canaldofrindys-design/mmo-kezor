@@ -94,7 +94,7 @@ direto e para cada alvo atingido por skill em área, em todos os mapas, inclusiv
 5. o resto é permitido. Além da exceção de grupo do passo 3, o cerco só tira o PK do abate (§3.5). Dentro da Fortaleza
    durante a batalha, buffs de grupo só atingem membros do mesmo lado.
 
-A proteção de aliança ainda não está no código, porque a aliança ainda não existe. Hoje as skills em área só atingem
+A proteção de aliança está no código (`DefaultPvpRules.CanAttack`: "não pode atacar uma guilda aliada"). Hoje as skills em área só atingem
 monstros como alvos secundários (`combat-and-skills.md`). Quando passarem a atingir heróis, cada herói passa por esta regra.
 
 Fora desses casos, o PvP é livre em todos os mapas. Atacar desmonta o atacante. Cada golpe que acerta registra o par

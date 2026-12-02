@@ -101,7 +101,7 @@ MU clássico:
 
 Os testes de guilda passaram a usar heróis de nível 100.
 
-**A guerra vira cerco ao castelo, com a mecânica do MU e limite de 10 minutos.** Ainda não está no código. Leitura do Claude
+**A guerra vira cerco ao castelo, com a mecânica do MU e limite de 10 minutos.** Implementado no épico `cerco-ao-castelo` (`castle-siege.md`). Leitura do Claude
 sobre a resposta:
 - A guerra de guildas passa a ter um objetivo: dominar o castelo, como no Cerco (Castle Siege) do MU.
 - A guilda atacante precisa romper as defesas e tomar o trono (no MU, o líder segura a coroa enquanto aliados seguram os interruptores).

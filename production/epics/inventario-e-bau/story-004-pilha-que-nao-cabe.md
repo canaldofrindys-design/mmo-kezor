@@ -1,7 +1,7 @@
 # Story 004: Pegar uma pilha que não cabe inteira
 
 > **Epic**: Inventário em grade e baú da conta
-> **Status**: In Review — BLOCKED: conferir no OpenMU o comportamento do MU antes de implementar
+> **Status**: In Review (conferido no OpenMU em 2026-11-30 e implementado: `Inventory.FillStacks`; ver `inventory-and-vault.md`)
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (2 h)

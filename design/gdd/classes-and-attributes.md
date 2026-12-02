@@ -31,7 +31,7 @@ Fora: skills (ver combat-and-skills.md), experiência e renascimento (ver progre
 
 **Design Intent** (clarified):
 - Atributos iniciais, pontos por nível e fórmulas iguais aos do MU (decidido por Alex Lima).
-- O atributo **Comando** existe no MU para o Dark Lord. No Kezor, entra só para o Comandante (decidido por Alex Lima em 2026-11-29). Ainda não implementado. O desenho está na seção 3.4.
+- O atributo **Comando** existe no MU para o Dark Lord. No Kezor, entra só para o Comandante (decidido por Alex Lima em 2026-11-29). Implementado em 2026-12-02 (seção 3.4).
 - Todas as classes andam na mesma velocidade, 5,5 u/s, como no MU (decidido por Alex Lima em 2026-11-29; o código foi igualado no mesmo dia).
 - Não existe redistribuir pontos, como no MU (decidido por Alex Lima em 2026-11-29).
 
