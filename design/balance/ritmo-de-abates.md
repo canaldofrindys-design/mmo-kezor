@@ -142,6 +142,6 @@ Pântano Lúgubre) ou o equipamento que cai até o 285; fica para depois do play
   Knobs de cada GDD de mapa). É um corte grande, por isso fica com Alex. As mortes do 180 em diante são o segundo botão (dano dos
   monstros); medir de novo depois do corte de vida antes de mexer nele. Para conferir: `Build/Ritmo` (10 min de relógio para as 5
   classes), meta de 3 ou mais por minuto no Guardião +7 até o 350 e menos de 1 morte em 10 min.
-- **No playtest**, o número a anotar é o mesmo: abates por minuto e mortes por hora num monstro do próprio nível, por classe. O comando `/ritmo` no chat dá esses números direto (abates por minuto, mortes por hora e experiência por hora desde a entrada; `/ritmo zerar` ao chegar no ponto de caça).
+- **No playtest**, o número a anotar é o mesmo: abates por minuto e mortes por hora num monstro do próprio nível, por classe. O comando `/ritmo` no chat dá esses números direto (abates por minuto, mortes por hora e experiência por hora desde a entrada; `/ritmo zerar` ao chegar no ponto de caça). Para um herói igual ao da medição, com conta GM: `/gm level <nível>`, `/gm kit` (pontos distribuídos como acima e o melhor item de cada slot até o nível + 10, +7; `/gm kit 0` sem refino) e `/gm skills`.
 - `primeira-runa.md` usa 4 por minuto; com 2 por minuto (o ritmo medido do 100 ao 225) a primeira Runa do Eclipse em 1 h cai de 70%
   para 45%, e alguma runa continua caindo em 95 de cada 100 sessões de 1 h.
