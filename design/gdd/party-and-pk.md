@@ -239,7 +239,7 @@ O Guardião leva 50/80 = 62,5% e o Arcanista 37,5%.
 - [ ] Autor confirma as chances de 10/25/50% e o bloqueio de `/warp` para grau 1+.
 - [x] Código: bloqueio de `/warp` e perda de item do PK, com testes (`PkPenaltyTests`, 2026-12-02).
 - [ ] Teste da divisão de experiência com 3 classes diferentes.
-- [ ] Teste da legítima defesa (60 s): a legítima defesa tem teste (`MuMechanicsTests.SelfDefenseAndKillingMurderersGiveNoPk`); falta o da expiração aos 60 s.
+- [x] Teste da legítima defesa (60 s): `MuMechanicsTests.SelfDefenseAndKillingMurderersGiveNoPk` e `SelfDefense_ExpiresAfter60Seconds_AndTheRevengeKillGivesPk` (este falha com o prazo maior).
 
 ---
 
