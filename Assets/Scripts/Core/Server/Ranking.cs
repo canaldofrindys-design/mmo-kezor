@@ -17,6 +17,10 @@ namespace Kezor.Core.Server
         public int Command;
         /// <summary>Pontuação: 400 por renascimento + nível (renascer vale mais que qualquer nível).</summary>
         public long Score => Rebirths * 400L + Level;
+        /// <summary>Arena do Crepúsculo: semana (<see cref="Ranking.ArenaWeekOf"/>) e pontos somados nela (event-arena.md §3.8).</summary>
+        public int ArenaWeek, ArenaPoints;
+        /// <summary>Pontos da Arena na semana pedida (0 se a linha é de outra semana).</summary>
+        public int ArenaPointsIn(int week) => ArenaWeek == week ? ArenaPoints : 0;
     }
 
     public sealed class GuildRankingEntry
@@ -47,6 +51,26 @@ namespace Kezor.Core.Server
             Dirty = true;
             return true;
         }
+
+        /// <summary>
+        /// Soma pontos da Arena na semana <paramref name="week"/> (a semana anterior zera). Herói sem linha ganha uma.
+        /// Story: production/epics/arena-do-crepusculo/story-004-ranking-semanal.md
+        /// </summary>
+        public void AddArena(string name, CharacterClass cls, int week, int points)
+        {
+            if (points <= 0) return;
+            if (!_entries.TryGetValue(name, out var e)) _entries[name] = e = new RankingEntry { Name = name, Class = cls };
+            if (e.ArenaWeek != week) { e.ArenaWeek = week; e.ArenaPoints = 0; }
+            e.ArenaPoints += points;
+            Dirty = true;
+        }
+
+        /// <summary>Top da Arena na semana: mais pontos, depois a pontuação geral, depois o nome.</summary>
+        public List<RankingEntry> ArenaTop(int week, int n = 10) => _entries.Values.Where(e => e.ArenaPointsIn(week) > 0)
+            .OrderByDescending(e => e.ArenaPoints).ThenByDescending(e => e.Score).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase).Take(n).ToList();
+
+        /// <summary>Semana da Arena: começa na segunda 00:00 do horário de Brasília. Número de semanas desde 01/01/2024 (uma segunda).</summary>
+        public static int ArenaWeekOf(DateTime brasiliaLocal) => (int)Math.Floor((brasiliaLocal.Date - new DateTime(2024, 1, 1)).TotalDays / 7);
 
         public void Load(IEnumerable<RankingEntry> entries) { foreach (var e in entries) _entries[e.Name] = e; }
         /// <summary>Tira do ranking um personagem apagado.</summary>
@@ -95,11 +119,26 @@ namespace Kezor.Core.Server
         /// </summary>
         /// <example><code>var reply = ranking.Answer("GERAL", "Ana", CharacterClass.Warden, h => dir.GuildOf(h)?.Name, guilds, out var line);</code></example>
         public string Answer(string kind, string hero, CharacterClass heroClass, Func<string, string?> guildOf,
-            IEnumerable<GuildRankingEntry> guilds, out string? line)
+            IEnumerable<GuildRankingEntry> guilds, out string? line, int arenaWeek = 0)
         {
             const char Sep = Protocol.Sep, ListSep = Protocol.ListSep;
             kind = kind.ToUpperInvariant();
             var sb = new System.Text.StringBuilder("@RANK ");
+            if (kind == "ARENA")
+            {   // @RANK ARENA|pos;nome;classe;pontos;guilda
+                sb.Append("ARENA");
+                int pos = 1, mine = 0;
+                foreach (var e in ArenaTop(arenaWeek))
+                {
+                    if (string.Equals(e.Name, hero, StringComparison.OrdinalIgnoreCase)) mine = pos;
+                    sb.Append(ListSep).Append(pos++).Append(Sep).Append(e.Name).Append(Sep).Append((int)e.Class).Append(Sep).Append(e.ArenaPoints)
+                      .Append(Sep).Append(guildOf(e.Name) ?? "");
+                }
+                line = sb.ToString();
+                int pts = Get(hero)?.ArenaPointsIn(arenaWeek) ?? 0;
+                return mine > 0 ? $"OK você está em {mine}º na Arena desta semana ({pts} pontos)"
+                     : pts > 0 ? $"OK você tem {pts} pontos na Arena desta semana" : "OK você ainda não pontuou na Arena desta semana";
+            }
             if (kind == "GUILDAS" || kind == "GUILDS")
             {
                 sb.Append("GUILDAS");
@@ -112,7 +151,7 @@ namespace Kezor.Core.Server
             }
             CharacterClass? cls = null;
             if (kind != "GERAL" && ClassDefinition.TryParse(kind, out var parsed)) cls = parsed;
-            else if (kind != "GERAL") { line = null; return "ERR use RANKING GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN"; }
+            else if (kind != "GERAL") { line = null; return "ERR use RANKING GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN"; }
             sb.Append(cls == null ? "GERAL" : kind);
             int i = 1;
             foreach (var e in Top(10, cls))
@@ -128,16 +167,18 @@ namespace Kezor.Core.Server
         public static bool ValidKind(string kind)
         {
             kind = kind.ToUpperInvariant();
-            return kind == "GERAL" || kind == "GUILDAS" || kind == "GUILDS" || ClassDefinition.TryParse(kind, out _);
+            return kind == "GERAL" || kind == "GUILDAS" || kind == "GUILDS" || kind == "ARENA" || ClassDefinition.TryParse(kind, out _);
         }
 
         public static Dictionary<string, object?> ToJson(RankingEntry e) => new Dictionary<string, object?>
-        { ["name"] = e.Name, ["class"] = e.Class.ToString(), ["level"] = e.Level, ["rebirths"] = e.Rebirths, ["exp"] = e.Experience, ["cmd"] = e.Command };
+        { ["name"] = e.Name, ["class"] = e.Class.ToString(), ["level"] = e.Level, ["rebirths"] = e.Rebirths, ["exp"] = e.Experience, ["cmd"] = e.Command,
+          ["aw"] = e.ArenaWeek, ["ap"] = e.ArenaPoints };
 
         public static RankingEntry FromJson(IDictionary<string, object?> o)
         {
             Enum.TryParse<CharacterClass>(o.S("class"), out var cls);
-            return new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp"), Command = o.I("cmd") };
+            return new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp"), Command = o.I("cmd"),
+                                     ArenaWeek = o.I("aw"), ArenaPoints = o.I("ap") };
         }
     }
 

@@ -109,6 +109,16 @@ fim todos voltam ao Vale.
   fosso é só de quem está de pé. O crepúsculo não queima quem assiste.
 - A faixa do HUD mostra "assistindo da arquibancada" no lugar dos pontos (campo 9 do `@EV ARENA`, `1` = espectador).
 
+### 3.8 Ranking semanal
+
+- A semana começa na segunda 00:00 de Brasília. Os pontos de cada Arena **com prêmio** (4+ lutadores) somam no ranking da
+  semana, para todos os lutadores, até os que saíram antes do fim (o prêmio continua exigindo estar conectado). Arena sem prêmio
+  não conta, pelo mesmo motivo do prêmio: alts.
+- `RANKING ARENA` (aba "Arena" na janela do ranking): top 10 da semana por pontos; desempate pela pontuação geral e pelo nome.
+  Protocolo `@RANK ARENA|pos;nome;classe;pontos;guilda`.
+- Com canais, o ranking da Arena vive no Realm junto com o ranking geral (ADR-0016, Decisão 14): o canal manda
+  `ArenaPointsSubmit` no fim da Arena. A linha do ranking guarda a semana e os pontos (`aw`, `ap` no JSON salvo).
+
 ## Formulas
 
 | Fórmula | Expressão | Valores atuais |
@@ -164,6 +174,8 @@ Na simulação de 6 heróis nível 200 (evidência), o 1º fez 9 pontos e cada r
 - [x] `/warp ARENA` só do aviso ao fim; depois do início quem chega é espectador (teste).
 - [x] Espectador não ataca nem é atacado, não queima e volta à arquibancada se entrar no fosso; lutador que sai e volta não
   luta mais, mas mantém os pontos (testes).
+- [x] A Arena com prêmio soma os pontos no ranking da semana; sem prêmio não soma; a semana vira na segunda 00:00 de Brasília;
+  `RANKING ARENA` responde com o top e a posição, também pelo Realm com dois canais (testes).
 - [x] Membros do mesmo grupo se atacam na Arena; abate dá +2, não dá PK, e o caído desperta na arquibancada fora da rodada (teste).
 - [x] Último de pé ganha +3; pausa de 10 s; a rodada seguinte volta com todos de pé (teste).
 - [x] Fora do círculo (até na arquibancada) perde 8% da vida por segundo e é eliminado, sem ponto para ninguém (teste).
@@ -175,7 +187,8 @@ Na simulação de 6 heróis nível 200 (evidência), o 1º fez 9 pontos e cada r
 
 ## Open Questions and Follow-Up Work
 
-1. **Ranking da Arena** (semanal, por pontos) e título do campeão: depende do ranking do Realm (ADR-0016).
+1. ✅ **Ranking da Arena** (semanal, por pontos): feito (§3.8). Falta o **título do campeão** da semana, que pede um sistema de
+   títulos (não existe hoje).
 2. **Equilíbrio entre classes no PvP**: a simulação (um herói de cada uma das 6 classes, todos nível 200, sem equipamento) deu de
    0 a 9 pontos. Um bot que só ataca o mais próximo não prova nada sobre classes: precisa de playtest real com Alex.
 3. ✅ **Espectadores**: feito (§3.7).
@@ -186,3 +199,4 @@ Na simulação de 6 heróis nível 200 (evidência), o 1º fez 9 pontos e cada r
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
 | 2026-12-02 | Claude | Espectadores (§3.7); quem sai depois do início não volta às rodadas |
+| 2026-12-02 | Claude | Ranking semanal da Arena (§3.8) |

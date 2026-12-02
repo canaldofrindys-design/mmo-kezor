@@ -142,7 +142,7 @@ Com a fórmula, um herói do nível do monstro precisa de 44 a 45 abates por ní
 
 ## Open Questions and Follow-Up Work
 
-1. **Itens do 120+**: continua a pergunta das Catacumbas (`items-and-forge.md`).
+1. ✅ **Itens do 120+**: o Tirano deixa as armas da faixa do Sal Rubro (`items-high-tier.md`).
 2. **Modelos próprios** dos monstros e do Tirano (Blender), no lugar das tintas.
 3. ✅ Portal para o Pântano Lúgubre (mapa 9) atrás do Templo de Sal (`map-gloom-marsh.md` §3.1).
 

@@ -141,7 +141,7 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 
 1. **Ritmo depois do 256**: a curva do MU deixa cada nível do 256 ao 300 de 1× a 3× mais lento. É o MU de propósito; se Alex quiser
    suavizar, o lugar é a taxa do servidor ou um bônus de exp do mapa, não a fórmula.
-2. **Itens do 120+**: continua a pergunta das Catacumbas (`items-and-forge.md`).
+2. ✅ **Itens do 120+**: o Afogador deixa as armas da faixa do Sal Rubro (`items-high-tier.md`).
 3. **Modelos próprios** dos monstros e do Afogador (Blender), no lugar das tintas.
 4. ✅ Portal para a Cidadela Partida (mapa 10) no nordeste (`map-broken-citadel.md` §3.1).
 

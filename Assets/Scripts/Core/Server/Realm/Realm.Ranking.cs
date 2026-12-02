@@ -61,13 +61,16 @@ namespace Kezor.Core.Server.Realm
                     var row = sub.Row;
                     _ranking.Update(row.Name, (CharacterClass)row.Class, row.Level, row.Rebirths, row.Experience, row.Command);
                     return true;
+                case ArenaPointsSubmit ap:
+                    _ranking.AddArena(ap.Hero, (CharacterClass)ap.Class, ap.Week, ap.Points);
+                    return true;
                 case RankingRemove rm:
                     _ranking.Remove(rm.Hero);
                     return true;
                 case RankingQuery q:
                 {
                     IEnumerable<GuildRankingEntry> guilds = _guildSvc == null ? Array.Empty<GuildRankingEntry>() : _ranking.Guilds(_guildSvc.Guilds.Values);
-                    var text = _ranking.Answer(q.Kind, q.Hero, (CharacterClass)q.HeroClass, h => _guildSvc?.GuildOf(h)?.Name, guilds, out var line);
+                    var text = _ranking.Answer(q.Kind, q.Hero, (CharacterClass)q.HeroClass, h => _guildSvc?.GuildOf(h)?.Name, guilds, out var line, q.ArenaWeek);
                     if (line != null) Reply(new SessionLines(q.WorldId, q.SessionId, new[] { line }));
                     Reply(new GuildReply(q.WorldId, q.SessionId, text));
                     return true;

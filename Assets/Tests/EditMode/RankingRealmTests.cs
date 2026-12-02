@@ -92,6 +92,22 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void ArenaRanking_PointsSentByOneChannel_ShowInTheOther()
+        {
+            var t = new TwoChannels();
+            t.Hero(t.W1, 1, "Ana", 150);
+            t.Hero(t.W2, 1, "Bia", 150);
+
+            t.Realm.Post(new ArenaPointsSubmit(1, "Ana", (int)CharacterClass.Warden, t.W1.ArenaWeekNow, 17));
+            t.Round();
+            var reply = t.Ask(t.W2, 1, "RANKING ARENA");
+
+            Assert.AreEqual("OK você ainda não pontuou na Arena desta semana", reply);
+            StringAssert.StartsWith("@RANK ARENA|1;Ana;", t.LastRank(t.W2, 1));
+            StringAssert.Contains(";17;", t.LastRank(t.W2, 1));
+        }
+
+        [Test]
         public void Ranking_SumsHeroesFromBothChannels()
         {
             // Arrange: Ana nível 120 no Canal 1, Bia nível 130 no Canal 2

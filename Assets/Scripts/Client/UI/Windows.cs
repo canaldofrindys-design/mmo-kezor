@@ -558,7 +558,7 @@ namespace Kezor.Client.UI
 
         public RankingWindow(UiRoot ui) : base(ui, "ranking", "Ranking de Brasalume", 640, new Vector2(420, 120))
         {
-            var tabs = new List<(string, string)> { ("GERAL", "Geral"), ("GUILDAS", "Guildas") };
+            var tabs = new List<(string, string)> { ("GERAL", "Geral"), ("GUILDAS", "Guildas"), ("ARENA", "Arena") };
             foreach (var d in ClassDefinition.All) tabs.Add((d.Code, d.DisplayName.Split(' ')[0]));
             for (int row = 0; row * 5 < tabs.Count; row++)
             {
@@ -583,7 +583,7 @@ namespace Kezor.Client.UI
             if (S.RankVersion == _seen) return;
             _seen = S.RankVersion;
             _table.Clear();
-            bool guilds = S.RankKind == "GUILDAS";
+            bool guilds = S.RankKind == "GUILDAS", arena = S.RankKind == "ARENA";
             void Line(string[] cells, bool head, bool me = false)
             {
                 var r = Kz.El("win-trow" + (head ? " win-trow--head" : "") + (me ? " win-trow--me" : ""), _table);
@@ -591,10 +591,17 @@ namespace Kezor.Client.UI
                 for (int i = 0; i < cells.Length && i < w.Length; i++) { var l = Kz.Text(cells[i], "kz-text win-tcell", r); l.style.width = w[i]; }
             }
             if (guilds) Line(new[] { "#", "Guilda", "Pontos", "Membros", "V / D / E" }, true);
+            else if (arena) Line(new[] { "#", "Herói", "Classe", "Pontos", "" }, true);
             else Line(new[] { "#", "Herói", "Classe", "Nível", "Renasc." }, true);
             foreach (var row in S.RankRows)
             {
-                if (guilds && row.Length >= 7) Line(new[] { row[0], $"<color=#8fd0ff>{row[1]}</color>", row[2], row[3], $"{row[4]} / {row[5]} / {row[6]}" }, false, row[1] == S.GuildName);
+                if (arena && row.Length >= 5)
+                {   // @RANK ARENA|pos;nome;classe;pontos;guilda (semana atual, event-arena.md §3.8)
+                    int.TryParse(row[2], out var acls);
+                    string guild = row[4] != "" ? $"  <size=11><color=#8fd0ff>‹{row[4]}›</color></size>" : "";
+                    Line(new[] { row[0], row[1] + guild, $"<color=#c9b27a>{ClassDefinition.Get((CharacterClass)acls).DisplayName}</color>", row[3], "" }, false, row[1] == S.Me.Name);
+                }
+                else if (guilds && row.Length >= 7) Line(new[] { row[0], $"<color=#8fd0ff>{row[1]}</color>", row[2], row[3], $"{row[4]} / {row[5]} / {row[6]}" }, false, row[1] == S.GuildName);
                 else if (row.Length >= 6)
                 {
                     int.TryParse(row[2], out var cls);
@@ -602,7 +609,8 @@ namespace Kezor.Client.UI
                     Line(new[] { row[0], row[1] + guild, $"<color=#c9b27a>{ClassDefinition.Get((CharacterClass)cls).DisplayName}</color>", row[3], row[4] }, false, row[1] == S.Me.Name);
                 }
             }
-            if (S.RankRows.Count == 0) Kz.Text("<color=#7d7366>Ninguém neste ranking ainda.</color>", "kz-text", _table);
+            if (S.RankRows.Count == 0) Kz.Text(arena ? "<color=#7d7366>Ninguém pontuou na Arena desta semana (só conta Arena com 4 ou mais lutadores).</color>"
+                                                     : "<color=#7d7366>Ninguém neste ranking ainda.</color>", "kz-text", _table);
         }
     }
 

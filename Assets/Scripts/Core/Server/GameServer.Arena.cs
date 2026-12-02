@@ -29,6 +29,9 @@ namespace Kezor.Core.Server
         public sealed class ArenaEntry
         {
             public int Points, Kills, Deaths;
+            /// <summary>Nome e classe guardados no início, para o ranking semanal valer mesmo se o herói sair antes do fim.</summary>
+            public string Name = "";
+            public CharacterClass Class;
             /// <summary>Ainda de pé na rodada atual.</summary>
             public bool Alive;
             /// <summary>Saiu da Arena (portal ou jogo) depois do início: os pontos ficam, mas não volta às rodadas; se voltar, assiste.</summary>
@@ -85,7 +88,8 @@ namespace Kezor.Core.Server
             if (!HasArena || ArenaActive) return;
             _arena.Clear();
             foreach (var s in Online)
-                if (s.Character!.MapId == MapDefinition.ArenaId && !s.Character.IsDead) _arena[s.Character.Id] = new ArenaEntry();
+                if (s.Character!.MapId == MapDefinition.ArenaId && !s.Character.IsDead)
+                    _arena[s.Character.Id] = new ArenaEntry { Name = s.Character.Name, Class = s.Character.Class };
             if (_arena.Count < ArenaMinFighters)
             {
                 _arenaPhase = ArenaPhase.Closed; _arenaPhaseEnds = double.NaN; _arena.Clear();
@@ -266,6 +270,7 @@ namespace Kezor.Core.Server
                 SysMap(MapDefinition.ArenaId, $"[Arena] Com menos de {ArenaRewardMinFighters} heróis não há prêmio, só a glória.");
                 return;
             }
+            AddArenaWeek();
             int place = 0;
             foreach (var (id, score) in ranking)
             {
@@ -279,6 +284,24 @@ namespace Kezor.Core.Server
                 for (int i = 0; i < runes; i++) GiveOrDrop(c, DropSystem.RandomRune(_rng));
                 Sys(c, $"Prêmio da {ArenaName}: {place}º lugar com {score.Points} pontos ({score.Kills} abates). +{gold:N0} de ouro e {runes} runa(s).");
                 LogLine($"arena: {place}º {c.Name} pontos {score.Points} abates {score.Kills} quedas {score.Deaths} ouro {gold} runas {runes}");
+            }
+        }
+
+        /// <summary>Semana da Arena agora (segunda 00:00 de Brasília).</summary>
+        public int ArenaWeekNow => Ranking.ArenaWeekOf(Kezor.Core.Time.ServerZone.ToLocal(Kezor.Core.Time.ServerZone.Resolve(), _opt.Clock.UtcNow));
+
+        /// <summary>
+        /// Arena com prêmio (4+ lutadores): os pontos de todos os lutadores, conectados ou não, vão para o ranking semanal
+        /// (no Realm, com ele ligado). Arena sem prêmio não conta, pelo mesmo motivo do prêmio: alts.
+        /// </summary>
+        private void AddArenaWeek()
+        {
+            int week = ArenaWeekNow;
+            foreach (var e in _arena.Values)
+            {
+                if (e.Points <= 0) continue;
+                _ranking.AddArena(e.Name, e.Class, week, e.Points);
+                _realm?.Post(new Realm.ArenaPointsSubmit(WorldId, e.Name, (int)e.Class, week, e.Points));
             }
         }
 

@@ -144,7 +144,7 @@ Com a fórmula, um herói do mesmo nível do monstro precisa de 45 a 46 abates p
 
 ## Open Questions and Follow-Up Work
 
-1. **Itens do 120+**: continua a pergunta das Catacumbas (`items-and-forge.md`).
+1. ✅ **Itens do 120+**: a Rainha deixa as armas da faixa do Ossário (`items-high-tier.md`).
 2. **Modelos próprios** dos monstros e da Rainha (Blender), no lugar das tintas.
 3. ✅ Portal para as Dunas de Sal Rubro (mapa 8) atrás do cume (`map-salt-dunes.md` §3.1).
 

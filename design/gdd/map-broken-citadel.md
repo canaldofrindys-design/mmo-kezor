@@ -147,9 +147,9 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 ## Open Questions and Follow-Up Work
 
 1. **Ritmo do 300–400**: é o do MU (meses de caça). Se Alex quiser acelerar, o lugar é a taxa do servidor ou um bônus de exp do mapa.
-2. **Itens do 120+**: continua a pergunta das Catacumbas (`items-and-forge.md`).
+2. ✅ **Itens do 120+**: o Rei Partido deixa as armas da Cidadela Partida e o Selo (`items-high-tier.md`).
 3. **Modelos próprios** dos monstros e do Rei (Blender), no lugar das tintas.
-4. Os eventos planejados (Vigília da Chama e Arena do Crepúsculo) ficam para os seus próprios GDDs.
+4. ✅ Os eventos planejados têm os seus GDDs: `event-vigil.md` e `event-arena.md`.
 
 ## Version History
 

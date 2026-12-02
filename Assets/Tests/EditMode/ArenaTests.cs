@@ -216,6 +216,13 @@ namespace Kezor.Tests
             Assert.GreaterOrEqual(cs[0].Runes(), 3);
             for (int i = 0; i < 210; i++) gs.Tick(0.1f);
             Assert.IsTrue(cs.All(c => c.MapId == MapDefinition.ValeId), "20 s depois do fim todos voltam ao Vale");
+
+            // ranking semanal: os pontos da Arena com prêmio vão para o ranking
+            int week = gs.ArenaWeekNow;
+            Assert.AreEqual(3 * (3 * GameServer.ArenaKillPoints + GameServer.ArenaLastStandingPoints), gs.Ranking.Get(cs[0].Name)!.ArenaPointsIn(week));
+            gs.DrainOutbox(1);
+            Assert.AreEqual("OK você está em 1º na Arena desta semana (27 pontos)", gs.Handle(1, "RANKING ARENA"));
+            StringAssert.StartsWith($"@RANK ARENA|1;{cs[0].Name};", gs.DrainOutbox(1)!.Last(l => l.StartsWith("@RANK")));
         }
 
         [Test]
@@ -233,6 +240,40 @@ namespace Kezor.Tests
             }
             Assert.IsFalse(gs.ArenaActive);
             Assert.AreEqual(gold0, cs[0].Gold, "dois heróis (ou um herói e um alt) não tiram ouro da Arena");
+            Assert.AreEqual(0, gs.Ranking.Get(cs[0].Name)?.ArenaPointsIn(gs.ArenaWeekNow) ?? 0, "nem pontos no ranking semanal");
+        }
+
+        [Test]
+        public void ArenaWeek_StartsOnMondayMidnightInBrasilia()
+        {
+            int sunday = Ranking.ArenaWeekOf(new System.DateTime(2026, 12, 6, 23, 59, 0));
+            int monday = Ranking.ArenaWeekOf(new System.DateTime(2026, 12, 7, 0, 0, 0));
+            int saturday = Ranking.ArenaWeekOf(new System.DateTime(2026, 12, 12, 21, 15, 0));
+
+            Assert.AreEqual(sunday + 1, monday);
+            Assert.AreEqual(monday, saturday);
+            Assert.AreEqual(0, Ranking.ArenaWeekOf(new System.DateTime(2024, 1, 1)));
+        }
+
+        [Test]
+        public void ArenaPoints_AddUpInTheWeek_ResetOnTheNext_AndSurviveTheSave()
+        {
+            var r = new Ranking();
+            r.Update("Ana", CharacterClass.Warden, 200, 0, 0);
+            r.AddArena("Ana", CharacterClass.Warden, 150, 9);
+            r.AddArena("Ana", CharacterClass.Warden, 150, 4);
+            r.AddArena("Bia", CharacterClass.Ranger, 150, 20);
+            Assert.AreEqual(13, r.Get("Ana")!.ArenaPointsIn(150));
+            CollectionAssert.AreEqual(new[] { "Bia", "Ana" }, r.ArenaTop(150).Select(e => e.Name).ToArray());
+
+            var back = Ranking.FromJson(Ranking.ToJson(r.Get("Ana")!));
+            Assert.AreEqual(13, back.ArenaPointsIn(150));
+            Assert.AreEqual(200, back.Level);
+
+            r.AddArena("Ana", CharacterClass.Warden, 151, 2);
+            Assert.AreEqual(2, r.Get("Ana")!.ArenaPointsIn(151), "semana nova começa do zero");
+            Assert.AreEqual(0, r.Get("Ana")!.ArenaPointsIn(150));
+            Assert.AreEqual(0, r.ArenaTop(151).Count(e => e.Name == "Bia"), "Bia não lutou nesta semana");
         }
 
         [Test]
