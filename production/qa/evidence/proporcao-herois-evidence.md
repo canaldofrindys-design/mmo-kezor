@@ -1,13 +1,15 @@
-# Evidência: proporção dos heróis no jogo (2026-12-01)
+# Evidência: proporção dos heróis no jogo (revertida em 2026-12-01)
 
-Mudança: `HeroProportion` (Core) + `HeroShape` (cliente), chamada em `Gear.Player` depois de esconder a pele coberta.
-Testes automáticos: `HeroProportionTests` (5). Falta a captura no Unity (não consigo abrir o jogo daqui).
+A proporção aplicada ao montar o herói (`HeroShape`, PR #20) piorou o encaixe dos sets e foi tirada.
 
-## O que conferir (Play, tela de seleção e Vale)
-1. As 7 classes sem armadura: cabeça menor, braços e pernas afinando, nada descolado no pescoço, ombro, pulso ou tornozelo.
-2. Um set completo em 2 classes (ex.: Rúnica no Guardião e no Arcanista): luva cobre o braço, bota cobre a perna, elmo senta na cabeça.
-3. Andar, correr e atacar: nenhuma pele atravessando a armadura (as listas de `Resources/Equip/Hide` continuam valendo).
-4. Arma e escudo continuam na mão.
-5. Comparar com o original: `HeroShape.Settings = HeroProportion.Off` (ou o commit anterior).
+O que o Alex viu na Unity: peças do set "todo mal encaixado".
 
-Capturas: `production/qa/evidence/proporcao_antes.png` e `proporcao_depois.png`.
+Causa, conferida no Blender com os FBX que o jogo carrega (`GuardiaoRunicoBase` + set Cavaleiro):
+- o corpo exportado é uma malha contínua só (braços e pernas dentro do `Body`), então ele não afinava, mas luvas, calças e botas
+  afinavam: o braço e a perna passavam a atravessar a peça;
+- o eixo do braço no corpo exportado está em x = 0,229 (não 0,31 do `kezor_anim.BONES`) e o da perna em 0,107: o afinamento
+  puxava as luvas para fora;
+- as ombreiras abertas 3 cm descolavam do ombro.
+
+Capturas (mesma pose de repouso, sem material): `/mnt/project-files/kezor/herois/cavaleiro_sem_proporcao.png` (encaixa) e
+`cavaleiro_com_proporcao.png` (ombreira solta, braço passando da luva).
