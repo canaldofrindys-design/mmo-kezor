@@ -222,7 +222,8 @@ Até 5 personagens por conta. Senha guardada só como hash PBKDF2-SHA256. Entrar
 
 ## Troca entre jogadores
 Até 4 m de distância, até 12 itens e ouro de cada lado. Passo 1: travar; passo 2: confirmar. Qualquer mudança destrava os dois.
-Itens vinculados não são trocados. A troca é cancelada se alguém se afastar, mudar de mapa ou cair.
+Itens vinculados não são trocados. A troca é cancelada se alguém se afastar, mudar de mapa ou cair. Na confirmação final o servidor
+confere de novo cada item oferecido: se a pilha diminuiu ou o item mudou depois da trava, os dois lados destravam e conferem outra vez.
 
 ## Guildas
 Fundar com Hadrik, o Arauto das Guildas (nível 100, sem custo em ouro, como no MU); entrar pede nível 6. O limite de membros é o nível do líder ÷ 10 (o Comandante soma Comando ÷ 10), até 80.
@@ -252,7 +253,8 @@ aliança é um lado (escudo azul para quem defende, espadas vermelha, âmbar e v
 Quem está na lista entra pelo portal do Vale numa instância única (até 100). Derrubados os portões e as estátuas, o escudo cai; o
 selador fica 30 s parado no pedestal central com os dois laterais ocupados pelo lado dele e o castelo muda de mãos (os lados se
 invertem). Às 21:10 vence quem segura o castelo. A dona cobra de 0 a 10% de imposto nas lojas de NPC. Pedra da Vida (forjada):
-ponto de renascer e cura do lado. Detalhes em `design/gdd/castle-siege.md`.
+ponto de renascer e cura do lado. Na batalha não há troca, loja nem item largado no chão (o herói só grava ao sair). Detalhes em
+`design/gdd/castle-siege.md`.
 
 ## Roteiro de conteúdo (próximos mapas, todos originais)
 Faixas do 120 ao 400, sem sobreposição (`design/gdd/maps-and-events.md` §3.9); cada mapa ganha o seu GDD antes dos números:
