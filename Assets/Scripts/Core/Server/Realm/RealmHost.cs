@@ -165,9 +165,17 @@ namespace Kezor.Core.Server.Realm
         /// <summary>O Realm trata a caixa até os canais pararem; uma última passada pega os avisos de saída do desligamento.</summary>
         private void RealmLoop()
         {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            double last = 0;
             while (!_realmStop)
             {
-                try { if (Realm.Pump() == 0) Thread.Sleep(1); }
+                try
+                {
+                    int n = Realm.Pump();
+                    double now = clock.Elapsed.TotalSeconds;
+                    if (now - last >= 0.1) { Realm.AdvanceGuildTime(now - last); last = now; }   // tempo de jogo das guerras (ADR-0013 Decisão 6)
+                    if (n == 0) Thread.Sleep(1);
+                }
                 catch (Exception e)
                 {   // o Realm é o dono das contas: com ele quebrado ninguém entra. Para e avisa o dono, que desliga tudo salvando.
                     Warn("erro no Realm, o servidor vai desligar: " + e);

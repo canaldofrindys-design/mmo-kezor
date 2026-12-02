@@ -15,7 +15,7 @@ namespace Kezor.Core.Server.Realm
     /// sempre na mesma thread (a do <c>RealmHost</c>, ou a do teste). Nenhum campo guarda senha: ela só passa pela fila do
     /// worker.
     /// </summary>
-    public sealed class Realm : IRealm
+    public sealed partial class Realm : IRealm
     {
         public const string AlreadyConnected = "esta conta já está conectada";
         public const string BadPassword = "conta ou senha incorretas";
@@ -131,6 +131,7 @@ namespace Kezor.Core.Server.Realm
                     case CharNameRelease cr: if (_charNames.TryGetValue((cr.Name ?? "").Trim(), out var by) && by == cr.WorldId) _charNames.Remove(cr.Name!.Trim()); break;
                     case GmCommandRequest gm: Gm(gm); break;
                     case PasswordChangeRequest pc: ChangePassword(pc); break;
+                    default: if (!HandleGuild(r)) { } break;   // guildas e guerra (Realm.Guilds.cs, ADR-0016)
                 }
             }
             if (_passwords != null)
@@ -272,6 +273,7 @@ namespace Kezor.Core.Server.Realm
             names.Clear();
             foreach (var kv in _vaultLeases) if (kv.Value.Holder.WorldId == worldId) names.Add(kv.Key);
             foreach (var n in names) _vaultLeases.Remove(n);
+            GuildWorldStopped(worldId);
         }
 
         // ------------------------------------------------------------ baú da conta (inventario-e-bau story 002)

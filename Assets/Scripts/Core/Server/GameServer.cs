@@ -223,7 +223,6 @@ namespace Kezor.Core.Server
             TokenAfterDisconnect(s);
             RealmLogout(s);
             _sessions.Remove(sessionId);
-            _guildInvite.Remove(sessionId);
         }
 
         public Character? GetCharacter(int sessionId) => _sessions.TryGetValue(sessionId, out var s) ? s.Character : null;
@@ -322,7 +321,7 @@ namespace Kezor.Core.Server
                     case "GUILD": return GuildCmd(s, c, parts);
                     case "SHOP": return ShopCmd(s, c, parts, line);
                     case "RANKING": return RankingCmd(s, c, parts);
-                    case "GSAY": return GuildSay(c, line.Trim().Substring(4).Trim());
+                    case "GSAY": return GuildSay(s, c, line.Trim().Substring(4).Trim());
                     case "VAULT": return VaultOpen(s, c);
                     case "VCLOSE": ReleaseVaultLease(s, notifyClient: false); return "OK";
                     case "VPUT": return VaultPut(s, c, parts);
@@ -474,7 +473,7 @@ namespace Kezor.Core.Server
             if (!string.Equals(p[2], name, StringComparison.Ordinal)) return "ERR a confirmação não confere (digite o nome exato)";
             var g = GuildOf(name);
             if (g != null && g.RankOf(name) == GuildRank.Leader) return "ERR o líder precisa passar a liderança ou dissolver a guilda antes";
-            if (g != null) { g.Members.Remove(name); SaveGuild(g); }
+            if (g != null) GuildHeroDeleted(name);
             s.Account.Characters.Remove(name);
             _accounts.Save(s.Account);
             _repo.Delete(name);
@@ -587,9 +586,7 @@ namespace Kezor.Core.Server
             Push(s, $"@WELCOME {c.Id} {map.Id}");
             Sys(s, $"Bem-vindo a {map.Name}! Clique no chão para andar, clique num monstro para atacar.");
             BroadcastExcept(s, $"@EV SYS;{c.Name} entrou no mundo.");
-            var guild = GuildOf(c.Name);
-            if (guild != null) { SendGuild(guild); var war = WarOf(guild.Name); if (war != null) SendWar(war); }
-            else Push(s, "@GUILD NONE");
+            GuildHeroEntered(s, c);
         }
 
         private void BroadcastExcept(Session except, string msg) { foreach (var o in Online) if (o != except) o.Outbox.Add(msg); }
@@ -618,8 +615,7 @@ namespace Kezor.Core.Server
             var map = MapOf(a.MapId);
             if (map.InSafeZone(a.X, a.Z) || map.InSafeZone(b.X, b.Z)) return "PvP proibido na vila";
             if (_partyOf.TryGetValue(a.Id, out var pa) && _partyOf.TryGetValue(b.Id, out var pb) && pa == pb) return "não pode atacar o seu grupo";
-            var ga = GuildOf(a.Name);   // sem fogo amigo na guilda (decidido por Alex Lima em 2026-11-29)
-            if (ga != null && ga == GuildOf(b.Name)) return "não pode atacar a sua guilda";
+            if (_guildDir.SameGuild(a.Name, b.Name)) return "não pode atacar a sua guilda";   // sem fogo amigo na guilda (decidido por Alex Lima em 2026-11-29)
             if (b.Level < 6) return "jogadores abaixo do nível 6 são protegidos";
             return "";
         }
@@ -676,7 +672,7 @@ namespace Kezor.Core.Server
             {
                 sb.Append("GUILDAS");
                 int pos = 1;
-                foreach (var g in _ranking.Guilds(_guilds.Values))
+                foreach (var g in _ranking.Guilds(_guildDir.All.Values))
                     sb.Append(ListSep).Append(pos++).Append(Sep).Append(g.Name).Append(Sep).Append(g.Score).Append(Sep).Append(g.Members)
                       .Append(Sep).Append(g.Wins).Append(Sep).Append(g.Losses).Append(Sep).Append(g.Draws);
                 Push(s, sb.ToString());
@@ -754,7 +750,7 @@ namespace Kezor.Core.Server
             TickTrades();
             TickShops();
             TickBanners();
-            TickWars();
+            TickWars(dt);
             TickGround();
             TickSchedule();
             TickEvent(dt);

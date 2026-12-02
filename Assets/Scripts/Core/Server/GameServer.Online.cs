@@ -39,8 +39,7 @@ namespace Kezor.Core.Server
             s.PendingInviteFrom = 0;
             s.SentInvVersion = -1; s.LastMe = "";
             BroadcastExcept(s, $"@EV SYS;{Clean(gone.Name)} saiu do mundo.");
-            var g = GuildOf(gone.Name);
-            if (g != null) SendGuild(g);   // atualiza quem está online
+            GuildHeroLeft(s, gone.Name);   // convite some; os colegas veem que ele saiu
         }
 
         /// <summary>SELECT: volta para a tela de personagens sem desconectar (como "trocar personagem").</summary>

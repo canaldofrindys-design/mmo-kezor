@@ -64,6 +64,15 @@ namespace Kezor.Core.Server
             return 0;
         }
 
+        /// <summary>Ranking de guildas a partir das cópias de leitura (ADR-0016).</summary>
+        public List<GuildRankingEntry> Guilds(IEnumerable<Realm.GuildView> guilds, int n = 10) => guilds
+            .Select(g => new GuildRankingEntry
+            {
+                Name = g.Name, Members = g.Members.Count, Wins = g.Wins, Losses = g.Losses, Draws = g.Draws,
+                Score = g.Members.Keys.Sum(m => Get(m)?.Score ?? 0) + g.Wins * 1000L,
+            })
+            .OrderByDescending(x => x.Score).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Take(n).ToList();
+
         public List<GuildRankingEntry> Guilds(IEnumerable<Guild> guilds, int n = 10) => guilds
             .Select(g => new GuildRankingEntry
             {
