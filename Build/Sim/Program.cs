@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Kezor.Core;
+using Kezor.Core.Characters;
+using Kezor.Core.Items;
 using Kezor.Core.Server;
 using Kezor.Core.World;
 
@@ -11,6 +13,7 @@ using Kezor.Core.World;
 //   dotnet run -c Release --project Build/Sim -- vigil [--heroes 12] [--level 170] [--gear 4|5] [--skills]
 //   dotnet run -c Release --project Build/Sim -- arena [--fighters 60] [--level 200]
 //   dotnet run -c Release --project Build/Sim -- boss [--heroes 5] [--skills]   (os 5 chefes do roteiro, grupo do nível de cada um)
+//   dotnet run -c Release --project Build/Sim -- novato [--minutes 90] [--exp 10]   (primeira hora: herói novo de cada classe até o nível 20)
 // Os heróis são bots simples: na Vigília cada um guarda um portão (um terço em cada) e ataca o monstro mais perto do seu posto
 // ou o Devorador quando ele aparece; na Arena cada um ataca o lutador de pé mais perto. Só golpe básico, vida cheia a cada
 // 0,5 s (mede o dano e o tempo do grupo, não a sobrevivência). Mede também o tempo de tick do servidor (30 Hz).
@@ -76,6 +79,84 @@ if (mode == "boss")
         }
         Console.WriteLine($"{def.Name} ({def.Level}, {def.Hp:N0} de vida): {n} heróis nível {level} (armas tier {tier}) " +
                           (boss.IsDead ? $"derrubam em {ticks / 30.0:0} s" : $"não derrubam em 900 s (vida {boss.Hp:N0})") + (deaths > 0 ? $", {deaths} quedas" : "") + $"; {TickReport()}");
+    }
+    return;
+}
+
+if (mode == "novato")
+{   // Primeira hora (design/gdd/first-hour-guide.md): herói novo com o kit inicial, sem pegar drops. Caça o monstro mais forte do
+    // Vale que não passa do nível dele (+1), distribui os pontos a cada nível, usa a skill de dano e bebe poção (Q) abaixo de 40%
+    // da vida enquanto tiver. Sem poção, espera a vida voltar (conta como tempo parado). Teleporta para perto do monstro: o tempo
+    // de caminhada não entra, então o resultado é o tempo mínimo.
+    double limit = double.Parse(Arg("--minutes", "90")) * 60;
+    float rate = float.Parse(Arg("--exp", "1"), System.Globalization.CultureInfo.InvariantCulture);
+    Console.WriteLine($"Primeira hora, taxa {rate}×:");
+    foreach (var code in new[] { "GUA", "ARC", "PAT", "LAM", "COM", "INV", "PUN" })
+    {
+        var gs = new GameServer(new SystemRandom(7), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999, ExperienceRate = rate });
+        gs.Handle(1, $"CREATE Novo {code}");
+        var c = gs.GetCharacter(1)!;
+        var marks = new Dictionary<int, double>();
+        double t = 0, idle = 0; int deaths = 0, potions = 0, target = 0, lastLevel = c.Level;
+        void Spend() { if (c.FreePoints > 0) { gs.Handle(1, "ADD VIT 1"); GameServer.SpendKitPoints(c, 0); } }   // ADD pela tela (C, +)
+        int bought = 0, equipped = 0;
+        int Score(Item it) => it.Def.IsWeapon ? it.MaxDamage + it.MagicPowerPercent : it.Defense;
+        void Loot()
+        {   // pega o que caiu perto (só o que é dele ou livre) e veste o que for melhor, como um jogador
+            foreach (var g in gs.GroundItems.Values.Where(g => g.MapId == c.MapId && (g.OwnerId == 0 || g.OwnerId == c.Id)
+                         && (g.X - c.X) * (g.X - c.X) + (g.Z - c.Z) * (g.Z - c.Z) < 100).ToList())
+            {
+                c.X = g.X; c.Z = g.Z;
+                if (!gs.Handle(1, $"PICK {g.Id}").StartsWith("OK")) continue;
+                for (int i = 0; i < 6 && gs.GroundItems.ContainsKey(g.Id); i++) { Step(gs); t += Dt; }
+            }
+            foreach (var (slot, it) in c.Inventory.Items().ToList())
+            {
+                if (it.Def.Slot == EquipSlot.None || it.Def.IsWings || !c.CanEquip(it, out _)) continue;
+                var eqSlot = it.Def.Slot;
+                c.Equipment.TryGetValue(eqSlot, out var cur);
+                if (cur != null && Score(cur) >= Score(it)) continue;
+                if (cur != null && it.Def.IsWeapon != cur.Def.IsWeapon) continue;
+                if (gs.Handle(1, $"EQUIP {slot}").StartsWith("OK")) equipped++;
+            }
+        }
+        Spend();
+        while (t < limit && c.Level < 20)
+        {
+            if (c.IsDead || c.MapId != 1) { deaths++; gs.Handle(1, "RESPAWN"); for (int i = 0; i < 300; i++) Step(gs); t += 10; target = 0; continue; }
+            if (c.Level != lastLevel) { lastLevel = c.Level; Spend(); marks[c.Level] = t; }
+            var skill = Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
+                .Where(k => k.NeedsTarget && c.HasSkill(k) && k.MissingRequirement(c.Level, c.Stats) == "" && k.ManaCost <= c.Mp)
+                .OrderByDescending(k => k.DamagePercent + k.FlatDamage).FirstOrDefault();
+            if (target != 0 && (!gs.Monsters.TryGetValue(target, out var tm) || tm.IsDead)) { target = 0; Loot(); }
+            if (target == 0)
+            {
+                var prey = gs.Monsters.Values.Where(m => m.MapId == 1 && !m.IsDead && !m.Def.Boss && m.OwnerId == 0 && m.Level <= c.Level + 1)
+                    .OrderByDescending(m => m.Level).ThenBy(m => (m.X - c.X) * (m.X - c.X) + (m.Z - c.Z) * (m.Z - c.Z)).FirstOrDefault();
+                if (prey == null) { Step(gs); t += Dt; continue; }
+                c.X = prey.X + Math.Clamp(ClassDefinition.Get(c.Class).BasicRange - 0.5f, 1.5f, 6f); c.Z = prey.Z;   // magos e arqueiros atacam de longe
+                if (gs.Handle(1, "ATTACK " + prey.Id).StartsWith("OK")) target = prey.Id;
+            }
+            if (c.Hp < c.MaxHp * 2 / 5)
+            {
+                if (gs.Handle(1, "USEQ 0").StartsWith("OK")) potions++;
+                else
+                {   // sem poção: volta à vila, compra poções com a Mercadora (se tiver ouro) e espera a vida voltar
+                    var town = gs.Maps[1]; c.X = town.RespawnX; c.Z = town.RespawnZ; target = 0;
+                    int q = (int)Math.Min(30, c.Gold / Math.Max(1, ItemDatabase.HealthPotion.ShopPrice + 1));
+                    if (q > 0 && gs.Handle(1, $"BUY {ItemDatabase.HealthPotion.Id} {q}").StartsWith("OK")) { bought += q; c.QuickSlots[0] = ItemDatabase.HealthPotion.Id; t += 20; }
+                    while (c.Hp < c.MaxHp * 9 / 10 && !c.IsDead) { Step(gs); t += Dt; idle += Dt; }
+                    continue;
+                }
+            }
+            if (skill != null && target != 0) gs.Handle(1, $"SKILL {skill.Id} {target}");
+            for (int i = 0; i < 3; i++) Step(gs);
+            t += 3 * Dt;
+        }
+        if (c.Level != lastLevel) marks[c.Level] = t;
+        string Mark(int lv) => marks.TryGetValue(lv, out var m) ? $"{m / 60:0} min" : "—";
+        Console.WriteLine($"{code}: nível {c.Level} em {t / 60:0} min (nível 6: {Mark(6)}, 12: {Mark(12)}, 20: {Mark(20)}); passo do guia {c.Guide.Number}/10, " +
+                          $"{deaths} mortes, {potions} poções ({bought} compradas), {equipped} itens vestidos, {idle / 60:0.0} min esperando a vida, ouro {c.Gold:N0}");
     }
     return;
 }
