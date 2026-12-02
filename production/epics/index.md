@@ -18,3 +18,4 @@ Engine: Unity 6000.6.7f1
 | Inventário em grade e baú da conta | Core | inventario-e-bau | design/gdd/inventory-and-vault.md | 4 (4 In Review) | Ready |
 | Mapas, portais e área segura | Core | mapas-e-portais | design/gdd/maps-and-events.md | 3 (3 In Review) | Ready |
 | Guildas, aliança, cofre e ranking compartilhados | Feature | guildas-compartilhadas | design/gdd/guilds-and-war.md | 6 (5 In Review, 1 Blocked) | In Review |
+| Cerco ao castelo (Fortaleza de Cinzarrubra) | Feature | cerco-ao-castelo | design/gdd/castle-siege.md | 11 (11 Ready) | In Progress |
