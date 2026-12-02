@@ -114,8 +114,8 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, to
 - **Armas épicas** (caem do Golem de Basalto e do Arauto): Fendente Rubro (Guardião), Cetro da Aurora Velada (Arcanista)
   e Arco Sussurro de Brasa (Patrulheiro), com faíscas próprias e rastro no golpe.
 
-## Mapa: Vale de Brasalume (160 × 160)
-- **Vila de Brasalume v2** (centro do Vale de 260 m; área segura de raio 44): muralha de raio 45 com quatro portões em arco
+## Mapa: Vale de Brasalume (340 × 340)
+- **Vila de Brasalume v2** (centro do Vale de 340 m; a área segura é o miolo dentro da muralha): muralha a 52 m do centro com quatro portões em arco
   (vão de ~8 m) entre torres redondas.
   - Praça da Fonte de Brasas, onde o herói renasce, com raio de 11 m. Uma rua circular a 20 m e quatro ruas retas até os portões.
   - Distritos:
@@ -187,8 +187,8 @@ partículas: **Lâmina Astral Partida** (violeta), **Haste do Juramento Solar** 
 | Mapa | Nível | Como chegar | Destaques |
 |---|---|---|---|
 | Vale de Brasalume | 1+ | (vila, renascer) | vila murada, baú, loja, forja, evento |
-| Pântano de Turfa Negra | 20–45 | portal sudeste do Vale ou `/warp PANTANO` (30 k) | poças de turfa intransponíveis, névoa verde; Rastejante da Turfa (24), Bruxa do Junco (30), Carniçal Afogado (36), Mariposa Fátua (42) |
-| Cripta de Vidro Negro | 45–80 | portal nordeste do Vale ou `/warp CRIPTA` (120 k) | salões e corredores; Sentinela de Vidro (50), Aranha de Obsidiana (58), Espectro Vítreo (66); chefe **Soberano de Vidro Negro** (78, volta a cada 4 min, sempre deixa arma épica ou asas) |
+| Pântano de Turfa Negra | 20–45 | portal leste do Vale (o mais ao sul dos dois) ou `/warp PANTANO` (30 k) | poças de turfa intransponíveis, névoa verde; Rastejante da Turfa (24), Bruxa do Junco (30), Carniçal Afogado (36), Mariposa Fátua (42) |
+| Cripta de Vidro Negro | 45–80 | portal leste do Vale (o mais ao norte dos dois) ou `/warp CRIPTA` (120 k) | salões e corredores; Sentinela de Vidro (50), Aranha de Obsidiana (58), Espectro Vítreo (66); chefe **Soberano de Vidro Negro** (78, volta a cada 4 min, sempre deixa arma épica ou asas) |
 | Escarpa da Geada Rubra | 80–120 | portal leste do Pântano ou `/warp ESCARPA` (250 k) | planalto gelado com fendas e agulhas de gelo; Lince da Geada (82), Vigia de Gelo Rubro (90), Ossada Congelada (98), Serpe de Geada (106); no centro abre a Fenda |
 | Catacumbas de Ossário | 120–160 | portal nordeste da Escarpa ou `/warp CATACUMBAS` (400 k) | masmorra de cinco salões, ossos e velas; Vigia Ossudo (124), Mortalha Errante (134), Carniceiro de Ossos (144), Sacerdote Ossário (152); chefe **Arquiconde de Ossário** (158, volta a cada 5 min, 4 runas e drop especial) |
 | Pico da Geada Eterna | 160–200 | portal no Salão do Trono das Catacumbas ou `/warp PICO` (600 k) | encosta gelada e aberta que sobe até o cume; Harpia da Nevasca (164), Brutamontes do Pico (174), Eremita da Geada (184), Cavaleiro Hibernal (194); chefe **Rainha da Geada Eterna** (198, volta a cada 5 min) no anel de rochas do cume |

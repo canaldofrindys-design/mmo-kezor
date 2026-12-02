@@ -306,11 +306,10 @@ mapa 11, horas pares às :45) e a Arena do Crepúsculo também (`event-arena.md`
 - [x] Herói de pé dentro da área segura do Vale anda a no máximo 2,2 m/s; fora dela, na velocidade normal.
 
 **Unclear**:
-- ⚠️ INTENT UNKNOWN: o `docs/DESIGN.md` está desatualizado. Ele diz Vale de 160 × 160 (ou 260 m), muralha de raio 45 e área segura de 44.
-  O código tem 340 m, muralha a 52 m e área segura de 73,84 m. A Escarpa e a Fenda não estão na tabela de mapas do DESIGN.md.
-- ⚠️ INTENT UNKNOWN: o DESIGN.md fala em portal "sudeste" e "nordeste". No código os dois ficam a leste, lado a lado.
+- ✅ O `docs/DESIGN.md` foi alinhado ao código em 2026-12-02: Vale de 340 m, muralha a 52 m (a área segura é o miolo dentro dela) e
+  os dois portais a leste, lado a lado. A Escarpa já está na tabela de mapas.
 - ✅ DECIDIDO: o roteiro antigo do DESIGN.md (Catacumbas 40–70 ... Cidadela 200+) é substituído pelas faixas de 120 a 400 da seção 3.9.
-- ✅ DECIDIDO: os eventos passam a ter horários fixos do dia (seção 3.9). O código ainda usa relógio relativo.
+- ✅ DECIDIDO: os eventos passam a ter horários fixos do dia (seção 3.9). No código desde 2026-11-30 (`Core/Time/Schedule.cs`, story `mapas-e-portais/story-002`).
 - ✅ DECIDIDO: a Invasão fica só para níveis mais altos (proposta: 20+). O código ainda não tem nível mínimo.
 
 ---
