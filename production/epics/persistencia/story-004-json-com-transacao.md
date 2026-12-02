@@ -32,7 +32,7 @@
 ## Acceptance Criteria
 
 - [x] O `JsonFileRepository` grava em `.tmp` e troca com `File.Replace` (3 tentativas); o `Dispose` sem `Commit` apaga os `.tmp`.
-- [ ] Matar o processo no meio de uma gravação deixa ou o arquivo antigo ou o novo, nunca um JSON cortado.
+- [x] Matar o processo no meio de uma gravação deixa ou o arquivo antigo ou o novo, nunca um JSON cortado. Evidência: `production/qa/evidence/matar-no-meio-da-gravacao-2026-12-02.md` (400 mortes, 0 cortados; o controle sem a troca atômica corta 137 de 200).
 - [x] Todos os campos do item (nível, Sorte, Skill, opção, Ascendente, durabilidade, quantidade) voltam iguais depois de salvar e carregar.
 
 ---
