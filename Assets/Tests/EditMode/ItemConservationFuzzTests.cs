@@ -27,6 +27,8 @@ namespace Kezor.Tests
             string Amt() => Amounts[rng.Next(Amounts.Length)];
             string Cell() => rng.Next(64).ToString();
             string Opt() => rng.Next(2) == 0 ? "" : " " + Amt();
+            string Price() => rng.Next(2) == 0 ? "100" : "5000";
+            string Runes() => new[] { "", "", " 1 aurora", " 2 aurora 1 eclipse", " aurora:1,vital:1" }[rng.Next(5)];
             switch (rng.Next(26))
             {
                 case 0: return "TRADE " + other.Name;
@@ -48,10 +50,10 @@ namespace Kezor.Tests
                 case 17: return "UNEQUIP " + SlotNames[rng.Next(SlotNames.Length)];
                 case 18: return "DROP " + Inv() + Opt();
                 case 19: return gs.GroundItems.Count > 0 ? "PICK " + gs.GroundItems.Keys.ElementAt(rng.Next(gs.GroundItems.Count)) : "PICK " + Amt();
-                case 20: return "SHOP ADD " + Inv() + " " + Amt();
+                case 20: return rng.Next(3) == 0 ? "SHOP ADD " + Inv() + " " + Amt() : "SHOP ADD " + Inv() + " " + Price() + Runes();
                 case 21: return "SHOP OPEN Barraca";
                 case 22: return rng.Next(2) == 0 ? "SHOP CLOSE" : "SHOP REMOVE " + Inv();
-                case 23: case 24: return $"SHOP BUY {other.Name} {Oth()} {Amt()}";
+                case 23: case 24: return rng.Next(4) == 0 ? $"SHOP BUY {other.Name} {Oth()} {Amt()}" : $"SHOP BUY {other.Name} {Oth()} {Price()}{Runes()}";
                 default: return rng.Next(3) == 0 ? "VCLOSE" : "USE " + Inv();
             }
         }
@@ -175,7 +177,9 @@ namespace Kezor.Tests
                 c.Gold = 100_000; c.Vault.AddGold(50_000, out _);
                 var stack = new Item(ItemDatabase.HealthPotion) { Quantity = 20 };
                 c.Inventory.TryAdd(stack, out _);
-                c.Inventory.TryAdd(new Item(ItemDatabase.RuneOfDawn), out _);
+                for (int r = 0; r < 4; r++) c.Inventory.TryAdd(new Item(ItemDatabase.RuneOfDawn), out _);
+                c.Inventory.TryAdd(new Item(ItemDatabase.RuneOfEclipse), out _);
+                c.Inventory.TryAdd(new Item(ItemDatabase.VitalRune), out _);
                 c.Inventory.TryAdd(new Item(ItemDatabase.WarAxe, 3), out _);
                 c.Inventory.TryAdd(new Item(ItemDatabase.ScaleHelm, 2), out _);
                 c.Vault.Items.TryAdd(new Item(ItemDatabase.ManaPotion) { Quantity = 10 }, out _);
@@ -200,10 +204,15 @@ namespace Kezor.Tests
 
             // Act + Assert: linhas sorteadas, os dois ao lado da guardiã do baú; depois de cada uma, nada subiu
             string[] names = { "Ana", "Beto" };
+            var script = new Queue<(int sid, Func<string> make)>();
+            int trades = 0, buys = 0;
             for (int i = 0; i < lines; i++)
             {
                 int sid = 1 + rng.Next(2);
-                var line = relog && rng.Next(25) == 0 ? (rng.Next(2) == 0 ? "QUIT" : "SELECT") : Line(rng, gs, heroes[sid - 1], heroes[2 - sid]);
+                if (script.Count == 0 && rng.Next(15) == 0) Episode(rng, script, k => heroes[k - 1]);
+                string line;
+                if (script.Count > 0 && rng.Next(5) != 0) { var (who, make) = script.Dequeue(); sid = who; line = make(); }   // passo do roteiro
+                else line = relog && rng.Next(25) == 0 ? (rng.Next(2) == 0 ? "QUIT" : "SELECT") : Line(rng, gs, heroes[sid - 1], heroes[2 - sid]);   // interferência
                 if (rng.Next(12) == 0)
                 {   // cofre da guilda; quase sempre fecha antes a troca e a loja, que bloqueiam o cofre
                     line = (rng.Next(2) == 0 ? "GUILD DEPOSIT " : "GUILD WITHDRAW ") + (rng.Next(4) == 0 ? Amounts[rng.Next(Amounts.Length)] : (1 + rng.Next(30000)).ToString());
@@ -213,7 +222,13 @@ namespace Kezor.Tests
                 log.Add($"{sid}: {line}");
                 try
                 {
-                    if (line == "QUIT") gs.Disconnect(sid); else gs.Handle(sid, line);
+                    if (line == "QUIT") gs.Disconnect(sid);
+                    else
+                    {
+                        var r = gs.Handle(sid, line);
+                        if (r == "OK troca concluída") trades++;
+                        if (line.StartsWith("SHOP BUY") && r.StartsWith("OK")) buys++;
+                    }
                     gs.Tick(0.05f);
                     if (gs.GetCharacter(sid) == null) StringAssert.StartsWith("OK", gs.Handle(sid, "LOGIN " + names[sid - 1]), "volta ao jogo");
                 }
@@ -228,6 +243,38 @@ namespace Kezor.Tests
                     if (kv.Value > (items0.TryGetValue(kv.Key, out var before) ? before : 0))
                         Assert.Fail($"item {kv.Key} subiu de {(items0.TryGetValue(kv.Key, out var b) ? b : 0)} para {kv.Value} depois de:\n{Last()}");
                 gold0 = gold; items0 = items;   // o que sumiu do chão não volta a contar
+            }
+            Assert.Greater(trades, lines / 1000, "trocas chegaram ao fim de verdade");
+            Assert.Greater(buys, lines / 1000, "compras na loja chegaram ao fim de verdade");
+        }
+
+        // Roteiro de uma troca completa ou de uma compra na loja; as linhas são montadas na hora (casas de verdade naquele momento)
+        // e o laço mistura interferência entre os passos.
+        private static void Episode(Random rng, Queue<(int, Func<string>)> script, Func<int, Character> hero)
+        {
+            int a = 1 + rng.Next(2), b = 3 - a;
+            Character A() => hero(a);
+            Character B() => hero(b);
+            string Slot(Character c) { var l = c.Inventory.Items().Select(x => x.slot).ToList(); return l.Count == 0 ? "0" : l[rng.Next(l.Count)].ToString(); }
+            foreach (var who in new[] { a, b }) { script.Enqueue((who, () => "TRADE CANCEL")); script.Enqueue((who, () => "SHOP CLOSE")); }
+            if (rng.Next(2) == 0)
+            {
+                script.Enqueue((a, () => "TRADE " + B().Name));
+                script.Enqueue((b, () => "TRADE ACCEPT"));
+                for (int n = rng.Next(3); n >= 0; n--) script.Enqueue((a, () => "TRADE ADD " + Slot(A())));
+                for (int n = rng.Next(3); n >= 0; n--) script.Enqueue((b, () => "TRADE ADD " + Slot(B())));
+                if (rng.Next(2) == 0) script.Enqueue((a, () => "TRADE GOLD " + (1 + rng.Next(5000))));
+                script.Enqueue((a, () => "TRADE LOCK")); script.Enqueue((b, () => "TRADE LOCK"));
+                script.Enqueue((a, () => "TRADE CONFIRM")); script.Enqueue((b, () => "TRADE CONFIRM"));
+            }
+            else
+            {
+                string slot = "0", price = rng.Next(2) == 0 ? "100" : "5000", runes = new[] { "", "", " 1 aurora", " 1 aurora 1 eclipse" }[rng.Next(4)];
+                script.Enqueue((a, () => { slot = Slot(A()); return $"SHOP ADD {slot} {price}{runes}"; }));
+                script.Enqueue((a, () => "SHOP OPEN Barraca"));
+                RunePrice.TryParse(runes, out var rp, out _);   // a compra repete o preço no formato do protocolo, como o cliente
+                var proto = rp.ToProtocol();
+                script.Enqueue((b, () => $"SHOP BUY {A().Name} {slot} {price}{(proto == "" ? "" : " " + proto)}"));
             }
         }
 
