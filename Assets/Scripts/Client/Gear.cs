@@ -114,6 +114,7 @@ namespace Kezor.Client
         /// <summary>Conjunto (prefixo do modelo) de cada peça de armadura.</summary>
         internal static string? SetOf(ItemDefinition d)
         {
+            if (ItemDatabase.HighTierArmorBase(d) is ItemDefinition top) d = top;   // armaduras do roteiro: modelo do conjunto de nível 65
             if (d.Id >= 100 && d.Id <= 104) return "Couro";
             if (d.Id >= 110 && d.Id <= 114) return "Escamas";
             if (d.Id >= 130 && d.Id <= 134) return "Veu";
@@ -251,6 +252,7 @@ namespace Kezor.Client
                 rs.AddRange(rs2);
             }
             fx.Decorate(rs, p.Level, p.Ascended, sparks: false);
+            if (ItemDatabase.HighTierArmorBase(p.Def) != null) Tint(rs, BandTint(p.Def.Tier));
             return rs;
         }
 
@@ -427,9 +429,16 @@ namespace Kezor.Client
             { 122, Bone }, { 123, Salt }, { 125, Mire }, { 124, BlackEmber },
         };
 
+        /// <summary>Tinta de cada faixa do roteiro (armaduras do roteiro usam a mesma das armas da faixa).</summary>
+        internal static Color BandTint(int tier) => tier switch { 4 => Bone, 5 => Salt, 6 => Mire, _ => BlackEmber };
+
         private static void TintWeapon(List<Renderer> rs, int itemId)
         {
-            if (!WeaponTints.TryGetValue(itemId, out var tint)) return;
+            if (WeaponTints.TryGetValue(itemId, out var tint)) Tint(rs, tint);
+        }
+
+        private static void Tint(List<Renderer> rs, Color tint)
+        {
             var mpb = new MaterialPropertyBlock();
             foreach (var r in rs)
             {

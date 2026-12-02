@@ -24,8 +24,8 @@ chefes do trecho sempre deixam uma arma da sua faixa; os monstros comuns as solt
 - **Armas**: escaladas das armas da Geada Rubra (tier 3, nível de drop 78) por uma única fórmula (§Formulas), com o mesmo tipo,
   a mesma classe e a mesma skill de arma. Assim a ordem de força entre as classes não muda; só sobe o patamar.
 - **Joias**: um anel que cai a partir do Ossário, um amuleto que cai a partir das Dunas e um anel que só o Rei Partido deixa.
-- **Armaduras**: ficam como estão. Os conjuntos de classe acabaram de ser refeitos (sets dos heróis, PR #23) e um conjunto novo
-  pede modelos próprios no Blender; a armadura do 120+ é trabalho da fase de arte (Open Questions).
+- **Armaduras** (desde 2026-12-02, bloco 2, §3.5): o conjunto mais alto de cada classe (nível 65) volta em cada faixa, com a defesa
+  escalada e a tinta da faixa, até os conjuntos próprios do 120+ ficarem prontos no Blender (Open Questions).
 - Nenhuma regra nova de drop: `Drops.Roll` já sorteia entre os itens com nível de drop ≤ nível do monstro + 5.
 
 ## Player Fantasy
@@ -130,6 +130,27 @@ dos conjuntos mais altos (o peitoral do Soberano tem 48).
   - Escudos: o Pavês do Juramento com a tinta da faixa.
 - Ícones: Kezor ▸ Gerar ícones monta os ícones pelos mesmos modelos (sem tinta, como os da Geada Rubra).
 
+### 3.5 Armaduras do roteiro (provisórias, até a arte nova)
+
+**Por que.** Sem armadura acima do nível 65 a defesa do herói ficava parada do 65 ao 400, enquanto o golpe dos monstros (que perde
+só a defesa, valor fixo) subia de ~365 nas Catacumbas para ~1 050 na Cidadela. Medido no simulador, a Lâmina morria 30 vezes em 10
+minutos no Pântano Lúgubre (`design/balance/ritmo-de-abates.md`).
+
+**Regra.** Para cada classe, as 5 peças do conjunto de nível 65 (Soberano, Arquimago, Sentinela, Cervo de Prata, Estandarte Negro,
+Rainha e Samurai Rubro) ganham uma cópia em cada faixa de arma (tier 4 a 7, nível de drop 140, 210, 260 e 310):
+
+- defesa e requisitos `⌊v₆₅ × (DL + 40) / (65 + 40)⌋`; durabilidade +6 por faixa;
+- o **mesmo conjunto** (`ArmorSet`) e o mesmo bônus de 5 peças: misturar faixas do mesmo conjunto também fecha o bônus;
+- nome "peça + faixa": Peitoral do Soberano do Ossário, do Sal Rubro, do Pântano, da Cidadela;
+- caem pela regra geral de drop (nível de drop ≤ nível do monstro + 5); chefes não têm drop especial de armadura;
+- ids `3000 + 100 × tier + 10 × classe + peça` (`ItemDatabase.HighTierArmor`, 140 peças);
+- no cliente usam o modelo da peça de nível 65 com a tinta da faixa (osso, sal rosado, lodo, brasa negra), como as armas.
+
+| Peça (Guardião) | 65 | Ossário (140) | Sal Rubro (210) | Pântano (260) | Cidadela (310) |
+|---|---|---|---|---|---|
+| Peitoral do Soberano: defesa | 48 | 82 | 114 | 137 | 160 |
+| Peitoral do Soberano: FOR | 175 | 300 | 416 | 500 | 583 |
+
 ## Formulas
 
 | Fórmula | Expressão | Variáveis | Exemplo |
@@ -177,13 +198,17 @@ carrega a maior parte do dano no nível alto.
 - [x] O poder mágico sobe 12 por faixa (8 na espada do Lâmina) (teste).
 - [x] Os chefes do roteiro soltam a arma da sua faixa; só o Rei Partido solta o Selo (teste).
 - [x] Um monstro abaixo da faixa nunca solta arma ou joia acima do seu nível + 5 (teste).
-- [x] Os 3 escudos do Guardião seguem as faixas e a defesa sobe de faixa em faixa (teste).
+- [x] Os 4 escudos do Guardião seguem as faixas e a defesa sobe de faixa em faixa (teste).
 - [x] Um Guardião do 300 com os pontos certos empunha o Montante da Ruptura; um do 100 não (teste).
+- [x] Cada faixa tem as 5 peças do conjunto de nível 65 de cada classe; o Peitoral do Soberano do Ossário segue a fórmula (82, FOR
+  300, dur. 72); a defesa sobe de faixa em faixa; o conjunto da Cidadela fecha o bônus do Soberano; a Sanguessuga solta peças do
+  Pântano e nada acima do seu nível + 5 (`HighTierArmorTests`).
 - [ ] As armas aparecem na mão com a tinta da faixa e os ícones gerados (captura em `production/qa/evidence/`, editor Unity com Alex).
 
 ## Open Questions and Follow-Up Work
 
-1. **Armaduras do 120+**: conjuntos novos por classe pedem modelos no Blender (mesmo fluxo dos sets dos heróis).
+1. **Armaduras do 120+**: conjuntos novos por classe pedem modelos no Blender (mesmo fluxo dos sets dos heróis). Até lá valem as
+   cópias com tinta da §3.5; quando os modelos chegarem, troca-se o visual sem mudar os números.
 2. **Teto do custo da Forja** (`ForgeCost.MaxDropLevel` = 100): o balance check (`design/balance/custo-de-refino.md`) mostra que
    subir o teto para 310 mudaria o custo esperado do +15 em 9% a 23%, porque as runas são quase todo o custo. **Recomendação:
    manter o teto.**
@@ -195,3 +220,4 @@ carrega a maior parte do dano no nível alto.
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
 | 2026-12-02 | Claude | Faixa do Pântano Lúgubre (tier 6, nível 260): 7 armas (ids 98, 99, 105–109) e o Escudo do Pântano Lúgubre (125), tinta de lodo; o Afogador Ancestral passa a soltar esta faixa. A Cidadela vira tier 7 e ganha mais um passo de poder mágico (+12, +8 na espada) e de durabilidade (+6) |
+| 2026-12-02 | Claude | §3.5 Armaduras do roteiro (provisórias): o conjunto de nível 65 de cada classe em cada faixa, com defesa escalada e tinta |

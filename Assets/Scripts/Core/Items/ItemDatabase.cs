@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Kezor.Core.Characters;
 
 namespace Kezor.Core.Items
@@ -336,6 +337,54 @@ namespace Kezor.Core.Items
         public static readonly ItemDefinition OssuaryRing = Add(new ItemDefinition { Id = 608, Name = "Anel do Ossário", Kind = ItemKind.Ring, Slot = EquipSlot.Ring1, JewelHp = 220, JewelResistPercent = 9, ReqLevel = 130, BaseDurability = 100, DropLevel = 150, Value = 4_000_000, Tier = 4 });
         public static readonly ItemDefinition SaltMirageAmulet = Add(new ItemDefinition { Id = 609, Name = "Amuleto da Miragem de Sal", Kind = ItemKind.Amulet, Slot = EquipSlot.Amulet, JewelHp = 300, JewelMp = 120, JewelDamagePercent = 12, ReqLevel = 210, BaseDurability = 100, DropLevel = 230, Value = 9_000_000, Tier = 5 });
         public static readonly ItemDefinition BrokenKingSeal = Add(new ItemDefinition { Id = 610, Name = "Selo do Rei Partido", Kind = ItemKind.Ring, Slot = EquipSlot.Ring1, JewelHp = 400, JewelResistPercent = 12, JewelDamagePercent = 8, ReqLevel = 300, BaseDurability = 100, DropLevel = 999, Value = 20_000_000, Tier = 7 });
+
+        // Armaduras do roteiro (items-high-tier.md §3.5): o conjunto mais alto de cada classe (nível 65) de novo em cada faixa, com
+        // defesa, requisitos e durabilidade escalados como as armas, o mesmo bônus de conjunto e a tinta da faixa no cliente.
+        // Fica até a arte nova (conjuntos próprios do 120+ feitos no Blender). Ids 3000 + 100 × tier + 10 × classe + peça.
+        /// <summary>Conjunto mais alto (nível 65) de cada classe, na ordem do id das armaduras do roteiro.</summary>
+        public static readonly ArmorSet[] ClassTopSets =
+        {
+            ArmorSet.SovereignPlate, ArmorSet.ArchmageRobe, ArmorSet.SentinelLeather, ArmorSet.SilverStagPlate,
+            ArmorSet.BlackBannerPlate, ArmorSet.QueenGown, ArmorSet.CrimsonSamurai,
+        };
+        private const int TopSetDropLevel = 65;
+        /// <summary>Peças das armaduras do roteiro (tier 4 a 7), na ordem de criação.</summary>
+        public static readonly IReadOnlyList<ItemDefinition> HighTierArmor = BuildHighTierArmor();
+
+        /// <summary>Nome da faixa usado nas peças: "Peitoral do Soberano do Ossário".</summary>
+        public static string BandName(int tier) => tier switch { 4 => "do Ossário", 5 => "do Sal Rubro", 6 => "do Pântano", 7 => "da Cidadela", _ => "" };
+
+        private static List<ItemDefinition> BuildHighTierArmor()
+        {
+            var list = new List<ItemDefinition>();
+            for (int tier = 4; tier <= 7; tier++)
+            {
+                int dl = HighTierDropLevel(tier), num = dl + 40, den = TopSetDropLevel + 40, steps = tier - 3;
+                int Sc(int v) => v * num / den;
+                for (int ci = 0; ci < ClassTopSets.Length; ci++)
+                {
+                    var pieces = _all.Where(d => d.Set == ClassTopSets[ci] && d.Tier == 0 && d.DropLevel == TopSetDropLevel).OrderBy(d => d.Id).ToList();
+                    foreach (var b in pieces)
+                        list.Add(Add(new ItemDefinition
+                        {
+                            Id = 3000 + 100 * tier + 10 * ci + b.Id % 10, Name = $"{b.Name} {BandName(tier)}", Kind = b.Kind, Slot = b.Slot,
+                            Set = b.Set, AllowedClasses = b.AllowedClasses, Defense = Sc(b.Defense),
+                            ReqStrength = Sc(b.ReqStrength), ReqAgility = Sc(b.ReqAgility), ReqEnergy = Sc(b.ReqEnergy),
+                            BaseDurability = b.BaseDurability + 6 * steps, Value = b.Value, DropLevel = dl, Tier = tier,
+                        }));
+                }
+            }
+            return list;
+        }
+
+        /// <summary>Peça do conjunto de nível 65 de onde saiu uma peça das armaduras do roteiro (o cliente usa o modelo dela).</summary>
+        public static ItemDefinition? HighTierArmorBase(ItemDefinition d)
+        {
+            if (d.Id < 3400 || d.Id >= 3800) return null;
+            int ci = d.Id % 100 / 10;
+            if (ci >= ClassTopSets.Length) return null;
+            return _all.FirstOrDefault(b => b.Set == ClassTopSets[ci] && b.Tier == 0 && b.DropLevel == TopSetDropLevel && b.Id % 10 == d.Id % 10);
+        }
 
         /// <summary>Nível de drop de cada faixa de armas do roteiro (tier 4 = Catacumbas e Pico, 5 = Dunas, 6 = Pântano Lúgubre, 7 = Cidadela).</summary>
         public static int HighTierDropLevel(int tier) => tier switch { 4 => 140, 5 => 210, 6 => 260, 7 => 310, _ => 0 };

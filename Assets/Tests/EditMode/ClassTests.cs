@@ -51,7 +51,7 @@ namespace Kezor.Tests
                 var mask = ClassDefinition.MaskOf(cls);
                 Assert.GreaterOrEqual(ItemDatabase.All.Count(d => d.IsWeapon && d.AllowedClasses == mask), 4, cls.ToString());
                 Assert.IsTrue(ItemDatabase.All.Any(d => d.Epic && d.AllowedClasses == mask), cls.ToString());
-                var set = ItemDatabase.All.Where(d => d.Set != ArmorSet.None && d.AllowedClasses == mask).ToList();
+                var set = ItemDatabase.All.Where(d => d.Set != ArmorSet.None && d.AllowedClasses == mask && ItemDatabase.HighTierArmorBase(d) == null).ToList();
                 Assert.AreEqual(20, set.Count, cls.ToString());
                 Assert.AreEqual(4, set.Select(d => d.Set).Distinct().Count(), cls.ToString());
                 foreach (var g in set.GroupBy(d => d.Set))

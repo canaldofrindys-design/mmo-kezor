@@ -178,6 +178,24 @@ faixa), mas o número de mortes do simulador agora oscila muito entre uma rodada
 vitalidade, e o simulador fica parado no meio do bando em vez de puxar um monstro por vez. **Daqui em diante, mortes se medem no
 playtest de verdade** (`GM LEVEL` + `GM KIT` + `/ritmo`), não no simulador. O simulador segue bom para comparar abates por minuto.
 
+### Armaduras do roteiro (2026-12-02, bloco 2)
+
+O conjunto de nível 65 de cada classe ganhou uma cópia em cada faixa (140, 210, 260, 310) com a defesa escalada
+(`items-high-tier.md` §3.5). Medido de novo (+7, 10 min; abates por minuto e mortes †):
+
+| Nível | Guardião | Comandante | Punho de Brasa | Lâmina | Arcanista | Invocador | Patrulheiro |
+|---|---|---|---|---|---|---|---|
+| 140 | 5,1 | 6,1 | 14,2 | 3,2 | 5,8 (2†) | 1,1 (15†) | 1,9 (7†) |
+| 180 | 4,7 | 4,3 (11†) | 4,5 (12†) | 2,6 (12†) | 5,6 (17†) | 1,1 (14†) | 1,7 (14†) |
+| 225 | 5,3 | 7,6 | 7,4 (1†) | 3,4 (1†) | 7,9 (6†) | 1,4 (12†) | 2,1 (5†) |
+| 275 | 6,1 | 7,9 (2†) | 5,0 (16†) | 3,5 (8†) | 4,8 (31†) | 1,2 (27†) | 1,6 (20†) |
+| 350 | 5,2 (3†) | 9,4 (2†) | 9,1 (6†) | 4,3 (6†) | 1,6 (33†) | 0,4 (29†) | 1,5 (19†) |
+
+As classes de corpo a corpo ficaram jogáveis do 140 ao 350: a Lâmina no Pântano foi de 1,0 abate por minuto com 30 mortes para 3,5
+com 8; o Comandante, de 27 mortes para 2. **O que continua:** Arcanista, Invocador e Patrulheiro usam mantos e couro de defesa baixa
+e morrem no simulador já no 140 (faixa que não mudou), porque ele fica parado no bando. E o **Invocador abate pouco em toda faixa**
+(0,4 a 1,4 por minuto), um problema da classe e não do mapa: próximo item a olhar, com o playtest.
+
 ## Recomendação (a que foi seguida)
 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são

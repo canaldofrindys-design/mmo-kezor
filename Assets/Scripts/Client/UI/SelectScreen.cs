@@ -242,7 +242,7 @@ namespace Kezor.Client.UI
             if (showcase)
             {
                 Put(EquipSlot.RightHand, weapons.FirstOrDefault(d => d.Epic) ?? weapons.OrderByDescending(d => d.MaxDamage).FirstOrDefault(), 9);
-                var set = ItemDatabase.All.Where(d => d.Set != ArmorSet.None && (d.AllowedClasses & mask) != 0 && d.AllowedClasses != ClassMask.All)
+                var set = ItemDatabase.All.Where(d => d.Set != ArmorSet.None && (d.AllowedClasses & mask) != 0 && d.AllowedClasses != ClassMask.All && ItemDatabase.HighTierArmorBase(d) == null)
                                           .GroupBy(d => d.Set).OrderByDescending(g => g.Max(x => x.Defense)).FirstOrDefault();
                 if (set != null) foreach (var d in set) Put(d.Slot, d, 9);
                 Put(EquipSlot.Wings, ItemDatabase.All.FirstOrDefault(d => d.IsWings && d.Id == 301), 7);
