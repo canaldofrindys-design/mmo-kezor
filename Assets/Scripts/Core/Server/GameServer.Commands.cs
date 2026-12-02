@@ -308,9 +308,9 @@ namespace Kezor.Core.Server
         private string Warp(Session s, Character c, string[] p)
         {
             if (p.Length < 2)
-                return "OK destinos: " + string.Join(" | ", _maps.Values.OrderBy(m => m.Id).Select(m => $"{m.WarpCode} ({m.Name}, nível {m.MinLevel}, {m.WarpCost} ouro)"));
+                return "OK destinos: " + string.Join(" | ", _maps.Values.Where(m => m.WarpCode != "").OrderBy(m => m.Id).Select(m => $"{m.WarpCode} ({m.Name}, nível {m.MinLevel}, {m.WarpCost} ouro)"));
             var arg = p[1].ToUpperInvariant();
-            var dest = _maps.Values.FirstOrDefault(m => m.WarpCode == arg || m.Id.ToString() == arg);
+            var dest = _maps.Values.FirstOrDefault(m => m.WarpCode != "" && (m.WarpCode == arg || m.Id.ToString() == arg));   // Fortaleza: só pelo portal
             if (dest == null) return "ERR destino desconhecido (WARP para listar)";
             if (c.IsDead) return "ERR você está caído";
             if (c.Level < dest.MinLevel) return $"ERR {dest.Name} exige nível {dest.MinLevel}";

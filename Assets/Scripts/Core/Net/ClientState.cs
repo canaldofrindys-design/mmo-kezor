@@ -7,7 +7,7 @@ using static Kezor.Core.Server.Protocol;
 
 namespace Kezor.Core.Net
 {
-    public enum EntityKind { Player, Monster, Drop, Banner }
+    public enum EntityKind { Player, Monster, Drop, Banner, Structure }
 
     public sealed class EntityState
     {
@@ -271,6 +271,10 @@ namespace Kezor.Core.Net
                 }
                 case "B":   // +;B;id;tipo;dono;raio;valor
                     e.Kind = EntityKind.Banner; e.TypeId = PI(f[3]); e.Name = f[4]; e.Radius = PF(f[5]); e.Level = PI(f[6]);
+                    break;
+                case "S":   // +;S;id;tipo;lado;nível (estrutura do cerco: portão, estátua, torre; vida no "~")
+                    e.Kind = EntityKind.Structure; e.TypeId = PI(f[3]); e.OwnerId = PI(f[4]); e.Level = f.Length > 5 ? PI(f[5]) : 0;
+                    e.Name = e.TypeId == 0 ? "Portão da Fortaleza" : e.TypeId == 1 ? "Estátua Guardiã" : "Torre de Guarda";
                     break;
                 case "D":   // +;D;id;item;nível;raridade;nome
                     e.Kind = EntityKind.Drop; e.TypeId = PI(f[3]); e.ItemLevel = PI(f[4]); e.Rarity = (ItemRarity)PI(f[5]); e.Name = f[6];

@@ -117,7 +117,7 @@ namespace Kezor.Client
             foreach (var v in _views.Values) if (v != null) Destroy(v.gameObject);
             _views.Clear(); _diedAt.Clear(); _selectedTarget = 0; _pendingNpc = null;
             _worldRoot = WorldBuilder.Build(_map);
-            KezorLook.ApplyEnvironment(_cam, _map.Id);
+            KezorLook.ApplyEnvironment(_cam, _map.ArtId);
             _iso.OrbitCenter = _map.SafeRadius > 0 ? new Vector3(_map.SafeX, 3f, _map.SafeZ) : new Vector3(_map.RespawnX, 3f, _map.RespawnZ);
             foreach (var n in _map.Npcs)
             {
@@ -363,6 +363,7 @@ namespace Kezor.Client
                     EntityKind.Player => Models.Player(e.Name, (CharacterClass)e.TypeId, e.Appearance),
                     EntityKind.Monster => Models.Monster(e.TypeId, MonsterCatalog.Get(e.TypeId)?.Scale ?? 1f),
                     EntityKind.Banner => Models.Banner(e.TypeId, e.Radius),
+                    EntityKind.Structure => Models.Structure(e.TypeId),
                     _ => Models.Drop(ItemDatabase.Get(e.TypeId) ?? ItemDatabase.HealthPotion, e.Rarity),
                 };
                 var nv = EntityView.Create(rig, e.Id, e.Kind, GroundPos(e.X, e.Z));

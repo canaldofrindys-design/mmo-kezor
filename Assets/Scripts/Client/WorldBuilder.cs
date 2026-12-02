@@ -19,7 +19,7 @@ namespace Kezor.Client
         public static float Height(float x, float z)
         {
             if (_map.Id == MapDefinition.SwampId) return SwampHeight(x, z);
-            if (_map.Id == MapDefinition.CryptId) return 0f;
+            if (_map.Id == MapDefinition.CryptId || _map.ArtId == MapDefinition.FortressId) return 0f;
             if (_map.Id == MapDefinition.EscarpId) return FrostHeight(x, z);
             float h = (Mathf.PerlinNoise(x * 0.045f + 11.3f, z * 0.045f + 7.1f) - 0.5f) * 3.2f
                     + (Mathf.PerlinNoise(x * 0.16f + 3.7f, z * 0.16f + 1.9f) - 0.5f) * 0.7f;
@@ -67,8 +67,9 @@ namespace Kezor.Client
             _map = map;
             LocalLights.Clear();
             var root = new GameObject("Mundo — " + map.Name);
-            switch (map.Id)
+            switch (map.ArtId)
             {
+                case MapDefinition.FortressId: BuildFortress(root.transform); break;
                 case MapDefinition.SwampId: BuildSwamp(root.transform); break;
                 case MapDefinition.CryptId: BuildCrypt(root.transform); break;
                 case MapDefinition.EscarpId: BuildEscarpment(root.transform); break;
@@ -80,7 +81,7 @@ namespace Kezor.Client
                     break;
             }
             BuildPortals(root.transform);
-            if (map.Id != MapDefinition.CryptId && map.Id != MapDefinition.EscarpId) GroundScatter.Build(root.transform, map);   // grama, flores, pedrinhas, poças
+            if (map.Id != MapDefinition.CryptId && map.Id != MapDefinition.EscarpId && map.ArtId != MapDefinition.FortressId) GroundScatter.Build(root.transform, map);   // grama, flores, pedrinhas, poças
             AmbientFx.Build(root.transform, map);                                            // vagalumes, poeira
             if (map.Id == MapDefinition.ValeId) TownAmbience.Build(root.transform, map);    // fonte, forja, mercado, grilos, coruja
             return root;

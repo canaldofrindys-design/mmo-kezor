@@ -102,6 +102,15 @@ namespace Kezor.Core.World
         public int LayoutVersion = 1;
         public long WarpCost;
         public string WarpCode = "";
+        /// <summary>Qual cena o cliente monta: o mapa de batalha 105 usa a arte do 5 (ADR-0015 Decisão 1). 0 = o próprio <see cref="Id"/>.</summary>
+        public int ArtMapId;
+        /// <summary>Id da arte (cena) do mapa: <see cref="ArtMapId"/> ou, sem ele, o <see cref="Id"/>.</summary>
+        public int ArtId => ArtMapId != 0 ? ArtMapId : Id;
+        /// <summary>
+        /// Bloqueio que muda durante o jogo (portões vivos do cerco). É da instância do <c>World</c> (cada um monta os seus mapas com
+        /// <see cref="CreateAll"/>), nunca do catálogo compartilhado; quem muda o resultado refaz o <c>Pathfinder</c> do mapa.
+        /// </summary>
+        public Func<float, float, bool>? ExtraBlocked;
 
         // Muralha quadrada com 4 portões (L, N, O, S) e obstáculos. O servidor usa para bloquear o movimento;
         // o cliente (WorldBuilder) usa os mesmos dados para posicionar muralha, torres, casas e peças.
@@ -198,7 +207,7 @@ namespace Kezor.Core.World
             }
             foreach (int i in index.Boxes[cell])
                 if (Boxes[i].Contains(x, z, BodyRadius)) return true;
-            return false;
+            return ExtraBlocked != null && ExtraBlocked(x, z);
         }
 
         /// <summary>
@@ -583,12 +592,16 @@ namespace Kezor.Core.World
             // Portais fora do portão leste, longe da muralha (o cliente desenha o arco de pedra com o vórtice da cor do destino)
             m.Portals.Add(new Portal { X = C + 92, Z = C - 12, TargetMap = SwampId, TargetX = 20, TargetZ = 70, Label = "Pântano de Turfa Negra (nível 20+)" });
             m.Portals.Add(new Portal { X = C + 92, Z = C + 12, TargetMap = CryptId, TargetX = 20, TargetZ = 60, Label = "Cripta de Vidro Negro (nível 45+)" });
+            m.Portals.Add(new Portal { X = FortressLayout.ValePortalX, Z = FortressLayout.ValePortalZ, TargetMap = FortressId,
+                                       TargetX = FortressLayout.ArrivalX, TargetZ = FortressLayout.ArrivalZ, Label = "Fortaleza de Cinzarrubra" });
             m.WarpCode = "VALE";
             m.LayoutVersion = 4;   // v4: cidade murada quadrada (104 m) num Vale de 340 m; posições salvas dentro de prédios vão para o lugar livre mais perto
             return m;
         }
 
         public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4;
+        /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
+        public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
         public static readonly float VaultChestX = ValeCenter + (float)Math.Cos(300 * Math.PI / 180) * 12.5f, VaultChestZ = ValeCenter + (float)Math.Sin(300 * Math.PI / 180) * 12.5f;
 
@@ -682,7 +695,35 @@ namespace Kezor.Core.World
         public static Dictionary<int, MapDefinition> CreateAll() => new Dictionary<int, MapDefinition>
         {
             { ValeId, Brasalume() }, { SwampId, Swamp() }, { CryptId, Crypt() }, { EscarpId, Escarpment() },
+            { FortressId, Fortress(FortressId) }, { FortressBattleId, Fortress(FortressBattleId) },
         };
+
+        /// <summary>
+        /// Fortaleza de Cinzarrubra (castle-siege.md §3.3), em cinza (greybox): três muralhas quadradas, uma dentro da outra, com o
+        /// vão do portão no lado sul de cada uma; a Torre do Selo no centro. O mapa 5 é a Fortaleza comum (portões abertos, volta ao Vale
+        /// pelo portal do sul); o 105 é o de batalha (<see cref="ArtMapId"/> = 5, sem portal: a saída é pelo Realm). Sem /warp.
+        /// </summary>
+        public static MapDefinition Fortress(int id)
+        {
+            const float C = FortressLayout.Center;
+            var m = new MapDefinition { Id = id, Name = "Fortaleza de Cinzarrubra", Size = FortressLayout.Size, SafeRadius = -1,
+                                        RespawnX = FortressLayout.ArrivalX, RespawnZ = FortressLayout.ArrivalZ };
+            if (id == FortressBattleId) m.ArtMapId = FortressId;
+            float t = FortressLayout.WallHalfThickness, g = FortressLayout.GateHalfWidth;
+            foreach (var h in FortressLayout.WallHalf)
+            {
+                m.Boxes.Add(new ObstacleBox(C, C + h, h + t, t, 0));            // norte
+                m.Boxes.Add(new ObstacleBox(C - h, C, t, h + t, 0));            // oeste
+                m.Boxes.Add(new ObstacleBox(C + h, C, t, h + t, 0));            // leste
+                float half = (h + t - g) / 2f;                                   // sul: dois trechos, com o vão do portão no meio
+                m.Boxes.Add(new ObstacleBox(C - g - half, C - h, half, t, 0));
+                m.Boxes.Add(new ObstacleBox(C + g + half, C - h, half, t, 0));
+            }
+            if (id == FortressId)
+                m.Portals.Add(new Portal { X = C, Z = FortressLayout.ExitPortalZ, TargetMap = ValeId, TargetX = FortressLayout.ValePortalX + 4, TargetZ = FortressLayout.ValePortalZ,
+                                           Label = "Vale de Brasalume" });
+            return m;
+        }
 
         /// <summary>Catálogo compartilhado (somente leitura) para o cliente desenhar e consultar.</summary>
         public static MapDefinition Get(int id) => (_all ??= CreateAll()).TryGetValue(id, out var m) ? m : (_all[ValeId]);

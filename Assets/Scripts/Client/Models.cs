@@ -263,6 +263,49 @@ namespace Kezor.Client
             return rig;
         }
 
+        /// <summary>
+        /// Estrutura do cerco em cinza (greybox, castle-siege.md §3.3) até a arte final da art bible: portão (0) fecha o vão de 8 m da
+        /// muralha, estátua guardiã (1) num pedestal, torre de guarda (2) com ameias.
+        /// </summary>
+        public static Rig Structure(int kind)
+        {
+            var rig = NewRig(kind == 0 ? "Portão" : kind == 1 ? "Estátua" : "Torre", out var body);
+            var stone = KezorLook.Hex("#6b6a70"); var dark = KezorLook.Hex("#47464c"); var iron = KezorLook.Hex("#3a3330");
+            switch (kind)
+            {
+                case 0:
+                    rig.Height = 5.5f;
+                    Part(rig, "Folhas", body, Vector3.zero, b =>
+                    {
+                        b.Box(new Vector3(0, 2.6f, 0), new Vector3(8f, 5.2f, 1.2f), iron);
+                        for (int i = -3; i <= 3; i++) b.Box(new Vector3(i * 1.1f, 2.6f, -0.62f), new Vector3(0.18f, 5f, 0.08f), dark);
+                    });
+                    break;
+                case 1:
+                    rig.Height = 4.2f;
+                    Part(rig, "Estátua", body, Vector3.zero, b =>
+                    {
+                        b.Box(new Vector3(0, 0.4f, 0), new Vector3(2.2f, 0.8f, 2.2f), dark);
+                        b.Box(new Vector3(0, 2.1f, 0), new Vector3(1.1f, 2.6f, 0.8f), stone);
+                        b.Box(new Vector3(0, 3.7f, 0), new Vector3(0.7f, 0.7f, 0.7f), stone);
+                    });
+                    break;
+                default:
+                    rig.Height = 7f;
+                    Part(rig, "Torre", body, Vector3.zero, b =>
+                    {
+                        b.Cylinder(new Vector3(0, 0, 0), 1.6f, 1.4f, 6f, 8, stone);
+                        for (int i = 0; i < 8; i++)
+                        {
+                            float a = i * Mathf.PI * 2f / 8f;
+                            b.Box(new Vector3(Mathf.Cos(a) * 1.4f, 6.3f, Mathf.Sin(a) * 1.4f), new Vector3(0.5f, 0.6f, 0.5f), dark);
+                        }
+                    });
+                    break;
+            }
+            return rig;
+        }
+
         // ------------------------------------------------------------------ monstros
         public static Rig Monster(int defId, float scale)
         {

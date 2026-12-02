@@ -34,4 +34,9 @@ namespace Kezor.Core.Server.Realm
     /// vira dreno no log e nunca volta.
     /// </summary>
     public sealed record TaxCreditRequest(int WorldId, long Gold) : RealmRequest(WorldId, 0);
+    /// <summary>Níveis de melhoria (0–3) com que as estruturas da batalha são montadas (ADR-0015 Key Interfaces).</summary>
+    public sealed record StructureLevels(int GateHp, int GateDefense, int StatueHp, int StatueDefense)
+    {
+        public static StructureLevels Of(CastleUpdate c) => new StructureLevels(c.GateHp, c.GateDefense, c.StatueHp, c.StatueDefense);
+    }
 }

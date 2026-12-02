@@ -182,8 +182,11 @@ namespace Kezor.Core.Server
             _forge = new ArcaneForge(_rng);
             _maps = MapDefinition.CreateAll();
             if (_opt.World.MapIds != null)
+            {
                 foreach (var id in _maps.Keys.ToList())
                     if (id != MapDefinition.ValeId && Array.IndexOf(_opt.World.MapIds, id) < 0) _maps.Remove(id);
+            }
+            else _maps.Remove(MapDefinition.FortressBattleId);   // os canais montam os mapas 1–5; o 105 é só do World 0 do cerco (ADR-0015)   // os canais montam os mapas 1–5; o 105 é só do World 0 do cerco (ADR-0015)
             _pvp = _opt.World.Rules?.Invoke(new PvpContext(this)) ?? new DefaultPvpRules(new PvpContext(this));
             _schedule = _opt.Schedule ?? DefaultSchedule(_opt.Log);
             _scheduleCursor = new ScheduleCursor(_opt.Clock.UtcNow);   // ligar no meio de um horário: aquele não acontece
@@ -200,6 +203,7 @@ namespace Kezor.Core.Server
                         }
                         Spawn(g.Monster, map.Id, x, z);
                     }
+            InitSiegeField();
         }
 
         /// <summary>Cria um monstro no Vale (evento) ou no mapa dado.</summary>
@@ -624,11 +628,19 @@ namespace Kezor.Core.Server
 
         private string CanAttackPlayer(Character a, Character b) => _pvp.CanAttack(a, b);
 
+        /// <summary>"" = pode bater no alvo: herói pelas regras de PvP, estrutura do cerco pela regra de estrutura, monstro sempre.</summary>
+        private string CanAttackTarget(Character a, ICombatant t) => t switch
+        {
+            Character tc => CanAttackPlayer(a, tc),
+            Monster m when m.Def.Structure => _siegeField?.Of(m) is SiegeStructureState st ? _pvp.CanAttackStructure(a, st) : "",
+            _ => "",
+        };
+
         private string Attack(Session s, Character c, string[] p)
         {
             int id = Int(p, 1);
             if (!TryGetTarget(id, out var t) || t!.MapId != c.MapId) return "ERR alvo inválido";
-            if (t is Character tc) { var why = CanAttackPlayer(c, tc); if (why != "") return "ERR " + why; }
+            { var why = CanAttackTarget(c, t); if (why != "") return "ERR " + why; }
             s.ClearIntent();
             s.AutoTargetId = id;
             c.Dismount(); // não se luta montado
@@ -650,7 +662,7 @@ namespace Kezor.Core.Server
             if (!skill.NeedsTarget) { c.Dismount(); return UseUtilitySkill(s, c, skill); }
             int id = Int(p, 2);
             if (!TryGetTarget(id, out var t) || t!.MapId != c.MapId) return "ERR alvo inválido";
-            if (t is Character tc) { var why = CanAttackPlayer(c, tc); if (why != "") return "ERR " + why; }
+            { var why = CanAttackTarget(c, t); if (why != "") return "ERR " + why; }
             s.HasMove = false; s.PendingPick = 0;
             s.AutoTargetId = id; s.PendingSkill = skill.Id;
             c.Dismount();
@@ -721,6 +733,7 @@ namespace Kezor.Core.Server
                 if (s.Character == c && !c.IsDead) CheckPortals(s, c);
             }
             TickMonsters(dt);
+            TickSiegeField(dt);
             TickPets(dt);
             TickTrades();
             TickShops();
@@ -796,6 +809,7 @@ namespace Kezor.Core.Server
                 var dest = MapOf(p.TargetMap);
                 s.PortalReadyAt = _time + PortalCooldown;
                 if (c.Level < dest.MinLevel) { Sys(s, $"{dest.Name} exige nível {dest.MinLevel}."); return; }
+                if (dest.Id == MapDefinition.FortressId && FortressRefusal(c) is string no) { Sys(s, no.Substring(4)); return; }
                 Transfer(s, c, dest, p.TargetX, p.TargetZ);
                 return;
             }
@@ -835,7 +849,7 @@ namespace Kezor.Core.Server
             if (s.AutoTargetId != 0)
             {
                 if (!TryGetTarget(s.AutoTargetId, out var t)) { s.AutoTargetId = 0; s.PendingSkill = -1; return; }
-                if (t is Character tc && CanAttackPlayer(c, tc) != "") { s.AutoTargetId = 0; s.PendingSkill = -1; return; }
+                if (CanAttackTarget(c, t!) != "") { s.AutoTargetId = 0; s.PendingSkill = -1; return; }
                 var skill = s.PendingSkill >= 0 ? SkillCatalog.Find(s.PendingSkill)! : SkillCatalog.BasicAttack;
                 float range = SkillCatalog.RangeOf(skill, c.Class);
                 float d = MathK.Dist(c.X, c.Z, t!.X, t.Z);
@@ -874,7 +888,7 @@ namespace Kezor.Core.Server
                 if (t is Monster m)
                 {
                     if (h.Damage > 0) m.DamageBy[c.Id] = (m.DamageBy.TryGetValue(c.Id, out var dd) ? dd : 0) + h.Damage;
-                    if (m.State != MonsterState.Chase && !m.IsDead) { m.State = MonsterState.Chase; m.TargetId = c.Id; BroadcastAggro(m); }
+                    if (!m.Def.Structure && m.State != MonsterState.Chase && !m.IsDead) { m.State = MonsterState.Chase; m.TargetId = c.Id; BroadcastAggro(m); }
                     if (h.Killed && !killed.Contains(m)) killed.Add(m);
                 }
                 else if (t is Character v)
@@ -908,6 +922,7 @@ namespace Kezor.Core.Server
                 foreach (var m in _monsters.Values.ToList())
                 {
                     if (m == target || m.IsDead || m.IsSummon || m.MapId != areaMap || c.Level < m.Def.MinAttackerLevel) continue;
+                    if (m.Def.Structure && CanAttackTarget(c, m) != "") continue;
                     if (MathK.Dist(m.X, m.Z, areaX, areaZ) > skill.AreaRadius) continue;
                     var ah = CombatResolver.Resolve(c, m, skill, _rng);
                     HitOne(m, ah, skill);
@@ -939,6 +954,7 @@ namespace Kezor.Core.Server
         private void OnMonsterKilled(Monster m, Character killer)
         {
             BroadcastNear(m.MapId, m.X, m.Z, $"@EV DIE;{m.Id}");
+            if (m.Def.Structure) { OnStructureDestroyed(m, killer); return; }   // sem experiência, ouro, drop nem renascer
             int ownerId = m.TopDamager();
             var owner = CharById(ownerId) ?? killer;
 
@@ -1068,6 +1084,7 @@ namespace Kezor.Core.Server
         {
             foreach (var m in _monsters.Values.ToList())
             {
+                if (m.Def.Structure) continue;   // estruturas do cerco: sem IA, e destruída não volta (SiegeField)
                 if (m.IsDead)
                 {
                     m.RespawnTimer -= dt;
@@ -1266,7 +1283,7 @@ namespace Kezor.Core.Server
             {
                 if (m.IsDead) continue;
                 var e = SnapOf(m.Id, m.MapId, EntitySig.Monster(m.Id, m.Def.Id, m.OwnerId, m.Lives), EntitySig.Move(m.X, m.Z, m.Hp, m.MaxHp, 0), out bool info, out bool move);
-                if (info) e.Plus = $"+;M;{m.Id};{m.Def.Id};{m.OwnerId}";
+                if (info) e.Plus = m.Def.Structure ? StructurePlus(m) : $"+;M;{m.Id};{m.Def.Id};{m.OwnerId}";
                 if (move) e.Move = $"~;{m.Id};{F(m.X)};{F(m.Z)};{m.Hp};{m.MaxHp};0";
                 e.X = m.X; e.Z = m.Z; ents.Add(e);
             }

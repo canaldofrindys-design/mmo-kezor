@@ -27,6 +27,8 @@ namespace Kezor.Core.World
         public bool Hover;
         /// <summary>Nível mínimo do herói para ferir e ser escolhido como alvo (Invasão: 20). 0 = sem limite.</summary>
         public int MinAttackerLevel;
+        /// <summary>Estrutura do cerco (portão, estátua, torre): sem IA, sem drop, sem experiência e sem renascer (<c>SiegeField</c>).</summary>
+        public bool Structure;
     }
 
     /// <summary>Bestiário original de Kezor.</summary>

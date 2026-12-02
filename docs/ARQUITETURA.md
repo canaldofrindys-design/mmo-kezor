@@ -44,7 +44,7 @@ Servidor → cliente:
 | `@RANK tipo\|pos;nome;…` | top 10 do ranking pedido |
 | `@WELCOME id mapa` | entrou no mundo ou trocou de mapa (o cliente refaz o cenário) |
 | `@VAULT ouro\|I;slot;item…` / `@VAULT CLOSE` | conteúdo do baú enquanto está aberto (perto da guardiã) |
-| `@S t\|P;…\|M;…\|D;…` | snapshot 10 Hz das entidades **do mesmo mapa** num raio de 60 m (AOI, `ViewRange`). P = jogador (com o campo de aparência), M = monstro, D = item no chão |
+| `@S t\|P;…\|M;…\|D;…` | snapshot 10 Hz das entidades **do mesmo mapa** num raio de 60 m (AOI, `ViewRange`). P = jogador (com o campo de aparência), M = monstro, D = item no chão, B = estandarte, S = estrutura do cerco (`S;id;tipo;lado;nível`, tipo 0 portão, 1 estátua, 2 torre) |
 | `@ME …` | status do próprio personagem (só quando muda) |
 | `@INV ouro\|I;slot;item…\|E;slot;item…` | inventário/equipamento (quando a versão muda) |
 | `@EV TIPO;…` | eventos: `HIT`, `FX` (área), `DIE`, `LVL`, `EXP`, `GOLD`, `CHAT`, `SYS`, `PARTY`, `INVITE`, `EVENT` |
@@ -59,8 +59,10 @@ Números sempre em **cultura invariante** (ponto decimal), testado com `pt-BR`. 
   Luz e névoa são globais de shader, então funciona igual no Built-in e no URP.
 
 ## Mapas, rotas e persistência
-- `MapDefinition.CreateAll()` cria os mapas (Vale, Pântano, Cripta). Personagens, monstros e itens no chão têm `MapId`; `GameServer.MapOf(id)`.
-  Colisão: muralha, obstáculos circulares e, nas masmorras, retângulos de chão (`Floors`). O cliente desenha a partir dos mesmos dados.
+- `MapDefinition.CreateAll()` cria os mapas (Vale, Pântano, Cripta, Escarpa, Fortaleza comum 5 e Fortaleza de batalha 105). Os canais
+  montam 1–5; o 105 (`ArtMapId = 5`) só no `World` do cerco (`WorldOptions.MapIds`). Personagens, monstros e itens no chão têm `MapId`; `GameServer.MapOf(id)`.
+  Colisão: muralha, obstáculos circulares e, nas masmorras, retângulos de chão (`Floors`), mais o bloqueio da instância
+  (`ExtraBlocked`: portões vivos do cerco, `SiegeField`). O cliente desenha a partir dos mesmos dados (cena por `ArtId`).
 - `Pathfinder`: A* numa grade de 1 m por mapa (calculada uma vez), 8 vizinhos sem cortar quina e caminho suavizado; usado quando a
   linha reta do jogador bate em algo. Portais e `WARP` chamam `Transfer`, que manda `@WELCOME` com o mapa novo.
 - Contas: `Account` (hash PBKDF2-SHA256, até 5 personagens, baú). `IAccountRepository` + `ICharacterRepository`:
