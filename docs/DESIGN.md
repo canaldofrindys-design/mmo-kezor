@@ -52,8 +52,10 @@ Dano = base × %skill + fixo − defesa − redução%; piso = max(1, nível/10)
 
 ## Itens
 - Bônus por nível de refino: +3 por nível até +9; depois +4, +5 … +9 por nível (**+15 = +66**).
-- Opção adicional (Runa Vital): +4 por ponto, máx. +28. **Ascendente**: +25% do status base + uma opção especial
-  (+10% Golpe Ascendente, dano + nível/20, HP ao abater, +10% taxa de defesa, −4% dano recebido, +4% HP).
+- Opção adicional (Runa Vital): +4 por ponto, máx. +28. **Ascendente** (as opções excelentes do MU): +25% do status base
+  + uma opção sorteada entre as 6 da arma (+10% Golpe Ascendente, dano + nível/20, +2% de dano, +7 de velocidade, vida ao abater,
+  mana ao abater) ou as 6 da armadura (+4% de vida, +4% de mana, −4% de dano recebido, 5% de reflexo, +10% de taxa de defesa,
+  +40% de ouro dos monstros). Uma 2ª opção sai em 1 de cada 1000 itens (máximo 2, como no MU).
 - Requisito de FOR/AGI cresce 3% por nível. Durabilidade < 20% = status pela metade; 0 = item não conta.
 - Conjuntos: Couro (todas), Escamas (Guardião/Patrulheiro), Véu (Arcanista), Placas Rúnicas (Guardião).
 - **Itens do roteiro (120–400)**: três faixas de armas, uma por classe (Ossário, nível de drop 140; Sal Rubro, 210; Cidadela Partida,
@@ -99,7 +101,7 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, to
 - **Brilho de runa**: +7 brilho azulado, +9 dourado com faíscas, +11 alaranjado, +13 violeta, +15 ciano intenso
   (a arma brilha mais; armaduras e asas brilham pela metade; armadura +11 ou mais solta faíscas pelo corpo).
   Qualquer peça **Ascendente** acende uma aura verde nos pés.
-- **Asas** (slot próprio, aceitam runas): dano +12/+32/+39% e absorção 12/25/39% (valores do MU; +1% de dano e +0,5% de absorção por nível de runa)
+- **Asas** (slot próprio, aceitam runas): dano +12/+32/+39% e absorção 12/25/39% (valores do MU; por nível de runa +2% de dano, +1% nas do Crepúsculo, e +0,5% de absorção)
   e defesa 8/16/28. Absorção total limitada a 80%.
 - **Montarias** (loja da Tália; **X** monta/desmonta): Lagarto de Basalto (nível 20, +35% de velocidade, 1,5 kk) e
   Lobo de Brasas (nível 50, +60%, 6 kk). O servidor move o herói, então a velocidade não pode ser forjada pelo cliente.

@@ -229,7 +229,7 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 
 **Definition of Done**:
 - [x] Todos os números marcados "a confirmar" conferidos com o OpenMU (2026-12-02; o que o MU não tem ficou marcado como valor do Kezor).
-- [ ] `docs/DESIGN.md` atualizado onde diverge do código.
+- [x] `docs/DESIGN.md` atualizado onde diverge do código (2026-12-02).
 
 ---
 

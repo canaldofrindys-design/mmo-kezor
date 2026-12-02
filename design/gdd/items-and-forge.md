@@ -231,7 +231,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 
 **Definition of Done**:
 - [x] Taxas "a confirmar" conferidas com o OpenMU (2026-12-02, `design/balance/drops-mu.md`; runas e janela de nível ficam para Alex).
-- [ ] `docs/DESIGN.md` atualizado onde diverge.
+- [x] `docs/DESIGN.md` atualizado onde diverge (2026-12-02: asas, opções excelentes, runas).
 
 ---
 
