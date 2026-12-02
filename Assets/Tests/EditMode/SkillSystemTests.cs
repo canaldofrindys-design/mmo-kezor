@@ -68,6 +68,20 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void CheapBooks_AreBoughtFromTalia_AndExpensiveOnesAreNot()
+        {
+            // Arrange: herói na vila com ouro; um pergaminho de drop até ShopDropLevel e um acima
+            var gs = NewServer();
+            var c = Hero(gs, 1, "ARC");
+            c.Gold = 10_000_000;
+            var cheap = SkillCatalog.All.First(s => s.BookDropLevel > 0 && s.BookDropLevel <= SkillCatalog.ShopDropLevel);
+            var dear = SkillCatalog.All.First(s => s.BookDropLevel > SkillCatalog.ShopDropLevel);
+            // Act / Assert
+            StringAssert.StartsWith("OK", gs.Handle(1, $"BUY {BookOf(cheap.Id).Id}"));
+            StringAssert.StartsWith("ERR", gs.Handle(1, $"BUY {BookOf(dear.Id).Id}"));
+        }
+
+        [Test]
         public void NewHeroOnlyKnowsTheClassSkillsAndTheyAreOnTheBar()
         {
             var gs = NewServer();

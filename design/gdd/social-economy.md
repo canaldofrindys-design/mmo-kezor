@@ -80,6 +80,7 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 | Couro | elmo 300, armadura 500, calças 400, luvas 250, botas 250 |
 | Montarias e companheiros | Diabrete de Cinza 300 000, Lume Guardião 800 000, Lagarto de Basalto 1 500 000, Lobo de Brasas 6 000 000 |
 | Anéis e amuleto | Pulso Vivo 90 000, Maré Arcana 90 000, Basalto 120 000, Amuleto do Lume 350 000 |
+| Orbes e pergaminhos | os de nível de drop até 20 (`SkillCatalog.ShopDropLevel`), pelo preço do livro (`BookPrice`); os outros só caem de monstros |
 
 **Preço de venda ao NPC (`SellPrice`):**
 - item da loja sem refino: ¼ do preço × quantidade;

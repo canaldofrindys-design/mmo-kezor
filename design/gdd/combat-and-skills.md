@@ -60,7 +60,7 @@ Invocadora luta com ecos e chagas, o Comandante finca estandartes para o grupo. 
 
 **Aquisição de skill** (`SkillSource`):
 - **Innate**: a classe já nasce sabendo.
-- **Book**: orbe (Guardião, Patrulheiro) ou pergaminho (demais). Usar o item ensina para sempre. Cai de monstros com nível ≥ nível de drop − 5 (1,5%; chefe 30%). Os de drop até 20 devem ser vendidos na loja (`ShopDropLevel`). ⚠️ Hoje o catálogo da Tália (`social-economy.md` §3.3) não tem orbes nem pergaminhos: falta pôr no catálogo ou corrigir este valor.
+- **Book**: orbe (Guardião, Patrulheiro) ou pergaminho (demais). Usar o item ensina para sempre. Cai de monstros com nível ≥ nível de drop − 5 (1,5%; chefe 30%). Os de drop até 20 são vendidos na loja da Tália (`ShopDropLevel`, `social-economy.md` §3.3; teste `SkillSystemTests.CheapBooks_AreBoughtFromTalia_AndExpensiveOnesAreNot`).
 - **Weapon**: arma/escudo com a opção Skill dá a skill enquanto equipado (espada/manoplas, machado, lança, escudo, arco, Lâmina do Vórtice).
 - Requisitos (nível, FOR, AGI, ENE totais) valem para aprender **e** para usar.
 
@@ -156,7 +156,7 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 
 **Not Yet Handled**:
 - ⚠️ Cura do Patrulheiro: falta alvo aliado.
-- ⚠️ Atributo Comando: decidido que entra, só para o Comandante, como no MU (decidido por Alex Lima em 2026-11-29). Até lá as skills dele que pedem Comando usam outros requisitos.
+- ✅ Atributo Comando: só do Comandante, como no MU (decidido por Alex Lima em 2026-11-29). Implementado em 2026-12-02: Fúria pede comando 300, Cerco de Ferro 70, e os estandartes crescem com o Comando (`classes-and-attributes.md` §3.4).
 
 **Unclear**:
 - ⚠️ Skills de mestre (árvore 400+ do MU): a Ascensão **não** as substitui; elas entram depois (decidido por Alex Lima em 2026-11-29).
@@ -179,7 +179,7 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 | `MinHitPerMil` | 30 (3%) | MU | ❌ |
 | `KezorAgCost` | 6 | skills sem equivalente no MU | ⚠️ valor do Kezor |
 | `ShopDropLevel` | 20 | MU: lojas vendem os básicos | ❌ |
-| Chance de orbe/pergaminho | 1,5% (chefe 30%) | | ⚠️ a confirmar com o MU |
+| Chance de orbe/pergaminho | 1,5% (chefe 30%) | MU: não há chance própria; orbes e pergaminhos entram na mesma lista do drop de item (OpenMU `DefaultDropGenerator.GetPossibleList`, `DropsFromMonsters`) | ✏️ valor do Kezor: sorteio separado, porque a lista de item do Kezor só tem peças que levam runa (`drops-mu.md`) |
 | `ComboTracker.Window` | 3 s | | ❌ |
 | `EmberFlow.Gap` / `Needed` | 1,5 s / 5 | Kezor | ⚠️ |
 | `ShieldRatioPercent` | 90 | MU | ❌ |
@@ -224,7 +224,7 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 - [x] O eco some quando a dona sai, morre ou troca de mapa.
 
 **Definition of Done**:
-- [ ] Todos os números marcados "a confirmar" conferidos com o OpenMU.
+- [x] Todos os números marcados "a confirmar" conferidos com o OpenMU (2026-12-02; o que o MU não tem ficou marcado como valor do Kezor).
 - [ ] `docs/DESIGN.md` atualizado onde diverge do código.
 
 ---
