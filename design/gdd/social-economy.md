@@ -54,15 +54,16 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 
 ### 3.2 Loja pessoal (`SHOP`)
 
-- **Montar:** `SHOP ADD <slot> <preço>` anuncia um item da mochila.
-  - Preço de 1 a 2 000 000 000.
+- **Montar:** `SHOP ADD <slot> <ouro> [runas]` anuncia um item da mochila. As runas vão em texto livre ("2 aurora 1 eclipse")
+  ou no formato do protocolo ("AURORA:2,ECLIPSE:1").
+  - Ouro de 0 a 2 000 000 000; com 0 de ouro o preço precisa ter runas. Até 50 de cada runa (`RunePrice.MaxPerKind`).
   - Itens vinculados não entram.
   - No máximo 16 anúncios (`ShopMaxListings`).
 - **Abrir:** `SHOP OPEN <nome>` só funciona na área segura da vila, fora de troca e com pelo menos 1 anúncio.
   - O nome tem até 24 caracteres (o padrão é "Loja de X").
   - O herói desmonta e para. O nome da loja vai no snapshot como placa.
-- **Comprar:** `SHOP VIEW <dono>` mostra a vitrine para quem está a até 6 m. `SHOP BUY <dono> <slot> <preço>` exige o preço
-  igual ao anunciado. Se o dono mudou o preço, o comprador precisa abrir a vitrine de novo.
+- **Comprar:** `SHOP VIEW <dono>` mostra a vitrine para quem está a até 6 m. `SHOP BUY <dono> <slot> <ouro> [runas]` exige o preço
+  (ouro e runas, no formato do protocolo) igual ao anunciado. Se o dono mudou o preço, o comprador precisa abrir a vitrine de novo.
 - **Validação:** o servidor confere o item no espaço, o ouro e a mochila do comprador. A compra é atômica, os dois são salvos
   e a venda vai para o log. O dono recebe a mensagem.
 - **Fechamento:** a loja fecha sozinha quando tudo é vendido ou quando o dono sai da vila, morre ou desconecta. Um anúncio
@@ -116,7 +117,7 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 | — | conserto |
 | — | imposto do castelo (planejado, vai para o dono, não sai do jogo) |
 
-A troca e a loja pessoal só movem ouro entre jogadores.
+A troca e a loja pessoal só movem ouro e runas entre jogadores.
 
 ### 3.6 Decisões de 2026-11-29 (Alex Lima)
 
@@ -129,11 +130,15 @@ também confere. Isso evita a trapaça de trocar o item anunciado no meio de uma
 - No cliente, o segundo clique em "Vender" no mesmo item em até 10 s confirma (`KezorGame.SellSlot`).
 - Teste: `ShopTests.SellingValuableItemNeedsConfirmation`.
 
-**A loja pessoal aceita runas como preço, igual ao MU.** Ainda não está no código. Proposta:
+**A loja pessoal aceita runas como preço, igual ao MU.** No código desde 2026-12-02 (`RunePrice`, `GameServer.Shop`, testes
+`ShopTests.ListingWithRunes_MovesGoldAndRunesAtOnce_AndRefusesWithoutTheRunes` e `RunePrice_ReadsFriendlyTextAndProtocol_InAFixedOrder`):
 - Cada anúncio tem um preço em ouro e, opcionalmente, um preço em runas. Por exemplo: "2 Runas da Aurora + 1 Runa do Eclipse + 500 000".
 - As runas aceitas são as joias do Kezor que fazem papel de moeda no MU: Aurora (Bless), Eclipse (Soul), Vital (Life) e Cristal do Vórtice (Chaos).
 - Na compra, o servidor confere e move ouro e runas de uma vez, como hoje.
-- O protocolo `SHOP ADD <slot> <ouro> [runa:qtd,...]` e a vitrine `@PSHOP` ganham o campo das runas. A janela da loja no cliente mostra os ícones.
+- O protocolo `SHOP ADD <slot> <ouro> [runas]` e a vitrine `@PSHOP` (`slot;ouro;runas;item...`) têm o campo das runas. A janela
+  "Minha loja" ganhou o campo "Runas"; a vitrine mostra o preço por extenso e só libera "Comprar" com as runas na mochila.
+- Na compra, o servidor tira as runas da mochila do comprador e põe na do vendedor junto com o ouro, tudo ou nada: se o item não
+  cabe no comprador ou as runas não cabem no vendedor, nada muda.
 
 ## Formulas
 
@@ -200,7 +205,7 @@ também confere. Isso evita a trapaça de trocar o item anunciado no meio de uma
 **Unclear**:
 - ✅ DECIDIDO e aplicado: venda de item +7 ou Ascendente ao NPC pede confirmação.
 - ✅ DECIDIDO e aplicado: loja aberta não troca.
-- ✅ DECIDIDO: a loja pessoal aceita runas como preço (§3.6). Ainda não está no código.
+- ✅ DECIDIDO e implementado (2026-12-02): a loja pessoal aceita runas como preço (§3.6).
 - ⚠️ Não há medição da economia (ouro total, inflação). Com o prêmio da Fenda de 7,4 M e montarias de 6 M, vale medir no playtest.
 
 ---

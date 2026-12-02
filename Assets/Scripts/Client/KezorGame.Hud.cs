@@ -70,7 +70,7 @@ namespace Kezor.Client
             }
             if (it == null) { _selSlot = -1; return; }
             if (dbl && State.TradeOpen) { Send($"TRADE ADD {i}"); _selSlot = -1; return; }
-            if (dbl && MyShopEditing) { Send($"SHOP ADD {i} {_shopPriceText.Trim()}"); Send("SHOP MINE"); _selSlot = -1; return; }
+            if (dbl && MyShopEditing) { Send($"SHOP ADD {i} {ShopPriceArgs}"); Send("SHOP MINE"); _selSlot = -1; return; }
             if (dbl && VaultVisible) { Send($"VPUT {i}"); _selSlot = -1; return; }
             if (dbl)
             {

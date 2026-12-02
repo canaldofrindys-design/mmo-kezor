@@ -9,7 +9,9 @@ namespace Kezor.Client
     public sealed partial class KezorGame
     {
         internal bool _showMyShop;
-        internal string _shopTitleText = "", _shopPriceText = "10000";
+        internal string _shopTitleText = "", _shopPriceText = "10000", _shopRunesText = "";
+        /// <summary>Preço do próximo anúncio para o <c>SHOP ADD</c>: ouro e, se houver, as runas ("2 aurora 1 eclipse").</summary>
+        internal string ShopPriceArgs => (_shopPriceText.Trim().Length == 0 ? "0" : _shopPriceText.Trim()) + (_shopRunesText.Trim().Length > 0 ? " " + _shopRunesText.Trim() : "");
         internal bool MyShopEditing => _showMyShop;
 
         /// <summary>Clique em jogador com placa de loja: abre a vitrine. Retorna true se tratou o clique.</summary>

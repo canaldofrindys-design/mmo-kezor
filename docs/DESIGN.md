@@ -230,11 +230,12 @@ Guildas, guerra, aliança, cofre e ranking valem para todos os canais (são do R
 aparece acima do herói.
 
 ## Loja pessoal
-Só dentro da vila. Até 16 itens com preço em ouro; o herói fica parado com uma placa com o nome da loja. Compradores a até 6 m
+Só dentro da vila. Até 16 itens com preço em ouro e, se quiser, em runas (Aurora, Eclipse, Vital e Cristal do Vórtice, como as
+joias do MU: "100 000 + 2 aurora"); o herói fica parado com uma placa com o nome da loja. Compradores a até 6 m
 abrem a vitrine e compram; o servidor só vende se o item e o preço forem os anunciados.
 
 ## Ranking
-Pontuação de herói = 400 × renascimentos + nível (desempate pela experiência). Rankings: geral, por classe e de guildas
+Pontuação de herói = 400 × renascimentos + nível + 100 × nível de Ascensão (desempate pela experiência). Rankings: geral, por classe e de guildas
 (soma dos membros + 1000 por vitória em guerra). Tecla K.
 
 ## Guerra de guildas

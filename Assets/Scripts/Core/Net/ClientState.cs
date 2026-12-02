@@ -122,6 +122,8 @@ namespace Kezor.Core.Net
         public bool AtWar => WarA != "";
         public bool ShopIsOpen, ShopVisible;
         public readonly List<(int slot, long price, Item item)> ShopListings = new List<(int, long, Item)>();
+        /// <summary>Preço em runas de cada anúncio da vitrine, por espaço, no texto do protocolo ("AURORA:2,ECLIPSE:1").</summary>
+        public readonly Dictionary<int, string> ShopRunes = new Dictionary<int, string>();
         public readonly List<(string name, int rank, bool online)> GuildMembers = new List<(string, int, bool)>();
         /// <summary>Mapa atual (vem no @WELCOME e no @ME).</summary>
         public int MapId = 1;
@@ -429,12 +431,15 @@ namespace Kezor.Core.Net
         {
             var p = body.Split(ListSep);
             ShopOwner = p[0]; ShopTitle = p.Length > 1 ? p[1] : ""; ShopIsOpen = p.Length > 2 && p[2] == "1";
-            ShopListings.Clear();
+            ShopListings.Clear(); ShopRunes.Clear();
             for (int i = 3; i < p.Length; i++)
             {
                 var f = p[i].Split(Sep);
-                var it = ParseItem(f, 2);
-                if (it != null) ShopListings.Add((PI(f[0]), PL(f[1]), it));
+                if (f.Length < 3) continue;
+                var it = ParseItem(f, 3);
+                if (it == null) continue;
+                ShopListings.Add((PI(f[0]), PL(f[1]), it));
+                if (f[2].Length > 0) ShopRunes[PI(f[0])] = f[2];
             }
             ShopVisible = true;
         }
