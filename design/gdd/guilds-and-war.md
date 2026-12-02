@@ -16,8 +16,8 @@
 
 ## Summary
 
-Um herói de nível 100 funda uma guilda com o Hadrik, na vila, pagando 500 000 de ouro (nível 100 no código desde
-2026-12-02; o custo do MU ainda a conferir). O limite de membros é o nível do líder ÷ 10, com três cargos (líder, oficial e membro), chat próprio e o nome acima da cabeça de cada membro. Dois líderes podem marcar uma
+Um herói de nível 100 funda uma guilda com o Hadrik, na vila, sem pagar ouro, como no MU (conferido no OpenMU em 2026-12-02).
+Para entrar numa guilda o herói precisa de nível 6. O limite de membros é o nível do líder ÷ 10, com três cargos (líder, oficial e membro), chat próprio e o nome acima da cabeça de cada membro. Dois líderes podem marcar uma
 guerra de 10 minutos. Cada abate entre as duas guildas vale 1 ponto e não dá PK. O resultado fica no histórico da
 guilda e pesa no ranking de guildas.
 
@@ -42,10 +42,9 @@ todos os jogadores. O nome da guilda acima do herói (art bible, seção 4) é o
 - o herói não está em guilda;
 - está na área segura a até 6,5 m do Hadrik;
 - o nome tem de 3 a 14 letras ou números e ainda não existe (sem diferença de maiúsculas);
-- o herói tem nível 100 ou mais;
-- tem 500 000 de ouro.
+- o herói tem nível 100 ou mais.
 
-O ouro é cobrado, o fundador vira líder e o servidor inteiro recebe "A guilda X foi fundada por Y!".
+Não se paga ouro (MU; `Guild.CreateCost` = 0 fica como botão de ajuste). O fundador vira líder e o servidor inteiro recebe "A guilda X foi fundada por Y!".
 
 ### 3.2 Membros e cargos
 
@@ -92,12 +91,13 @@ as 10 maiores. A pontuação individual está em `social-economy.md` §3.4.
 "não pode atacar a sua guilda". Teste: `GuildTests.GuildMembersCannotAttackEachOther`.
 
 **Fundar e tamanho seguem o MU.** No código: o limite de membros e o nível 100 para fundar (2026-12-02). Em
-2026-12-02 o Claude procurou estas regras no OpenMU (`GuildCreateAction`, `GuildRequestAction`, `GuildRequestAnswerAction`) e elas
-não estão lá: o OpenMU só exige nível 6 para entrar e deixa o resto para plug-ins. Ficam as regras do MU clássico:
-- nível 100 para fundar, no NPC da guilda;
+2026-12-02 o Claude conferiu no OpenMU: o NPC da guilda só abre a fundação para nível 100 (`TalkNpcAction`), fundar não cobra
+ouro (`GuildCreateAction`) e entrar pede nível 6 (`GuildRequestAction`). O OpenMU não tem limite de membros nessas ações; fica o do
+MU clássico:
+- nível 100 para fundar, no NPC da guilda, sem custo em ouro;
+- nível 6 para entrar (`Guild.JoinMinLevel`, conferido no `GUILD ACCEPT`);
 - o limite de membros depende do nível do líder (nível ÷ 10);
 - o Comandante soma Comando ÷ 10 ao limite (regra do Dark Lord no MU, registrada em `classes-and-attributes.md` §3.4), até 80 membros;
-- o custo em ouro segue o do MU.
 
 Os testes de guilda passaram a usar heróis de nível 100.
 
@@ -141,7 +141,8 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 
 | Fórmula | Expressão | Valor atual |
 |---|---|---|
-| Custo de fundar | `Guild.CreateCost` | 500 000 de ouro (código); decidido: valor do MU, a conferir |
+| Custo de fundar | `Guild.CreateCost` | 0, como no MU (OpenMU `GuildCreateAction` não cobra) |
+| Nível para entrar | `Guild.JoinMinLevel` | 6, como no MU (OpenMU `GuildRequestAction`) |
 | Nível para fundar | `Guild.CreateMinLevel` | 100 (MU, no código desde 2026-12-02) |
 | Limite de membros | `Guild.MemberLimit` | `nível do líder ÷ 10` (+ Comando ÷ 10 no Comandante), até `Guild.MemberCap` = 80; sem linha de ranking do líder, `Guild.MaxMembers` = 30 (código desde 2026-12-02) |
 | Ponto da guerra | 1 por abate de inimigo | — |
@@ -179,8 +180,9 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 | Parâmetro | Atual | Origem | Efeito |
 |---|---|---|---|
 | `Guild.CreateMinLevel` | 100 | MU | quando o jogador pode fundar |
-| `Guild.CreateCost` | 500 000 → MU | MU (a conferir no OpenMU) | dreno de ouro |
-| `Guild.MemberLimit` / `Guild.MemberCap` | nível ÷ 10 (+ Comando ÷ 10), até 80 | MU (no código; valor a conferir no OpenMU) | tamanho da guilda |
+| `Guild.CreateCost` | 0 | 0–1 000 000 | dreno de ouro (MU: 0) |
+| `Guild.JoinMinLevel` | 6 | 1–20 | quando o novato pode entrar (MU: 6) |
+| `Guild.MemberLimit` / `Guild.MemberCap` | nível ÷ 10 (+ Comando ÷ 10), até 80 | MU clássico (o OpenMU não limita nessas ações) | tamanho da guilda |
 | Guildas por aliança | 3 | MU | tamanho da aliança |
 | Saque máximo do cofre | 50 000 000 | MU | segurança do cofre |
 | `WarInviteSeconds` | 120 s | Kezor | prazo para aceitar a guerra |
@@ -191,7 +193,8 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 ## Acceptance Criteria
 
 **Verified (lido no código atual):**
-- ✅ Fundar exige nível 100, 500 000 de ouro, nome válido e o Hadrik por perto.
+- ✅ Fundar exige nível 100, nome válido e o Hadrik por perto, sem custo em ouro (`GuildTests.CreateNeedsNpcAndLevel_AndIsFreeAsInMu`).
+- ✅ Entrar exige nível 6 (`GuildTests.JoinBelowLevelSix_IsRefused_AsInMu`).
 - ✅ Só líder e oficiais convidam; só o líder muda cargos e dissolve.
 - ✅ Oficial não expulsa oficial nem o líder.
 - ✅ A liderança passa para um oficial quando o líder sai.
@@ -201,7 +204,7 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 
 **Unclear**:
 - ✅ DECIDIDO e aplicado: sem fogo amigo na guilda.
-- ✅ DECIDIDO: fundar e tamanho seguem o MU (§3.5). Valores a conferir no OpenMU.
+- ✅ DECIDIDO: fundar e tamanho seguem o MU (§3.5). Conferido no OpenMU em 2026-12-02: nível 100, sem ouro, nível 6 para entrar.
 - ✅ DECIDIDO: a guerra vira cerco ao castelo em 10 minutos, com a mecânica do MU (§3.5). Falta o mapa do castelo.
 - ⚠️ Falta o brasão da guilda que a art bible pede.
 - ⚠️ O cerco entre guildas está no roteiro (sistema 29) e não existe no código.

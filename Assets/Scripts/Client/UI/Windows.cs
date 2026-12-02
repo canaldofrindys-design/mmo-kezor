@@ -489,7 +489,7 @@ namespace Kezor.Client.UI
             if (S.GuildName == "")
             {
                 Kz.Text("Você não está numa guilda.", "kz-text", _content);
-                Kz.Text($"<b>Fundar uma guilda</b>: fale com o Hadrik, o Arauto das Guildas, na praça. Requer nível {Guild.CreateMinLevel} e {Guild.CreateCost:N0} de ouro.", "kz-text-2", _content);
+                Kz.Text($"<b>Fundar uma guilda</b>: fale com o Hadrik, o Arauto das Guildas, na praça. Requer nível {Guild.CreateMinLevel}{(Guild.CreateCost > 0 ? $" e {Guild.CreateCost:N0} de ouro" : "")}; para entrar, nível {Guild.JoinMinLevel}.", "kz-text-2", _content);
                 var r = Row(_content);
                 var f = Field(r, 14, 200, "nome da guilda");
                 Kz.Btn("Fundar", () => G.Send($"GUILD CREATE {f.value.Trim()}"), "kz-btn kz-btn--primary", r);

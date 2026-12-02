@@ -15,8 +15,15 @@ namespace Kezor.Core.Server
         public const int MaxMembers = 30;
         /// <summary>Teto do limite de membros, mesmo com Comando alto (GDD guilds-and-war §3.5).</summary>
         public const int MemberCap = 80;
-        public const long CreateCost = 500_000;
-        public const int CreateMinLevel = 100;   // MU (decidido por Alex Lima em 2026-11-29, guilds-and-war §3.5)
+        /// <summary>
+        /// Ouro para fundar: nada, como no MU (OpenMU: <c>TalkNpcAction.IsPlayedAllowedToCreateGuildAsync</c> só pede nível 100 e
+        /// <c>GuildCreateAction</c> não cobra). Fica a constante para um ajuste futuro (guilds-and-war §3.5).
+        /// </summary>
+        public const long CreateCost = 0;
+        /// <summary>Nível para fundar no NPC da guilda: 100, como no MU (OpenMU <c>TalkNpcAction</c>).</summary>
+        public const int CreateMinLevel = 100;
+        /// <summary>Nível para entrar numa guilda: 6, como no MU (OpenMU <c>GuildRequestAction</c>, <c>MinimumLevel6</c>).</summary>
+        public const int JoinMinLevel = 6;
         public string Name = "";
         public readonly Dictionary<string, GuildRank> Members = new Dictionary<string, GuildRank>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Quando a guilda foi criada (UTC). Quem cria preenche pelo relógio do servidor (ADR-0013).</summary>

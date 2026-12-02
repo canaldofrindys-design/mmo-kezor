@@ -220,7 +220,7 @@ Até 4 m de distância, até 12 itens e ouro de cada lado. Passo 1: travar; pass
 Itens vinculados não são trocados. A troca é cancelada se alguém se afastar, mudar de mapa ou cair.
 
 ## Guildas
-Fundar com Hadrik, o Arauto das Guildas (nível 100, 500 000 de ouro). O limite de membros é o nível do líder ÷ 10 (o Comandante soma Comando ÷ 10), até 80.
+Fundar com Hadrik, o Arauto das Guildas (nível 100, sem custo em ouro, como no MU); entrar pede nível 6. O limite de membros é o nível do líder ÷ 10 (o Comandante soma Comando ÷ 10), até 80.
 Aliança de até 3 guildas (chat `/a`) e cofre da guilda (qualquer membro deposita; só o líder saca, até 50 000 000 por vez).
 Guildas, guerra, aliança, cofre e ranking valem para todos os canais (são do Realm). Cargos: **Líder** (tudo), **Oficial**
 (convida e expulsa membros), **Membro**. Se o líder sair, a liderança passa a um oficial. Chat de guilda: `/g`. O nome da guilda

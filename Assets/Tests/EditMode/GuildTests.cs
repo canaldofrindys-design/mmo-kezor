@@ -26,22 +26,35 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void CreateNeedsNpcLevelAndGold()
+        public void JoinBelowLevelSix_IsRefused_AsInMu()
+        {
+            var gs = NewServer();
+            Join(gs, 1, "Chefe");
+            StringAssert.StartsWith("OK", gs.Handle(1, "GUILD CREATE Brasas"));
+            Join(gs, 2, "Aprendiz", Guild.JoinMinLevel - 1);
+            StringAssert.StartsWith("OK", gs.Handle(1, "GUILD INVITE Aprendiz"));
+            StringAssert.Contains($"nível {Guild.JoinMinLevel}", gs.Handle(2, "GUILD ACCEPT"));
+            Assert.IsNull(gs.GuildOf("Aprendiz"));
+            gs.Handle(2, $"GM LEVEL {Guild.JoinMinLevel}");
+            StringAssert.StartsWith("OK", gs.Handle(2, "GUILD ACCEPT"));
+            Assert.AreEqual("Brasas", gs.GuildOf("Aprendiz")!.Name);
+        }
+
+        [Test]
+        public void CreateNeedsNpcAndLevel_AndIsFreeAsInMu()
         {
             var gs = NewServer();
             var low = Join(gs, 1, "Novato", Guild.CreateMinLevel - 1);
             StringAssert.Contains("nível", gs.Handle(1, "GUILD CREATE Brasas"));
             var lead = Join(gs, 2, "Chefe");
-            lead.Gold = 100;
-            StringAssert.Contains("ouro", gs.Handle(2, "GUILD CREATE Brasas"));
-            lead.Gold = 2_000_000;
             lead.X = 40; lead.Z = 40;
             StringAssert.StartsWith("ERR", gs.Handle(2, "GUILD CREATE Brasas"));      // longe do Hadrik
             var hadrik = gs.Map.Npcs.Single(n => n.Role == "guild");
             lead.X = hadrik.X + 1; lead.Z = hadrik.Z;
             StringAssert.StartsWith("ERR", gs.Handle(2, "GUILD CREATE x"));           // nome curto
+            lead.Gold = 0;                                                             // MU: fundar não cobra ouro
             StringAssert.StartsWith("OK", gs.Handle(2, "GUILD CREATE Brasas"));
-            Assert.AreEqual(2_000_000 - Guild.CreateCost, lead.Gold);
+            Assert.AreEqual(0, lead.Gold);
             Assert.AreEqual(GuildRank.Leader, gs.GuildOf("Chefe")!.RankOf("Chefe"));
             StringAssert.StartsWith("ERR", gs.Handle(2, "GUILD CREATE Outra"));       // já tem guilda
         }

@@ -136,6 +136,7 @@ grupo de classes todas diferentes (3+) = 230/270/300% da experiência de um mons
 | Legítima defesa | não existe | quem foi atacado primeiro pode revidar sem virar PK ✏️ (60 s, conferido no OpenMU em 2026-12-02: `SelfDefensePlugIn`, 1 minuto) |
 | Matar um assassino | dá infâmia | não dá ✏️ |
 | Guerra de guilda | não dá infâmia ✅ | igual |
+| Fundar e entrar em guilda | nível 100 no NPC, sem custo; entrar com nível 6 ✅ (OpenMU `TalkNpcAction`, `GuildRequestAction`) | igual |
 
 ⏳ Queda de itens ao morrer como assassino: o próprio OpenMU ainda não implementou; fica para depois com os números confirmados.
 

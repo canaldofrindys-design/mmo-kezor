@@ -74,6 +74,7 @@ namespace Kezor.Core.Server
                 arg = p.Length > 3 ? p[3] : null;
             }
             if (op == "CREATE") return GuildCreate(s, c, arg);
+            if (op == "ACCEPT" && c.Level < Guild.JoinMinLevel) return $"ERR requer nível {Guild.JoinMinLevel} para entrar numa guilda";
             if (op == "DEPOSIT") return GuildGold(s, c, GoldKind.Deposit, arg);
             if (op == "WITHDRAW") return GuildGold(s, c, GoldKind.Withdraw, arg);
             if (_localGuilds != null) return _localGuilds.Command(c.Name, op, arg);
@@ -89,7 +90,7 @@ namespace Kezor.Core.Server
             if (name == null || !Guild.ValidName(name)) return "ERR o nome da guilda deve ter 3-14 letras/números";
             if (_guildDir.Get(name) != null) return "ERR já existe uma guilda com esse nome";
             if (c.Level < Guild.CreateMinLevel) return $"ERR requer nível {Guild.CreateMinLevel}";
-            if (c.Gold < Guild.CreateCost) return $"ERR custa {Guild.CreateCost:N0} de ouro";
+            if (Guild.CreateCost > 0 && c.Gold < Guild.CreateCost) return $"ERR custa {Guild.CreateCost:N0} de ouro";
             if (_localGuilds != null)
             {
                 var err = _localGuilds.CanCreate(c.Name, name);
