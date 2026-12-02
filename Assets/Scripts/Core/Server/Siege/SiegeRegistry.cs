@@ -69,6 +69,24 @@ namespace Kezor.Core.Server
                 .OrderByDescending(a => a.Points).ThenByDescending(a => a.Insignias).ThenBy(a => a.Guild, StringComparer.OrdinalIgnoreCase)
                 .Take(AttackerCount).ToList();
 
+        /// <summary>
+        /// Guildas travadas na semana (ADR-0016 Decisão 12): a dona e a aliança dela, e cada atacante com as aliadas.
+        /// </summary>
+        public static List<string> LockedGuilds(IReadOnlyList<SiegeAttacker> attackers, string? owner, Func<string, Guild?> find)
+        {
+            var set = new List<string>();
+            void Add(string n) { if (!set.Contains(n, StringComparer.OrdinalIgnoreCase)) set.Add(n); }
+            if (owner != null)
+            {
+                Add(owner);
+                var og = find(owner);
+                var principal = og?.Alliance != null ? find(og.Alliance) : null;
+                if (principal != null) foreach (var a in principal.Allies) Add(a);
+            }
+            foreach (var a in attackers) { Add(a.Guild); foreach (var x in a.Allies) Add(x); }
+            return set;
+        }
+
         /// <summary>Texto do anúncio para todos os canais.</summary>
         public static string Announcement(IReadOnlyList<SiegeAttacker> attackers, string? owner)
         {
@@ -84,9 +102,9 @@ namespace Kezor.Core.Server
         public static bool AnnounceDue(SiegePhase phase) => phase == SiegePhase.Preparation || phase == SiegePhase.Battle || phase == SiegePhase.Aftermath;
 
         /// <summary>JSON de <c>realm:siege:&lt;semana&gt;</c>.</summary>
-        public static Dictionary<string, object?> WeekToJson(string week, IReadOnlyList<SiegeAttacker> attackers) => new Dictionary<string, object?>
+        public static Dictionary<string, object?> WeekToJson(string week, IReadOnlyList<SiegeAttacker> attackers, IReadOnlyList<string> locked) => new Dictionary<string, object?>
         {
-            ["v"] = 1, ["week"] = week, ["announced"] = true,
+            ["v"] = 1, ["week"] = week, ["announced"] = true, ["locked"] = locked.Select(x => (object?)x).ToList(),
             ["attackers"] = attackers.Select(a => (object?)new Dictionary<string, object?>
                 { ["guild"] = a.Guild, ["points"] = a.Points, ["insignias"] = a.Insignias, ["allies"] = a.Allies.Select(x => (object?)x).ToList() }).ToList(),
         };
@@ -94,6 +112,8 @@ namespace Kezor.Core.Server
         public static List<SiegeAttacker> AttackersFromJson(IDictionary<string, object?> o) =>
             o.A("attackers").OfType<IDictionary<string, object?>>()
                 .Select(a => new SiegeAttacker(a.S("guild"), a.I("points"), a.I("insignias"), a.A("allies").OfType<string>().ToArray())).ToList();
+
+        public static List<string> LockedFromJson(IDictionary<string, object?> o) => o.A("locked").OfType<string>().ToList();
 
         /// <summary>Chave do estado da semana: <c>siege:2026-W49</c>.</summary>
         public static string WeekStateKey(string week) => "siege:" + week.ToLowerInvariant();

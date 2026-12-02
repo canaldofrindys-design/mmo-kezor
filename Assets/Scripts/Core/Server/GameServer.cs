@@ -478,6 +478,7 @@ namespace Kezor.Core.Server
             if (!string.Equals(p[2], name, StringComparison.Ordinal)) return "ERR a confirmação não confere (digite o nome exato)";
             var g = GuildOf(name);
             if (g != null && g.RankOf(name) == GuildRank.Leader) return "ERR o líder precisa passar a liderança ou dissolver a guilda antes";
+            if (g != null && IsSiegeLocked(g.Name)) return GuildService.SiegeLockedText;   // membro travado na semana do cerco (guildas story 006)
             if (g != null) GuildHeroDeleted(name);
             s.Account.Characters.Remove(name);
             _accounts.Save(s.Account);

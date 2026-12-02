@@ -20,6 +20,11 @@ namespace Kezor.Core.Server.Realm
         private DateTimeOffset _siegeSeen;
         private string _announcedWeek = "";
         private List<SiegeAttacker> _attackers = new List<SiegeAttacker>();
+        private HashSet<string> _locked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Guilda travada agora (semana do cerco anunciada e entre quinta 12:00 e sábado 21:10).</summary>
+        public bool IsSiegeLocked(string guild) =>
+            _siegeCal != null && _announcedWeek == SiegeWeek && _siegeCal.LocksActive(_siegeSeen) && _locked.Contains(guild);
 
         /// <summary>Atacantes anunciados da semana (vazio antes de quinta 12:00).</summary>
         public IReadOnlyList<SiegeAttacker> SiegeAttackers => _attackers;
@@ -42,6 +47,7 @@ namespace Kezor.Core.Server.Realm
             if (_siegeCal == null)
             {
                 _siegeCal = calendar;
+                if (_guildSvc != null) _guildSvc.SiegeLocked = IsSiegeLocked;   // travas da semana (guildas story 006)
                 _realmState = repo;
                 if (repo == null) Console.Error.WriteLine("[Kezor] cerco: sem banco para o castelo, o estado fica em memória (some no reinício)");
                 else
@@ -58,7 +64,7 @@ namespace Kezor.Core.Server.Realm
             }
             world.Deliver(PhaseMessage());
             world.Deliver(CastleUpdate.Of(_castle));
-            world.Deliver(new SiegeAttackersUpdate(_announcedWeek, _attackers.ToArray()));
+            world.Deliver(new SiegeAttackersUpdate(_announcedWeek, _attackers.ToArray(), new List<string>(_locked).ToArray()));
         }
 
         private void LoadWeek()
@@ -72,6 +78,7 @@ namespace Kezor.Core.Server.Realm
                 {
                     _announcedWeek = week;
                     _attackers = SiegeRegistry.AttackersFromJson(o);
+                    _locked = new HashSet<string>(SiegeRegistry.LockedFromJson(o), StringComparer.OrdinalIgnoreCase);
                 }
             }
             catch (Exception e) { Console.Error.WriteLine("[Kezor] cerco: semana " + week + ": " + e.Message); }
@@ -88,9 +95,12 @@ namespace Kezor.Core.Server.Realm
             if (_announcedWeek == week) return;
             _announcedWeek = week;
             _attackers = SiegeRegistry.Classify(_guildSvc.Guilds.Values, week, leader => _ranking.Get(leader)?.Level ?? 0);
-            try { _realmState?.SaveRealmState(SiegeRegistry.WeekStateKey(week), MiniJson.Write(SiegeRegistry.WeekToJson(week, _attackers), pretty: false)); }
+            var svc = _guildSvc;
+            var locked = SiegeRegistry.LockedGuilds(_attackers, _castle.Owner, n => svc.Guilds.TryGetValue(n, out var g) ? g : null);
+            _locked = new HashSet<string>(locked, StringComparer.OrdinalIgnoreCase);
+            try { _realmState?.SaveRealmState(SiegeRegistry.WeekStateKey(week), MiniJson.Write(SiegeRegistry.WeekToJson(week, _attackers, locked), pretty: false)); }
             catch (Exception e) { Console.Error.WriteLine("[Kezor] cerco: falha ao gravar a semana: " + e.Message); }
-            _guildCopies.Add(new SiegeAttackersUpdate(week, _attackers.ToArray()));
+            _guildCopies.Add(new SiegeAttackersUpdate(week, _attackers.ToArray(), locked.ToArray()));
             _guildNotices.Add("@EV SYS;" + Protocol.Clean(SiegeRegistry.Announcement(_attackers, _castle.Owner)));
         }
 

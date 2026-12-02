@@ -136,6 +136,7 @@ namespace Kezor.Core.Server
         public string Command(string hero, string op, string? arg)
         {
             var g = GuildOf(hero);
+            if (LockedOp(op, g, arg)) return SiegeLockedText;
             switch (op.ToUpperInvariant())
             {
                 case "INVITE": return Invite(hero, g, arg);
@@ -314,6 +315,33 @@ namespace Kezor.Core.Server
         /// Depósito: o ouro já saiu do herói (quem chama tirou). Soma no cofre e devolve a guilda para gravar junto com o herói;
         /// ERR = nada mudou (quem chama devolve o ouro).
         /// </summary>
+        /// <summary>Resposta das travas da semana do cerco (castle-siege.md §3.1).</summary>
+        public const string SiegeLockedText = "ERR bloqueado na semana do cerco";
+
+        /// <summary>
+        /// Travas da semana do cerco (ADR-0016 Decisão 12): true = a guilda está travada agora (de quinta 12:00 a sábado 21:10, se for
+        /// a dona, aliada dela ou de uma aliança atacante). Quem é dono das guildas liga (Realm, ou o canal sem Realm).
+        /// </summary>
+        public Func<string, bool>? SiegeLocked;
+
+        private bool Locked(string? guild) => guild != null && SiegeLocked != null && SiegeLocked(guild);
+
+        /// <summary>Sair, expulsar, dissolver e mudar de aliança ficam travados; convidar membro novo continua livre.</summary>
+        private bool LockedOp(string op, Guild? g, string? arg)
+        {
+            switch (op.ToUpperInvariant())
+            {
+                case "LEAVE": case "KICK": case "DISBAND": case "ALLYLEAVE": case "ALLYKICK":
+                    return Locked(g?.Name);
+                case "ALLYINVITE":   // entrar na aliança: nenhuma das duas pode estar travada
+                    return Locked(g?.Name) || Locked(arg);
+                case "ALLYACCEPT":
+                    return Locked(g?.Name) || (g != null && _allyInvites.TryGetValue(g.Name, out var principal) && Locked(principal));
+                default:
+                    return false;
+            }
+        }
+
         /// <summary>Guilda mudou por fora dos comandos daqui (inscrição no cerco): grava e manda a cópia.</summary>
         public void Changed(Guild g) => _events.GuildChanged(g);
 

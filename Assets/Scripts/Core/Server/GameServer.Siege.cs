@@ -150,6 +150,18 @@ namespace Kezor.Core.Server
             _ground[g.Id] = g;
         }
 
+        private HashSet<string> _localLocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Guilda travada na semana do cerco, pela cópia deste canal (ou pelas regras locais sem Realm).</summary>
+        public bool IsSiegeLocked(string guild)
+        {
+            if (!SiegeLocksActive) return false;
+            if (_attackersCopy != null)
+                return _attackersCopy.Week == SiegeWeekNow && _attackersCopy.Locked != null
+                    && _attackersCopy.Locked.Any(x => string.Equals(x, guild, StringComparison.OrdinalIgnoreCase));
+            return _localAnnouncedWeek == SiegeWeekNow && _localLocked.Contains(guild);
+        }
+
         /// <summary>Sem Realm, o canal anuncia os atacantes (mesma regra do Realm; o anúncio não é gravado).</summary>
         private void TickSiegeLocal()
         {
@@ -161,6 +173,9 @@ namespace Kezor.Core.Server
             if (_localAnnouncedWeek == week) return;
             _localAnnouncedWeek = week;
             _localAttackers = SiegeRegistry.Classify(_localGuilds.Guilds.Values, week, leader => _ranking.Get(leader)?.Level ?? 0);
+            var svc = _localGuilds;
+            _localLocked = new HashSet<string>(SiegeRegistry.LockedGuilds(_localAttackers, Castle.Owner, n => svc.Guilds.TryGetValue(n, out var g) ? g : null), StringComparer.OrdinalIgnoreCase);
+            svc.SiegeLocked = IsSiegeLocked;
             SysAll(SiegeRegistry.Announcement(_localAttackers, Castle.Owner));
         }
 
