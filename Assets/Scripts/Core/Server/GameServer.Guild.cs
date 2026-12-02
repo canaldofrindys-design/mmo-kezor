@@ -1,32 +1,56 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Kezor.Core.Characters;
+using Kezor.Core.Server.Realm;
 using static Kezor.Core.Server.Protocol;
 
 namespace Kezor.Core.Server
 {
     /// <summary>
-    /// Guildas: criar com o Hadrik na vila (nível 50, 500 mil de ouro), convidar/aceitar, sair, expulsar, promover/rebaixar,
-    /// dissolver, chat de guilda (GSAY). O nome da guilda vai no snapshot para aparecer acima do herói. Salvas no repositório.
+    /// Guildas do lado do canal (ADR-0016). As regras ficam no <see cref="GuildService"/>: com Realm ligado, quem roda é o Realm
+    /// (uma guilda só para todos os canais); sem Realm (testes, servidor do editor antigo), o próprio canal roda um
+    /// <see cref="GuildService"/> local. Nos dois casos o canal só lê o <see cref="GuildDirectory"/> (cópias de leitura) para
+    /// fogo amigo, nome no snapshot, guerra e ranking, e faz antes as checagens que dependem do mapa e do herói: Hadrik a 6,5 m,
+    /// nível, ouro, área segura e mute no chat.
+    /// Story: production/epics/guildas-compartilhadas/story-001-guildas-no-realm.md
     /// </summary>
     public sealed partial class GameServer
     {
-        private readonly Dictionary<string, Guild> _guilds = new Dictionary<string, Guild>(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<int, string> _guildInvite = new Dictionary<int, string>();   // sessão convidada -> guilda
+        private readonly GuildDirectory _guildDir = new GuildDirectory();
+        private GuildService? _localGuilds;            // só sem Realm
         private IGuildRepository _guildRepo = new InMemoryGuildRepository();
-        public IReadOnlyDictionary<string, Guild> Guilds => _guilds;
+        private long _localViewVersion;
+
+        /// <summary>Guildas que este canal enxerga (cópias de leitura), por nome.</summary>
+        public IReadOnlyDictionary<string, GuildView> Guilds => _guildDir.All;
+        public GuildDirectory GuildDirectory => _guildDir;
+        /// <summary>Onde as guildas são gravadas (o Realm usa o do primeiro canal ligado a ele).</summary>
+        public IGuildRepository GuildRepository => _guildRepo;
 
         private void InitGuilds(IGuildRepository? repo)
         {
             _guildRepo = repo ?? new InMemoryGuildRepository();
-            foreach (var g in _guildRepo.LoadAllGuilds()) if (g.Members.Count > 0) _guilds[g.Name] = g;
+            _localGuilds = new GuildService(new LocalPresence(this), new LocalEvents(this), _guildRepo.LoadAllGuilds(), _opt.Clock);
+            foreach (var g in _localGuilds.Guilds.Values) _guildDir.Set(GuildView.Of(g, ++_localViewVersion));
         }
 
-        public Guild? GuildOf(string charName) => _guilds.Values.FirstOrDefault(g => g.Members.ContainsKey(charName));
+        /// <summary>Ligado ao Realm: as guildas passam a ser dele; este canal só recebe as cópias.</summary>
+        private void GuildsToRealm()
+        {
+            _localGuilds = null;
+            foreach (var name in _guildDir.All.Keys.ToList()) _guildDir.Remove(name);
+        }
 
-        private void SaveGuild(Guild g) { try { _guildRepo.SaveGuild(g); } catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao salvar guilda {g.Name}: {e.Message}"); } }
+        public GuildView? GuildOf(string charName) => _guildDir.GuildOf(charName);
+
+        /// <summary>Duração da guerra por abates (só sem Realm; com Realm vale a do Realm).</summary>
+        public float WarDuration
+        {
+            get => _localGuilds?.WarDuration ?? 600f;
+            set { if (_localGuilds != null) _localGuilds.WarDuration = value; }
+        }
 
         private string NearGuildMaster(Character c)
         {
@@ -38,158 +62,172 @@ namespace Kezor.Core.Server
 
         private string GuildCmd(Session s, Character c, string[] p)
         {
-            if (p.Length < 2) return "ERR use GUILD CREATE <nome>|INVITE <nome>|ACCEPT|DECLINE|LEAVE|KICK <nome>|PROMOTE <nome>|DEMOTE <nome>|DISBAND|INFO";
-            var g = GuildOf(c.Name);
-            switch (p[1].ToUpperInvariant())
+            if (p.Length < 2) return "ERR use GUILD CREATE <nome>|INVITE <nome>|ACCEPT|DECLINE|LEAVE|KICK <nome>|PROMOTE <nome>|DEMOTE <nome>|DISBAND|INFO|VAULT|DEPOSIT <ouro>|WITHDRAW <ouro>";
+            var op = p[1].ToUpperInvariant();
+            var arg = p.Length > 2 ? p[2] : null;
+            if (op == "ALLY")
+            {   // GUILD ALLY INVITE <guilda>|ACCEPT|DECLINE|LEAVE|KICK <guilda> (ADR-0016, Decisão 11)
+                var sub = arg?.ToUpperInvariant();
+                if (sub != "INVITE" && sub != "ACCEPT" && sub != "DECLINE" && sub != "LEAVE" && sub != "KICK")
+                    return "ERR use GUILD ALLY INVITE <guilda>|ACCEPT|DECLINE|LEAVE|KICK <guilda>";
+                op = "ALLY" + sub;
+                arg = p.Length > 3 ? p[3] : null;
+            }
+            if (op == "CREATE") return GuildCreate(s, c, arg);
+            if (op == "DEPOSIT") return GuildGold(s, c, GoldKind.Deposit, arg);
+            if (op == "WITHDRAW") return GuildGold(s, c, GoldKind.Withdraw, arg);
+            if (_localGuilds != null) return _localGuilds.Command(c.Name, op, arg);
+            if (_realm == null) return "ERR guildas indisponíveis";
+            return BeginGuild(s, new GuildCommandRequest(WorldId, s.Id, op, arg));
+        }
+
+        /// <summary>Checagens do canal para fundar (Hadrik, nível, ouro) e as que dá para adiantar com a cópia; a palavra final é do dono.</summary>
+        private string GuildCreate(Session s, Character c, string? name)
+        {
+            if (GuildOf(c.Name) != null) return "ERR você já está numa guilda";
+            var near = NearGuildMaster(c); if (near != "") return near;
+            if (name == null || !Guild.ValidName(name)) return "ERR o nome da guilda deve ter 3-14 letras/números";
+            if (_guildDir.Get(name) != null) return "ERR já existe uma guilda com esse nome";
+            if (c.Level < Guild.CreateMinLevel) return $"ERR requer nível {Guild.CreateMinLevel}";
+            if (c.Gold < Guild.CreateCost) return $"ERR custa {Guild.CreateCost:N0} de ouro";
+            if (_localGuilds != null)
             {
-                case "CREATE":
+                var err = _localGuilds.CanCreate(c.Name, name);
+                if (err != null) return err;
+                c.Gold -= Guild.CreateCost; c.Inventory.Touch();
+                return _localGuilds.Create(c.Name, name, WallNow);
+            }
+            if (_realm == null) return "ERR guildas indisponíveis";
+            var r = BeginGuild(s, new GuildCreateRequest(WorldId, s.Id, name));
+            _pendingLogin[s.Id].CharName = name;
+            return r;
+        }
+
+        /// <summary>Manda o pedido de guilda ao Realm; a sessão espera a resposta (as linhas seguintes ficam guardadas, em ordem).</summary>
+        private string BeginGuild(Session s, RealmRequest request)
+        {
+            _pendingLogin[s.Id] = new PendingLogin { Kind = LoginKind.Guild, Account = s.Account?.Name ?? "", Created = WallNow };
+            _realm!.Post(request);
+            return Deferred;
+        }
+
+        /// <summary>
+        /// Resposta do Realm a um pedido de guilda. Fundar tem dois passos: com o nome reservado, o canal cobra o ouro, grava o herói
+        /// e confirma (<see cref="GuildCreateCommit"/>); a resposta final chega depois das cópias e do @GUILD.
+        /// </summary>
+        private void FinishGuild(GuildReply r)
+        {
+            if (!_sessions.TryGetValue(r.SessionId, out var s) || !_pendingLogin.TryGetValue(r.SessionId, out var p) || p.Kind != LoginKind.Guild)
+            {   // a sessão caiu enquanto esperava: o nome reservado fica livre
+                if (r.Reserved) _realm?.Post(new GuildCreateCancel(WorldId, r.Name));
+                return;
+            }
+            if (r.Reserved)
+            {
+                var c = s.Character;
+                if (c == null || c.Gold < Guild.CreateCost)
                 {
-                    if (g != null) return "ERR você já está numa guilda";
-                    var near = NearGuildMaster(c); if (near != "") return near;
-                    if (p.Length < 3 || !Guild.ValidName(p[2])) return "ERR o nome da guilda deve ter 3-14 letras/números";
-                    if (_guilds.ContainsKey(p[2])) return "ERR já existe uma guilda com esse nome";
-                    if (c.Level < Guild.CreateMinLevel) return $"ERR requer nível {Guild.CreateMinLevel}";
-                    if (c.Gold < Guild.CreateCost) return $"ERR custa {Guild.CreateCost:N0} de ouro";
-                    c.Gold -= Guild.CreateCost; c.Inventory.Touch();
-                    var ng = new Guild { Name = p[2], Created = WallNow };
-                    ng.Members[c.Name] = GuildRank.Leader;
-                    _guilds[ng.Name] = ng;
-                    SaveGuild(ng);
-                    SendGuild(ng);
-                    SysRealm($"A guilda {ng.Name} foi fundada por {c.Name}!");
-                    return $"OK guilda {ng.Name} criada";
+                    _realm?.Post(new GuildCreateCancel(WorldId, r.Name));
+                    CompletePending(s, p, c == null ? "ERR faça LOGIN ou CREATE primeiro" : $"ERR custa {Guild.CreateCost:N0} de ouro");
+                    return;
                 }
-                case "INVITE":
-                {
-                    if (g == null) return "ERR você não está numa guilda";
-                    if (g.RankOf(c.Name) < GuildRank.Officer) return "ERR só líder e oficiais convidam";
-                    if (g.Members.Count >= Guild.MaxMembers) return $"ERR a guilda está cheia ({Guild.MaxMembers})";
-                    var t = p.Length > 2 ? CharByName(p[2]) : null;
-                    if (t == null) return "ERR jogador não encontrado";
-                    if (GuildOf(t.Name) != null) return "ERR o jogador já está numa guilda";
-                    var ts = SessionOf(t.Id)!;
-                    _guildInvite[ts.Id] = g.Name;
-                    Push(ts, $"@EV GINVITE;{g.Name};{c.Name}");
-                    return $"OK convite enviado para {t.Name}";
-                }
-                case "ACCEPT":
-                {
-                    if (g != null) return "ERR você já está numa guilda";
-                    if (!_guildInvite.TryGetValue(s.Id, out var gname) || !_guilds.TryGetValue(gname, out var ig)) return "ERR nenhum convite";
-                    _guildInvite.Remove(s.Id);
-                    if (ig.Members.Count >= Guild.MaxMembers) return "ERR a guilda está cheia";
-                    ig.Members[c.Name] = GuildRank.Member;
-                    SaveGuild(ig);
-                    GuildSys(ig, $"{c.Name} entrou na guilda.");
-                    SendGuild(ig);
-                    return $"OK você entrou na guilda {ig.Name}";
-                }
-                case "DECLINE": _guildInvite.Remove(s.Id); return "OK";
-                case "LEAVE":
-                {
-                    if (g == null) return "ERR você não está numa guilda";
-                    bool leader = g.RankOf(c.Name) == GuildRank.Leader;
-                    g.Members.Remove(c.Name);
-                    if (g.Members.Count == 0) { Disband(g); return "OK você saiu e a guilda foi dissolvida"; }
-                    if (leader)
-                    {   // passa a liderança para o oficial mais antigo na lista (ou para qualquer membro)
-                        var heir = g.Members.FirstOrDefault(kv => kv.Value == GuildRank.Officer).Key ?? g.Members.Keys.First();
-                        g.Members[heir] = GuildRank.Leader;
-                        GuildSys(g, $"{heir} agora lidera a guilda.");
-                    }
-                    SaveGuild(g);
-                    GuildSys(g, $"{c.Name} saiu da guilda.");
-                    SendGuild(g);
-                    Push(s, "@GUILD NONE");
-                    return "OK você saiu da guilda";
-                }
-                case "KICK":
-                {
-                    if (g == null) return "ERR você não está numa guilda";
-                    var name = p.Length > 2 ? g.Members.Keys.FirstOrDefault(k => string.Equals(k, p[2], StringComparison.OrdinalIgnoreCase)) : null;
-                    if (name == null) return "ERR não é membro";
-                    var mine = g.RankOf(c.Name); var theirs = g.RankOf(name);
-                    if (name == c.Name) return "ERR use LEAVE para sair";
-                    if (mine < GuildRank.Officer || theirs >= mine) return "ERR você não pode expulsar este membro";
-                    g.Members.Remove(name);
-                    SaveGuild(g);
-                    GuildSys(g, $"{name} foi expulso da guilda.");
-                    SendGuild(g);
-                    var kc = CharByName(name);
-                    if (kc != null) { var ks = SessionOf(kc.Id)!; Push(ks, "@GUILD NONE"); Sys(ks, $"Você foi expulso da guilda {g.Name}."); }
-                    return "OK";
-                }
-                case "PROMOTE":
-                case "DEMOTE":
-                {
-                    if (g == null) return "ERR você não está numa guilda";
-                    if (g.RankOf(c.Name) != GuildRank.Leader) return "ERR só o líder muda cargos";
-                    var name = p.Length > 2 ? g.Members.Keys.FirstOrDefault(k => string.Equals(k, p[2], StringComparison.OrdinalIgnoreCase)) : null;
-                    if (name == null || name == c.Name) return "ERR membro inválido";
-                    g.Members[name] = p[1].ToUpperInvariant() == "PROMOTE" ? GuildRank.Officer : GuildRank.Member;
-                    SaveGuild(g);
-                    GuildSys(g, $"{name} agora é {Guild.RankName(g.Members[name])}.");
-                    SendGuild(g);
-                    return "OK";
-                }
-                case "DISBAND":
-                {
-                    if (g == null) return "ERR você não está numa guilda";
-                    if (g.RankOf(c.Name) != GuildRank.Leader) return "ERR só o líder dissolve a guilda";
-                    GuildSys(g, $"A guilda {g.Name} foi dissolvida.");
-                    Disband(g);
-                    return "OK guilda dissolvida";
-                }
-                case "WAR":
-                case "WARACCEPT":
-                case "WARDECLINE":
-                case "WARINFO":
-                    return WarCmd(c, g, p[1].ToUpperInvariant(), p);
-                case "INFO":
-                    if (g == null) { Push(s, "@GUILD NONE"); return "OK sem guilda"; }
-                    SendGuild(g);
-                    return $"OK {g.Name}: {g.Members.Count} membros, líder {g.Leader}";
-                default: return "ERR subcomando desconhecido";
+                c.Gold -= Guild.CreateCost; c.Inventory.Touch();
+                SaveCharacter(s);   // o ouro sai e é gravado antes de a guilda existir: nunca há guilda de graça
+                p.Line = "pago";
+                _realm!.Post(new GuildCreateCommit(WorldId, s.Id, r.Name, c.Name));
+                return;   // continua esperando a resposta final
+            }
+            if (p.Line == "pago" && r.Text.StartsWith("ERR") && s.Character != null)
+            {   // o Realm recusou depois da cobrança: devolve o ouro e grava
+                s.Character.Gold += Guild.CreateCost; s.Character.Inventory.Touch();
+                SaveCharacter(s);
+            }
+            CompletePending(s, p, r.Text);
+        }
+
+        /// <summary>Linhas do Realm para sessões deste canal (@GUILD, @EV …).</summary>
+        private void DeliverSessionLines(SessionLines l)
+        {
+            if (!_sessions.TryGetValue(l.SessionId, out var s)) return;
+            foreach (var line in l.Lines) Push(s, line);
+        }
+
+        private string GuildSay(Session s, Character c, string text)
+        {
+            if (_localGuilds != null) return _localGuilds.Chat(c.Name, text);
+            if (_realm == null) return "ERR guildas indisponíveis";
+            if (GuildOf(c.Name) == null) return "ERR você não está numa guilda";
+            return BeginGuild(s, new GuildChatRequest(WorldId, s.Id, text));
+        }
+
+        /// <summary><c>/a</c> (ASAY): chat das guildas aliadas, em todos os canais.</summary>
+        private string AllianceSay(Session s, Character c, string text)
+        {
+            if (_localGuilds != null) return _localGuilds.AllianceChat(c.Name, text);
+            if (_realm == null) return "ERR guildas indisponíveis";
+            if (GuildOf(c.Name)?.Alliance == null) return "ERR sua guilda não está numa aliança";
+            return BeginGuild(s, new AllianceChatRequest(WorldId, s.Id, text));
+        }
+
+        /// <summary>Herói entrou no mundo: @GUILD (dele e dos colegas, com quem está online) e placar da guerra.</summary>
+        private void GuildHeroEntered(Session s, Character c)
+        {
+            if (GuildOf(c.Name) == null) { Push(s, "@GUILD NONE"); Push(s, "@ALLY NONE"); }
+            if (_localGuilds != null) _localGuilds.HeroEntered(c.Name);
+            else _realm?.Post(new PresenceUpdate(WorldId, s.Id, c.Name, LeftGame: false));
+        }
+
+        /// <summary>Herói saiu do mundo (SELECT, queda, saída): o convite some e os colegas veem que ele saiu.</summary>
+        private void GuildHeroLeft(Session s, string hero)
+        {
+            if (_localGuilds != null)
+            {
+                _localGuilds.HeroLeftGame(hero);
+                var g = _localGuilds.GuildOf(hero);
+                if (g != null) _localGuilds.SendGuild(g);
+            }
+            else _realm?.Post(new PresenceUpdate(WorldId, s.Id, null));
+        }
+
+        /// <summary>Herói apagado: sai da guilda (o líder já foi recusado antes).</summary>
+        private void GuildHeroDeleted(string hero)
+        {
+            if (_localGuilds != null) _localGuilds.HeroDeleted(hero);
+            else _realm?.Post(new GuildHeroDeleted(WorldId, hero));
+        }
+
+        // ------------------------------------------------------------ sem Realm: o canal é o dono
+
+        private sealed class LocalPresence : IGuildPresence
+        {
+            private readonly GameServer _gs;
+            public LocalPresence(GameServer gs) { _gs = gs; }
+            public int ChannelOf(string hero) => _gs.CharByName(hero) != null ? Math.Max(1, _gs.WorldId) : 0;
+            public RankingEntry? RankingOf(string hero)
+            {
+                var c = _gs.CharByName(hero);
+                if (c != null) _gs._ranking.Update(c);   // online: a linha de agora
+                return _gs._ranking.Get(hero);
             }
         }
 
-        private void Disband(Guild g)
+        private sealed class LocalEvents : IGuildEvents
         {
-            var members = g.Members.Keys.ToList();
-            g.Members.Clear();
-            _guilds.Remove(g.Name);
-            try { _guildRepo.DeleteGuild(g.Name); } catch { }
-            foreach (var n in members) { var mc = CharByName(n); if (mc != null) Push(mc, "@GUILD NONE"); }
-        }
-
-        private string GuildSay(Character c, string text)
-        {
-            var g = GuildOf(c.Name);
-            if (g == null) return "ERR você não está numa guilda";
-            text = Clean(text);
-            if (text.Length == 0) return "ERR mensagem vazia";
-            if (text.Length > 120) text = text.Substring(0, 120);
-            foreach (var n in g.Members.Keys) { var mc = CharByName(n); if (mc != null) Push(mc, $"@EV CHAT;guild;{c.Name};{text}"); }
-            return "OK";
-        }
-
-        private void GuildSys(Guild g, string text)
-        {
-            foreach (var n in g.Members.Keys) { var mc = CharByName(n); if (mc != null) Push(mc, "@EV CHAT;guild;Guilda;" + Clean(text)); }
-        }
-
-        /// <summary>@GUILD nome|meuCargo|membro;cargo;online|... para os membros online (cada um com o seu cargo).</summary>
-        private void SendGuild(Guild g)
-        {
-            foreach (var n in g.Members.Keys)
+            private readonly GameServer _gs;
+            public LocalEvents(GameServer gs) { _gs = gs; }
+            public void ToHero(string hero, string line) { var c = _gs.CharByName(hero); if (c != null) _gs.Push(c, line); }
+            public void Notice(string text) => _gs.SysRealm(text);
+            public void GuildChanged(Guild g)
             {
-                var mc = CharByName(n);
-                if (mc == null) continue;
-                var sb = new StringBuilder("@GUILD ").Append(g.Name).Append(ListSep).Append((int)g.RankOf(n));
-                foreach (var kv in g.Members.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key))
-                    sb.Append(ListSep).Append(kv.Key).Append(Sep).Append((int)kv.Value).Append(Sep).Append(CharByName(kv.Key) != null ? 1 : 0);
-                Push(mc, sb.ToString());
+                _gs._guildDir.Set(GuildView.Of(g, ++_gs._localViewVersion));
+                try { _gs._guildRepo.SaveGuild(g); } catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao salvar guilda {g.Name}: {e.Message}"); }
             }
+            public void GuildRemoved(string name)
+            {
+                _gs._guildDir.Remove(name);
+                try { _gs._guildRepo.DeleteGuild(name); } catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao apagar guilda {name}: {e.Message}"); }
+            }
+            public void WarChanged(GuildWar w) => _gs._guildDir.SetWar(new WarUpdate(w.A, w.B, w.ScoreA, w.ScoreB, w.Active));
         }
     }
 }

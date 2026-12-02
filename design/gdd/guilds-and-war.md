@@ -59,6 +59,7 @@ O ouro é cobrado, o fundador vira líder e o servidor inteiro recebe "A guilda 
 | `DISBAND` | só o líder | apaga a guilda e o arquivo dela |
 | `INFO` | qualquer um | manda a lista de membros com cargo e se estão online |
 | `/g texto` (`GSAY`) | qualquer membro | chat da guilda, até 120 caracteres, para os membros online em qualquer mapa |
+| `/a texto` (`ASAY`) | qualquer membro de guilda aliada | chat da aliança para os membros online das guildas aliadas, em qualquer canal |
 
 - Não há limite de oficiais.
 - O líder não pode apagar o personagem sem antes passar a liderança ou dissolver a guilda (`DELETE` responde com erro).
@@ -141,7 +142,7 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 |---|---|---|
 | Custo de fundar | `Guild.CreateCost` | 500 000 de ouro (código); decidido: valor do MU, a conferir |
 | Nível para fundar | `Guild.CreateMinLevel` | 50 (código); decidido: 100 |
-| Limite de membros | `Guild.MaxMembers` | 30 (código); decidido: `nível do líder ÷ 10` (+ Comando ÷ 10 no Comandante, até 80) |
+| Limite de membros | `Guild.MemberLimit` | `nível do líder ÷ 10` (+ Comando ÷ 10 no Comandante), até `Guild.MemberCap` = 80; sem linha de ranking do líder, `Guild.MaxMembers` = 30 (código desde 2026-12-02) |
 | Ponto da guerra | 1 por abate de inimigo | — |
 | Resultado | `ScoreA > ScoreB` vitória de A; igual = empate | — |
 | Pontuação de guilda | `Σ Score(membro) + 1 000 × Wins` | — |
@@ -149,7 +150,7 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 ## Edge Cases
 
 - **Membros da mesma guilda:** desde 2026-11-29 não podem se atacar, igual ao grupo.
-- **Herdeiro do líder:** a ordem do "primeiro oficial" é a ordem interna do dicionário, não a antiguidade real.
+- **Herdeiro do líder:** o oficial mais antigo (hora de entrada guardada por membro); sem oficial, o membro mais antigo; empate pela ordem do arquivo (ADR-0016, Decisão 10; código desde 2026-12-02).
 - **Convite de guilda não vence:** diferente do grupo (30 s), o convite de guilda fica até o alvo responder, receber outro convite ou sair.
 - **Guerra contra guilda pequena:** não há mínimo de membros online. Uma guilda pode declarar guerra contra outra que tem só 1 pessoa online.
 - **Abates repetidos:** matar o mesmo inimigo várias vezes conta todos os pontos. O inimigo renasce na vila e volta.
@@ -178,7 +179,7 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 |---|---|---|---|
 | `Guild.CreateMinLevel` | 50 → 100 | MU (decidido, falta o código) | quando o jogador pode fundar |
 | `Guild.CreateCost` | 500 000 → MU | MU (a conferir no OpenMU) | dreno de ouro |
-| `Guild.MaxMembers` | 30 → nível ÷ 10 | MU (decidido, falta o código) | tamanho da guilda |
+| `Guild.MemberLimit` / `Guild.MemberCap` | nível ÷ 10 (+ Comando ÷ 10), até 80 | MU (no código; valor a conferir no OpenMU) | tamanho da guilda |
 | Guildas por aliança | 3 | MU | tamanho da aliança |
 | Saque máximo do cofre | 50 000 000 | MU | segurança do cofre |
 | `WarInviteSeconds` | 120 s | Kezor | prazo para aceitar a guerra |
@@ -210,7 +211,7 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 - [x] Autor decide as três perguntas abaixo.
 - [ ] Regras de guilda do MU conferidas no OpenMU e aplicadas.
 - [x] GDD do Cerco ao castelo: `castle-siege.md`.
-- [ ] Código: aliança, cofre e limite de membros pelo nível do líder.
+- [x] Código: aliança, cofre e limite de membros pelo nível do líder (2026-12-02, stories guildas-compartilhadas 003 a 005).
 - [ ] Teste da guerra: dois abates, fim do tempo e resultado salvo.
 
 ---

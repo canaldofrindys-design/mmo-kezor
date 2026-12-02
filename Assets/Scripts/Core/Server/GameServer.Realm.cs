@@ -32,7 +32,7 @@ namespace Kezor.Core.Server
         /// <summary>Linhas guardadas por sessão enquanto espera o Realm. Passou disso, a conexão cai (cliente com defeito ou abuso).</summary>
         public const int MaxHeldLines = 64;
 
-        private enum LoginKind { Auth, Resume, Register, Gm, Pass, Create, Vault }
+        private enum LoginKind { Auth, Resume, Register, Gm, Pass, Create, Vault, Guild }
 
         private sealed class PendingLogin
         {
@@ -63,6 +63,9 @@ namespace Kezor.Core.Server
         {
             if (_realm != null) throw new InvalidOperationException("este World já tem um Realm");
             _realm = realm ?? throw new ArgumentNullException(nameof(realm));
+            GuildsToRealm();
+            if (realm is Realm.Realm owner) owner.AttachGuilds(this, _guildRepo, _rankRepo, GoldStore);   // o Realm passa a ser o dono das guildas (ADR-0016)
+            if (realm is Realm.Realm r2) r2.AttachSiege(this, _schedule.Siege, _repo as IRealmStateRepository ?? _guildRepo as IRealmStateRepository);   // e do castelo (ADR-0015)
         }
 
         /// <summary>Chamado da thread do Realm: só enfileira. O World trata em <see cref="PumpRealmReplies"/>, na própria thread.</summary>
@@ -91,6 +94,15 @@ namespace Kezor.Core.Server
                     case PasswordReply pr: FinishPassword(pr); break;
                     case CharNameReply cn: FinishCreate(cn); break;
                     case VaultLeaseReply vl: FinishVaultLease(vl); break;
+                    case GuildView gv: _guildDir.Set(gv); break;              // cópias antes das linhas do mesmo passo (ADR-0016, Decisão 5)
+                    case GuildRemoved gr: _guildDir.Remove(gr.Name); break;
+                    case WarUpdate wu: _guildDir.SetWar(wu); break;
+                    case SessionLines sl: DeliverSessionLines(sl); break;
+                    case GuildReply gr2: FinishGuild(gr2); break;
+                    case GoldReply gold: FinishGold(gold); break;
+                    case SiegePhaseChanged sp: _siegeCopy = sp; break;
+                    case CastleUpdate cu: _castleCopy = cu; break;
+                    case SiegeAttackersUpdate sa: _attackersCopy = sa; break;
                 }
             }
             return n;

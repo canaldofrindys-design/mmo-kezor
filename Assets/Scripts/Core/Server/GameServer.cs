@@ -29,6 +29,8 @@ namespace Kezor.Core.Server
         public IClock Clock = new SystemClock();
         /// <summary>Horários fixos dos eventos. Null = os do GDD (Invasão toda hora cheia, Fenda nas meias horas ímpares, Brasília).</summary>
         public EventSchedule? Schedule;
+        /// <summary>Como montar este World: mapas, eventos, ranking/guildas locais e regras de PvP (ADR-0015 Decisão 1). Padrão = canal de hoje.</summary>
+        public WorldOptions World = new WorldOptions();
         /// <summary>Carência em tempo de jogo depois de ligar: a agenda não dispara antes disso (os testes usam 99999 para desligar).</summary>
         public float EventFirstDelay;
         public float EventDuration = 300f;
@@ -144,6 +146,8 @@ namespace Kezor.Core.Server
             public bool Restart = true;
             public double LastRefreshAt = -999;
             public int PendingInviteFrom;
+            /// <summary>A conexão caiu com operação de cofre aberta: sai do mundo quando o Realm responder (ADR-0016, Decisão 6).</summary>
+            public bool CloseAfterGold;
             public double PendingInviteAt;
             /// <summary>Conta autenticada nesta conexão (null = convidado).</summary>
             public Account? Account;
@@ -172,10 +176,15 @@ namespace Kezor.Core.Server
             _repo = repo ?? new InMemoryCharacterRepository();
             _accounts = accounts ?? (repo as IAccountRepository) ?? new InMemoryAccountRepository();
             InitGuilds(guilds ?? repo as IGuildRepository);
-            _rankRepo = repo as IRankingRepository;
+            if (!_opt.World.LocalRankingAndGuilds) _localGuilds = null;   // World sem guildas próprias (batalha do cerco): só as cópias do Realm
+            _rankRepo = _opt.World.LocalRankingAndGuilds ? repo as IRankingRepository : null;
             if (_rankRepo != null) { try { _ranking.Load(_rankRepo.LoadRanking()); } catch (Exception e) { Console.Error.WriteLine("[Kezor] ranking: " + e.Message); } }
             _forge = new ArcaneForge(_rng);
             _maps = MapDefinition.CreateAll();
+            if (_opt.World.MapIds != null)
+                foreach (var id in _maps.Keys.ToList())
+                    if (id != MapDefinition.ValeId && Array.IndexOf(_opt.World.MapIds, id) < 0) _maps.Remove(id);
+            _pvp = _opt.World.Rules?.Invoke(new PvpContext(this)) ?? new DefaultPvpRules(new PvpContext(this));
             _schedule = _opt.Schedule ?? DefaultSchedule(_opt.Log);
             _scheduleCursor = new ScheduleCursor(_opt.Clock.UtcNow);   // ligar no meio de um horário: aquele não acontece
             foreach (var map in _maps.Values.OrderBy(mm => mm.Id))
@@ -219,11 +228,11 @@ namespace Kezor.Core.Server
         public void Disconnect(int sessionId)
         {
             if (!_sessions.TryGetValue(sessionId, out var s)) return;
+            if (s.Character != null && HasGoldOp(s.Character)) { s.CloseAfterGold = true; return; }   // grava e solta a conta depois da resposta
             LeaveWorld(s);
             TokenAfterDisconnect(s);
             RealmLogout(s);
             _sessions.Remove(sessionId);
-            _guildInvite.Remove(sessionId);
         }
 
         public Character? GetCharacter(int sessionId) => _sessions.TryGetValue(sessionId, out var s) ? s.Character : null;
@@ -284,10 +293,10 @@ namespace Kezor.Core.Server
                 if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
                                           "ADD <STR|AGI|VIT|ENE> <n> | STATS | LOOK | INV | EQUIP <slot> | UNEQUIP <RightHand|Helm..> | USE <slot> | RUNE <runa> <alvo> | " +
                                           "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | SKILLBAR <0-9> <skillId|0> | REBIRTH | SAY <texto> | " +
-                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN] | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM <id> [nível]" : "");
+                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN] | SIEGE INFO|REGISTER|INSIGNIA <n>|LIST [ADD|REMOVE <herói>]|SEALER <herói>|UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>|TAX <0-10> | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM <id> [nível]" : "");
                 var c = s.Character;
                 if (c == null) return "ERR faça LOGIN ou CREATE primeiro";
-                if ((cmd == "SAY" || cmd == "W" || cmd == "WHISPER" || cmd == "GSAY") && MutedError(s) is string muted) return muted;
+                if ((cmd == "SAY" || cmd == "W" || cmd == "WHISPER" || cmd == "GSAY" || cmd == "ASAY") && MutedError(s) is string muted) return muted;
                 if (VaultLeaseGate(s, c, cmd, line) is string leaseWait) return leaseWait;   // baú: um dono por vez no Realm
                 switch (cmd)
                 {
@@ -313,7 +322,7 @@ namespace Kezor.Core.Server
                     case "BUY": return Buy(c, parts);
                     case "SELL": return Sell(c, parts);
                     case "REPAIR": return Repair(c);
-                    case "REBIRTH": return c.TryRebirth(out var e2) ? $"OK renascimento #{c.Rebirths}, pontos livres {c.FreePoints}" : "ERR " + e2;
+                    case "REBIRTH": if (!c.TryRebirth(out var e2)) return "ERR " + e2; RankUpdate(c); return $"OK renascimento #{c.Rebirths}, pontos livres {c.FreePoints}";
                     case "SAY": return Say(s, c, line.Trim().Substring(3).Trim());
                     case "PARTY": return PartyCmd(c, parts);
                     case "MOUNT": return MountCmd(c);
@@ -322,7 +331,9 @@ namespace Kezor.Core.Server
                     case "GUILD": return GuildCmd(s, c, parts);
                     case "SHOP": return ShopCmd(s, c, parts, line);
                     case "RANKING": return RankingCmd(s, c, parts);
-                    case "GSAY": return GuildSay(c, line.Trim().Substring(4).Trim());
+                    case "SIEGE": return SiegeCmd(s, c, parts);
+                    case "GSAY": return GuildSay(s, c, line.Trim().Substring(4).Trim());
+                    case "ASAY": return AllianceSay(s, c, line.Trim().Substring(4).Trim());
                     case "VAULT": return VaultOpen(s, c);
                     case "VCLOSE": ReleaseVaultLease(s, notifyClient: false); return "OK";
                     case "VPUT": return VaultPut(s, c, parts);
@@ -474,11 +485,12 @@ namespace Kezor.Core.Server
             if (!string.Equals(p[2], name, StringComparison.Ordinal)) return "ERR a confirmação não confere (digite o nome exato)";
             var g = GuildOf(name);
             if (g != null && g.RankOf(name) == GuildRank.Leader) return "ERR o líder precisa passar a liderança ou dissolver a guilda antes";
-            if (g != null) { g.Members.Remove(name); SaveGuild(g); }
+            if (g != null && IsSiegeLocked(g.Name)) return GuildService.SiegeLockedText;   // membro travado na semana do cerco (guildas story 006)
+            if (g != null) GuildHeroDeleted(name);
             s.Account.Characters.Remove(name);
             _accounts.Save(s.Account);
             _repo.Delete(name);
-            _ranking.Remove(name);   // personagem apagado sai do ranking
+            RankRemove(name);   // personagem apagado sai do ranking (do Realm, com ele ligado)
             return $"OK {name} foi apagado";
         }
 
@@ -517,8 +529,8 @@ namespace Kezor.Core.Server
             var accounts = new List<Account>(2);
             foreach (var s in b == null ? new[] { a } : new[] { a, b })
             {
-                if (s.Character == null) continue;
-                _ranking.Update(s.Character);
+                if (s.Character == null || HasGoldOp(s.Character)) continue;   // herói com cofre pendente só grava pelo Realm
+                RankUpdate(s.Character);
                 chars.Add(s.Character);
                 if (s.Account != null && !accounts.Contains(s.Account)) accounts.Add(s.Account);
             }
@@ -550,6 +562,7 @@ namespace Kezor.Core.Server
 
         private void SaveRanking()
         {
+            if (_realm != null) return;   // com Realm, o ranking é dele (ADR-0016 Decisão 14): o canal não grava por cima
             if (_rankRepo != null && _ranking.Dirty)
                 try { _rankRepo.SaveRanking(_ranking.Entries); _ranking.MarkSaved(); } catch (Exception e) { Console.Error.WriteLine("[Kezor] ranking: " + e.Message); }
         }
@@ -583,13 +596,11 @@ namespace Kezor.Core.Server
             else { c.X = map.RespawnX + _rng.Range(-2, 2); c.Z = map.RespawnZ + _rng.Range(-2, 2); }
             s.SentInvVersion = -1; s.LastMe = ""; s.SentAscVersion = int.MinValue; s.Restart = true;
             s.PortalReadyAt = _time + PortalCooldown;
-            _ranking.Update(c);
+            RankUpdate(c, always: true);
             Push(s, $"@WELCOME {c.Id} {map.Id}");
             Sys(s, $"Bem-vindo a {map.Name}! Clique no chão para andar, clique num monstro para atacar.");
             BroadcastExcept(s, $"@EV SYS;{c.Name} entrou no mundo.");
-            var guild = GuildOf(c.Name);
-            if (guild != null) { SendGuild(guild); var war = WarOf(guild.Name); if (war != null) SendWar(war); }
-            else Push(s, "@GUILD NONE");
+            GuildHeroEntered(s, c);
         }
 
         private void BroadcastExcept(Session except, string msg) { foreach (var o in Online) if (o != except) o.Outbox.Add(msg); }
@@ -611,18 +622,7 @@ namespace Kezor.Core.Server
             return t != null;
         }
 
-        private string CanAttackPlayer(Character a, Character b)
-        {
-            if (a == b) return "não pode atacar a si mesmo";
-            if (a.MapId != b.MapId) return "alvo em outro mapa";
-            var map = MapOf(a.MapId);
-            if (map.InSafeZone(a.X, a.Z) || map.InSafeZone(b.X, b.Z)) return "PvP proibido na vila";
-            if (_partyOf.TryGetValue(a.Id, out var pa) && _partyOf.TryGetValue(b.Id, out var pb) && pa == pb) return "não pode atacar o seu grupo";
-            var ga = GuildOf(a.Name);   // sem fogo amigo na guilda (decidido por Alex Lima em 2026-11-29)
-            if (ga != null && ga == GuildOf(b.Name)) return "não pode atacar a sua guilda";
-            if (b.Level < 6) return "jogadores abaixo do nível 6 são protegidos";
-            return "";
-        }
+        private string CanAttackPlayer(Character a, Character b) => _pvp.CanAttack(a, b);
 
         private string Attack(Session s, Character c, string[] p)
         {
@@ -666,36 +666,6 @@ namespace Kezor.Core.Server
             return "OK";
         }
 
-        /// <summary>RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN]: manda @RANK tipo|pos;nome;classe;nível;renasc;guilda|... (top 10) e responde a sua posição.</summary>
-        private string RankingCmd(Session s, Character c, string[] p)
-        {
-            foreach (var o in Online) _ranking.Update(o.Character!);   // quem está online entra atualizado
-            var kind = p.Length > 1 ? p[1].ToUpperInvariant() : "GERAL";
-            var sb = new StringBuilder("@RANK ");
-            if (kind == "GUILDAS" || kind == "GUILDS")
-            {
-                sb.Append("GUILDAS");
-                int pos = 1;
-                foreach (var g in _ranking.Guilds(_guilds.Values))
-                    sb.Append(ListSep).Append(pos++).Append(Sep).Append(g.Name).Append(Sep).Append(g.Score).Append(Sep).Append(g.Members)
-                      .Append(Sep).Append(g.Wins).Append(Sep).Append(g.Losses).Append(Sep).Append(g.Draws);
-                Push(s, sb.ToString());
-                return "OK ranking de guildas";
-            }
-            CharacterClass? cls = null;
-            if (kind != "GERAL" && ClassDefinition.TryParse(kind, out var parsed)) cls = parsed;
-            else if (kind != "GERAL") return "ERR use RANKING GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN";
-            sb.Append(cls == null ? "GERAL" : kind);
-            int i = 1;
-            foreach (var e in _ranking.Top(10, cls))
-                sb.Append(ListSep).Append(i++).Append(Sep).Append(e.Name).Append(Sep).Append((int)e.Class).Append(Sep).Append(e.Level)
-                  .Append(Sep).Append(e.Rebirths).Append(Sep).Append(GuildOf(e.Name)?.Name ?? "");
-            Push(s, sb.ToString());
-            int me = _ranking.PositionOf(c.Name, cls);
-            if (me <= 0) return cls != null && cls != c.Class ? $"OK ranking de {ClassDefinition.Get(cls.Value).DisplayName} (seu herói é de outra classe)" : "OK você ainda não está no ranking";
-            return $"OK você está em {me}º lugar";
-        }
-
         private static string MountCmd(Character c)
         {
             if (c.Mounted) { c.Dismount(); return "OK desmontou"; }
@@ -733,6 +703,7 @@ namespace Kezor.Core.Server
         public void Tick(float dt)
         {
             PumpRealmReplies();   // ADR-0010: cada thread lê a caixa no começo do próprio tick
+            FlushTax();           // imposto cobrado desde o tick anterior vai ao dono das guildas (cerco story 009)
             if (dt <= 0) return;
             if (dt > _opt.MaxTickDt) dt = _opt.MaxTickDt;
             _time += dt;
@@ -754,9 +725,9 @@ namespace Kezor.Core.Server
             TickTrades();
             TickShops();
             TickBanners();
-            TickWars();
+            TickWars(dt);
             TickGround();
-            TickSchedule();
+            if (_opt.World.Events) TickSchedule();   // World sem eventos (batalha do cerco) não segue a agenda
             TickEvent(dt);
             TickRift(dt);
 
@@ -915,6 +886,8 @@ namespace Kezor.Core.Server
                 }
             }
 
+            // centro da área: onde o alvo estava no golpe (herói derrubado já desperta em outro lugar dentro do HitOne)
+            int areaMap = target.MapId; float areaX = target.X, areaZ = target.Z;
             for (int hitN = 0; hitN < Math.Max(1, skill.Hits) && !target.IsDead; hitN++)
             {
                 var hit = CombatResolver.Resolve(c, target, skill, _rng);
@@ -931,14 +904,24 @@ namespace Kezor.Core.Server
 
             if (skill.AreaRadius > 0)
             {
-                BroadcastNear(target.MapId, target.X, target.Z, $"@EV FX;{c.Id};{skill.Id};{F(target.X)};{F(target.Z)}");
+                BroadcastNear(areaMap, areaX, areaZ, $"@EV FX;{c.Id};{skill.Id};{F(areaX)};{F(areaZ)}");
                 foreach (var m in _monsters.Values.ToList())
                 {
-                    if (m == target || m.IsDead || m.IsSummon || m.MapId != target.MapId || c.Level < m.Def.MinAttackerLevel) continue;
-                    if (MathK.Dist(m.X, m.Z, target.X, target.Z) > skill.AreaRadius) continue;
+                    if (m == target || m.IsDead || m.IsSummon || m.MapId != areaMap || c.Level < m.Def.MinAttackerLevel) continue;
+                    if (MathK.Dist(m.X, m.Z, areaX, areaZ) > skill.AreaRadius) continue;
                     var ah = CombatResolver.Resolve(c, m, skill, _rng);
                     HitOne(m, ah, skill);
                     if (ah.Type != HitType.Miss) ApplyCurses(c, m, skill);
+                }
+                // heróis na área: só se as regras deixarem (hoje a área nunca atinge herói; no cerco, outro lado × 0,4)
+                foreach (var o in _sessions.Values)
+                {
+                    var v = o.Character;
+                    if (v == null || v == c || v == target || v.IsDead || v.MapId != areaMap) continue;
+                    if (MathK.Dist(v.X, v.Z, areaX, areaZ) > skill.AreaRadius) continue;
+                    float scale = _pvp.AreaDamageScale(c, v);
+                    if (scale <= 0f || _pvp.CanAttack(c, v) != "") continue;
+                    HitOne(v, CombatResolver.Resolve(c, v, skill, _rng, scale), skill);
                 }
             }
 
@@ -988,7 +971,7 @@ namespace Kezor.Core.Server
                 Push(r, $"@EV EXP;{exp}");
                 if (lv > 0)
                 {
-                    _ranking.Update(r);
+                    RankUpdate(r);
                     BroadcastNear(r.MapId, r.X, r.Z, $"@EV LVL;{r.Id};{r.Level}");
                     Sys(r, $"Subiu para o nível {r.Level}! +{lv * r.Def.PointsPerLevel} pontos de atributo (tecla C).");
                 }
@@ -1033,8 +1016,8 @@ namespace Kezor.Core.Server
             if (killer != null)
             {
                 // PK do MU: matar um inocente sobe um grau; guerra de guilda, legítima defesa e matar assassinos não contam
-                bool selfDefense = _pvpHits.TryGetValue((victim.Id, killer.Id), out var t0) && _time - t0 <= SelfDefenseSeconds;
-                if (!CountWarKill(killer, victim) && !victim.IsMurderer && !selfDefense) killer.AddPlayerKill();
+                CountWarKill(killer, victim);   // ponto de guerra (sem PK: as regras olham a guerra)
+                if (_pvp.CountsAsPk(killer, victim)) killer.AddPlayerKill();
                 SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
             else Sys(victim, "Você caiu em combate e despertou na vila.");
@@ -1044,12 +1027,13 @@ namespace Kezor.Core.Server
             vs?.Flow.Reset();
             victim.Dismount();
             victim.Hp = victim.MaxHp; victim.Mp = victim.MaxMp;
-            // Desperta sempre na vila do Vale (de qualquer mapa)
-            var vale = Map;
-            if (victim.MapId != vale.Id) Transfer(vs, victim, vale, vale.RespawnX + _rng.Range(-2, 2), vale.RespawnZ + _rng.Range(-2, 2));
+            // Desperta onde as regras mandam (hoje: sempre na vila do Vale, de qualquer mapa)
+            var (rMap, rX, rZ) = _pvp.RespawnPoint(victim);
+            var vale = MapOf(rMap);
+            if (victim.MapId != vale.Id) Transfer(vs, victim, vale, rX + _rng.Range(-2, 2), rZ + _rng.Range(-2, 2));
             else
             {
-                victim.X = vale.RespawnX + _rng.Range(-2, 2); victim.Z = vale.RespawnZ + _rng.Range(-2, 2);
+                victim.X = rX + _rng.Range(-2, 2); victim.Z = rZ + _rng.Range(-2, 2);
                 foreach (var m in _monsters.Values)
                     if (m.TargetId == victim.Id) { m.State = MonsterState.Return; m.TargetId = 0; }
             }

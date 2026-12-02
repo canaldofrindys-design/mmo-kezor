@@ -214,7 +214,7 @@ Variáveis: NvM = nível do monstro; ‰ = por mil.
 - [ ] Chefe sempre deixa ouro, um item e o drop especial dele.
 - [ ] Item no chão fica reservado ao dono e ao grupo dele por 30 s e some aos 90 s; outro jogador recebe "reservado para outro jogador".
 - [ ] Monstro de evento não renasce; monstro comum renasce no tempo da tabela.
-- [ ] (Proposta, a implementar) Monstro nível 80+ deixa a Insígnia com 3‰ e a Runa da Muralha com 1‰.
+- [x] Monstro nível 80+ deixa a Insígnia com 3‰ (implementado em 2026-12-02, cerco story 002) e a Runa da Muralha com 1‰ (implementado em 2026-12-02, cerco story 006).
 
 **Definition of Done**:
 - [ ] Chances de drop do MU extraídas do OpenMU e aplicadas em `DropSystem`.

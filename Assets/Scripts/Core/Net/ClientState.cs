@@ -102,6 +102,9 @@ namespace Kezor.Core.Net
         /// <summary>Guilda do próprio personagem (@GUILD): nome, cargo (0 membro, 1 oficial, 2 líder) e membros.</summary>
         public string GuildName = "", GuildInviteFrom = "", GuildInviteName = "";
         public int GuildRank;
+        /// <summary>Aliança da guilda (@ALLY): a principal e as guildas, ela primeiro; vazio = sem aliança (ADR-0016, Decisão 18).</summary>
+        public string AllyPrincipal = "", AllyInviteFrom = "";
+        public readonly List<string> AllyGuilds = new List<string>();
         /// <summary>Vitrine aberta (@PSHOP): de quem é, título, se está aberta e os anúncios (espaço, preço, item).</summary>
         public string ShopOwner = "", ShopTitle = "";
         /// <summary>Último ranking recebido (@RANK): tipo (GERAL, GUA, ARC, PAT, GUILDAS) e as linhas já separadas.</summary>
@@ -174,6 +177,7 @@ namespace Kezor.Core.Net
                 case "@VAULT": ParseVault(body); break;
                 case "@TRADE": ParseTrade(body); break;
                 case "@GUILD": ParseGuild(body); break;
+                case "@ALLY": ParseAlly(body); break;
                 case "@PSHOP": ParseShop(body); break;
                 case "@RANK":
                 {
@@ -420,6 +424,17 @@ namespace Kezor.Core.Net
             GuildInviteName = "";
         }
 
+        /// <summary><c>@ALLY principal|g1,g2,g3</c> ou <c>@ALLY NONE</c>.</summary>
+        private void ParseAlly(string body)
+        {
+            AllyGuilds.Clear();
+            if (body == "NONE" || body == "") { AllyPrincipal = ""; return; }
+            var p = body.Split(ListSep);
+            AllyPrincipal = p[0];
+            if (p.Length > 1) foreach (var g in p[1].Split(',')) if (g != "") AllyGuilds.Add(g);
+            AllyInviteFrom = "";
+        }
+
         private void ParseTrade(string body)
         {
             TradeVersion++;
@@ -469,6 +484,7 @@ namespace Kezor.Core.Net
                     break;
                 case "WAREND": WarA = WarB = ""; break;
                 case "WARINVITE": WarInviteFrom = f[0]; break;
+                case "ALLYINVITE": AllyInviteFrom = f[0]; AddLog("sys", $"{(f.Length > 1 ? f[1] : f[0])} convidou a sua guilda para a aliança de {f[0]} (tecla G)."); break;
                 case "GINVITE": GuildInviteName = f[0]; GuildInviteFrom = f.Length > 1 ? f[1] : ""; AddLog("sys", $"{GuildInviteFrom} convidou você para a guilda {f[0]} (tecla G)."); break;
             }
             Events.Enqueue(ev);

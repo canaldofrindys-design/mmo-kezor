@@ -50,11 +50,11 @@ só apresenta o estado.
 | 23 | HUD, janelas e login (UI Toolkit) | UI | MVP | Implemented | — (técnico: coberto por ADR na Technical Setup, decidido por Alex Lima em 2026-11-29); hoje em `docs/UI_GUIDE.md` | 22 |
 | 24 | Visual do herói: equipamento, brilho de runa, VFX de skill | UI | Vertical Slice | Implemented | — | 5, 2 |
 | 25 | Mundo visual: vila, noite, ambiente, áudio | Audio | Vertical Slice | Implemented | — (`docs/ESTILO_REFERENCIA.md`, `docs/SONS_LICENCAS.md`) | 13 |
-| 26 | Atributo Comando (só Comandante, decidido) | Gameplay | Alpha | Designed | [classes-and-attributes.md](classes-and-attributes.md) §3.4 | 1, 2 |
+| 26 | Atributo Comando (só Comandante, decidido) | Gameplay | Alpha | Implemented (Classes 002, In Review) | [classes-and-attributes.md](classes-and-attributes.md) §3.4 | 1, 2 |
 | 27 | Mapas e eventos do roteiro (Catacumbas, Pico, Dunas, Pântano Lúgubre, Cidadela, Vigília, Arena) | Gameplay | Full Vision | Not Started | faixas 120–400 em [maps-and-events.md](maps-and-events.md) §3.9 | 12, 13, 14 |
 | 28 | Skills de mestre (além da Ascensão, decidido) | Progression | Full Vision | Not Started | — | 2, 4 |
 | 29 | Cerco ao castelo (Fortaleza de Cinzarrubra, mecânica do MU, 10 min) | Meta | Full Vision | Designed | [castle-siege.md](castle-siege.md) | 2, 6, 11, 13, 15, 16, 18, 20, 22, 30 |
-| 30 | Aliança de guildas (até 3) e cofre da guilda | Meta | Full Vision | Designed | [guilds-and-war.md](guilds-and-war.md) §3.6–3.7 | 18 |
+| 30 | Aliança de guildas (até 3) e cofre da guilda | Meta | Full Vision | Implemented (Guildas compartilhadas 004–005, In Review; travas do cerco esperam o sistema 29) | [guilds-and-war.md](guilds-and-war.md) §3.6–3.7 | 18 |
 
 ---
 

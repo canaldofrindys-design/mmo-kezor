@@ -29,7 +29,7 @@ e proibição de entrar na vila) → expiração de itens → agendador de event
 Hosts chamam `Tick` e depois `Pump/Flush` na mesma thread: a lógica não tem locks.
 
 ## Protocolo (texto, uma mensagem por linha)
-Cliente → servidor: `REGISTER conta senha · AUTH conta senha · CHARS · PLAY nome · CREATE nome GUA|ARC|PAT|LAM|COM|INV|PUN · LOGIN nome (só com RequireAccounts desligado, usado nos testes) · WARP [destino] · MOUNT · VAULT · VPUT slot [qtd] · VTAKE slot [qtd] · VGOLDIN n · VGOLDOUT n · VCLOSE · TRADE nome|ACCEPT|DECLINE|ADD slot|REMOVE slot|GOLD n|LOCK|CONFIRM|CANCEL · GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR guilda|WARACCEPT|WARDECLINE|WARINFO · GSAY texto · SHOP OPEN nome|ADD slot preço|REMOVE slot|CLOSE|VIEW jogador|BUY jogador slot preço · RANKING GERAL|GUA|ARC|PAT|GUILDAS · MOVE x z · STOP · ATTACK id · SKILL skill id · PICK id · ADD STR|AGI|VIT|ENE n ·
+Cliente → servidor: `REGISTER conta senha · AUTH conta senha · CHARS · PLAY nome · CREATE nome GUA|ARC|PAT|LAM|COM|INV|PUN · LOGIN nome (só com RequireAccounts desligado, usado nos testes) · WARP [destino] · MOUNT · VAULT · VPUT slot [qtd] · VTAKE slot [qtd] · VGOLDIN n · VGOLDOUT n · VCLOSE · TRADE nome|ACCEPT|DECLINE|ADD slot|REMOVE slot|GOLD n|LOCK|CONFIRM|CANCEL · GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR guilda|WARACCEPT|WARDECLINE|WARINFO|VAULT|DEPOSIT n|WITHDRAW n|ALLY INVITE guilda|ALLY ACCEPT|ALLY DECLINE|ALLY LEAVE|ALLY KICK guilda · GSAY texto · ASAY texto · SHOP OPEN nome|ADD slot preço|REMOVE slot|CLOSE|VIEW jogador|BUY jogador slot preço · RANKING GERAL|GUA|ARC|PAT|GUILDAS · SIEGE INFO|REGISTER|INSIGNIA n|LIST [ADD|REMOVE herói]|SEALER herói|UPGRADE PORTAO|ESTATUA VIDA|DEFESA|TAX 0–10 · MOVE x z · STOP · ATTACK id · SKILL skill id · PICK id · ADD STR|AGI|VIT|ENE n ·
 EQUIP slot · UNEQUIP RightHand|LeftHand|Helm|Armor|Pants|Gloves|Boots · USE slot · RUNE runa alvo · FORGEPREVIEW a,b,c · FORGE a,b,c ·
 BUY itemId [qtd] · SELL slot · REPAIR · REBIRTH · SAY texto · PARTY INVITE nome|ACCEPT|LEAVE · STATS · LOOK · INV · HELP · GM ...`
 
@@ -38,7 +38,8 @@ Servidor → cliente:
 |---|---|
 | `OK …` / `ERR …` / `FAIL …` | resposta a cada comando, na mesma ordem (o cliente casa com uma fila de callbacks) |
 | `@TRADE parceiro\|ouro\|travas\|…\|M;…\|T;…` / `@TRADE CLOSE` | estado da troca (os dois lados) |
-| `@GUILD nome\|cargo\|membro;cargo;online…` / `@GUILD NONE` | guilda do personagem |
+| `@GUILD nome\|cargo\|membro;cargo;online;canal…` / `@GUILD NONE` | guilda do personagem (canal 0 = fora do jogo; ADR-0016) |
+| `@ALLY principal\|g1,g2,g3` / `@ALLY NONE` | aliança da guilda, logo depois do `@GUILD` (ADR-0016, Decisão 18) |
 | `@PSHOP dono\|título\|aberta\|slot;preço;item…` | vitrine de uma loja pessoal |
 | `@RANK tipo\|pos;nome;…` | top 10 do ranking pedido |
 | `@WELCOME id mapa` | entrou no mundo ou trocou de mapa (o cliente refaz o cenário) |

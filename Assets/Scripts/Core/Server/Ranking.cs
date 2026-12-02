@@ -13,6 +13,8 @@ namespace Kezor.Core.Server
         public CharacterClass Class;
         public int Level, Rebirths;
         public long Experience;
+        /// <summary>Comando (só o Comandante): entra no limite de membros da guilda que ele lidera.</summary>
+        public int Command;
         /// <summary>Pontuação: 400 por renascimento + nível (renascer vale mais que qualquer nível).</summary>
         public long Score => Rebirths * 400L + Level;
     }
@@ -32,12 +34,18 @@ namespace Kezor.Core.Server
         public IReadOnlyCollection<RankingEntry> Entries => _entries.Values;
         public bool Dirty { get; private set; }
 
-        public void Update(Character c)
+        /// <summary>Atualiza a linha do herói. true = mudou (ou é nova).</summary>
+        public bool Update(Character c) => Update(c.Name, c.Class, c.Level, c.Rebirths, c.Experience, c.Stats.Command);
+
+        /// <summary>Atualiza a linha de um herói pelos números (o Realm recebe só a linha, ADR-0016 Decisão 14). true = mudou.</summary>
+        public bool Update(string name, CharacterClass cls, int level, int rebirths, long exp, int command = 0)
         {
-            if (!_entries.TryGetValue(c.Name, out var e)) _entries[c.Name] = e = new RankingEntry { Name = c.Name };
-            if (e.Class == c.Class && e.Level == c.Level && e.Rebirths == c.Rebirths && e.Experience == c.Experience) return;
-            e.Class = c.Class; e.Level = c.Level; e.Rebirths = c.Rebirths; e.Experience = c.Experience;
+            bool isNew = !_entries.TryGetValue(name, out var e);
+            if (isNew) _entries[name] = e = new RankingEntry { Name = name };
+            if (!isNew && e!.Class == cls && e.Level == level && e.Rebirths == rebirths && e.Experience == exp && e.Command == command) return false;
+            e!.Class = cls; e.Level = level; e.Rebirths = rebirths; e.Experience = exp; e.Command = command;
             Dirty = true;
+            return true;
         }
 
         public void Load(IEnumerable<RankingEntry> entries) { foreach (var e in entries) _entries[e.Name] = e; }
@@ -64,6 +72,15 @@ namespace Kezor.Core.Server
             return 0;
         }
 
+        /// <summary>Ranking de guildas a partir das cópias de leitura (ADR-0016).</summary>
+        public List<GuildRankingEntry> Guilds(IEnumerable<Realm.GuildView> guilds, int n = 10) => guilds
+            .Select(g => new GuildRankingEntry
+            {
+                Name = g.Name, Members = g.Members.Count, Wins = g.Wins, Losses = g.Losses, Draws = g.Draws,
+                Score = g.Members.Keys.Sum(m => Get(m)?.Score ?? 0) + g.Wins * 1000L,
+            })
+            .OrderByDescending(x => x.Score).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Take(n).ToList();
+
         public List<GuildRankingEntry> Guilds(IEnumerable<Guild> guilds, int n = 10) => guilds
             .Select(g => new GuildRankingEntry
             {
@@ -72,13 +89,55 @@ namespace Kezor.Core.Server
             })
             .OrderByDescending(x => x.Score).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Take(n).ToList();
 
+        /// <summary>
+        /// Resposta de <c>RANKING [GERAL|GUILDAS|classe]</c>, igual com ou sem Realm: <paramref name="line"/> recebe a linha
+        /// <c>@RANK tipo|...</c> (null quando o tipo é inválido) e o retorno é a resposta ao herói.
+        /// </summary>
+        /// <example><code>var reply = ranking.Answer("GERAL", "Ana", CharacterClass.Warden, h => dir.GuildOf(h)?.Name, guilds, out var line);</code></example>
+        public string Answer(string kind, string hero, CharacterClass heroClass, Func<string, string?> guildOf,
+            IEnumerable<GuildRankingEntry> guilds, out string? line)
+        {
+            const char Sep = Protocol.Sep, ListSep = Protocol.ListSep;
+            kind = kind.ToUpperInvariant();
+            var sb = new System.Text.StringBuilder("@RANK ");
+            if (kind == "GUILDAS" || kind == "GUILDS")
+            {
+                sb.Append("GUILDAS");
+                int pos = 1;
+                foreach (var g in guilds)
+                    sb.Append(ListSep).Append(pos++).Append(Sep).Append(g.Name).Append(Sep).Append(g.Score).Append(Sep).Append(g.Members)
+                      .Append(Sep).Append(g.Wins).Append(Sep).Append(g.Losses).Append(Sep).Append(g.Draws);
+                line = sb.ToString();
+                return "OK ranking de guildas";
+            }
+            CharacterClass? cls = null;
+            if (kind != "GERAL" && ClassDefinition.TryParse(kind, out var parsed)) cls = parsed;
+            else if (kind != "GERAL") { line = null; return "ERR use RANKING GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN"; }
+            sb.Append(cls == null ? "GERAL" : kind);
+            int i = 1;
+            foreach (var e in Top(10, cls))
+                sb.Append(ListSep).Append(i++).Append(Sep).Append(e.Name).Append(Sep).Append((int)e.Class).Append(Sep).Append(e.Level)
+                  .Append(Sep).Append(e.Rebirths).Append(Sep).Append(guildOf(e.Name) ?? "");
+            line = sb.ToString();
+            int me = PositionOf(hero, cls);
+            if (me <= 0) return cls != null && cls != heroClass ? $"OK ranking de {ClassDefinition.Get(cls.Value).DisplayName} (seu herói é de outra classe)" : "OK você ainda não está no ranking";
+            return $"OK você está em {me}º lugar";
+        }
+
+        /// <summary>true se <paramref name="kind"/> é um tipo de ranking conhecido (o canal confere antes de perguntar ao Realm).</summary>
+        public static bool ValidKind(string kind)
+        {
+            kind = kind.ToUpperInvariant();
+            return kind == "GERAL" || kind == "GUILDAS" || kind == "GUILDS" || ClassDefinition.TryParse(kind, out _);
+        }
+
         public static Dictionary<string, object?> ToJson(RankingEntry e) => new Dictionary<string, object?>
-        { ["name"] = e.Name, ["class"] = e.Class.ToString(), ["level"] = e.Level, ["rebirths"] = e.Rebirths, ["exp"] = e.Experience };
+        { ["name"] = e.Name, ["class"] = e.Class.ToString(), ["level"] = e.Level, ["rebirths"] = e.Rebirths, ["exp"] = e.Experience, ["cmd"] = e.Command };
 
         public static RankingEntry FromJson(IDictionary<string, object?> o)
         {
             Enum.TryParse<CharacterClass>(o.S("class"), out var cls);
-            return new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp") };
+            return new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp"), Command = o.I("cmd") };
         }
     }
 

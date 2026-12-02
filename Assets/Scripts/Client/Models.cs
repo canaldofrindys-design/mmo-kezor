@@ -483,6 +483,12 @@ namespace Kezor.Client
                         b.Box(new Vector3(0, 0.39f, 0), new Vector3(0.21f, 0.03f, 0.03f), KezorLook.Glow(KezorLook.Hex("#ff8a3a"), 0.6f));
                     }
                 }
+                else if (def == ItemDatabase.FortressInsignia)   // Insígnia da Fortaleza: escudo de bronze com brasa no centro
+                {
+                    b.Box(new Vector3(0, 0.4f, 0), new Vector3(0.34f, 0.4f, 0.05f), KezorLook.Hex("#8a5a2a"));
+                    b.Box(new Vector3(0, 0.18f, 0), new Vector3(0.18f, 0.08f, 0.05f), KezorLook.Hex("#8a5a2a"));
+                    b.Gem(new Vector3(0, 0.42f, 0.04f), 0.07f, 0.1f, KezorLook.Glow(KezorLook.Hex("#ff5a1a"), 0.8f));
+                }
                 else if (def.Kind == ItemKind.Material)          // Pena de Brasa
                 {
                     b.SetTRS(new Vector3(0, 0.4f, 0), Quaternion.Euler(0, 0, 25), Vector3.one);

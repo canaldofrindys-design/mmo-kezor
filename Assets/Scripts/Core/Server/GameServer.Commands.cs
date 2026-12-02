@@ -342,10 +342,15 @@ namespace Kezor.Core.Server
                 var (w, h) = ItemSize.Of(make);
                 return $"ERR sem espaço na mochila para {make.Name}: libere um espaço de {w}×{h} antes de usar a Forja";
             }
-            long gold = c.Gold;
+            // imposto da Fortaleza sobre o custo da receita, cobrado junto (castle-siege.md §3.7)
+            var pre = _forge.Preview(items);
+            long tax = pre.Success ? SiegeTax.Of(pre.GoldCost, TaxRateNow) : 0;
+            if (tax > 0 && c.Gold < pre.GoldCost + tax) return $"ERR ouro insuficiente ({pre.GoldCost + tax}, com imposto {tax})";
+            long gold = c.Gold - tax;
             var r = _forge.Mix(items, ref gold, c.Class);
             if (r.RecipeName == "") return "ERR " + r.Message;
             c.Gold = gold;
+            ChargeTax(tax);
             foreach (var it in r.Consumed) c.Inventory.RemoveItem(it);
             foreach (var it in r.Outputs)
                 if (!c.Inventory.Contains(it) && !c.Inventory.TryAdd(it, out _)) LogLine($"ERRO Forja: {it.DisplayName} de {c.Name} não coube na mochila");
@@ -360,11 +365,14 @@ namespace Kezor.Core.Server
             if (def == null || def.ShopPrice <= 0) return "ERR item não vendido na loja";
             int qty = p.Length > 2 ? Math.Clamp(Int(p, 2), 1, Math.Max(1, def.MaxStack)) : 1;
             if (!def.IsPotion) qty = 1;
-            long cost = (long)def.ShopPrice * qty;
+            long price = (long)def.ShopPrice * qty;
+            long tax = SiegeTax.Of(price, TaxRateNow);   // imposto da Fortaleza por cima do preço (castle-siege.md §3.7)
+            long cost = price + tax;
             if (c.Gold < cost) return $"ERR ouro insuficiente ({cost})";
             if (!c.Inventory.TryAdd(new Item(def) { Quantity = qty }, out _)) return "ERR inventário cheio";
             c.Gold -= cost;
-            return $"OK comprou {def.Name} x{qty} por {cost} ouro";
+            ChargeTax(tax);
+            return tax > 0 ? $"OK comprou {def.Name} x{qty} por {cost} ouro (imposto {tax})" : $"OK comprou {def.Name} x{qty} por {cost} ouro";
         }
 
         /// <summary>Itens que pedem confirmação para vender ao NPC: refino +7 ou mais, ou Ascendente.</summary>
@@ -502,6 +510,7 @@ namespace Kezor.Core.Server
                 case "LEVEL":
                     int target = Math.Clamp(Int(p, 2), 1, Character.MaxLevel);
                     while (c.Level < target) c.GainExperience(Character.ExpToNext(c.Level) - c.Experience);
+                    RankUpdate(c);
                     return $"OK nível {c.Level}";
                 case "GOLD": c.Gold += PL(p[2]); return $"OK ouro {c.Gold}";
                 case "RUNES":

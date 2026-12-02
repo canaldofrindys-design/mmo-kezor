@@ -165,3 +165,21 @@ da PR (protocolo 0.19), SQLite, autosave padrão.
   347 MB no fim. +6 MB em 73 min, sem tendência de subir. CPU média 32% de um núcleo.
 - Desligamento pelo console com 200 online: `Desligando` e `Todos os personagens salvos` no mesmo segundo. A conferência do banco depois
   (`--audit`) abre e lista as 200 contas e os 200 heróis.
+
+## Tick com o gravador ligado e desligado (2026-12-02)
+
+100 bots no cenário do baú, 1 canal, autosave a cada 2 s (pior caso de gravação), 5 min por rodada, SQLite, servidor Release
+(`/tmp/kz/tick.sh on|off`). Números do log de status de 5 min (último minuto) e do primeiro minuto, que tem a entrada dos 100.
+
+| Rodada | 1º minuto (login dos 100) | Último minuto: p50 / p99 / máx | PING p99 (bots) |
+|---|---|---|---|
+| `--writer off` (canal grava direto) | sem aviso de tick lento | 0,8 / 5,0 / 14,1 ms | 41,0 ms |
+| `--writer on`, antes da correção | **p99 211 ms, máx 2 868 ms** (comandos 168 ms no p99) | 0,7 / 2,6 / 6,3 ms | 41,1 ms |
+| `--writer on`, depois da correção | sem aviso de tick lento | 0,7 / 4,0 / 14,2 ms | 41,0 ms |
+
+- O gravador tira a gravação do tick: no regime, o p99 fica igual ou melhor que gravando direto (a diferença entre 2,6 e 4,0 ms é
+  ruído entre rodadas).
+- O pico do 1º minuto era a leitura de login (`AUTH`, `CHARS`, `PLAY`) esperando o cochilo de 50 ms da thread ociosa do gravador;
+  com dezenas de logins no mesmo tick, somava segundos. Corrigido em `PersistenceWriter` (a leitura acorda a thread na hora) e travado
+  pelo teste `WriterRepositoryTests.ReadOnAnIdleWriter_DoesNotWaitForTheIdleNap`.
+- Desligamento com o gravador: "Gravando no banco o que falta (1 lote)" e "Todos os personagens salvos" no mesmo segundo.

@@ -342,7 +342,7 @@ namespace Kezor.Core.Combat
         /// <summary>Chance de acerto em % (arredondada para baixo, para a tela).</summary>
         public static int HitChancePercent(int attackRate, int defenseRate) => HitChancePerMil(attackRate, defenseRate) / 10;
 
-        public static HitResult Resolve(ICombatant attacker, ICombatant defender, SkillDefinition skill, IRandom rng)
+        public static HitResult Resolve(ICombatant attacker, ICombatant defender, SkillDefinition skill, IRandom rng, float scale = 1f)
         {
             var a = attacker.GetCombatStats();
             var d = defender.GetCombatStats();
@@ -369,7 +369,7 @@ namespace Kezor.Core.Combat
             dmg -= d.Defense;
             bool pvp = a.IsPlayer && d.IsPlayer;
             if (!pvp && d.DefenseRate > a.AttackRate) dmg = dmg * 3 / 10;
-            res.Damage = Apply(a, d, defender, dmg, out res.Killed, isSkill ? a.SkillMultiplier * skill.DamagePercent / 100f : skill.DamagePercent / 100f, defenseApplied: true);
+            res.Damage = Apply(a, d, defender, dmg, out res.Killed, (isSkill ? a.SkillMultiplier * skill.DamagePercent / 100f : skill.DamagePercent / 100f) * scale, defenseApplied: true);
             return res;
         }
 

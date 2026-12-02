@@ -1,12 +1,12 @@
 # Story 008: Desligamento ordenado e backup com o servidor ligado
 
 > **Epic**: Persistência de personagens e contas
-> **Status**: In Progress (AC-2 e AC-4 conferidos sem o gravador)
+> **Status**: In Review (AC-3 espera o Play 20 vezes do Alex no editor)
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (4–6 h)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: —
+> **Last Updated**: 2026-12-02
 
 ## Context
 
@@ -31,8 +31,8 @@
 
 ## Acceptance Criteria
 
-- [ ] Desligamento na ordem da Decisão 9: para de aceitar comandos → todos geram `SaveBatch` → backup → `DrainAndStop` (10 s; o `Program.cs` espera 15 s no SIGTERM e 4,5 s ao fechar a janela).
-- [ ] `BackupItem` com o servidor ligado gera um arquivo que abre e tem todas as contas.
+- [x] Desligamento na ordem da Decisão 9: para de aceitar comandos → todos geram `SaveBatch` → backup → `DrainAndStop` (10 s; o `Program.cs` espera 15 s no SIGTERM e 4,5 s ao fechar a janela).
+- [x] `BackupItem` com o servidor ligado gera um arquivo que abre e tem todas as contas.
 - [ ] Editor: entrar e sair do Play 20 vezes sem thread do gravador viva nem `.tmp` sobrando.
 - [x] ADR-0005 fica marcado `Superseded by ADR-0011` (conferir; já está no índice).
 
@@ -86,7 +86,7 @@ Migration Plan passos 5 e 8.
 **Story Type**: Integration
 **Required evidence**: Integration: teste em `Build/Tests` + nota manual em `production/qa/evidence/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] `Assets/Tests/EditMode/WriterRepositoryTests.cs` (`ShutdownWithADatabaseThatDoesNotAnswer_ParksWhatWasLeftInPending`), `HostShutdownSaveTests`, `PersistenceWriterTests.BackupWaitsForTheBatchesBeforeIt` + rodada com bots em `production/qa/evidence/conservacao-kill9-baseline.md` (rodada 3). [ ] AC-3 manual (Play 20 vezes) em `production/qa/evidence/persistencia-play-20-vezes.md`, a fazer pelo Alex
 
 ---
 
@@ -112,3 +112,15 @@ Migration Plan passos 5 e 8.
 - Teste `HostShutdownSaveTests` (repositório JSON em pasta temporária, dois canais): parar o host grava o estado mais novo de cada
   herói online. Visto falhar tirando o `SaveAll` do fim do laço do canal no `RealmHost`. Cobre o "todos gravados" do AC-1 no
   desenho de hoje; a ordem da Decisão 9 (com backup e `DrainAndStop`) continua esperando o gravador.
+
+## Dev Notes (2026-12-02, Claude, com o gravador)
+
+- **AC-1**: `Program.cs` desliga na ordem da Decisão 9: `realmHost.Stop()` (para os comandos e cada canal gera o lote de todos) →
+  `BackupItem` → `DrainAndStop` (10 s; 3 s quando a janela do Windows fecha, que dá uns 5 s). O `DrainAndStop` esvazia na thread do
+  gravador e o que sobrar no prazo vai para `data/pending/` (log: `AVISO: o banco não gravou tudo...`), importado no início seguinte antes
+  de abrir as portas. Log de um desligamento com 70 bots: `Desligando` → `Backup do banco pedido ao gravador` →
+  `Gravando no banco o que falta (71 lote(s))` → `Todos os personagens salvos`, no mesmo segundo.
+- **AC-2 com o gravador**: o backup do desligamento acima abre com `--audit --db sqlite:<cópia>` e dá o mesmo resumo e a mesma divisão
+  herói/baú do banco (70 contas, 70 heróis, `46613c1ab44ef73c`). O backup de 6 h e o comando `backup` também vão pela fila.
+- **AC-3** (manual, Alex): o `ServerBootstrap` sobe e para o gravador junto com o host; o log de parada diz `gravador parado`.
+  Entrar e sair do Play 20 vezes e conferir que não sobra `.tmp` na pasta de saves nem a linha `gravador VIVO`.

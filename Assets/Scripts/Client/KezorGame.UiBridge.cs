@@ -119,6 +119,7 @@ namespace Kezor.Client
                 return;
             }
             if (t.StartsWith("/g ")) { Send("GSAY " + t.Substring(3)); return; }
+            if (t.StartsWith("/a ")) { Send("ASAY " + t.Substring(3)); return; }   // chat da aliança (GDD guilds-and-war §3.6)
             if (t.StartsWith("/p ")) { Send("SAY " + t); return; }
             if (t.StartsWith("/")) { Send(t.Substring(1)); return; }
             switch (channel)

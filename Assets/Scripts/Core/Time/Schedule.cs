@@ -29,6 +29,9 @@ namespace Kezor.Core.Time
         private readonly TimeZoneInfo _zone;
         private readonly SiegeCalendar _siege;
 
+        /// <summary>Calendário do cerco usado por esta agenda (o mesmo para o Realm, ADR-0013 Decisão 4).</summary>
+        public SiegeCalendar Siege => _siege;
+
         public EventSchedule(IReadOnlyList<ScheduledEvent> events, TimeZoneInfo zone, SiegeCalendar siege)
         {
             _events = events; _zone = zone; _siege = siege;
@@ -136,6 +139,16 @@ namespace Kezor.Core.Time
 
         public SiegeCalendar(TimeZoneInfo zone) { _zone = zone; }
 
+        /// <summary>Fuso do calendário (Brasília).</summary>
+        public TimeZoneInfo Zone => _zone;
+
+        /// <summary>Nome da fase para o jogador.</summary>
+        public static string PhaseName(SiegePhase p) => p switch
+        {
+            SiegePhase.Registration => "Inscrição", SiegePhase.Insignias => "Insígnias", SiegePhase.Preparation => "Preparação",
+            SiegePhase.Battle => "Batalha", SiegePhase.Aftermath => "Fim da batalha", _ => "Fechado",
+        };
+
         // minutos desde domingo 00:00 local
         private const int Day = 24 * 60;
         private static readonly (int start, SiegePhase phase)[] Table =
@@ -170,6 +183,10 @@ namespace Kezor.Core.Time
             double m = MinuteOfWeek(utc);
             return m >= 4 * Day + 12 * 60 && m < 6 * Day + 21 * 60 + 10;
         }
+
+        /// <summary>Quinta 12:00 (local) da semana de utc: começo das travas e das listas do cerco.</summary>
+        public DateTimeOffset LocksStart(DateTimeOffset utc) =>
+            ServerZone.ToUtc(_zone, WeekStartLocal(utc).AddMinutes(4 * Day + 12 * 60)) ?? utc;
 
         /// <summary>Sábado 21:00 (local) da semana de utc (semana de domingo a sábado).</summary>
         public DateTimeOffset BattleStart(DateTimeOffset utc) =>
