@@ -74,6 +74,93 @@ namespace Kezor.Tests
             finally { try { Directory.Delete(dir, true); } catch { } }
         }
 
+        [Test]
+        public void TwoHeroesPerAccount_SwitchingAndQuittingMidVaultTradeAndShop_NeverCreateItemsOrGold()
+        {
+            // Arrange: duas contas com dois heróis cada (o baú é da conta); quem joga troca de herói ou cai no meio e volta do disco
+            var dir = Path.Combine(Path.GetTempPath(), "kezor-conserva-contas-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var repo = new JsonFileRepository(dir);
+                var gs = new GameServer(new SystemRandom(23), repo, new ServerOptions { RequireAccounts = true, PasswordIterations = 1000, EventFirstDelay = 99999, AutosaveSeconds = 0 }, repo);
+                string[] accounts = { "contaum", "contadois" };
+                string[][] pairs = { new[] { "Ana", "Ani" }, new[] { "Beto", "Bia" } };
+                var playing = new[] { 0, 0 };
+                for (int k = 0; k < 2; k++)
+                {
+                    int sid = k + 1;
+                    StringAssert.StartsWith("OK", gs.Handle(sid, $"REGISTER {accounts[k]} segredo1"));
+                    StringAssert.StartsWith("OK", gs.Handle(sid, $"CREATE {pairs[k][1]} GUA"));
+                    StringAssert.StartsWith("OK", gs.Handle(sid, $"CREATE {pairs[k][0]} GUA"));
+                    StringAssert.StartsWith("OK", gs.Handle(sid, $"PLAY {pairs[k][1]}"));
+                    Stock(gs.GetCharacter(sid)!, vault: false);
+                    StringAssert.StartsWith("OK", gs.Handle(sid, "SELECT"));
+                    StringAssert.StartsWith("OK", gs.Handle(sid, $"PLAY {pairs[k][0]}"));
+                    Stock(gs.GetCharacter(sid)!, vault: true);
+                }
+                Character Hero(int k) => gs.GetCharacter(k + 1)!;
+                int town = Hero(0).MapId;
+                var keeper = gs.Maps[town].Npcs.First(n => n.Role == "vault");
+                void Place() { for (int k = 0; k < 2; k++) { var c = Hero(k); c.MapId = town; c.X = keeper.X + 1 + k * 0.5f; c.Z = keeper.Z + k * 0.5f; } }
+                Place();
+                (long, Dictionary<int, int>) Count()
+                {
+                    var online = new[] { Hero(0), Hero(1) };
+                    var offline = Enumerable.Range(0, 2).Select(k => repo.Load(pairs[k][1 - playing[k]])!).ToArray();
+                    return Totals(gs, online, offline);
+                }
+                var (gold0, items0) = Count();
+                var rng = new Random(2027);
+                var log = new List<string>();
+                int switches = 0, relogs = 0;
+
+                // Act + Assert: 20 000 linhas; 1 em 20 troca de herói (SELECT + PLAY) ou cai (Disconnect + AUTH + PLAY)
+                for (int i = 0; i < 20000; i++)
+                {
+                    int k = rng.Next(2), sid = k + 1;
+                    int roll = rng.Next(40);
+                    var line = roll == 0 ? "SWITCH" : roll == 1 ? "QUIT" : Line(rng, gs, Hero(k), Hero(1 - k));
+                    log.Add($"{sid}: {line}");
+                    try
+                    {
+                        if (line == "SWITCH")
+                        {
+                            if (gs.Handle(sid, "SELECT").StartsWith("OK")) { playing[k] = 1 - playing[k]; switches++; }
+                        }
+                        else if (line == "QUIT") { gs.Disconnect(sid); if (gs.GetSession(sid) == null) gs.Handle(sid, $"AUTH {accounts[k]} segredo1"); }
+                        else gs.Handle(sid, line);
+                        gs.Tick(0.05f);
+                        if (gs.GetCharacter(sid) == null && gs.GetSession(sid)?.Account != null)
+                        { StringAssert.StartsWith("OK", gs.Handle(sid, "PLAY " + pairs[k][playing[k]]), "volta ao jogo"); relogs++; }
+                    }
+                    catch (Exception e) when (!(e is AssertionException)) { Assert.Fail($"{e.GetType().Name} em '{line}': {e.Message}"); }
+                    if (gs.GetCharacter(1) == null || gs.GetCharacter(2) == null) continue;   // fechando depois de uma operação de ouro
+                    Place();
+                    var (gold, items) = Count();
+                    string Last() => string.Join("\n", log.Skip(Math.Max(0, log.Count - 12)));
+                    if (gold > gold0) Assert.Fail($"o ouro subiu de {gold0} para {gold} depois de:\n{Last()}");
+                    foreach (var kv in items)
+                        if (kv.Value > (items0.TryGetValue(kv.Key, out var before) ? before : 0))
+                            Assert.Fail($"item {kv.Key} subiu de {(items0.TryGetValue(kv.Key, out var b) ? b : 0)} para {kv.Value} depois de:\n{Last()}");
+                    gold0 = gold; items0 = items;
+                }
+                Assert.Greater(switches, 200, "trocou de herói de verdade");
+                Assert.Greater(relogs, 400, "voltou ao jogo de verdade (troca e queda)");
+            }
+            finally { try { Directory.Delete(dir, true); } catch { } }
+        }
+
+        private static void Stock(Character c, bool vault)
+        {
+            c.Gold = 100_000;
+            c.Inventory.TryAdd(new Item(ItemDatabase.HealthPotion) { Quantity = 20 }, out _);
+            c.Inventory.TryAdd(new Item(ItemDatabase.RuneOfDawn), out _);
+            c.Inventory.TryAdd(new Item(ItemDatabase.WarAxe, 3), out _);
+            c.Inventory.TryAdd(new Item(ItemDatabase.ScaleHelm, 2), out _);
+            if (vault) { c.Vault.AddGold(50_000, out _); c.Vault.Items.TryAdd(new Item(ItemDatabase.ManaPotion) { Quantity = 10 }, out _); }
+        }
+
         private static void Run(GameServer gs, bool relog, int lines)
         {
             // Arrange: dois heróis na vila, com ouro, pilhas, runa, arma e elmo
@@ -124,7 +211,7 @@ namespace Kezor.Tests
         }
 
         // Ouro dos heróis e dos baús; itens por definição (pilha conta a quantidade) no inventário, baú, equipamento e chão.
-        private static (long gold, Dictionary<int, int> items) Totals(GameServer gs, Character[] heroes)
+        private static (long gold, Dictionary<int, int> items) Totals(GameServer gs, Character[] heroes, Character[]? offline = null)
         {
             long gold = 0;
             var items = new Dictionary<int, int>();
@@ -140,6 +227,12 @@ namespace Kezor.Tests
                 foreach (var (_, it) in c.Inventory.Items()) Count(it, $"inventário de {c.Name}");
                 foreach (var (_, it) in c.Vault.Items.Items()) Count(it, $"baú de {c.Name}");
                 foreach (var it in c.Equipment.Values) Count(it, $"equipamento de {c.Name}");
+            }
+            foreach (var c in offline ?? Array.Empty<Character>())   // herói fora do jogo, lido do disco: o baú é o da conta (já contado)
+            {
+                gold += c.Gold;
+                foreach (var (_, it) in c.Inventory.Items()) Count(it, $"inventário de {c.Name} (gravado)");
+                foreach (var it in c.Equipment.Values) Count(it, $"equipamento de {c.Name} (gravado)");
             }
             foreach (var g in gs.GroundItems.Values) Count(g.Item, "chão");
             return (gold, items);
