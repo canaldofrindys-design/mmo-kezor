@@ -132,6 +132,8 @@ namespace Kezor.Core.Net
         public int VigilFlame, VigilFlameMax, VigilWave, VigilWaves; public bool VigilActive;
         /// <summary>Arena do Crepúsculo (<c>@EV ARENA;rodada;rodadas;vivos;lutadores;raio;segundos;meus pontos;ativa</c>).</summary>
         public int ArenaRound, ArenaRounds, ArenaAlive, ArenaFighters, ArenaSecondsLeft, ArenaPoints; public float ArenaRadius; public bool ArenaActive;
+        /// <summary>Na Arena só assistindo (entrou depois do início ou saiu e voltou); campo 9 do <c>@EV ARENA</c>.</summary>
+        public bool ArenaSpectator;
 
         public void AddLog(string channel, string text)
         {
@@ -556,7 +558,7 @@ namespace Kezor.Core.Net
                 case "ARENA":
                     if (f.Length < 8) break;
                     ArenaRound = PI(f[0]); ArenaRounds = PI(f[1]); ArenaAlive = PI(f[2]); ArenaFighters = PI(f[3]); ArenaRadius = PF(f[4]);
-                    ArenaSecondsLeft = PI(f[5]); ArenaPoints = PI(f[6]); ArenaActive = f[7] == "1";
+                    ArenaSecondsLeft = PI(f[5]); ArenaPoints = PI(f[6]); ArenaActive = f[7] == "1"; ArenaSpectator = f.Length > 8 && f[8] == "1";
                     break;
                 case "VIGIL":
                     if (f.Length < 5) break;

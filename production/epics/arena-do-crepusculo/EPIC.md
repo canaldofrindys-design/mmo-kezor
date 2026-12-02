@@ -19,6 +19,7 @@ pontos; o pódio leva runas e ouro com 4 lutadores ou mais. Sem PK, sem perda. F
 |---|---|---|---|
 | 001 | [Arena, rodadas, crepúsculo, pontos, agenda e prêmio no servidor](story-001-servidor.md) | Logic | Complete |
 | 002 | [Fosso, anel do crepúsculo e placar no cliente](story-002-cliente.md) | Visual/Feel | Complete (código; captura no Unity com Alex) |
+| 003 | [Espectadores na arquibancada](story-003-espectadores.md) | Logic | Complete |
 
 ## Definition of Done
 

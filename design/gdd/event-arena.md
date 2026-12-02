@@ -49,7 +49,7 @@ A arquibancada fica fora do círculo inicial (30 m do centro contra 20 + 5): nin
 
 - Horas ímpares no horário de Brasília (01:15, 03:15, …, 23:15). A Fenda é às :30 das mesmas horas (nível 80+): a Arena acaba antes.
 - **Entrada**: o aviso sai 60 s antes e abre o `/warp ARENA` e o portal. No início, todos os heróis vivos na Arena viram lutadores
-  e a entrada fecha. Depois disso o `/warp` responde que a entrada fechou.
+  e a entrada de lutadores fecha. Depois disso o `/warp` e o portal levam como **espectador** (§3.7).
 - A batalha do cerco (sábado 21:00–21:10) termina antes das 21:15; a Arena tem o mesmo marcador da Invasão
   (`SkipDuringSiegeBattle`) para ser pulada se a batalha um dia passar desse horário.
 - Menos de 2 lutadores: a Arena é cancelada e todos voltam ao Vale em 10 s.
@@ -96,8 +96,18 @@ fim todos voltam ao Vale.
 - Cena: fosso de areia escura afundado, mureta de pedra com tochas, cinco colunas em tambores, arquibancada em três degraus com
   estandartes, aro da área segura.
 - Anel do crepúsculo no chão (cor `arena_crepusculo.crepusculo`, vinho, nunca violeta) que acompanha o raio do servidor.
-- HUD: faixa "Rodada 2/3 · de pé 5/8 · seus pontos 7 · 64 s" a partir de `@EV ARENA;rodada;rodadas;vivos;lutadores;raio;segundos;pontos;ativa`.
+- HUD: faixa "Rodada 2/3 · de pé 5/8 · seus pontos 7 · 64 s" a partir de `@EV ARENA;rodada;rodadas;vivos;lutadores;raio;segundos;pontos;ativa;espectador`.
 - Sol baixo, poeira de areia no ar, cor própria do portal.
+
+### 3.7 Espectadores
+
+- Do início da 1ª rodada ao fim, o `/warp ARENA` e o portal continuam abertos, mas quem chega só **assiste**: não entra no
+  ranking, não ataca e não é atacado (a regra da §3.4 pede dois lutadores de pé).
+- Lutador que sai da Arena (portal, `/warp` ou desconexão) depois do início fica fora das rodadas seguintes; os pontos ficam. Se
+  voltar, volta como espectador. Isso fecha a brecha de sair para se curar fora e voltar na rodada seguinte.
+- Uma vez por segundo durante a rodada, quem não está lutando (espectador ou caído) e saiu da arquibancada volta para ela: o
+  fosso é só de quem está de pé. O crepúsculo não queima quem assiste.
+- A faixa do HUD mostra "assistindo da arquibancada" no lugar dos pontos (campo 9 do `@EV ARENA`, `1` = espectador).
 
 ## Formulas
 
@@ -151,7 +161,9 @@ Na simulação de 6 heróis nível 200 (evidência), o 1º fez 9 pontos e cada r
 
 - [x] O mapa 12 existe com os números da §3.1; arquibancada segura e fora do crepúsculo; anel de partida livre (teste).
 - [x] O raio do crepúsculo segue a fórmula: 20, 12, 4, 4 m aos 0, 45, 90, 115 s (teste).
-- [x] `/warp ARENA` só na entrada; a entrada fecha quando a 1ª rodada começa (teste).
+- [x] `/warp ARENA` só do aviso ao fim; depois do início quem chega é espectador (teste).
+- [x] Espectador não ataca nem é atacado, não queima e volta à arquibancada se entrar no fosso; lutador que sai e volta não
+  luta mais, mas mantém os pontos (testes).
 - [x] Membros do mesmo grupo se atacam na Arena; abate dá +2, não dá PK, e o caído desperta na arquibancada fora da rodada (teste).
 - [x] Último de pé ganha +3; pausa de 10 s; a rodada seguinte volta com todos de pé (teste).
 - [x] Fora do círculo (até na arquibancada) perde 8% da vida por segundo e é eliminado, sem ponto para ninguém (teste).
@@ -166,10 +178,11 @@ Na simulação de 6 heróis nível 200 (evidência), o 1º fez 9 pontos e cada r
 1. **Ranking da Arena** (semanal, por pontos) e título do campeão: depende do ranking do Realm (ADR-0016).
 2. **Equilíbrio entre classes no PvP**: a simulação (um herói de cada uma das 6 classes, todos nível 200, sem equipamento) deu de
    0 a 9 pontos. Um bot que só ataca o mais próximo não prova nada sobre classes: precisa de playtest real com Alex.
-3. **Espectadores**: hoje só os lutadores ficam na Arena; abrir a arquibancada para quem não luta é uma extensão simples.
+3. ✅ **Espectadores**: feito (§3.7).
 
 ## Version History
 
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
+| 2026-12-02 | Claude | Espectadores (§3.7); quem sai depois do início não volta às rodadas |

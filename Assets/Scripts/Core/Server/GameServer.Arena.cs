@@ -31,6 +31,8 @@ namespace Kezor.Core.Server
             public int Points, Kills, Deaths;
             /// <summary>Ainda de pé na rodada atual.</summary>
             public bool Alive;
+            /// <summary>Saiu da Arena (portal ou jogo) depois do início: os pontos ficam, mas não volta às rodadas; se voltar, assiste.</summary>
+            public bool Left;
         }
 
         private enum ArenaPhase { Closed, Entry, Round, Pause }
@@ -43,8 +45,12 @@ namespace Kezor.Core.Server
         public bool ArenaActive => _arenaPhase == ArenaPhase.Round || _arenaPhase == ArenaPhase.Pause;
         public bool ArenaInRound => _arenaPhase == ArenaPhase.Round;
         public int ArenaRound => _arenaRound;
-        /// <summary>O /warp ARENA aceita: do aviso até o início da 1ª rodada.</summary>
+        /// <summary>O /warp ARENA aceita lutadores: do aviso até o início da 1ª rodada.</summary>
         public bool ArenaOpenForEntry => _arenaPhase == ArenaPhase.Entry;
+        /// <summary>Depois do início, quem entra só assiste da arquibancada (event-arena.md §3.7).</summary>
+        public bool ArenaOpenForSpectators => ArenaActive;
+        /// <summary>Herói na Arena que não luta (espectador ou lutador que saiu e voltou).</summary>
+        public bool ArenaSpectator(Character c) => c.MapId == MapDefinition.ArenaId && ArenaActive && (!_arena.TryGetValue(c.Id, out var e) || e.Left);
         public ArenaEntry? ArenaScore(int characterId) => _arena.TryGetValue(characterId, out var e) ? e : null;
         public int ArenaAlive => _arena.Values.Count(e => e.Alive);
 
@@ -62,7 +68,7 @@ namespace Kezor.Core.Server
 
         /// <summary>Mapa só de evento aberto agora para entrar (o /warp e os portais perguntam aqui).</summary>
         private bool EventMapOpen(MapDefinition dest) =>
-            dest.Id == MapDefinition.VigilId ? VigilOpenForEntry : dest.Id == MapDefinition.ArenaId ? ArenaOpenForEntry : !dest.EventOnly;
+            dest.Id == MapDefinition.VigilId ? VigilOpenForEntry : dest.Id == MapDefinition.ArenaId ? ArenaOpenForEntry || ArenaOpenForSpectators : !dest.EventOnly;
 
         /// <summary>Aviso da agenda (60 s antes): abre a entrada.</summary>
         private void WarnArena(double startsIn)
@@ -122,21 +128,49 @@ namespace Kezor.Core.Server
                     if (!double.IsNaN(_arenaPhaseEnds) && _time >= _arenaPhaseEnds) { _arenaPhase = ArenaPhase.Closed; StartArena(); }
                     break;
                 case ArenaPhase.Pause:
+                    MarkArenaLeavers();
                     if (_time >= _arenaPhaseEnds) StartArenaRound(_arenaRound + 1);
                     break;
                 case ArenaPhase.Round:
-                    // quem saiu da Arena ou do jogo deixa a rodada
+                    // quem saiu da Arena ou do jogo deixa a rodada (e não volta às próximas)
+                    MarkArenaLeavers();
                     foreach (var kv in _arena)
-                        if (kv.Value.Alive && (CharById(kv.Key) is not Character c || c.MapId != MapDefinition.ArenaId || c.IsDead)) kv.Value.Alive = false;
+                        if (kv.Value.Alive && (CharById(kv.Key) is not Character c || c.IsDead)) kv.Value.Alive = false;
                     if (_time >= _arenaNextBurn)
                     {
                         _arenaNextBurn += 1;
                         BurnOutsideTwilight();
+                        KeepWatchersInStands();
                         PushArenaState();
                     }
                     int alive = ArenaAlive;
                     if (alive <= 1 || _time >= _arenaPhaseEnds) EndArenaRound(alive);
                     break;
+            }
+        }
+
+        /// <summary>Lutador fora do mapa da Arena ou desconectado: sai das rodadas (os pontos ficam).</summary>
+        private void MarkArenaLeavers()
+        {
+            foreach (var kv in _arena)
+                if (!kv.Value.Left && (CharById(kv.Key) is not Character c || c.MapId != MapDefinition.ArenaId)) { kv.Value.Left = true; kv.Value.Alive = false; }
+        }
+
+        /// <summary>
+        /// Uma vez por segundo na rodada: quem não está lutando (espectador, caído ou lutador que voltou) e saiu da arquibancada
+        /// volta para ela. O fosso é só de quem está de pé.
+        /// </summary>
+        private void KeepWatchersInStands()
+        {
+            var stands = MapOf(MapDefinition.ArenaId);
+            foreach (var s in Online.ToList())
+            {
+                var c = s.Character!;
+                if (c.MapId != MapDefinition.ArenaId || c.IsDead) continue;
+                if (_arena.TryGetValue(c.Id, out var e) && e.Alive) continue;
+                if (stands.InSafeZone(c.X, c.Z)) continue;
+                s.ClearIntent();
+                Teleport(s, c, stands.RespawnX + _rng.Range(-1.5f, 1.5f), stands.RespawnZ + _rng.Range(-1.5f, 1.5f));
             }
         }
 
@@ -266,7 +300,7 @@ namespace Kezor.Core.Server
             foreach (var s in Online)
             {
                 var c = s.Character!;
-                if (c.MapId == MapDefinition.ArenaId && _arena.TryGetValue(c.Id, out var e)) yield return (s, c, e);
+                if (c.MapId == MapDefinition.ArenaId && _arena.TryGetValue(c.Id, out var e) && !e.Left) yield return (s, c, e);
             }
         }
 
@@ -281,7 +315,7 @@ namespace Kezor.Core.Server
             {
                 var c = s.Character!;
                 if (c.MapId != MapDefinition.ArenaId) continue;
-                Push(s, head + (_arena.TryGetValue(c.Id, out var e) ? e.Points : 0) + ";" + active);
+                Push(s, head + (_arena.TryGetValue(c.Id, out var e) ? e.Points : 0) + ";" + active + ";" + (ArenaSpectator(c) ? 1 : 0));
             }
         }
 

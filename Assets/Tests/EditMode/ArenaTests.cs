@@ -85,7 +85,50 @@ namespace Kezor.Tests
             Assert.IsTrue(gs.ArenaActive);
             Assert.AreEqual(1, gs.ArenaRound);
             gs.Handle(3, "CREATE Tardio GUA"); gs.Handle(3, "GM LEVEL 150");
-            StringAssert.StartsWith("ERR", gs.Handle(3, "WARP ARENA"), "depois do início ninguém entra");
+            StringAssert.Contains("você assiste", gs.Handle(3, "WARP ARENA"), "depois do início quem chega só assiste");
+            Assert.IsNull(gs.ArenaScore(gs.GetCharacter(3)!.Id), "o espectador não vira lutador");
+        }
+
+        [Test]
+        public void Spectator_CannotFightOrBeHit_AndIsSentBackToTheStands()
+        {
+            var gs = NewServer();
+            var cs = Fighters(gs, 2);
+            gs.Handle(1, "GM ARENA");   // começa a rodada 1
+            gs.Handle(3, "CREATE Plateia GUA"); gs.Handle(3, "GM LEVEL 150");
+            gs.Handle(3, "WARP ARENA");
+            var watcher = gs.GetCharacter(3)!;
+            var stands = MapDefinition.TwilightArena();
+
+            Assert.IsTrue(gs.ArenaSpectator(watcher));
+            watcher.X = cs[0].X + 1; watcher.Z = cs[0].Z;   // entra no fosso
+            StringAssert.StartsWith("ERR", gs.Handle(3, $"ATTACK {cs[0].Id}"));
+            StringAssert.StartsWith("ERR", gs.Handle(1, $"ATTACK {watcher.Id}"));
+            for (int i = 0; i < 12; i++) gs.Tick(0.1f);
+
+            Assert.IsTrue(stands.InSafeZone(watcher.X, watcher.Z), "o espectador volta para a arquibancada");
+            Assert.AreEqual(watcher.MaxHp, watcher.Hp, "o crepúsculo não queima quem assiste");
+        }
+
+        [Test]
+        public void FighterWhoLeaves_KeepsThePoints_ButComesBackOnlyAsSpectator()
+        {
+            var gs = NewServer();
+            var cs = Fighters(gs, 3);
+            gs.Handle(1, "GM ARENA");
+            Kill(gs, 1, cs[0], cs[1]);   // A +2
+            for (int i = 0; i < 60; i++) gs.Tick(0.1f);   // 5 s sem lutar para o /warp
+            StringAssert.StartsWith("OK", gs.Handle(1, "WARP VALE"));
+            for (int i = 0; i < 3; i++) gs.Tick(0.1f);
+            Assert.IsTrue(gs.ArenaScore(cs[0].Id)!.Left);
+
+            StringAssert.Contains("você assiste", gs.Handle(1, "WARP ARENA"));
+            for (int i = 0; i < 300 && gs.ArenaRound < 2; i++) gs.Tick(0.1f);
+
+            Assert.AreEqual(2, gs.ArenaRound);
+            Assert.IsFalse(gs.ArenaScore(cs[0].Id)!.Alive, "não volta para a rodada 2");
+            Assert.AreEqual(GameServer.ArenaKillPoints, gs.ArenaScore(cs[0].Id)!.Points, "os pontos ficam");
+            Assert.IsTrue(gs.ArenaSpectator(cs[0]));
         }
 
         [Test]
@@ -230,6 +273,9 @@ namespace Kezor.Tests
             Assert.AreEqual(5, view.ArenaAlive); Assert.AreEqual(8, view.ArenaFighters);
             Assert.AreEqual(12.5f, view.ArenaRadius, 0.001f); Assert.AreEqual(64, view.ArenaSecondsLeft);
             Assert.AreEqual(7, view.ArenaPoints); Assert.IsTrue(view.ArenaActive);
+            Assert.IsFalse(view.ArenaSpectator, "servidor antigo, sem o campo 9: lutador");
+            view.Process("@EV ARENA;2;3;5;8;12.5;64;0;1;1");
+            Assert.IsTrue(view.ArenaSpectator);
         }
 
         [Test]

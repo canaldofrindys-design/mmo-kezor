@@ -359,6 +359,7 @@ namespace Kezor.Core.Server
             if (_time - s.LastAttackTime < 5) return "ERR espere 5 s depois de lutar";
             c.Gold -= dest.WarpCost;
             Transfer(s, c, dest, dest.RespawnX + _rng.Range(-1.5f, 1.5f), dest.RespawnZ + _rng.Range(-1.5f, 1.5f));
+            if (ArenaSpectator(c)) return $"OK teleportado para {dest.Name} (a luta já começou: você assiste da arquibancada)";
             return $"OK teleportado para {dest.Name}" + (dest.WarpCost > 0 ? $" (-{dest.WarpCost} ouro)" : "");
         }
 

@@ -331,7 +331,7 @@ namespace Kezor.Client.UI
             bool vigil = S.MapId == MapDefinition.VigilId && S.VigilActive;
             bool arena = S.MapId == MapDefinition.ArenaId && S.ArenaActive;
             _eventRibbon.Show(S.EventRunning || vigil || arena);
-            if (arena) _eventText.Set($"⚔  Rodada {S.ArenaRound}/{S.ArenaRounds}  ·  de pé {S.ArenaAlive}/{S.ArenaFighters}  ·  seus pontos {S.ArenaPoints}  ·  {S.ArenaSecondsLeft} s");
+            if (arena) _eventText.Set($"⚔  Rodada {S.ArenaRound}/{S.ArenaRounds}  ·  de pé {S.ArenaAlive}/{S.ArenaFighters}  ·  {(S.ArenaSpectator ? "assistindo da arquibancada" : $"seus pontos {S.ArenaPoints}")}  ·  {S.ArenaSecondsLeft} s");
             else if (vigil) _eventText.Set($"🔥  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");
             else if (S.EventRunning) _eventText.Set($"⚔  {S.EventName} em andamento — {EventHint(S.EventName)}");
         }

@@ -838,6 +838,7 @@ namespace Kezor.Core.Server
                 if (dest.Id == MapDefinition.FortressId && FortressRefusal(c) is string no) { Sys(s, no.Substring(4)); return; }
                 if (!EventMapOpen(dest)) { Sys(s, $"{dest.Name} só abre na hora do evento."); return; }
                 Transfer(s, c, dest, p.TargetX, p.TargetZ);
+                if (ArenaSpectator(c)) Sys(s, "[Arena] A luta já começou: você assiste da arquibancada.");
                 return;
             }
         }
