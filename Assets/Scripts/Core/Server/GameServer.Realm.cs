@@ -103,6 +103,7 @@ namespace Kezor.Core.Server
                     case SiegePhaseChanged sp: _siegeCopy = sp; break;
                     case CastleUpdate cu: _castleCopy = cu; break;
                     case SiegeAttackersUpdate sa: _attackersCopy = sa; break;
+                    case SiegeSetup setup: StartSiegeBattle(setup); break;
                 }
             }
             return n;

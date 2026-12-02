@@ -207,6 +207,8 @@ namespace Kezor.Core.Items
 
         // Cerco (castle-siege.md §3.2; monsters-and-drops.md §3.1): entregue ao Capitão da Fortaleza para a inscrição da guilda
         public static readonly ItemDefinition RuneOfTheWall = Add(new ItemDefinition { Id = 1012, Name = "Runa da Muralha", Kind = ItemKind.Material, MaxStack = 50, Value = 100_000 });
+        /// <summary>Pedra da Vida (castle-siege.md §3.6; items-and-forge.md): feita na Forja, vira ponto de renascer do lado no cerco.</summary>
+        public static readonly ItemDefinition LifeStone = Add(new ItemDefinition { Id = 1013, Name = "Pedra da Vida", Kind = ItemKind.Material, MaxStack = 1, Value = 0, Bound = true });
         public static readonly ItemDefinition FortressInsignia = Add(new ItemDefinition { Id = 1011, Name = "Insígnia da Fortaleza", Kind = ItemKind.Material, MaxStack = 100, Value = 20_000 });
 
         // Asas (criadas na Forja Arcana): bônus de dano e absorção; aceitam runas como os equipamentos.

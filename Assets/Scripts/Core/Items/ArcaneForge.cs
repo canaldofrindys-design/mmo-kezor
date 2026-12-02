@@ -169,6 +169,50 @@ namespace Kezor.Core.Items
     }
 
     /// <summary>
+    /// Pedra da Vida (items-and-forge.md §3.4; castle-siege.md §3.6): 5 Runas da Aurora + 5 Runas do Eclipse + 1 Runa da Muralha +
+    /// 1 Cristal do Vórtice + 5 000 000 de ouro, 100% de sucesso. Sai vinculada. Pilhas maiores gastam só o que a receita pede.
+    /// Story: production/epics/cerco-ao-castelo/story-008-batalha-selo-inversao.md
+    /// </summary>
+    public sealed class LifeStoneRecipe : IForgeRecipe
+    {
+        public const int Dawn = 5, Eclipse = 5, Wall = 1, Vortex = 1;
+        public const long Gold = 5_000_000;
+        public string Name => "Pedra da Vida";
+        public ItemDefinition? Creates(CharacterClass cls) => ItemDatabase.LifeStone;
+
+        private static int Need(Item i) => i.Def == ItemDatabase.RuneOfTheWall ? Wall
+            : i.Def.Rune == RuneType.Dawn ? Dawn : i.Def.Rune == RuneType.Eclipse ? Eclipse : i.Def.Rune == RuneType.Vortex ? Vortex : 0;
+
+        private static int Qty(IReadOnlyList<Item> items, System.Func<Item, bool> f) => items.Where(f).Sum(i => i.Quantity);
+
+        public bool Matches(IReadOnlyList<Item> items) =>
+            items.Count > 0 && items.All(i => Need(i) > 0)
+            && Qty(items, i => i.Def.Rune == RuneType.Dawn) >= Dawn && Qty(items, i => i.Def.Rune == RuneType.Eclipse) >= Eclipse
+            && Qty(items, i => i.Def.Rune == RuneType.Vortex) >= Vortex && Qty(items, i => i.Def == ItemDatabase.RuneOfTheWall) >= Wall;
+
+        public int SuccessRate(IReadOnlyList<Item> items) => 100;
+        public long GoldCost(IReadOnlyList<Item> items) => Gold;
+
+        public void Execute(IReadOnlyList<Item> items, bool success, ForgeResult result)
+        {
+            void Take(System.Func<Item, bool> f, int need)
+            {
+                foreach (var i in items.Where(f))
+                {
+                    if (need <= 0) break;
+                    int take = Math.Min(need, i.Quantity);
+                    i.Quantity -= take; need -= take;
+                    if (i.Quantity <= 0) result.Consumed.Add(i);
+                }
+            }
+            Take(i => i.Def.Rune == RuneType.Dawn, Dawn); Take(i => i.Def.Rune == RuneType.Eclipse, Eclipse);
+            Take(i => i.Def.Rune == RuneType.Vortex, Vortex); Take(i => i.Def == ItemDatabase.RuneOfTheWall, Wall);
+            result.Outputs.Add(new Item(ItemDatabase.LifeStone));
+            result.Message = "sucesso! criou Pedra da Vida";
+        }
+    }
+
+    /// <summary>
     /// Asas na Forja Arcana (material: Pena de Brasa).
     /// Tier 1 (Asas de Cinza): 1 arma/armadura +7 ou mais + 5 Penas + 1 Runa da Aurora. Taxa 50% + 5% por nível acima de +7 (+10% Sorte), máx 75%. O equipamento é consumido.
     /// Tier 2 (Asas do Crepúsculo): Asas de Cinza + 10 Penas + 1 Runa do Eclipse + 1 Cristal do Vórtice. Taxa 40% + 3% por nível das asas, máx 70%.
@@ -330,7 +374,7 @@ namespace Kezor.Core.Items
         public ArcaneForge(IRandom rng, IEnumerable<IForgeRecipe>? recipes = null)
         {
             _rng = rng;
-            _recipes = recipes?.ToList() ?? new List<IForgeRecipe> { new SuperiorRefineRecipe(), new VortexWeaponRecipe(), new WingsRecipe(1), new WingsRecipe(2), new WingsRecipe(3), new ClassWingsRecipe() };
+            _recipes = recipes?.ToList() ?? new List<IForgeRecipe> { new SuperiorRefineRecipe(), new VortexWeaponRecipe(), new WingsRecipe(1), new WingsRecipe(2), new WingsRecipe(3), new ClassWingsRecipe(), new LifeStoneRecipe() };
         }
 
         public IForgeRecipe? FindRecipe(IReadOnlyList<Item> items) => _recipes.FirstOrDefault(r => r.Matches(items));

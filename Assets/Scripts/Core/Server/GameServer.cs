@@ -187,7 +187,7 @@ namespace Kezor.Core.Server
                     if (id != MapDefinition.ValeId && Array.IndexOf(_opt.World.MapIds, id) < 0) _maps.Remove(id);
             }
             else _maps.Remove(MapDefinition.FortressBattleId);   // os canais montam os mapas 1–5; o 105 é só do World 0 do cerco (ADR-0015)   // os canais montam os mapas 1–5; o 105 é só do World 0 do cerco (ADR-0015)
-            _pvp = _opt.World.Rules?.Invoke(new PvpContext(this)) ?? new DefaultPvpRules(new PvpContext(this));
+            _pvp = _opt.World.Rules?.Invoke(new PvpContext(this)) ?? CreateSiegeBattle() ?? new DefaultPvpRules(new PvpContext(this));
             _schedule = _opt.Schedule ?? DefaultSchedule(_opt.Log);
             _scheduleCursor = new ScheduleCursor(_opt.Clock.UtcNow);   // ligar no meio de um horário: aquele não acontece
             foreach (var map in _maps.Values.OrderBy(mm => mm.Id))
@@ -297,7 +297,7 @@ namespace Kezor.Core.Server
                 if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
                                           "ADD <STR|AGI|VIT|ENE> <n> | STATS | LOOK | INV | EQUIP <slot> | UNEQUIP <RightHand|Helm..> | USE <slot> | RUNE <runa> <alvo> | " +
                                           "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | SKILLBAR <0-9> <skillId|0> | REBIRTH | SAY <texto> | " +
-                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN] | SIEGE INFO|REGISTER|INSIGNIA <n>|LIST [ADD|REMOVE <herói>]|SEALER <herói>|UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>|TAX <0-10> | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM <id> [nível]" : "");
+                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN] | SIEGE INFO|REGISTER|INSIGNIA <n>|LIST [ADD|REMOVE <herói>]|SEALER <herói>|UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>|TAX <0-10>|SEAL|STONE | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM <id> [nível]" : "");
                 var c = s.Character;
                 if (c == null) return "ERR faça LOGIN ou CREATE primeiro";
                 if ((cmd == "SAY" || cmd == "W" || cmd == "WHISPER" || cmd == "GSAY" || cmd == "ASAY") && MutedError(s) is string muted) return muted;
@@ -734,6 +734,7 @@ namespace Kezor.Core.Server
             }
             TickMonsters(dt);
             TickSiegeField(dt);
+            TickSiegeBattle(dt);
             TickPets(dt);
             TickTrades();
             TickShops();
@@ -1029,10 +1030,11 @@ namespace Kezor.Core.Server
         private void OnPlayerKilled(Character victim, Character? killer)
         {
             BroadcastNear(victim.MapId, victim.X, victim.Z, $"@EV DIE;{victim.Id}");
+            if (victim.MapId == MapDefinition.FortressBattleId) _siegeBattle?.OnPlayerKilled(victim, killer);
             if (killer != null)
             {
                 // PK do MU: matar um inocente sobe um grau; guerra de guilda, legítima defesa e matar assassinos não contam
-                CountWarKill(killer, victim);   // ponto de guerra (sem PK: as regras olham a guerra)
+                if (_pvp.CountsForWar(killer, victim)) CountWarKill(killer, victim);   // ponto de guerra (sem PK: as regras olham a guerra)
                 if (_pvp.CountsAsPk(killer, victim)) killer.AddPlayerKill();
                 SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
@@ -1273,9 +1275,10 @@ namespace Kezor.Core.Server
                 int party = _partyOf.TryGetValue(c.Id, out var pid) ? pid : 0;
                 int weapon = WeaponId(c);
                 string app = Appearance.Encode(c), guild = GuildOf(c.Name)?.Name ?? "", shop = Clean(ShopTitle(o));
-                var e = SnapOf(c.Id, c.MapId, EntitySig.Player(c.Id, c.Name, c.Level, (int)c.Class, party, c.Infamy, weapon, app, guild, shop, c.Rebirths),
+                int side = _siegeBattle?.SideOf(c) ?? -1;   // lado na batalha do cerco vai no fim da ficha (ADR-0015 Decisão 13)
+                var e = SnapOf(c.Id, c.MapId, EntitySig.Player(c.Id, c.Name, c.Level, (int)c.Class, party, c.Infamy, weapon, app, side >= 0 ? guild + "#" + side : guild, shop, c.Rebirths),
                                EntitySig.Move(c.X, c.Z, c.Hp, c.MaxHp, (int)c.Facing), out bool info, out bool move);
-                if (info) e.Plus = $"+;P;{c.Id};{c.Name};{c.Level};{(int)c.Class};{party};{c.Infamy};{weapon};{app};{guild};{shop};{c.Rebirths}";
+                if (info) e.Plus = $"+;P;{c.Id};{c.Name};{c.Level};{(int)c.Class};{party};{c.Infamy};{weapon};{app};{guild};{shop};{c.Rebirths}" + (side >= 0 ? $";{side}" : "");
                 if (move) e.Move = $"~;{c.Id};{F(c.X)};{F(c.Z)};{c.Hp};{c.MaxHp};{(int)c.Facing}";
                 e.X = c.X; e.Z = c.Z; ents.Add(e);
             }

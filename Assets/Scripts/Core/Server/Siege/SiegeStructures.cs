@@ -16,6 +16,8 @@ namespace Kezor.Core.Server
         /// <summary>Recuperação da estátua: % da vida máxima por segundo (0–3) e a fração de vida ainda não somada.</summary>
         public int RegenPercent;
         public double RegenCarry;
+        /// <summary>Dono: −1 = o castelo (lado defensor da vez); senão o lado da Pedra da Vida.</summary>
+        public int Side = -1;
         public bool Destroyed => Body.IsDead;
     }
 
@@ -44,8 +46,15 @@ namespace Kezor.Core.Server
         public StructureLevels Levels { get; private set; } = new StructureLevels(0, 0, 0, 0);
 
         /// <summary>Ficha de combate de uma estrutura: sem IA (não anda, não ataca sozinha), sem esquiva (taxa de defesa 0), sem drop.</summary>
+        /// <summary>Pedra da Vida: vida e defesa próprias (ajustar no playtest; o GDD não fixa).</summary>
+        public const int StoneHp = 100_000, StoneDefense = 80;
+        public const int StoneDefId = 903;
+
         public static MonsterDefinition Definition(StructureKind kind, int hpLevel, int defenseLevel)
         {
+            if (kind == StructureKind.LifeStone)
+                return new MonsterDefinition { Id = StoneDefId, Name = "Pedra da Vida", Level = 100, Hp = StoneHp, Defense = StoneDefense, DefenseRate = 0,
+                                               RespawnSeconds = float.MaxValue, Aggressive = false, MoveSpeed = 0f, AggroRange = 0f, Structure = true };
             hpLevel = Math.Max(0, Math.Min(SiegeUpgrades.MaxLevel, hpLevel));
             defenseLevel = Math.Max(0, Math.Min(SiegeUpgrades.MaxLevel, defenseLevel));
             var table = kind == StructureKind.Gate ? SiegeUpgrades.Gate : SiegeUpgrades.Statue;
@@ -83,6 +92,17 @@ namespace Kezor.Core.Server
         }
 
         public SiegeStructureState? Of(Monster m) => _byBody.TryGetValue(m.Id, out var s) ? s : null;
+
+        /// <summary>Pedra da Vida colocada por um lado (story 008): entra na lista como estrutura dele.</summary>
+        public SiegeStructureState AddStone(int side, Monster body)
+        {
+            var s = new SiegeStructureState { Kind = StructureKind.LifeStone, Index = side, Body = body, Side = side };
+            _all.Add(s); _byBody[body.Id] = s;
+            return s;
+        }
+
+        /// <summary>Tira uma estrutura da lista (Pedra destruída ou que some na inversão).</summary>
+        public void Remove(SiegeStructureState s) { _all.Remove(s); _byBody.Remove(s.Body.Id); }
 
         /// <summary>Escudo da Torre do Selo: ligado enquanto houver estátua em pé.</summary>
         public bool ShieldUp

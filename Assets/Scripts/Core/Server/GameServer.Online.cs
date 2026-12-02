@@ -25,6 +25,7 @@ namespace Kezor.Core.Server
         {
             var gone = s.Character;
             if (gone == null) return;
+            _siegeBattle?.OnHeroLeft(gone);   // selador que sai derruba o selo na hora
             LeaveParty(gone);
             if (_tradeOf.TryGetValue(s.Id, out var t)) EndTrade(t, $"Troca cancelada: {gone.Name} saiu.");
             _tradeInvite.Remove(s.Id);

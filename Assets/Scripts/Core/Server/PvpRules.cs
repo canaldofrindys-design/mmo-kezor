@@ -46,6 +46,8 @@ namespace Kezor.Core.Server
         string CanAttackStructure(Character attacker, SiegeStructureState structure);
         /// <summary>O herói é de lado atacante (trava a recuperação da estátua a 15 m; alvo das torres).</summary>
         bool IsSiegeAttacker(Character c);
+        /// <summary>O abate conta ponto numa guerra por abates entre as guildas (a batalha do cerco não conta).</summary>
+        bool CountsForWar(Character killer, Character victim);
     }
 
     /// <summary>
@@ -80,6 +82,8 @@ namespace Kezor.Core.Server
         public string CanAttackStructure(Character attacker, SiegeStructureState structure) => "";
 
         public bool IsSiegeAttacker(Character c) => false;
+
+        public bool CountsForWar(Character killer, Character victim) => true;
 
         public bool CountsAsPk(Character killer, Character victim) =>
             !_ctx.AtWar(killer, victim) && !victim.IsMurderer && !_ctx.SelfDefense(victim, killer);

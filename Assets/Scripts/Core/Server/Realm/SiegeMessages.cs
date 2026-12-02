@@ -39,4 +39,16 @@ namespace Kezor.Core.Server.Realm
     {
         public static StructureLevels Of(CastleUpdate c) => new StructureLevels(c.GateHp, c.GateDefense, c.StatueHp, c.StatueDefense);
     }
+
+    /// <summary>
+    /// Um lado da batalha (ADR-0015 Key Interfaces): 0 = defensor (a dona e as aliadas; vazio no primeiro cerco), 1–3 = cada aliança
+    /// atacante na ordem da classificação. <paramref name="Color"/> = índice da cor do lado (0 azul, 1 vermelha, 2 âmbar, 3 violeta).
+    /// </summary>
+    public sealed record SiegeSide(int SideId, string MainGuild, string[] Guilds, int Color, string[] Roster25, string[] Sealers);
+
+    /// <summary>Às 21:00 o Realm manda ao World da batalha: dona, lados com listas e seladores, níveis das estruturas e o fim.</summary>
+    public sealed record SiegeSetup(string? OwnerGuild, SiegeSide[] Sides, StructureLevels Levels, DateTimeOffset BattleEndUtc) : RealmReply(0, 0);
+
+    /// <summary>Resultado da batalha (World da batalha → Realm): a guilda com o selo (ou a dona antiga) e o registro.</summary>
+    public sealed record SiegeResult(int WorldId, string? Owner, string? SealedBy, string Log) : RealmRequest(WorldId, 0);
 }

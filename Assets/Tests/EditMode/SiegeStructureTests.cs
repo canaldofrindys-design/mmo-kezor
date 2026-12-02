@@ -20,7 +20,8 @@ namespace Kezor.Tests
         private static GameServer Battle() => new GameServer(new SystemRandom(5), options: new ServerOptions
         {
             AllowGm = true, AutosaveSeconds = 0, EventFirstDelay = 99999,
-            World = new WorldOptions { MapIds = new[] { MapDefinition.FortressBattleId }, Events = false },
+            // regras padrão: aqui só importam as estruturas; os lados da batalha estão em SiegeBattleTests
+            World = new WorldOptions { MapIds = new[] { MapDefinition.FortressBattleId }, Events = false, Rules = ctx => new DefaultPvpRules(ctx) },
         });
 
         private static SiegeField Field(StructureLevels levels)

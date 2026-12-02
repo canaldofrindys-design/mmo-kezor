@@ -25,6 +25,7 @@ namespace Kezor.Tests
             public (int MapId, float X, float Z) RespawnPoint(Character dead) => (_ctx.Town.Id, WakeX, WakeZ);
             public string CanAttackStructure(Character a, SiegeStructureState s) => "";
             public bool IsSiegeAttacker(Character c) => false;
+            public bool CountsForWar(Character killer, Character victim) => true;
         }
 
         private static GameServer Server(bool arena) => new GameServer(new SystemRandom(7), options: new ServerOptions

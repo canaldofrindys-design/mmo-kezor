@@ -2,7 +2,7 @@
 namespace Kezor.Core.World
 {
     /// <summary>Tipo de estrutura do cerco (o número vai no protocolo, <c>+;S;id;tipo;lado;nível</c>: os novos vão no fim).</summary>
-    public enum StructureKind { Gate, Statue, Tower }
+    public enum StructureKind { Gate, Statue, Tower, LifeStone }
 
     /// <summary>
     /// Planta da Fortaleza de Cinzarrubra (castle-siege.md §3.3; ADR-0015 Decisão 1), em cinza até a arte final. Servidor e cliente leem

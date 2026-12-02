@@ -29,6 +29,8 @@ namespace Kezor.Core.Net
         public string Shop = "";
         /// <summary>Monster: id do dono quando é um eco invocado (0 = inimigo). Banner: TypeId = tipo da aura, Radius = raio.</summary>
         public int OwnerId;
+        /// <summary>Lado na batalha do cerco (heróis e estruturas; −1 = fora dela). As cores chegam em <c>@SIEGE SIDES</c>.</summary>
+        public int Side = -1;
         public float Radius;
         public Appearance Appearance = new Appearance();
         public int ItemLevel; public ItemRarity Rarity;
@@ -177,6 +179,7 @@ namespace Kezor.Core.Net
                 case "@VAULT": ParseVault(body); break;
                 case "@TRADE": ParseTrade(body); break;
                 case "@GUILD": ParseGuild(body); break;
+                case "@SIEGE": ParseSiege(body); break;
                 case "@ALLY": ParseAlly(body); break;
                 case "@PSHOP": ParseShop(body); break;
                 case "@RANK":
@@ -261,6 +264,7 @@ namespace Kezor.Core.Net
                     e.WeaponId = PI(f[8]);
                     if (f[9] != e.Look) { e.Look = f[9]; e.Appearance = Appearance.Parse(f[9]); }
                     e.Guild = f[10]; e.Shop = f[11]; e.Rebirths = f.Length > 12 ? PI(f[12]) : 0;
+                    e.Side = f.Length > 13 ? PI(f[13]) : -1;   // lado na batalha do cerco (−1 = fora dela)
                     break;
                 case "M":   // +;M;id;def;dono
                 {
@@ -274,7 +278,8 @@ namespace Kezor.Core.Net
                     break;
                 case "S":   // +;S;id;tipo;lado;nível (estrutura do cerco: portão, estátua, torre; vida no "~")
                     e.Kind = EntityKind.Structure; e.TypeId = PI(f[3]); e.OwnerId = PI(f[4]); e.Level = f.Length > 5 ? PI(f[5]) : 0;
-                    e.Name = e.TypeId == 0 ? "Portão da Fortaleza" : e.TypeId == 1 ? "Estátua Guardiã" : "Torre de Guarda";
+                    e.Name = e.TypeId == 0 ? "Portão da Fortaleza" : e.TypeId == 1 ? "Estátua Guardiã" : e.TypeId == 2 ? "Torre de Guarda" : "Pedra da Vida";
+                    e.Side = e.OwnerId;
                     break;
                 case "D":   // +;D;id;item;nível;raridade;nome
                     e.Kind = EntityKind.Drop; e.TypeId = PI(f[3]); e.ItemLevel = PI(f[4]); e.Rarity = (ItemRarity)PI(f[5]); e.Name = f[6];
@@ -411,6 +416,42 @@ namespace Kezor.Core.Net
                 if (it != null) ShopListings.Add((PI(f[0]), PL(f[1]), it));
             }
             ShopVisible = true;
+        }
+
+        /// <summary>Lados da batalha do cerco: id → (cor, guilda principal). Vazio fora da batalha.</summary>
+        public readonly Dictionary<int, (int Color, string Guild)> SiegeSides = new Dictionary<int, (int, string)>();
+        /// <summary>Estado da batalha (<c>@SIEGE STATE</c>): lado defensor, escudo, selo, tempo e placar.</summary>
+        public int SiegeDefender = -1, SiegeSealSide = -1, SiegeSealSeconds, SiegeSecondsLeft;
+        public bool SiegeShield;
+        public readonly Dictionary<int, int> SiegeKills = new Dictionary<int, int>();
+
+        /// <summary><c>@SIEGE SIDES id:cor:guilda|…</c> e <c>@SIEGE STATE defensor;escudo;ladoDoSelo;sSelo;sFaltam;lado:abates,…</c>.</summary>
+        private void ParseSiege(string body)
+        {
+            int sp = body.IndexOf(' ');
+            string kind = sp < 0 ? body : body.Substring(0, sp), rest = sp < 0 ? "" : body.Substring(sp + 1);
+            if (kind == "SIDES")
+            {
+                SiegeSides.Clear();
+                foreach (var part in rest.Split('|'))
+                {
+                    var f = part.Split(':');
+                    if (f.Length >= 3) SiegeSides[PI(f[0])] = (PI(f[1]), f[2]);
+                }
+            }
+            else if (kind == "STATE")
+            {
+                var f = rest.Split(';');
+                if (f.Length < 5) return;
+                SiegeDefender = PI(f[0]); SiegeShield = f[1] == "1"; SiegeSealSide = PI(f[2]); SiegeSealSeconds = PI(f[3]); SiegeSecondsLeft = PI(f[4]);
+                SiegeKills.Clear();
+                if (f.Length > 5)
+                    foreach (var kv in f[5].Split(','))
+                    {
+                        var p = kv.Split(':');
+                        if (p.Length == 2) SiegeKills[PI(p[0])] = PI(p[1]);
+                    }
+            }
         }
 
         private void ParseGuild(string body)

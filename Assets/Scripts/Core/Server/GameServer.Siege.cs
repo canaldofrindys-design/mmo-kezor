@@ -70,7 +70,9 @@ namespace Kezor.Core.Server
                 case "SEALER": return SiegeListCmd(s, c, "SEALER", p.Length > 2 ? p[2] : null);
                 case "UPGRADE": return SiegeUpgrade(s, c, p.Length > 2 ? p[2] : null, p.Length > 3 ? p[3] : null);
                 case "TAX": return SiegeTaxCmd(s, c, p.Length > 2 ? p[2] : null);
-                default: return "ERR use SIEGE INFO | SIEGE REGISTER | SIEGE INSIGNIA <quantidade> | SIEGE LIST [ADD|REMOVE <herói>] | SIEGE SEALER <herói> | SIEGE UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA> | SIEGE TAX <0-10>";
+                case "SEAL": case "SELO": return SiegeBattleCmd(c, "SEAL");
+                case "STONE": case "PEDRA": return SiegeBattleCmd(c, "STONE");
+                default: return "ERR use SIEGE INFO | SIEGE REGISTER | SIEGE INSIGNIA <quantidade> | SIEGE LIST [ADD|REMOVE <herói>] | SIEGE SEALER <herói> | SIEGE UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA> | SIEGE TAX <0-10> | SIEGE SEAL | SIEGE STONE";
             }
         }
 
