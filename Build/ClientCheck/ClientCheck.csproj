@@ -2,7 +2,7 @@
   <!-- Só para verificar a compilação do cliente fora do Unity. Usa as DLLs do próprio Unity 6 instalado (UI Toolkit, Painter2D etc.);
        se a pasta não existir, cai no pacote NuGet antigo (sem UI Toolkit novo). -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework><LangVersion>9.0</LangVersion><Nullable>enable</Nullable><NoWarn>CS0618;CS1701;CS1702</NoWarn>
+    <TargetFramework>netstandard2.1</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><LangVersion>9.0</LangVersion><Nullable>enable</Nullable><NoWarn>CS0618;CS1701;CS1702</NoWarn>
     <UnityManaged>C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Data\Managed\UnityEngine</UnityManaged>
     <!-- DLLs da URP (pacote): as do projeto aberto no Unity; fora dele, passe /p:UrpManaged=<pasta Managed de um build> -->
     <UrpManaged Condition="'$(UrpManaged)'==''">../../Library/ScriptAssemblies</UrpManaged>
@@ -17,4 +17,7 @@
     <Reference Include="$(UrpManaged)\Unity.RenderPipelines.Universal.Runtime.dll"><Private>false</Private></Reference>
   </ItemGroup>
   <ItemGroup Condition="!Exists('$(UnityManaged)')"><PackageReference Include="UnityEngine.Modules" Version="2021.3.33" /></ItemGroup>
+  <!-- Sem o Unity 6 (ex.: Linux/CI): tipos falsos da URP e do Painter2D, para o compilador conferir o corpo de todos os métodos -->
+  <PropertyGroup Condition="!Exists('$(UnityManaged)') And !Exists('$(UrpManaged)')"><DefineConstants>$(DefineConstants);KEZOR_CLIENTCHECK</DefineConstants></PropertyGroup>
+  <ItemGroup Condition="!Exists('$(UnityManaged)') And !Exists('$(UrpManaged)')"><Compile Include="Stubs/*.cs" /></ItemGroup>
 </Project>

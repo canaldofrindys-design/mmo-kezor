@@ -1,4 +1,5 @@
 using Kezor.Core.World;
+using Kezor.Core.Visual;
 using UnityEngine;
 
 namespace Kezor.Client

@@ -21,7 +21,11 @@
 
 ## Completion Notes
 
-**Completed**: 2026-12-02 (código). O cliente compila no `Build/ClientCheck` só com os 6 erros antigos (KezorUrp/Painter2D).
+**Completed**: 2026-12-02 (código). O cliente compila no `Build/ClientCheck` só com os erros conhecidos do pacote antigo (`painter2D`, `textEdition`).
+
+> **Correção (2026-12-02)**: o `ClientCheck` antigo parava nos 6 erros de declaração e não conferia o corpo dos métodos. Com os
+> tipos falsos em `Build/ClientCheck/Stubs/`, ele achou o `using Kezor.Core.Visual` que faltava em `AmbientFx.cs` (Catacumbas) e em
+> `WorldBuilder.Frost.cs` (Pico); os dois foram corrigidos. No Unity, sem a correção, o cliente não compilaria.
 
 - `WorldBuilder.Maps.cs`: `DungeonLook` com os presets Cripta e Catacumbas; `BuildCrypt` recebe o preset (velas como luzes locais,
   pilares de ossos, pilhas de crânios, trono no fundo do Salão do Trono).
