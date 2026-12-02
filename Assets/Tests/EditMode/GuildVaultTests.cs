@@ -181,6 +181,42 @@ namespace Kezor.Tests
             Assert.LessOrEqual(Swords("Ana") + Swords("Caio"), 1, "a espada não fica no banco dos dois");
         }
 
+        /// <summary>Heróis e guildas sem transação (JSON, servidor local), anotando a ordem das gravações.</summary>
+        private sealed class OrderedSaves : ICharacterRepository, IGuildRepository
+        {
+            public readonly List<string> Log = new List<string>();
+            private readonly InMemoryCharacterRepository _chars = new InMemoryCharacterRepository();
+            private readonly InMemoryGuildRepository _guilds = new InMemoryGuildRepository();
+            public Character? Load(string name) => _chars.Load(name);
+            public void Save(Character c) { Log.Add("herói"); _chars.Save(c); }
+            public IEnumerable<Guild> LoadAllGuilds() => _guilds.LoadAllGuilds();
+            public void SaveGuild(Guild g) { Log.Add("guilda"); _guilds.SaveGuild(g); }
+            public void DeleteGuild(string name) => _guilds.DeleteGuild(name);
+        }
+
+        [Test]
+        public void SingleServerWithoutTransactions_WhoPaysIsSavedFirst_DepositHeroThenGuild_WithdrawGuildThenHero()
+        {
+            // Arrange: servidor sem Realm e sem gravador; Ana (líder) perto do Hadrik
+            var db = new OrderedSaves();
+            var gs = new GameServer(new SystemRandom(4), db, new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }, guilds: db);
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ana GUA"));
+            var ana = gs.GetCharacter(1)!;
+            while (ana.Level < Guild.CreateMinLevel) ana.GainExperience(1_000_000);
+            ana.Gold = 1_000_000;
+            var hadrik = gs.Map.Npcs.Single(n => n.Role == "guild");
+            ana.X = hadrik.X + 1.5f; ana.Z = hadrik.Z;
+            StringAssert.StartsWith("OK guilda Lobos criada", gs.Handle(1, "GUILD CREATE Lobos"));
+
+            // Act + Assert: no depósito o herói (que pagou) grava antes; no saque, a guilda
+            db.Log.Clear();
+            StringAssert.StartsWith("OK", gs.Handle(1, "GUILD DEPOSIT 5000"));
+            CollectionAssert.AreEqual(new[] { "herói", "guilda" }, db.Log, "depósito: uma queda no meio perde o ouro, nunca o duplica");
+            db.Log.Clear();
+            StringAssert.StartsWith("OK", gs.Handle(1, "GUILD WITHDRAW 2000"));
+            CollectionAssert.AreEqual(new[] { "guilda", "herói" }, db.Log, "saque: a guilda que pagou grava antes");
+        }
+
         [Test]
         public void Deposit_RefusedBeforeTheRealm_WithoutGoldOrFarFromHadrik()
         {

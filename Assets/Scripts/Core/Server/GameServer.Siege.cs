@@ -135,7 +135,7 @@ namespace Kezor.Core.Server
                 TakeItems(c, ItemDatabase.FortressInsignia, n);
                 var text = SiegeRegistry.HandIn(_localGuilds, c.Name, n, SiegeWeekNow, SiegePhaseNow, out var g);
                 if (g == null) { ReturnItems(c, ItemDatabase.FortressInsignia, n, dropIfFull: true); return text; }
-                GoldStore.SaveGuildAndHero(g, GoldStore.SnapshotHero(c));
+                GoldStore.SaveGuildAndHero(g, GoldStore.SnapshotHero(c), heroFirst: true);   // o herói entregou: grava antes
                 return text;
             }
             if (_realm == null) return "ERR o cerco está indisponível";

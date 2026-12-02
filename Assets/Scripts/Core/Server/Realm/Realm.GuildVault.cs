@@ -74,7 +74,7 @@ namespace Kezor.Core.Server.Realm
                     : SiegeRegistry.HandIn(_guildSvc, hero, (int)Math.Min(int.MaxValue, q.Gold), SiegeWeek, _siegePhase, out g);   // Insígnias: o mesmo caminho do depósito (cerco story 002)
                 bool ok = !text.StartsWith("ERR");
                 _goldOps[key] = (q.Kind, ok ? GoldStatus.Applied : GoldStatus.Refused);
-                if (ok) SaveGold(g!, q.HeroSnap);   // cofre e herói sem o ouro, no mesmo lote
+                if (ok) SaveGold(g!, q.HeroSnap, heroFirst: true);   // cofre e herói sem o ouro, no mesmo lote (sem transação, o herói antes)
                 FlushGuild();
                 Reply(new GoldReply(q.WorldId, q.SessionId, q.OpId, ok ? GoldOutcome.Done : GoldOutcome.Refused, text));
                 return;
@@ -154,11 +154,11 @@ namespace Kezor.Core.Server.Realm
 
         private static string Refuse(string text, out Guild? g) { g = null; return text; }
 
-        private void SaveGold(Guild g, object? hero)
+        private void SaveGold(Guild g, object? hero, bool heroFirst = false)
         {
             try
             {
-                if (_goldStore != null) _goldStore.SaveGuildAndHero(g, hero);
+                if (_goldStore != null) _goldStore.SaveGuildAndHero(g, hero, heroFirst);
                 else _guildRepo?.SaveGuild(g);
             }
             catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao salvar o cofre de {g.Name}: {e.Message}"); }
