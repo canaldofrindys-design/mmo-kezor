@@ -58,7 +58,10 @@ namespace Kezor.Tests
 
         [Test]
         public void MovingCommandsOnly_NeverCreateItemsOrGold_AndNoItemIsInTwoPlacesAtOnce()
-            => Run(new GameServer(new SystemRandom(21), options: new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }), relog: false, lines: 30000);
+        {
+            var guilds = new InMemoryGuildRepository();
+            Run(new GameServer(new SystemRandom(21), options: new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }, guilds: guilds), guilds, relog: false, lines: 30000);
+        }
 
         [Test]
         public void MovingCommandsWithQuitsAndRelogsOnDisk_NeverCreateItemsOrGold()
@@ -69,7 +72,7 @@ namespace Kezor.Tests
             try
             {
                 var repo = new JsonFileRepository(dir);
-                Run(new GameServer(new SystemRandom(22), repo, new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }, repo), relog: true, lines: 20000);
+                Run(new GameServer(new SystemRandom(22), repo, new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }, repo, repo), repo, relog: true, lines: 20000);
             }
             finally { try { Directory.Delete(dir, true); } catch { } }
         }
@@ -161,9 +164,9 @@ namespace Kezor.Tests
             if (vault) { c.Vault.AddGold(50_000, out _); c.Vault.Items.TryAdd(new Item(ItemDatabase.ManaPotion) { Quantity = 10 }, out _); }
         }
 
-        private static void Run(GameServer gs, bool relog, int lines)
+        private static void Run(GameServer gs, IGuildRepository guilds, bool relog, int lines)
         {
-            // Arrange: dois heróis na vila, com ouro, pilhas, runa, arma e elmo
+            // Arrange: dois heróis na vila e na mesma guilda, com ouro, pilhas, runa, arma e elmo
             StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ana GUA"));
             StringAssert.StartsWith("OK", gs.Handle(2, "CREATE Beto GUA"));
             var heroes = new[] { gs.GetCharacter(1)!, gs.GetCharacter(2)! };
@@ -178,9 +181,20 @@ namespace Kezor.Tests
                 c.Vault.Items.TryAdd(new Item(ItemDatabase.ManaPotion) { Quantity = 10 }, out _);
             }
             var keeper = gs.Maps[heroes[0].MapId].Npcs.First(n => n.Role == "vault");
-            void Place() { heroes[0].X = keeper.X + 1; heroes[0].Z = keeper.Z; heroes[1].X = keeper.X + 1.5f; heroes[1].Z = keeper.Z + 0.5f; }
-            Place();
+            var hadrik = gs.Maps[heroes[0].MapId].Npcs.First(n => n.Role == "guild");
+            bool atGuild = false;
+            void Place() { var n = atGuild ? hadrik : keeper; heroes[0].X = n.X + 1; heroes[0].Z = n.Z; heroes[1].X = n.X + 1.5f; heroes[1].Z = n.Z + 0.5f; }
+            atGuild = true; Place();
+            foreach (var c in heroes) while (c.Level < Guild.CreateMinLevel) c.GainExperience(1_000_000);
+            StringAssert.StartsWith("OK", gs.Handle(1, "GUILD CREATE Lobos"));
+            StringAssert.StartsWith("OK", gs.Handle(1, "GUILD INVITE Beto"));
+            StringAssert.StartsWith("OK", gs.Handle(2, "GUILD ACCEPT"));
+            StringAssert.StartsWith("OK", gs.Handle(1, "GUILD DEPOSIT 10000"));
+            Assert.AreEqual(10_000, GuildGold(guilds), "o cofre da guilda entra na conta");
+            atGuild = false; Place();
+            long GuildGold(IGuildRepository r) => r.LoadAllGuilds().Sum(g => g.VaultGold);
             var (gold0, items0) = Totals(gs, heroes);
+            gold0 += GuildGold(guilds);
             var rng = new Random(2026);
             var log = new List<string>();
 
@@ -190,6 +204,12 @@ namespace Kezor.Tests
             {
                 int sid = 1 + rng.Next(2);
                 var line = relog && rng.Next(25) == 0 ? (rng.Next(2) == 0 ? "QUIT" : "SELECT") : Line(rng, gs, heroes[sid - 1], heroes[2 - sid]);
+                if (rng.Next(12) == 0)
+                {   // cofre da guilda; quase sempre fecha antes a troca e a loja, que bloqueiam o cofre
+                    line = (rng.Next(2) == 0 ? "GUILD DEPOSIT " : "GUILD WITHDRAW ") + (rng.Next(4) == 0 ? Amounts[rng.Next(Amounts.Length)] : (1 + rng.Next(30000)).ToString());
+                    if (rng.Next(4) != 0) { gs.Handle(sid, "TRADE CANCEL"); gs.Handle(sid, "SHOP CLOSE"); log.Add($"{sid}: TRADE CANCEL + SHOP CLOSE"); }
+                }
+                atGuild = line.StartsWith("GUILD") || (atGuild && rng.Next(3) == 0); Place();
                 log.Add($"{sid}: {line}");
                 try
                 {
@@ -201,6 +221,7 @@ namespace Kezor.Tests
                 heroes = new[] { gs.GetCharacter(1)!, gs.GetCharacter(2)! };
                 Place();
                 var (gold, items) = Totals(gs, heroes);
+                gold += GuildGold(guilds);
                 string Last() => string.Join("\n", log.Skip(Math.Max(0, log.Count - 12)));
                 if (gold > gold0) Assert.Fail($"o ouro subiu de {gold0} para {gold} depois de:\n{Last()}");
                 foreach (var kv in items)
