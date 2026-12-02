@@ -61,7 +61,14 @@ namespace Kezor.Core.Server
                 case "INFO": return SiegeInfo();
                 case "REGISTER": return SiegeRegister(s, c);
                 case "INSIGNIA": return SiegeInsignia(s, c, p.Length > 2 ? p[2] : null);
-                default: return "ERR use SIEGE INFO | SIEGE REGISTER | SIEGE INSIGNIA <quantidade>";
+                case "LIST":
+                {
+                    var op = p.Length > 2 ? p[2].ToUpperInvariant() : "SHOW";
+                    if (op != "SHOW" && op != "ADD" && op != "REMOVE") return SiegeLists.Usage;
+                    return SiegeListCmd(s, c, op, p.Length > 3 ? p[3] : null);
+                }
+                case "SEALER": return SiegeListCmd(s, c, "SEALER", p.Length > 2 ? p[2] : null);
+                default: return "ERR use SIEGE INFO | SIEGE REGISTER | SIEGE INSIGNIA <quantidade> | SIEGE LIST [ADD|REMOVE <herói>] | SIEGE SEALER <herói>";
             }
         }
 
@@ -70,6 +77,21 @@ namespace Kezor.Core.Server
             var map = MapOf(c.MapId);
             foreach (var n in map.Npcs) if (n.Role == "siege" && MathK.Dist(c.X, c.Z, n.X, n.Z) <= CaptainRange) return "";
             return "ERR fale com o Capitão Varek, da Fortaleza (no Salão das Guildas)";
+        }
+
+        private SiegeLists _localLists = new SiegeLists();
+
+        /// <summary>SIEGE LIST / SIEGE SEALER: ver a lista vale em qualquer lugar; mudar, só com o Capitão.</summary>
+        private string SiegeListCmd(Session s, Character c, string op, string? hero)
+        {
+            if (op != "SHOW") { var near = NearCaptain(c); if (near != "") return near; }
+            if (_localGuilds != null)
+            {
+                if (_localAnnouncedWeek != SiegeWeekNow) return "ERR as listas abrem no anúncio de quinta 12:00";
+                return _localLists.Command(_localGuilds, c.Name, op, hero, SiegePhaseNow, _localAttackers, Castle.Owner, _schedule.Siege.LocksStart(_opt.Clock.UtcNow), out _);
+            }
+            if (_realm == null) return "ERR o cerco está indisponível";
+            return BeginGuild(s, new SiegeListRequest(WorldId, s.Id, op, hero));
         }
 
         private string SiegeWeekNow => _schedule.Siege.WeekKey(_opt.Clock.UtcNow);
@@ -176,6 +198,7 @@ namespace Kezor.Core.Server
             var svc = _localGuilds;
             _localLocked = new HashSet<string>(SiegeRegistry.LockedGuilds(_localAttackers, Castle.Owner, n => svc.Guilds.TryGetValue(n, out var g) ? g : null), StringComparer.OrdinalIgnoreCase);
             svc.SiegeLocked = IsSiegeLocked;
+            _localLists = new SiegeLists();
             SysAll(SiegeRegistry.Announcement(_localAttackers, Castle.Owner));
         }
 

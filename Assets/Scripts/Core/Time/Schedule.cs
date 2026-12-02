@@ -184,6 +184,10 @@ namespace Kezor.Core.Time
             return m >= 4 * Day + 12 * 60 && m < 6 * Day + 21 * 60 + 10;
         }
 
+        /// <summary>Quinta 12:00 (local) da semana de utc: começo das travas e das listas do cerco.</summary>
+        public DateTimeOffset LocksStart(DateTimeOffset utc) =>
+            ServerZone.ToUtc(_zone, WeekStartLocal(utc).AddMinutes(4 * Day + 12 * 60)) ?? utc;
+
         /// <summary>Sábado 21:00 (local) da semana de utc (semana de domingo a sábado).</summary>
         public DateTimeOffset BattleStart(DateTimeOffset utc) =>
             ServerZone.ToUtc(_zone, WeekStartLocal(utc).AddMinutes(6 * Day + 21 * 60)) ?? utc;

@@ -22,4 +22,7 @@ namespace Kezor.Core.Server.Realm
     /// <summary>Atacantes anunciados da semana (cópia para os canais; vazio = sem anúncio ainda ou sem inscritas).</summary>
     /// <paramref name="Locked"/>: guildas travadas na semana (dona, aliadas e alianças atacantes; ADR-0016 Decisão 12).
     public sealed record SiegeAttackersUpdate(string Week, SiegeAttacker[] Attackers, string[]? Locked = null) : RealmReply(0, 0);
+
+    /// <summary>SIEGE LIST / SIEGE SEALER (Op = SHOW, ADD, REMOVE ou SEALER). Resposta: <see cref="GuildReply"/>.</summary>
+    public sealed record SiegeListRequest(int WorldId, int SessionId, string Op, string? Hero) : RealmRequest(WorldId, SessionId);
 }

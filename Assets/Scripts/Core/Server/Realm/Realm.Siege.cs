@@ -21,6 +21,19 @@ namespace Kezor.Core.Server.Realm
         private string _announcedWeek = "";
         private List<SiegeAttacker> _attackers = new List<SiegeAttacker>();
         private HashSet<string> _locked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private SiegeLists _lists = new SiegeLists();
+
+        /// <summary>Listas de 25 da semana (cerco story 003).</summary>
+        public SiegeLists SiegeLists => _lists;
+
+        /// <summary>Quem entra às 21:00 por um lado: a lista marcada, ou os 25 de maior nível online da aliança.</summary>
+        public List<string> SiegeRoster(string side)
+        {
+            if (_guildSvc == null) return new List<string>();
+            var online = new List<(string, int)>();
+            foreach (var h in _heroes.Keys) online.Add((h, _ranking.Get(h)?.Level ?? 0));
+            return _lists.Roster(side, _guildSvc, online);
+        }
 
         /// <summary>Guilda travada agora (semana do cerco anunciada e entre quinta 12:00 e sábado 21:10).</summary>
         public bool IsSiegeLocked(string guild) =>
@@ -79,6 +92,7 @@ namespace Kezor.Core.Server.Realm
                     _announcedWeek = week;
                     _attackers = SiegeRegistry.AttackersFromJson(o);
                     _locked = new HashSet<string>(SiegeRegistry.LockedFromJson(o), StringComparer.OrdinalIgnoreCase);
+                    _lists = SiegeLists.FromJson(o.TryGetValue("lists", out var l) ? l as IDictionary<string, object?> : null);
                 }
             }
             catch (Exception e) { Console.Error.WriteLine("[Kezor] cerco: semana " + week + ": " + e.Message); }
@@ -98,14 +112,25 @@ namespace Kezor.Core.Server.Realm
             var svc = _guildSvc;
             var locked = SiegeRegistry.LockedGuilds(_attackers, _castle.Owner, n => svc.Guilds.TryGetValue(n, out var g) ? g : null);
             _locked = new HashSet<string>(locked, StringComparer.OrdinalIgnoreCase);
-            try { _realmState?.SaveRealmState(SiegeRegistry.WeekStateKey(week), MiniJson.Write(SiegeRegistry.WeekToJson(week, _attackers, locked), pretty: false)); }
-            catch (Exception e) { Console.Error.WriteLine("[Kezor] cerco: falha ao gravar a semana: " + e.Message); }
+            _lists = new SiegeLists();
+            SaveWeek();
             _guildCopies.Add(new SiegeAttackersUpdate(week, _attackers.ToArray(), locked.ToArray()));
             _guildNotices.Add("@EV SYS;" + Protocol.Clean(SiegeRegistry.Announcement(_attackers, _castle.Owner)));
         }
 
+        /// <summary>Grava <c>realm:siege:&lt;semana&gt;</c>: atacantes, travadas e listas.</summary>
+        private void SaveWeek()
+        {
+            var week = _announcedWeek;
+            var json = SiegeRegistry.WeekToJson(week, _attackers, new List<string>(_locked));
+            json["lists"] = _lists.ToJson();
+            try { _realmState?.SaveRealmState(SiegeRegistry.WeekStateKey(week), MiniJson.Write(json, pretty: false)); }
+            catch (Exception e) { Console.Error.WriteLine("[Kezor] cerco: falha ao gravar a semana: " + e.Message); }
+        }
+
         private bool HandleSiege(RealmRequest r)
         {
+            if (r is SiegeListRequest lq) { SiegeList(lq); return true; }
             if (r is not SiegeRegisterRequest q) return false;
             var hero = HeroOf(q);
             string text;
@@ -123,6 +148,21 @@ namespace Kezor.Core.Server.Realm
 
         private SiegePhaseChanged PhaseMessage() =>
             new SiegePhaseChanged(_siegePhase, _siegeCal!.LocksActive(_siegeSeen), _siegeCal.NextChange(_siegeSeen));
+
+        private void SiegeList(SiegeListRequest q)
+        {
+            var hero = HeroOf(q);
+            string text;
+            if (_guildSvc == null || _siegeCal == null) text = "ERR o cerco está indisponível";
+            else if (hero == null) text = "ERR faça LOGIN ou CREATE primeiro";
+            else if (_announcedWeek != SiegeWeek) text = "ERR as listas abrem no anúncio de quinta 12:00";
+            else
+            {
+                text = _lists.Command(_guildSvc, hero, q.Op, q.Hero, _siegePhase, _attackers, _castle.Owner, _siegeCal.LocksStart(_siegeSeen), out var changed);
+                if (changed) SaveWeek();
+            }
+            Reply(new GuildReply(q.WorldId, q.SessionId, text));
+        }
 
         /// <summary>Confere a fase (o laço do Realm chama pelo <see cref="AdvanceGuildTime"/>).</summary>
         private void AdvanceSiege()
