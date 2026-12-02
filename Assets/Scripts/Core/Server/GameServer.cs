@@ -346,9 +346,9 @@ namespace Kezor.Core.Server
                     case "PARTY": return PartyCmd(c, parts);
                     case "MOUNT": return MountCmd(c);
                     case "WARP": return Warp(s, c, parts);
-                    case "TRADE": return TradeCmd(s, c, parts);
+                    case "TRADE": return s.OriginWorld >= 0 ? NoTransferInBattle : TradeCmd(s, c, parts);
                     case "GUILD": return GuildCmd(s, c, parts);
-                    case "SHOP": return ShopCmd(s, c, parts, line);
+                    case "SHOP": return s.OriginWorld >= 0 ? NoTransferInBattle : ShopCmd(s, c, parts, line);
                     case "RANKING": return RankingCmd(s, c, parts);
                     case "SIEGE": return SiegeCmd(s, c, parts);
                     case "GSAY": return GuildSay(s, c, line.Trim().Substring(4).Trim());
@@ -357,7 +357,7 @@ namespace Kezor.Core.Server
                     case "VCLOSE": ReleaseVaultLease(s, notifyClient: false); return "OK";
                     case "VPUT": return VaultPut(s, c, parts);
                     case "IMOVE": return c.Inventory.MoveOrSwap(Int(parts, 1), Int(parts, 2), out var sw) ? (sw >= 0 ? $"OK troca {sw}" : "OK") : "ERR não cabe aí";
-                    case "DROP": return DropToGround(c, parts);
+                    case "DROP": return s.OriginWorld >= 0 ? NoTransferInBattle : DropToGround(c, parts);
                     case "VMOVE": { var w = NearVault(c); if (w != "") return w; return c.Vault.Items.MoveOrSwap(Int(parts, 1), Int(parts, 2), out var vsw) ? (vsw >= 0 ? $"OK troca {vsw}" : "OK") : "ERR não cabe aí"; }
                     case "VTAKE": return VaultTake(s, c, parts);
                     case "VGOLDIN": return VaultGold(s, c, parts, true);
@@ -543,6 +543,12 @@ namespace Kezor.Core.Server
         }
 
         /// <summary>Salva o personagem da sessão e a conta (com o baú).</summary>
+        /// <summary>
+        /// Na batalha do cerco o herói é convidado do World 0 e só grava ao sair (Fonte de Brasas). Item que passasse para outro
+        /// herói (troca, loja, chão) ficaria gravado com quem saiu antes, e uma queda do World 0 devolveria o primeiro com ele também.
+        /// </summary>
+        private const string NoTransferInBattle = "ERR na batalha do cerco não há troca, loja nem itens largados no chão";
+
         private void SaveCharacter(Session s) => SaveTogether(s, null);
 
         /// <summary>

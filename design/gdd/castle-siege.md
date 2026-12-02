@@ -220,6 +220,7 @@ Movida para `guilds-and-war.md` §3.6.
 
 ## Edge Cases
 
+- **Troca, loja e item largado na batalha:** recusados (sugestão Kezor, 2026-12-02). Na batalha o herói é convidado do World 0 e só grava ao sair, na Fonte de Brasas; um item passado a outro herói ficaria gravado com quem saiu antes, e uma queda do World 0 devolveria o primeiro com ele também. Pegar o que os monstros deixam continua valendo. Teste: `SiegeTransitTests.HeroInTheBattle_CannotDropTradeOrSell_BecauseGuestsAreOnlySavedWhenTheyLeave`.
 - **Selador desconecta no selo:** conta como morte, o selo falha e o pedestal central é liberado.
 - **Líder sai ou guilda se dissolve na semana do cerco:** não acontece. As travas de §3.1 bloqueiam sair, expulsar,
   dissolver e mudar de aliança de quinta 12:00 até sábado 21:10.

@@ -195,6 +195,30 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void HeroInTheBattle_CannotDropTradeOrSell_BecauseGuestsAreOnlySavedWhenTheyLeave()
+        {
+            // Arrange: Ana na batalha com uma espada (convidado do World 0: só grava ao sair, na Fonte de Brasas)
+            var t = Battle();
+            t.StepOnPortal(t.W1, 1);
+            var ana = t.InBattle("Ana")!;
+            int gid = t.W0.SessionIds.First(id => ReferenceEquals(t.W0.GetCharacter(id), ana));
+            ana.Inventory.TryAdd(new Kezor.Core.Items.Item(Kezor.Core.Items.ItemDatabase.StormBlade), out var sword);
+
+            // Act
+            var drop = t.W0.Handle(gid, $"DROP {sword}");
+            var trade = t.W0.Handle(gid, "TRADE Cid");
+            var shop = t.W0.Handle(gid, $"SHOP ADD {sword} 100");
+
+            // Assert: nada sai da mochila para outro herói (quem pegasse e saísse antes gravaria a espada, e uma queda do World 0
+            // devolveria a Ana com ela também)
+            StringAssert.StartsWith("ERR", drop);
+            StringAssert.StartsWith("ERR", trade);
+            StringAssert.StartsWith("ERR", shop);
+            Assert.IsTrue(t.W0.GroundItems.Count == 0 || t.W0.GroundItems.Values.All(g => g.Item.Def != Kezor.Core.Items.ItemDatabase.StormBlade));
+            Assert.AreEqual(Kezor.Core.Items.ItemDatabase.StormBlade, ana.Inventory.Get(sword)!.Def);
+        }
+
+        [Test]
         public void PortalDuringBattle_HeroOffTheList_IsSentBackToTheVale()
         {
             // Arrange
