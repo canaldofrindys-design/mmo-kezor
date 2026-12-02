@@ -479,7 +479,8 @@ namespace Kezor.Client.UI
 
         public override void Refresh()
         {
-            string sig = S.GuildName + S.GuildRank + string.Join(",", S.GuildMembers.Select(m => m.name + m.rank + m.online));
+            string sig = S.GuildName + S.GuildRank + string.Join(",", S.GuildMembers.Select(m => m.name + m.rank + m.online))
+                + "|" + S.AllyPrincipal + string.Join(",", S.AllyGuilds) + S.AllyInviteFrom;
             if (sig == _sig) return;
             _sig = sig;
             _content.Clear();
@@ -513,6 +514,32 @@ namespace Kezor.Client.UI
                 var w = Row(_content);
                 var fw = Field(w, 14, 180, "guilda rival");
                 if (my == 2) Kz.Btn("Declarar guerra", () => G.Send($"GUILD WAR {fw.value.Trim()}"), "kz-btn", w);
+            }
+            // cofre (GDD §3.7): qualquer membro deposita; só o líder saca, até 50 000 000 por vez, perto do Hadrik
+            var v = Row(_content);
+            var fv = Field(v, 11, 140, "ouro");
+            Kz.Btn("Depositar", () => G.Send($"GUILD DEPOSIT {fv.value.Trim()}"), "kz-btn", v);
+            if (my == 2) Kz.Btn("Sacar", () => G.Send($"GUILD WITHDRAW {fv.value.Trim()}"), "kz-btn", v);
+            Kz.Btn("Saldo", () => G.Send("GUILD VAULT"), "kz-btn kz-btn--small", v);
+            // aliança (GDD §3.6): até 3 guildas; chat /a
+            if (S.AllyGuilds.Count > 0)
+                Kz.Text($"Aliança de <b>{S.AllyPrincipal}</b>: {string.Join(", ", S.AllyGuilds)}   ·   chat: <color=#b9a8ff>/a mensagem</color>", "kz-text-2", _content);
+            if (my == 2)
+            {
+                var a = Row(_content);
+                if (S.AllyInviteFrom != "")
+                {
+                    Kz.Text($"Convite de aliança de <b>{S.AllyInviteFrom}</b>", "kz-text win-grow", a);
+                    Kz.Btn("Aceitar", () => G.Send("GUILD ALLY ACCEPT"), "kz-btn kz-btn--primary", a);
+                    Kz.Btn("Recusar", () => { G.Send("GUILD ALLY DECLINE"); S.AllyInviteFrom = ""; }, "kz-btn", a);
+                    a = Row(_content);
+                }
+                if (S.AllyGuilds.Count == 0 || string.Equals(S.AllyPrincipal, S.GuildName, StringComparison.OrdinalIgnoreCase))
+                {
+                    var fa = Field(a, 14, 160, "guilda aliada");
+                    Kz.Btn("Convidar à aliança", () => G.Send($"GUILD ALLY INVITE {fa.value.Trim()}"), "kz-btn", a);
+                }
+                if (S.AllyGuilds.Count > 0) Kz.Btn("Sair da aliança", () => G.Send("GUILD ALLY LEAVE"), "kz-btn", a);
             }
             var b = Row(_content);
             Kz.Btn("Sair da guilda", () => G.Send("GUILD LEAVE"), "kz-btn", b);

@@ -101,6 +101,14 @@ namespace Kezor.Core.Server.Realm
                     Reply(new GuildReply(ch.WorldId, ch.SessionId, text));
                     return true;
                 }
+                case AllianceChatRequest ac:
+                {
+                    var hero = HeroOf(ac);
+                    string text = _guildSvc == null ? "ERR guildas indisponíveis" : hero == null ? "ERR faça LOGIN ou CREATE primeiro" : _guildSvc.AllianceChat(hero, ac.Text);
+                    FlushGuild();
+                    Reply(new GuildReply(ac.WorldId, ac.SessionId, text));
+                    return true;
+                }
                 case AddWarPointsRequest wp:
                 {
                     var hero = HeroOf(wp);

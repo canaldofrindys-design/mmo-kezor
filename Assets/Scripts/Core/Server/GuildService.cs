@@ -79,6 +79,7 @@ namespace Kezor.Core.Server
             if (initial != null)
                 foreach (var g in initial)
                     if (g.Members.Count > 0) { _guilds[g.Name] = g; foreach (var m in g.Members.Keys) _guildOfHero[m] = g.Name; }
+            FixAlliances();
         }
 
         public IReadOnlyDictionary<string, Guild> Guilds => _guilds;
@@ -151,11 +152,18 @@ namespace Kezor.Core.Server
                     GuildSys(g, $"A guilda {g.Name} foi dissolvida.");
                     Disband(g);
                     return "OK guilda dissolvida";
+                case "ALLYINVITE": return AllyInvite(hero, g, arg);
+                case "ALLYACCEPT": return AllyAccept(hero, g);
+                case "ALLYDECLINE":
+                    if (g == null || g.RankOf(hero) != GuildRank.Leader) return "ERR só o líder responde à aliança";
+                    return _allyInvites.Remove(g.Name) ? "OK convite de aliança recusado" : "ERR nenhum convite de aliança";
+                case "ALLYLEAVE": return AllyLeave(hero, g);
+                case "ALLYKICK": return AllyKick(hero, g, arg);
                 case "VAULT":
                     if (g == null) return "ERR você não está numa guilda";
                     return $"OK cofre da guilda {g.Name}: {g.VaultGold:N0} de ouro";
                 case "INFO":
-                    if (g == null) { _events.ToHero(hero, "@GUILD NONE"); return "OK sem guilda"; }
+                    if (g == null) { NoGuild(hero); return "OK sem guilda"; }
                     SendGuild(g, onlyTo: hero);
                     return $"OK {g.Name}: {g.Members.Count} membros, líder {g.Leader}";
                 case "WAR": return DeclareWar(hero, g, arg);
@@ -211,7 +219,7 @@ namespace Kezor.Core.Server
             if (g.Members.Count == 1 && g.VaultTotal > 0) return VaultNotEmpty;   // o último membro dissolveria a guilda
             g.RemoveMember(hero);
             _guildOfHero.Remove(hero);
-            if (g.Members.Count == 0) { Disband(g); _events.ToHero(hero, "@GUILD NONE"); return "OK você saiu e a guilda foi dissolvida"; }
+            if (g.Members.Count == 0) { Disband(g); NoGuild(hero); return "OK você saiu e a guilda foi dissolvida"; }
             if (leader)
             {   // herdeiro: o oficial mais antigo; sem oficial, o membro mais antigo (ADR-0016, Decisão 10)
                 var heir = g.Heir() ?? g.MemberOrder[0];
@@ -221,7 +229,7 @@ namespace Kezor.Core.Server
             _events.GuildChanged(g);
             GuildSys(g, $"{hero} saiu da guilda.");
             SendGuild(g);
-            _events.ToHero(hero, "@GUILD NONE");
+            NoGuild(hero);
             return "OK você saiu da guilda";
         }
 
@@ -240,7 +248,7 @@ namespace Kezor.Core.Server
             SendGuild(g);
             if (_presence.ChannelOf(name) != 0)
             {
-                _events.ToHero(name, "@GUILD NONE");
+                NoGuild(name);
                 _events.ToHero(name, "@EV SYS;" + Clean($"Você foi expulso da guilda {g.Name}."));
             }
             return "OK";
@@ -261,16 +269,24 @@ namespace Kezor.Core.Server
 
         private void Disband(Guild g)
         {
+            if (g.Alliance != null) { if (g.IsPrincipal) BreakAlliance(g, $"A aliança de {g.Name} foi desfeita.", skip: g); else LeaveAlliance(g, $"A guilda {g.Name} saiu da aliança.", dissolving: true); }
+            _allyInvites.Remove(g.Name);
+            foreach (var k in _allyInvites.Where(kv => string.Equals(kv.Value, g.Name, StringComparison.OrdinalIgnoreCase)).Select(kv => kv.Key).ToList()) _allyInvites.Remove(k);
             var members = g.Members.Keys.ToList();
             g.Members.Clear();
             _guilds.Remove(g.Name);
-            foreach (var m in members) { _guildOfHero.Remove(m); if (_presence.ChannelOf(m) != 0) _events.ToHero(m, "@GUILD NONE"); }
+            foreach (var m in members) { _guildOfHero.Remove(m); if (_presence.ChannelOf(m) != 0) NoGuild(m); }
             foreach (var k in _invites.Where(kv => string.Equals(kv.Value, g.Name, StringComparison.OrdinalIgnoreCase)).Select(kv => kv.Key).ToList()) _invites.Remove(k);
             _events.GuildRemoved(g.Name);
         }
 
         /// <summary>O herói saiu do jogo (não vale para troca de canal): o convite dele some (ADR-0016, Decisão 8).</summary>
-        public void HeroLeftGame(string hero) => _invites.Remove(hero);
+        public void HeroLeftGame(string hero)
+        {
+            _invites.Remove(hero);
+            var g = GuildOf(hero);   // o convite de aliança some quando o líder convidado sai (Decisão 8)
+            if (g != null && g.RankOf(hero) == GuildRank.Leader) _allyInvites.Remove(g.Name);
+        }
 
         /// <summary>O herói foi apagado: sai da guilda e do convite. O líder não pode ser apagado (quem chama confere antes).</summary>
         public void HeroDeleted(string hero)
@@ -385,7 +401,160 @@ namespace Kezor.Core.Server
                 foreach (var (mn, mr, mch) in members)
                     sb.Append(ListSep).Append(mn).Append(Sep).Append((int)mr).Append(Sep).Append(mch != 0 ? 1 : 0).Append(Sep).Append(mch);
                 _events.ToHero(n, sb.ToString());
+                _events.ToHero(n, AllyLine(g));
             }
+        }
+
+        /// <summary><c>@GUILD NONE</c> e <c>@ALLY NONE</c> para quem ficou sem guilda.</summary>
+        private void NoGuild(string hero)
+        {
+            _events.ToHero(hero, "@GUILD NONE");
+            _events.ToHero(hero, "@ALLY NONE");
+        }
+
+        // ------------------------------------------------------------ aliança (ADR-0016, Decisão 11; GDD §3.6)
+
+        private readonly Dictionary<string, string> _allyInvites = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // convidada → principal
+
+        /// <summary>As guildas da aliança da guilda, a principal primeiro (vazio = sem aliança).</summary>
+        public IReadOnlyList<Guild> AllianceOf(Guild g)
+        {
+            if (g.Alliance == null || !_guilds.TryGetValue(g.Alliance, out var p)) return Array.Empty<Guild>();
+            return p.Allies.Select(n => _guilds.TryGetValue(n, out var a) ? a : null).Where(a => a != null).Select(a => a!).ToList();
+        }
+
+        public bool HasAllyInvite(string guild) => _allyInvites.ContainsKey(guild);
+
+        private bool Allied(Guild a, Guild b) => a.Alliance != null && string.Equals(a.Alliance, b.Alliance, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary><c>@ALLY principal|g1,g2,g3</c> ou <c>@ALLY NONE</c> (ADR-0016, Decisão 18).</summary>
+        private string AllyLine(Guild g)
+        {
+            var list = AllianceOf(g);
+            return list.Count == 0 ? "@ALLY NONE" : "@ALLY " + list[0].Name + ListSep + string.Join(",", list.Select(a => a.Name));
+        }
+
+        /// <summary>Guerra ativa ou declaração pendente entre as duas.</summary>
+        private bool WarOrDeclaration(Guild a, Guild b)
+        {
+            foreach (var w in _wars) if (w.Involves(a.Name) && w.Involves(b.Name)) return true;
+            return (_warInvites.TryGetValue(a.Name, out var x) && string.Equals(x.from, b.Name, StringComparison.OrdinalIgnoreCase))
+                || (_warInvites.TryGetValue(b.Name, out var y) && string.Equals(y.from, a.Name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private string AllyInvite(string hero, Guild? g, string? targetName)
+        {
+            if (g == null) return "ERR você não está numa guilda";
+            if (g.RankOf(hero) != GuildRank.Leader) return "ERR só o líder convida para a aliança";
+            if (g.Alliance != null && !g.IsPrincipal) return "ERR só a guilda principal da aliança convida";
+            if (targetName == null || !_guilds.TryGetValue(targetName, out var target)) return "ERR guilda não encontrada";
+            if (string.Equals(target.Name, g.Name, StringComparison.OrdinalIgnoreCase)) return "ERR escolha outra guilda";
+            if (target.Alliance != null) return "ERR essa guilda já está numa aliança";
+            if (g.IsPrincipal && g.Allies.Count >= Guild.MaxAllies) return $"ERR a aliança já tem {Guild.MaxAllies} guildas";
+            if (WarOrDeclaration(g, target)) return "ERR saiam da guerra antes de se aliar";
+            if (_presence.ChannelOf(target.Leader) == 0) return $"ERR o líder da guilda {target.Name} não está no jogo";
+            _allyInvites[target.Name] = g.Name;
+            _events.ToHero(target.Leader, $"@EV ALLYINVITE;{g.Name};{hero}");
+            return $"OK convite de aliança enviado para {target.Name}";
+        }
+
+        private string AllyAccept(string hero, Guild? g)
+        {
+            if (g == null) return "ERR você não está numa guilda";
+            if (g.RankOf(hero) != GuildRank.Leader) return "ERR só o líder responde à aliança";
+            if (!_allyInvites.TryGetValue(g.Name, out var pname) || !_guilds.TryGetValue(pname, out var p)) return "ERR nenhum convite de aliança";
+            _allyInvites.Remove(g.Name);
+            // confere de novo (ADR-0016, Decisão 11)
+            if (g.Alliance != null) return "ERR sua guilda já está numa aliança";
+            if (p.Alliance != null && !p.IsPrincipal) return "ERR a guilda que convidou entrou em outra aliança";
+            if (p.IsPrincipal && p.Allies.Count >= Guild.MaxAllies) return $"ERR a aliança já tem {Guild.MaxAllies} guildas";
+            var members = p.IsPrincipal ? AllianceOf(p) : new[] { p };
+            foreach (var a in members) if (WarOrDeclaration(a, g)) return "ERR saiam da guerra antes de se aliar";
+            if (!p.IsPrincipal) { p.Alliance = p.Name; p.Allies.Clear(); p.Allies.Add(p.Name); }
+            p.Allies.Add(g.Name);
+            g.Alliance = p.Name;
+            AllianceChanged(p, $"A guilda {g.Name} entrou na aliança de {p.Name}.");
+            return $"OK sua guilda entrou na aliança de {p.Name}";
+        }
+
+        private string AllyLeave(string hero, Guild? g)
+        {
+            if (g == null) return "ERR você não está numa guilda";
+            if (g.RankOf(hero) != GuildRank.Leader) return "ERR só o líder tira a guilda da aliança";
+            if (g.Alliance == null) return "ERR sua guilda não está numa aliança";
+            if (g.IsPrincipal) { BreakAlliance(g, $"A aliança de {g.Name} foi desfeita."); return "OK aliança desfeita"; }
+            LeaveAlliance(g, $"A guilda {g.Name} saiu da aliança.");
+            return "OK sua guilda saiu da aliança";
+        }
+
+        private string AllyKick(string hero, Guild? g, string? targetName)
+        {
+            if (g == null) return "ERR você não está numa guilda";
+            if (g.RankOf(hero) != GuildRank.Leader || !g.IsPrincipal) return "ERR só o líder da guilda principal expulsa da aliança";
+            var name = targetName == null ? null : g.Allies.FirstOrDefault(a => string.Equals(a, targetName, StringComparison.OrdinalIgnoreCase));
+            if (name == null || string.Equals(name, g.Name, StringComparison.OrdinalIgnoreCase) || !_guilds.TryGetValue(name, out var target))
+                return "ERR essa guilda não é aliada";
+            LeaveAlliance(target, $"A guilda {target.Name} foi expulsa da aliança.");
+            return "OK";
+        }
+
+        /// <summary>Uma aliada (não a principal) sai; se só a principal sobra, a aliança acaba.</summary>
+        private void LeaveAlliance(Guild g, string text, bool dissolving = false)
+        {
+            if (g.Alliance == null || !_guilds.TryGetValue(g.Alliance, out var p)) { g.Alliance = null; return; }
+            GuildSysAll(p, text);
+            p.Allies.RemoveAll(a => string.Equals(a, g.Name, StringComparison.OrdinalIgnoreCase));
+            g.Alliance = null;
+            if (!dissolving) { _events.GuildChanged(g); SendGuild(g); }
+            if (p.Allies.Count <= 1) { BreakAlliance(p, null); return; }
+            AllianceChanged(p, null);
+        }
+
+        /// <summary>Desfaz a aliança inteira (a principal saiu ou foi dissolvida).</summary>
+        private void BreakAlliance(Guild p, string? text, Guild? skip = null)
+        {
+            var all = AllianceOf(p).ToList();
+            if (text != null) foreach (var a in all) GuildSys(a, text);
+            p.Allies.Clear();
+            foreach (var a in all) { a.Alliance = null; a.Allies.Clear(); }
+            if (!all.Contains(p)) { p.Alliance = null; all.Add(p); }
+            foreach (var a in all) if (a != skip && _guilds.ContainsKey(a.Name)) { _events.GuildChanged(a); SendGuild(a); }
+        }
+
+        /// <summary>A lista mudou para todas: grava e manda a cópia e o @ALLY de cada guilda da aliança.</summary>
+        private void AllianceChanged(Guild p, string? text)
+        {
+            var all = AllianceOf(p);
+            if (text != null) foreach (var a in all) GuildSys(a, text);
+            foreach (var a in all) { _events.GuildChanged(a); SendGuild(a); }
+        }
+
+        private void GuildSysAll(Guild p, string text) { foreach (var a in AllianceOf(p)) GuildSys(a, text); }
+
+        /// <summary><c>/a</c> (ASAY): a mensagem vai a todos os membros das guildas aliadas no jogo, em qualquer canal.</summary>
+        public string AllianceChat(string hero, string text)
+        {
+            var g = GuildOf(hero);
+            if (g == null) return "ERR você não está numa guilda";
+            var all = AllianceOf(g);
+            if (all.Count == 0) return "ERR sua guilda não está numa aliança";
+            text = Clean(text);
+            if (text.Length == 0) return "ERR mensagem vazia";
+            if (text.Length > 120) text = text.Substring(0, 120);
+            foreach (var a in all) foreach (var n in a.Members.Keys) if (_presence.ChannelOf(n) != 0) _events.ToHero(n, $"@EV CHAT;alliance;{hero};{text}");
+            return "OK";
+        }
+
+        /// <summary>Ao carregar: aliança que aponta para principal que não existe (ou não a lista) é desfeita.</summary>
+        private void FixAlliances()
+        {
+            foreach (var g in _guilds.Values)
+            {
+                if (g.IsPrincipal) g.Allies.RemoveAll(a => !_guilds.TryGetValue(a, out var x) || !string.Equals(x.Alliance, g.Name, StringComparison.OrdinalIgnoreCase));
+                if (g.Alliance == null) continue;
+                if (!_guilds.TryGetValue(g.Alliance, out var p) || !p.Allies.Contains(g.Name, StringComparer.OrdinalIgnoreCase)) { g.Alliance = null; g.Allies.Clear(); }
+            }
+            foreach (var g in _guilds.Values) if (g.IsPrincipal && g.Allies.Count <= 1) { g.Alliance = null; g.Allies.Clear(); }
         }
 
         /// <summary>Herói entrou no jogo (ou mudou de canal): manda o @GUILD dele e o placar da guerra, e avisa os outros membros.</summary>
@@ -406,6 +575,7 @@ namespace Kezor.Core.Server
             if (g.RankOf(hero) != GuildRank.Leader) return "ERR só o líder declara guerra";
             if (targetName == null || !_guilds.TryGetValue(targetName, out var target)) return "ERR guilda não encontrada";
             if (string.Equals(target.Name, g.Name, StringComparison.OrdinalIgnoreCase)) return "ERR escolha outra guilda";
+            if (Allied(g, target)) return "ERR não dá para declarar guerra a uma guilda aliada";
             if (WarOf(g.Name) != null || WarOf(target.Name) != null) return "ERR uma das guildas já está em guerra";
             _warInvites[target.Name] = (g.Name, _time + WarInviteSeconds);
             GuildSys(target, $"A guilda {g.Name} declarou guerra! O líder aceita com GUILD WARACCEPT (2 min).");
@@ -422,6 +592,7 @@ namespace Kezor.Core.Server
                 return "ERR nenhuma declaração de guerra válida";
             _warInvites.Remove(g.Name);
             if (WarOf(g.Name) != null || WarOf(attacker.Name) != null) return "ERR uma das guildas já está em guerra";
+            if (Allied(g, attacker)) return "ERR não dá para guerrear com uma guilda aliada";
             var w = new GuildWar { A = attacker.Name, B = g.Name, EndsAt = _time + WarDuration };
             _wars.Add(w);
             _events.WarChanged(w);

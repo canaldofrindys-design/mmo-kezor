@@ -32,6 +32,9 @@ namespace Kezor.Core.Server.Realm
     /// <summary><c>/g</c> (GSAY): o World já conferiu o mute. Vai para os membros em todos os canais.</summary>
     public sealed record GuildChatRequest(int WorldId, int SessionId, string Text) : RealmRequest(WorldId, SessionId);
 
+    /// <summary><c>/a</c> (ASAY): o World já conferiu o mute. Vai para os membros de todas as guildas da aliança.</summary>
+    public sealed record AllianceChatRequest(int WorldId, int SessionId, string Text) : RealmRequest(WorldId, SessionId);
+
     /// <summary>Abate de inimigo de guerra fora da área segura. O Realm confere a guerra e soma o ponto (ADR-0016, Decisão 13).</summary>
     public sealed record AddWarPointsRequest(int WorldId, int SessionId, string Victim) : RealmRequest(WorldId, SessionId);
 
@@ -48,14 +51,14 @@ namespace Kezor.Core.Server.Realm
     /// Cópia de leitura de uma guilda (ADR-0016, Decisão 2): o mesmo objeto vai a todos os World. Sem cofre. Comparar guildas por
     /// <see cref="Name"/> (sem diferença de maiúsculas), nunca pelo record.
     /// </summary>
-    public sealed record GuildView(string Name, IReadOnlyDictionary<string, GuildRank> Members, int Wins, int Losses, int Draws, long Version) : RealmReply(0, 0)
+    public sealed record GuildView(string Name, IReadOnlyDictionary<string, GuildRank> Members, int Wins, int Losses, int Draws, long Version, string? Alliance = null) : RealmReply(0, 0)
     {
         public string Leader => Members.FirstOrDefault(kv => kv.Value == GuildRank.Leader).Key ?? "";
         public GuildRank RankOf(string hero) => Members.TryGetValue(hero, out var r) ? r : GuildRank.Member;
 
         /// <summary>Cópia da guilda agora (os membros vão num dicionário novo que ninguém mais muda).</summary>
         public static GuildView Of(Guild g, long version) =>
-            new GuildView(g.Name, new Dictionary<string, GuildRank>(g.Members, StringComparer.OrdinalIgnoreCase), g.Wins, g.Losses, g.Draws, version);
+            new GuildView(g.Name, new Dictionary<string, GuildRank>(g.Members, StringComparer.OrdinalIgnoreCase), g.Wins, g.Losses, g.Draws, version, g.Alliance);
     }
 
     /// <summary>A guilda foi dissolvida.</summary>

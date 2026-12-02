@@ -65,6 +65,14 @@ namespace Kezor.Core.Server
             if (p.Length < 2) return "ERR use GUILD CREATE <nome>|INVITE <nome>|ACCEPT|DECLINE|LEAVE|KICK <nome>|PROMOTE <nome>|DEMOTE <nome>|DISBAND|INFO|VAULT|DEPOSIT <ouro>|WITHDRAW <ouro>";
             var op = p[1].ToUpperInvariant();
             var arg = p.Length > 2 ? p[2] : null;
+            if (op == "ALLY")
+            {   // GUILD ALLY INVITE <guilda>|ACCEPT|DECLINE|LEAVE|KICK <guilda> (ADR-0016, Decisão 11)
+                var sub = arg?.ToUpperInvariant();
+                if (sub != "INVITE" && sub != "ACCEPT" && sub != "DECLINE" && sub != "LEAVE" && sub != "KICK")
+                    return "ERR use GUILD ALLY INVITE <guilda>|ACCEPT|DECLINE|LEAVE|KICK <guilda>";
+                op = "ALLY" + sub;
+                arg = p.Length > 3 ? p[3] : null;
+            }
             if (op == "CREATE") return GuildCreate(s, c, arg);
             if (op == "DEPOSIT") return GuildGold(s, c, GoldKind.Deposit, arg);
             if (op == "WITHDRAW") return GuildGold(s, c, GoldKind.Withdraw, arg);
@@ -152,10 +160,19 @@ namespace Kezor.Core.Server
             return BeginGuild(s, new GuildChatRequest(WorldId, s.Id, text));
         }
 
+        /// <summary><c>/a</c> (ASAY): chat das guildas aliadas, em todos os canais.</summary>
+        private string AllianceSay(Session s, Character c, string text)
+        {
+            if (_localGuilds != null) return _localGuilds.AllianceChat(c.Name, text);
+            if (_realm == null) return "ERR guildas indisponíveis";
+            if (GuildOf(c.Name)?.Alliance == null) return "ERR sua guilda não está numa aliança";
+            return BeginGuild(s, new AllianceChatRequest(WorldId, s.Id, text));
+        }
+
         /// <summary>Herói entrou no mundo: @GUILD (dele e dos colegas, com quem está online) e placar da guerra.</summary>
         private void GuildHeroEntered(Session s, Character c)
         {
-            if (GuildOf(c.Name) == null) Push(s, "@GUILD NONE");
+            if (GuildOf(c.Name) == null) { Push(s, "@GUILD NONE"); Push(s, "@ALLY NONE"); }
             if (_localGuilds != null) _localGuilds.HeroEntered(c.Name);
             else _realm?.Post(new PresenceUpdate(WorldId, s.Id, c.Name, LeftGame: false));
         }

@@ -32,6 +32,14 @@ namespace Kezor.Core.Server
         /// <see cref="VaultGold"/> + reservado: uma queda no meio do saque nunca tira o ouro do cofre sem pôr no herói.
         /// </summary>
         public long VaultReserved;
+        /// <summary>Aliança (ADR-0016, Decisão 11): nome da guilda principal; null = sem aliança. A principal aponta para si mesma.</summary>
+        public string? Alliance;
+        /// <summary>Só na principal: as guildas da aliança, ela primeiro (até <see cref="MaxAllies"/>).</summary>
+        public readonly List<string> Allies = new List<string>();
+        /// <summary>Guildas por aliança, a principal inclusa (GDD guilds-and-war §3.6).</summary>
+        public const int MaxAllies = 3;
+        public bool IsPrincipal => Alliance != null && string.Equals(Alliance, Name, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Saldo que o arquivo guarda (disponível + reservado).</summary>
         public long VaultTotal => VaultGold + VaultReserved;
         public string Leader => Members.FirstOrDefault(kv => kv.Value == GuildRank.Leader).Key ?? "";
@@ -112,6 +120,7 @@ namespace Kezor.Core.Server
         public static Dictionary<string, object?> ToJson(Guild g) => new Dictionary<string, object?>
         {
             ["v"] = 2, ["name"] = g.Name, ["created"] = g.Created.ToString("o"), ["wins"] = g.Wins, ["losses"] = g.Losses, ["draws"] = g.Draws, ["vault"] = g.VaultTotal,
+            ["alliance"] = g.Alliance, ["allies"] = g.IsPrincipal ? g.Allies.Select(a => (object?)a).ToList() : null,
             ["members"] = g.MemberOrder.Select(n => (object?)new Dictionary<string, object?>
                 { ["name"] = n, ["rank"] = g.Members[n].ToString(), ["joined"] = g.JoinedOf(n).ToString("o") }).ToList(),
         };
@@ -119,6 +128,9 @@ namespace Kezor.Core.Server
         public static Guild FromJson(IDictionary<string, object?> o)
         {
             var g = new Guild { Name = o.S("name"), Wins = o.I("wins"), Losses = o.I("losses"), Draws = o.I("draws"), VaultGold = Math.Max(0, o.L("vault")) };
+            var alliance = o.S("alliance");
+            if (alliance != "") g.Alliance = alliance;
+            foreach (var a in o.A("allies")) if (a is string s && s != "") g.Allies.Add(s);
             if (DateTime.TryParse(o.S("created"), null, System.Globalization.DateTimeStyles.RoundtripKind, out var dt)) g.Created = dt;
             // versão 1 não tem "joined": todos entram na hora da fundação, na ordem do arquivo (ADR-0016, Decisão 10)
             foreach (var m in o.A("members").OfType<IDictionary<string, object?>>())

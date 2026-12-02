@@ -289,7 +289,7 @@ namespace Kezor.Core.Server
                                           "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN] | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM <id> [nível]" : "");
                 var c = s.Character;
                 if (c == null) return "ERR faça LOGIN ou CREATE primeiro";
-                if ((cmd == "SAY" || cmd == "W" || cmd == "WHISPER" || cmd == "GSAY") && MutedError(s) is string muted) return muted;
+                if ((cmd == "SAY" || cmd == "W" || cmd == "WHISPER" || cmd == "GSAY" || cmd == "ASAY") && MutedError(s) is string muted) return muted;
                 if (VaultLeaseGate(s, c, cmd, line) is string leaseWait) return leaseWait;   // baú: um dono por vez no Realm
                 switch (cmd)
                 {
@@ -325,6 +325,7 @@ namespace Kezor.Core.Server
                     case "SHOP": return ShopCmd(s, c, parts, line);
                     case "RANKING": return RankingCmd(s, c, parts);
                     case "GSAY": return GuildSay(s, c, line.Trim().Substring(4).Trim());
+                    case "ASAY": return AllianceSay(s, c, line.Trim().Substring(4).Trim());
                     case "VAULT": return VaultOpen(s, c);
                     case "VCLOSE": ReleaseVaultLease(s, notifyClient: false); return "OK";
                     case "VPUT": return VaultPut(s, c, parts);
@@ -620,6 +621,7 @@ namespace Kezor.Core.Server
             if (map.InSafeZone(a.X, a.Z) || map.InSafeZone(b.X, b.Z)) return "PvP proibido na vila";
             if (_partyOf.TryGetValue(a.Id, out var pa) && _partyOf.TryGetValue(b.Id, out var pb) && pa == pb) return "não pode atacar o seu grupo";
             if (_guildDir.SameGuild(a.Name, b.Name)) return "não pode atacar a sua guilda";   // sem fogo amigo na guilda (decidido por Alex Lima em 2026-11-29)
+            if (_guildDir.SameAlliance(a.Name, b.Name)) return "não pode atacar uma guilda aliada";   // nem entre aliadas (GDD guilds-and-war §3.6)
             if (b.Level < 6) return "jogadores abaixo do nível 6 são protegidos";
             return "";
         }

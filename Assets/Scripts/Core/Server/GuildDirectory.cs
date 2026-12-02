@@ -62,6 +62,13 @@ namespace Kezor.Core.Server
             return a != null && GuildOf(heroB) is GuildView b && string.Equals(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>Guildas aliadas (sem fogo amigo, ADR-0016 Decisão 11): as duas com a mesma principal.</summary>
+        public bool SameAlliance(string heroA, string heroB)
+        {
+            var a = GuildOf(heroA)?.Alliance;
+            return a != null && GuildOf(heroB)?.Alliance is string b && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>Guerra ativa entre as guildas dos dois heróis, se houver.</summary>
         public WarUpdate? WarBetween(string heroA, string heroB)
         {

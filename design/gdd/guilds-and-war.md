@@ -59,6 +59,7 @@ O ouro é cobrado, o fundador vira líder e o servidor inteiro recebe "A guilda 
 | `DISBAND` | só o líder | apaga a guilda e o arquivo dela |
 | `INFO` | qualquer um | manda a lista de membros com cargo e se estão online |
 | `/g texto` (`GSAY`) | qualquer membro | chat da guilda, até 120 caracteres, para os membros online em qualquer mapa |
+| `/a texto` (`ASAY`) | qualquer membro de guilda aliada | chat da aliança para os membros online das guildas aliadas, em qualquer canal |
 
 - Não há limite de oficiais.
 - O líder não pode apagar o personagem sem antes passar a liderança ou dissolver a guilda (`DELETE` responde com erro).
@@ -210,7 +211,7 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 - [x] Autor decide as três perguntas abaixo.
 - [ ] Regras de guilda do MU conferidas no OpenMU e aplicadas.
 - [x] GDD do Cerco ao castelo: `castle-siege.md`.
-- [ ] Código: aliança. (Limite de membros e cofre: feitos em 2026-12-02, stories guildas-compartilhadas 003 e 004.)
+- [x] Código: aliança, cofre e limite de membros pelo nível do líder (2026-12-02, stories guildas-compartilhadas 003 a 005).
 - [ ] Teste da guerra: dois abates, fim do tempo e resultado salvo.
 
 ---
