@@ -432,6 +432,17 @@ namespace Kezor.Client
         /// <summary>Tinta de cada faixa do roteiro (armaduras do roteiro usam a mesma das armas da faixa).</summary>
         internal static Color BandTint(int tier) => tier switch { 4 => Bone, 5 => Salt, 6 => Mire, _ => BlackEmber };
 
+        /// <summary>
+        /// Ícone do item (Kezor ▸ Gerar ícones): a mesma tinta que o item tem no herói, para as armas e armaduras das faixas do
+        /// roteiro não ficarem com o ícone igual ao do modelo de onde saíram.
+        /// </summary>
+        public static void TintItemForIcon(GameObject root, ItemDefinition d)
+        {
+            var rs = new List<Renderer>(root.GetComponentsInChildren<Renderer>());
+            if (WeaponTints.TryGetValue(d.Id, out var tint)) Tint(rs, tint);
+            else if (ItemDatabase.HighTierArmorBase(d) != null) Tint(rs, BandTint(d.Tier));
+        }
+
         private static void TintWeapon(List<Renderer> rs, int itemId)
         {
             if (WeaponTints.TryGetValue(itemId, out var tint)) Tint(rs, tint);
