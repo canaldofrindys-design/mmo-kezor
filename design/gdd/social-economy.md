@@ -92,7 +92,7 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 
 ### 3.4 Ranking (`RANKING`)
 
-- **Pontuação individual:** hoje `400 × renascimentos + nível`. Decidido (falta o código): `400 × renascimentos + nível + 100 × nível de Ascensão` (`progression.md` §3.1). O desempate é pela experiência e depois pelo nome. Este GDD é o dono da fórmula.
+- **Pontuação individual:** `400 × renascimentos + nível + 100 × nível de Ascensão` (`progression.md` §3.1; no código desde 2026-12-02, `RankingEntry.Score`, teste `RankingWarTests.AscensionLevel_AddsOneHundredToTheScore_AndSurvivesTheSave`). O desempate é pela experiência e depois pelo nome. Este GDD é o dono da fórmula.
 - **Listas:**
   - geral, top 10;
   - por classe (`GUA`, `ARC`, `PAT`, `LAM`, `COM`, `INV`, `PUN`), top 10;
@@ -141,8 +141,8 @@ também confere. Isso evita a trapaça de trocar o item anunciado no meio de uma
 |---|---|
 | Venda ao NPC (item da loja, sem refino) | `max(1, ShopPrice × qtd ÷ 4)` |
 | Venda ao NPC (outros) | `200 + refino² × 150 (+5 000 se Ascendente)`; runa 50 000; poção 5 por unidade |
-| Conserto | `Σ (MaxDur − Dur) × (20 + refino × 15)` × `(1 + nível de drop ÷ 50)` (fator decidido, falta o código) |
-| Pontuação do herói | `400 × Rebirths + Level` (+ `100 × Ascensão`, decidido) |
+| Conserto | `Σ (MaxDur − Dur) × (20 + refino × 15)` × `(1 + nível de drop ÷ 50)` (`ForgeCost.Scale`) |
+| Pontuação do herói | `400 × Rebirths + Level + 100 × Ascensão` |
 | Pontuação da guilda | `Σ Score(membros) + 1 000 × Wins` |
 
 **Exemplo:** um +9 Ascendente vendido ao NPC rende `200 + 81 × 150 + 5 000 = 17 350`.

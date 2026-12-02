@@ -1009,6 +1009,7 @@ namespace Kezor.Core.Server
                 int lv = r.GainExperience(exp);
                 if (r.Ascension.Level > ascBefore)
                 {
+                    if (lv == 0) RankUpdate(r);   // a Ascensão entra na pontuação (social-economy.md §3.4)
                     BroadcastNear(r.MapId, r.X, r.Z, $"@EV ASCLVL;{r.Id};{r.Ascension.Level}");
                     Sys(r, $"Ascensão {r.Ascension.Level}! +{r.Ascension.Level - ascBefore} ponto(s) na Árvore da Ascensão (tecla A).");
                 }

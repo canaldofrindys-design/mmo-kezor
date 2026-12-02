@@ -59,7 +59,7 @@ namespace Kezor.Core.Server.Realm
             {
                 case RankingSubmit sub:
                     var row = sub.Row;
-                    _ranking.Update(row.Name, (CharacterClass)row.Class, row.Level, row.Rebirths, row.Experience, row.Command);
+                    _ranking.Update(row.Name, (CharacterClass)row.Class, row.Level, row.Rebirths, row.Experience, row.Command, row.Ascension);
                     return true;
                 case ArenaPointsSubmit ap:
                     _ranking.AddArena(ap.Hero, (CharacterClass)ap.Class, ap.Week, ap.Points);

@@ -113,7 +113,7 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 | Pontos do renascimento | `500 × R` | | Kezor |
 | Exp da Ascensão | `50 M + 5 M × nível` | curva própria | Kezor |
 | Reset da Ascensão | `max(1 M, 500 k × gastos)` | | Kezor |
-| Ranking | `400 × R + nível + 100 × nível de Ascensão` (dono: `social-economy.md` §3.4) | | Kezor (decidido; código: `400 × R + nível`) |
+| Ranking | `400 × R + nível + 100 × nível de Ascensão` (dono: `social-economy.md` §3.4) | | Kezor (decidido e no código desde 2026-12-02) |
 
 **Clarifications**:
 - `docs/DESIGN.md` ainda descreve o grupo como "+15% por membro no raio de 25 u". O código usa a tabela do MU acima. Este documento segue o código.
@@ -165,7 +165,7 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 **What's Missing**:
 - ❌ Skills de mestre do MU (decidido: entram, além da Ascensão). Proposta em `master-skills.md` (Maestria de skills: 1 ponto por
   nível de Ascensão, ranks por skill).
-- ❌ Nível de Ascensão na pontuação do ranking.
+- ✅ Nível de Ascensão na pontuação do ranking (`RankingEntry.Score`, 2026-12-02).
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode):
 - [ ] Experiência total do nível 2 = 10·10·1 = 100; do nível 300 inclui a parcela `1000·(N−247)·(N−256)²`.
@@ -177,7 +177,7 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 - [ ] (Decidido, a implementar) No 400 com R < 50, abates não dão experiência nem Ascensão.
 - [ ] (Decidido, a implementar) No 400 com R = 50, a experiência de abates vai para a Ascensão; o próximo nível custa 50 M + 5 M × nível.
 - [ ] Renascer não muda o nível, os pontos nem os nós da Ascensão.
-- [ ] (Decidido, a implementar) A pontuação do ranking é `400 × R + nível + 100 × nível de Ascensão`.
+- [x] A pontuação do ranking é `400 × R + nível + 100 × nível de Ascensão`.
 
 **Definition of Done**:
 - [ ] Bônus de grupo conferido com o OpenMU.

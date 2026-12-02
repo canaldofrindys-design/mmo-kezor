@@ -45,6 +45,25 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void AscensionLevel_AddsOneHundredToTheScore_AndSurvivesTheSave()
+        {
+            // Arrange: dois heróis no 400 com 50 renascimentos; só um tem Ascensão
+            var r = new Ranking();
+            r.Update("Topo", CharacterClass.Warden, 400, 50, 1000, 0, ascension: 0);
+            r.Update("Ascendido", CharacterClass.Arcanist, 400, 50, 10, 0, ascension: 3);
+
+            // Act
+            var top = r.Top();
+            var back = Ranking.FromJson(Ranking.ToJson(top[0]));
+
+            // Assert: 400 × 50 + 400 + 100 × 3, e o Ascendido passa à frente mesmo com menos experiência
+            Assert.AreEqual("Ascendido", top[0].Name);
+            Assert.AreEqual(400L * 50 + 400 + 300, top[0].Score);
+            Assert.AreEqual(3, back.Ascension);
+            Assert.IsTrue(r.Update("Ascendido", CharacterClass.Arcanist, 400, 50, 10, 0, ascension: 4), "subir a Ascensão muda a linha");
+        }
+
+        [Test]
         public void RankingIsSavedAndRebuilt()
         {
             var dir = Path.Combine(Path.GetTempPath(), "kezor-rank-" + System.Guid.NewGuid().ToString("N"));
