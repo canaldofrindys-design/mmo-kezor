@@ -298,7 +298,7 @@ Respondidas por Alex Lima em 2026-11-29:
 1. ~~10 minutos cabem?~~ A batalha fica em 10 minutos. A vida de portões e estátuas é ajustada no playtest até a batalha caber.
 2. ~~Guerra por abates continua?~~ Sim. O MU tem a guerra de guildas por pontos separada do Cerco, então os dois modos ficam.
 3. ~~Aliança de guildas?~~ Aprovada (§3.9).
-4. **Mapa e arte:** o mapa da Fortaleza precisa de concepção na art bible (seções 5–9 ainda vazias) e de layout com o `/team-level`.
+4. **Mapa e arte:** ~~concepção na art bible~~ feita em 2026-12-02 (art bible §4 e §6, grupo `fortaleza_cinzarrubra` e ambiente `fortaleza` na paleta; cena e estruturas vestidas). Falta só aprovar o layout no editor com Alex (`/team-level`) e a captura.
 5. **Ordem de implementação sugerida:** aliança → mapa e estruturas → selo e inversão → ciclo semanal → imposto e cofre.
 
 ## Version History

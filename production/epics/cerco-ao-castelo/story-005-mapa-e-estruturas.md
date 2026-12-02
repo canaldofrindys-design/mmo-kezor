@@ -18,7 +18,7 @@
 - [x] Mapa 5 (Fortaleza comum, só dona e aliadas fora da batalha) e mapa 105 (batalha, `ArtMapId = 5`) com portal no Vale.
 - [x] Estruturas como combatentes sem esquiva: 3 portões em sequência, 4 estátuas (escudo da Torre do Selo), 4 torres de guarda, Torre do Selo com 3 pedestais, pontos de renascer por lado.
 - [x] Estátua recupera % da vida por segundo sem herói atacante vivo a 15 m; destruída não volta até a inversão.
-- [ ] Layout em cinza (greybox) aprovado; a arte final segue a art bible (pendente: seções 5–9). **Greybox pronto; falta a aprovação do Alex.**
+- [ ] Layout em cinza (greybox) aprovado; a arte segue a art bible §6 (Fortaleza de Cinzarrubra, 2026-12-02). **Cena vestida pronta; falta a aprovação do Alex e a captura.**
 
 ## Test Evidence
 
@@ -37,5 +37,5 @@
 - **Protocolo**: estrutura vai no snapshot como `+;S;id;tipo;lado;nível` (tipo 0 portão, 1 estátua, 2 torre; vida no `~`). Caída sai do snapshot.
 - **Cliente (greybox)**: `EntityKind.Structure`, `Models.Structure` (caixas e cilindros cinza) e `WorldBuilder.BuildFortress` (chão, muralhas, Torre do Selo, pedestais, marcas de renascer); a cena é escolhida por `MapDefinition.ArtId`, então o 105 monta a arte do 5 e entrar ou sair reconstrói a cena (o mapa muda de id).
 - **Evidência**: `production/qa/evidence/cerco-005-fortaleza-planta.png` é a planta gerada dos dados do Core. A captura dentro do Unity e a aprovação do layout ficam com o Alex (este ambiente não roda o editor).
-- **Fica para depois**: torres atacando invasores e armas de cerco (story 008, com os lados; vida, defesa e dano no playtest), escudo barrando quem não é defensor (008), arte final (art bible §5–9).
-
+- **Fica para depois**: torres atacando invasores e armas de cerco (story 008, com os lados; vida, defesa e dano no playtest), escudo barrando quem não é defensor (008), modelos próprios das estruturas no Blender (hoje são malhas de código na paleta `fortaleza_cinzarrubra`).
+- **Arte (2026-12-02)**: `WorldBuilder.BuildFortress` ganhou ameias, torreões, braseiros e estandartes nos portões, manchas de cinza, caminho dos portões e entulho do lado de fora; `Models.Structure` usa a paleta da Fortaleza (a Pedra da Vida trocou o verde, perto do Ascendente, pela brasa que o próprio comentário pedia); ambiente `fortaleza` e cor de portal próprios.

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Kezor.Core.Characters;
 using Kezor.Core.Items;
+using Kezor.Core.Visual;
 
 namespace Kezor.Client
 {
@@ -303,13 +304,19 @@ namespace Kezor.Client
         }
 
         /// <summary>
-        /// Estrutura do cerco em cinza (greybox, castle-siege.md §3.3) até a arte final da art bible: portão (0) fecha o vão de 8 m da
-        /// muralha, estátua guardiã (1) num pedestal, torre de guarda (2) com ameias.
+        /// Estrutura do cerco (castle-siege.md §3.3) na paleta da Fortaleza (<c>fortaleza_cinzarrubra</c>, art bible §6): portão (0) de
+        /// ferro com batente de pedra que fecha o vão de 8 m da muralha, estátua guardiã (1) de pedra com olhos de brasa num pedestal,
+        /// torre de guarda (2) com ameias, telhado de ferro e braseiro, Pedra da Vida (3) com veios de brasa. As medidas seguem a
+        /// colisão do servidor; as cores dos lados ficam só nos ícones.
         /// </summary>
         public static Rig Structure(int kind)
         {
             var rig = NewRig(kind == 0 ? "Portão" : kind == 1 ? "Estátua" : kind == 3 ? "Pedra da Vida" : "Torre", out var body);
-            var stone = KezorLook.Hex("#6b6a70"); var dark = KezorLook.Hex("#47464c"); var iron = KezorLook.Hex("#3a3330");
+            var stone = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[2]);
+            var mid = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[1]);
+            var dark = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[0]);
+            var iron = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Ferro);
+            var ember = KezorLook.Glow(KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Brasa), 0.85f);
             switch (kind)
             {
                 case 0:
@@ -317,16 +324,22 @@ namespace Kezor.Client
                     Part(rig, "Folhas", body, Vector3.zero, b =>
                     {
                         b.Box(new Vector3(0, 2.6f, 0), new Vector3(8f, 5.2f, 1.2f), iron);
-                        for (int i = -3; i <= 3; i++) b.Box(new Vector3(i * 1.1f, 2.6f, -0.62f), new Vector3(0.18f, 5f, 0.08f), dark);
+                        for (int i = -3; i <= 3; i++) b.Box(new Vector3(i * 1.1f, 2.6f, -0.62f), new Vector3(0.18f, 5f, 0.08f), mid);   // tábuas
+                        foreach (float y in new[] { 1.2f, 4.0f }) b.Box(new Vector3(0, y, -0.66f), new Vector3(7.8f, 0.22f, 0.06f), dark);   // cintas
+                        b.Box(new Vector3(0, 5.45f, 0), new Vector3(8.4f, 0.5f, 1.4f), stone, mid);                                          // verga
                     });
                     break;
                 case 1:
                     rig.Height = 4.2f;
                     Part(rig, "Estátua", body, Vector3.zero, b =>
                     {
-                        b.Box(new Vector3(0, 0.4f, 0), new Vector3(2.2f, 0.8f, 2.2f), dark);
-                        b.Box(new Vector3(0, 2.1f, 0), new Vector3(1.1f, 2.6f, 0.8f), stone);
-                        b.Box(new Vector3(0, 3.7f, 0), new Vector3(0.7f, 0.7f, 0.7f), stone);
+                        b.Box(new Vector3(0, 0.4f, 0), new Vector3(2.2f, 0.8f, 2.2f), dark, mid);                    // pedestal
+                        b.Box(new Vector3(0, 1.9f, 0), new Vector3(1.2f, 2.2f, 0.8f), stone);                        // corpo de armadura
+                        b.Box(new Vector3(0, 2.85f, 0), new Vector3(1.8f, 0.45f, 0.9f), mid);                       // ombreiras
+                        b.Box(new Vector3(0, 3.5f, 0), new Vector3(0.65f, 0.75f, 0.65f), stone);                    // elmo
+                        b.Box(new Vector3(0, 3.55f, -0.34f), new Vector3(0.4f, 0.08f, 0.02f), ember);               // olhos de brasa
+                        b.Box(new Vector3(0.75f, 2.1f, -0.2f), new Vector3(0.14f, 2.8f, 0.14f), iron);              // lança
+                        b.Cone(new Vector3(0.75f, 3.5f, -0.2f), 0.16f, 0.5f, 4, iron);
                     });
                     break;
                 case 3:   // Pedra da Vida: menir baixo com veios de brasa que curam o lado dela
@@ -335,20 +348,23 @@ namespace Kezor.Client
                     {
                         b.Box(new Vector3(0, 0.15f, 0), new Vector3(1.6f, 0.3f, 1.6f), dark);
                         b.Box(new Vector3(0, 1.0f, 0), new Vector3(0.8f, 1.5f, 0.6f), stone);
-                        b.Gem(new Vector3(0, 1.95f, 0), 0.18f, 0.35f, KezorLook.Glow(KezorLook.Hex("#7aff9e")));
-                        b.Box(new Vector3(0, 1.0f, -0.31f), new Vector3(0.12f, 1.2f, 0.02f), KezorLook.Glow(KezorLook.Hex("#7aff9e")));
+                        b.Gem(new Vector3(0, 1.95f, 0), 0.18f, 0.35f, ember);
+                        b.Box(new Vector3(0, 1.0f, -0.31f), new Vector3(0.12f, 1.2f, 0.02f), ember);
                     });
                     break;
                 default:
                     rig.Height = 7f;
                     Part(rig, "Torre", body, Vector3.zero, b =>
                     {
-                        b.Cylinder(new Vector3(0, 0, 0), 1.6f, 1.4f, 6f, 8, stone);
+                        b.Cylinder(new Vector3(0, 0, 0), 1.6f, 1.4f, 6f, 8, stone, mid);
+                        b.Cylinder(new Vector3(0, 2.2f, 0), 1.62f, 1.55f, 0.25f, 8, dark);                           // cinta de pedra
                         for (int i = 0; i < 8; i++)
                         {
                             float a = i * Mathf.PI * 2f / 8f;
                             b.Box(new Vector3(Mathf.Cos(a) * 1.4f, 6.3f, Mathf.Sin(a) * 1.4f), new Vector3(0.5f, 0.6f, 0.5f), dark);
                         }
+                        b.Cylinder(new Vector3(0, 6f, 0), 0.45f, 0.6f, 0.4f, 7, iron);                               // braseiro
+                        b.Cone(new Vector3(0, 6.4f, 0), 0.4f, 0.8f, 6, ember);
                     });
                     break;
             }

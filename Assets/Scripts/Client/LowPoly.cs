@@ -196,7 +196,7 @@ namespace Kezor.Client
 
         /// <summary>
         /// Luz e névoa por mapa, lidas da paleta (design/art/paleta.json, "ambiente_mapas"; guia de arte, seção 2): Vale (noite de
-        /// luar ou dia), Pântano (névoa verde baixa), Cripta (vidro negro, azul-acinzentada) e Escarpa (geada, branco-azulada).
+        /// luar ou dia), Pântano (névoa verde baixa), Cripta (vidro negro, azul-acinzentada), Escarpa (geada, branco-azulada), as faixas do roteiro, os eventos e a Fortaleza (tarde de cinza).
         /// Só a direção do sol fica aqui, porque é posição e não cor.
         /// </summary>
         public static void ApplyEnvironment(Camera cam, int mapId)
@@ -213,6 +213,7 @@ namespace Kezor.Client
                 case Kezor.Core.World.MapDefinition.GloomMarshId: sun = Quaternion.Euler(62f, 35f, 0) * Vector3.forward; key = "lugubre"; break;
                 case Kezor.Core.World.MapDefinition.BrokenCitadelId: sun = Quaternion.Euler(70f, -30f, 0) * Vector3.forward; key = "cidadela"; break;
                 case Kezor.Core.World.MapDefinition.VigilId: sun = Quaternion.Euler(48f, 60f, 0) * Vector3.forward; key = "vigilia"; break;
+                case Kezor.Core.World.MapDefinition.FortressId: sun = Quaternion.Euler(38f, -110f, 0) * Vector3.forward; key = "fortaleza"; break;   // tarde de cinza, sol de lado nas muralhas
                 case Kezor.Core.World.MapDefinition.ArenaId: sun = Quaternion.Euler(22f, 95f, 0) * Vector3.forward; key = "arena"; break;   // sol baixo de crepúsculo
                 default:
                     if (Day) { sun = Quaternion.Euler(52f, -35f, 0) * Vector3.forward; key = "vale_dia"; }   // dia claro: sol quente e alto

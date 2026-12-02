@@ -101,7 +101,8 @@
     "lugubre": "#6fb8a0",
     "cidadela": "#e07a3a",
     "vigilia": "#f08a4a",
-    "arena": "#d07060"
+    "arena": "#d07060",
+    "fortaleza": "#c8704e"
   },
   "cripta_vidro_negro": {
     "_regra": "Brilho frio do vidro negro da Cripta (tapete e gema do trono).",
@@ -194,6 +195,23 @@
     "crepusculo": "#7a3a3a",
     "tocha": "#f07a30",
     "estandarte": "#6a2020"
+  },
+  "fortaleza_cinzarrubra": {
+    "_regra": "Fortaleza de Cinzarrubra (cerco): pedra de muralha cinza-avermelhada, chão de cinza e terra queimada, ferro das ameias e brasa contida nos braseiros (laranja do Kezor). As cores dos lados do cerco ficam nos ícones, nunca no cenário. Nada violeta nem dourado vivo (cores do refino).",
+    "muralha": [
+      "#3e3634",
+      "#524844",
+      "#665a54"
+    ],
+    "chao": [
+      "#2e2826",
+      "#3a3230"
+    ],
+    "cinza": "#5a504c",
+    "caminho": "#4a3e36",
+    "ferro": "#262220",
+    "brasa": "#e8682a",
+    "estandarte": "#5a1c18"
   },
   "heroi": {
     "metal": [
@@ -455,9 +473,9 @@
     },
     "dunas": {
       "sol": "#ffd2a8",
-      "ceu": "#d89a7a",
+      "ceu": "#d0a088",
       "chao": "#6a4030",
-      "nevoa": "#c08870",
+      "nevoa": "#b8907a",
       "nevoa_inicio": 22,
       "nevoa_fim": 70,
       "nevoa_forca": 0.85
@@ -497,6 +515,15 @@
       "nevoa_inicio": 20,
       "nevoa_fim": 62,
       "nevoa_forca": 0.85
+    },
+    "fortaleza": {
+      "sol": "#e0c2a8",
+      "ceu": "#6e6064",
+      "chao": "#2a2220",
+      "nevoa": "#3a302e",
+      "nevoa_inicio": 28,
+      "nevoa_fim": 90,
+      "nevoa_forca": 0.8
     }
   }
 }

@@ -29,6 +29,7 @@ namespace Kezor.Client
             MapDefinition.BrokenCitadelId => KezorLook.Hex(KezorPalette.Portais.Cidadela),
             MapDefinition.VigilId => KezorLook.Hex(KezorPalette.Portais.Vigilia),
             MapDefinition.ArenaId => KezorLook.Hex(KezorPalette.Portais.Arena),
+            MapDefinition.FortressId => KezorLook.Hex(KezorPalette.Portais.Fortaleza),
             _ => KezorLook.Hex(KezorPalette.Portais.Vila),
         };
 
