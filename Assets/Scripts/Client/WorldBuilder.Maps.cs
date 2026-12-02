@@ -22,6 +22,7 @@ namespace Kezor.Client
             MapDefinition.SwampId => KezorLook.Hex(KezorPalette.Portais.Pantano),
             MapDefinition.CryptId => KezorLook.Hex(KezorPalette.Portais.Cripta),
             MapDefinition.EscarpId => KezorLook.Hex(KezorPalette.Portais.Escarpa),
+            MapDefinition.CatacombsId => KezorLook.Hex(KezorPalette.Portais.Catacumbas),
             _ => KezorLook.Hex(KezorPalette.Portais.Vila),
         };
 
@@ -152,25 +153,54 @@ namespace Kezor.Client
             if (proc.VertexCount > 0) KezorLook.MakeObject("Pântano", proc.ToMesh("swamp"), parent, occluder: true);
         }
 
-        // ---------------------------------------------------------------- Cripta de Vidro Negro
+        // ---------------------------------------------------------------- masmorras: Cripta de Vidro Negro e Catacumbas de Ossário
+        /// <summary>Cores e peças de uma masmorra de salões (a mesma montagem serve à Cripta e às Catacumbas).</summary>
+        private sealed class DungeonLook
+        {
+            public string Name = "";
+            public string SlabA = "", SlabB = "", Seam = "", Wall = "", Carpet = "", Glow = "";
+            public string[] Throne = new string[2];
+            public bool Crystals;
+            /// <summary>Tapete do corredor do trono (x inicial, x final, z) e o trono (x).</summary>
+            public float CarpetX0, CarpetX1, CarpetZ, ThroneX;
+            /// <summary>Velas: luzes quentes fracas (Catacumbas).</summary>
+            public (float x, float z)[] Candles = new (float, float)[0];
+
+            public static readonly DungeonLook Crypt = new DungeonLook
+            {
+                Name = "Cripta", SlabA = "#3a3744", SlabB = "#2b2932", Seam = "#1e1c24", Wall = "#3a3842",
+                Carpet = KezorPalette.CriptaVidroNegro.Tapete, Glow = KezorPalette.CriptaVidroNegro.Brilho, Throne = KezorPalette.CriptaVidroNegro.Trono,
+                Crystals = true, CarpetX0 = 93, CarpetX1 = 113, CarpetZ = 60, ThroneX = 111.5f,
+            };
+
+            /// <summary>Catacumbas de Ossário (design/gdd/map-catacombs.md §3.3): osso velho, cera e chama fraca das velas.</summary>
+            public static readonly DungeonLook Catacombs = new DungeonLook
+            {
+                Name = "Catacumbas", SlabA = KezorPalette.Mundo.Osso[0], SlabB = KezorPalette.CatacumbasOssario.Trono[1], Seam = KezorPalette.CatacumbasOssario.Tapete,
+                Wall = KezorPalette.CatacumbasOssario.Trono[1], Carpet = KezorPalette.CatacumbasOssario.Tapete, Glow = KezorPalette.CatacumbasOssario.Brilho,
+                Throne = KezorPalette.CatacumbasOssario.Trono, Crystals = false, CarpetX0 = 104, CarpetX1 = 125, CarpetZ = 65, ThroneX = 123.5f,
+                Candles = new (float, float)[] { (18, 65), (56, 65), (56, 109), (56, 21), (95, 65), (119, 65) },
+            };
+        }
+
         private static bool CryptFloor(float x, float z)
         {
             foreach (var f in _map.Floors) if (f.Contains(x, z, 0f)) return true;
             return false;
         }
 
-        private static void BuildCrypt(Transform parent)
+        private static void BuildCrypt(Transform parent, DungeonLook look)
         {
             // chão: lajes de 2 m (shader de terreno com textura de calçamento/cascalho), rejunte escuro por baixo
             var floor = new MeshBuilder();
-            var seam = KezorLook.Hex("#1e1c24");
+            var seam = KezorLook.Hex(look.Seam);
             var fv = new List<Vector3>(); var fc = new List<Color>(); var fu1 = new List<Vector2>(); var fu2 = new List<Vector2>(); var ft = new List<int>();
             var frnd = new System.Random(808);
             for (int x = 0; x < (int)_map.Size; x += 2)
                 for (int z = 0; z < (int)_map.Size; z += 2)
                 {
                     if (!CryptFloor(x + 1, z + 1)) continue;
-                    var col = Color.Lerp(KezorLook.Hex("#3a3744"), KezorLook.Hex("#2b2932"), (float)frnd.NextDouble());
+                    var col = Color.Lerp(KezorLook.Hex(look.SlabA), KezorLook.Hex(look.SlabB), (float)frnd.NextDouble());
                     float g = (float)frnd.NextDouble() * 0.35f;                           // lajes mais gastas (cascalho)
                     float y = -0.02f + (float)frnd.NextDouble() * 0.03f;
                     int b0 = fv.Count;
@@ -193,21 +223,29 @@ namespace Kezor.Client
                 var fm = new Mesh { name = "crypt slabs", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 fm.SetVertices(fv); fm.SetColors(fc); fm.SetUVs(1, fu1); fm.SetUVs(2, fu2); fm.SetTriangles(ft, 0);
                 fm.RecalculateNormals(); fm.RecalculateBounds();
-                var fgo = KezorLook.MakeObject("Cripta — lajes", fm, parent);
+                var fgo = KezorLook.MakeObject(look.Name + " — lajes", fm, parent);
                 fgo.GetComponent<MeshRenderer>().sharedMaterial = TerrainMaterial;
                 MakeGround(fgo, fm);
             }
             // tapete rúnico até o trono
             // vidro negro: tapete escuro com filete de brilho frio (o violeta era a cor do +13, reservada aos itens)
-            floor.Box(new Vector3(103, 0.01f, 60), new Vector3(20, 0.02f, 2.4f), KezorLook.Hex(KezorPalette.CriptaVidroNegro.Tapete));
-            floor.Box(new Vector3(103, 0.02f, 60), new Vector3(20, 0.02f, 0.2f), KezorLook.Glow(KezorLook.Hex(KezorPalette.CriptaVidroNegro.Brilho), 0.6f));
-            KezorLook.MakeObject("Cripta — chão", floor.ToMesh("crypt floor"), parent);
+            float cx = (look.CarpetX0 + look.CarpetX1) / 2f, cw = look.CarpetX1 - look.CarpetX0;
+            floor.Box(new Vector3(cx, 0.01f, look.CarpetZ), new Vector3(cw, 0.02f, 2.4f), KezorLook.Hex(look.Carpet));
+            floor.Box(new Vector3(cx, 0.02f, look.CarpetZ), new Vector3(cw, 0.02f, 0.2f), KezorLook.Glow(KezorLook.Hex(look.Glow), 0.6f));
+            // velas (Catacumbas): castiçal baixo com chama emissiva e luz quente fraca
+            foreach (var (vx, vz) in look.Candles)
+            {
+                floor.Cylinder(new Vector3(vx, 0, vz), 0.18f, 0.12f, 0.9f, 6, KezorLook.Hex(look.Throne[1]));
+                floor.Gem(new Vector3(vx, 1.05f, vz), 0.07f, 0.18f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+                LocalLights.Add(new Vector3(vx, 1.4f, vz), KezorLook.Hex(look.Glow), 7f);
+            }
+            KezorLook.MakeObject(look.Name + " — chão", floor.ToMesh("dungeon floor"), parent);
 
             // paredes: blocos de 2 m nas bordas dos retângulos onde o lado de fora é parede (não há outro chão)
             var walls = new StaticBatch { Building = true };
             var wallPf = Env("ParedeCripta");
             var proc = new MeshBuilder();
-            var wallCol = KezorLook.Hex("#3a3842");
+            var wallCol = KezorLook.Hex(look.Wall);
             foreach (var f in _map.Floors)
             {
                 void Edge(float ax, float az, float bx, float bz, float nx, float nz, float yaw)
@@ -233,12 +271,12 @@ namespace Kezor.Client
             // pilares (mesmos obstáculos do servidor) e cristais junto das paredes
             var pillar = Env("PilarCripta"); var crystal = Env("CristalNegro");
             foreach (var o in _map.Obstacles)
-                if (pillar != null) walls.Add(pillar, new Vector3(o.X, 0, o.Z), Quaternion.identity, new Vector3(1f, 1.6f, 1f), Color.white);
+                if (pillar != null && look.Crystals) walls.Add(pillar, new Vector3(o.X, 0, o.Z), Quaternion.identity, new Vector3(1f, 1.6f, 1f), Color.white);
             var rnd = new System.Random(5151);
             foreach (var f in _map.Floors)
             {
                 float w = f.X1 - f.X0, d = f.Z1 - f.Z0;
-                if (w < 12 || d < 12) continue;                 // só nos salões
+                if (w < 12 || d < 12 || !look.Crystals) continue;   // só nos salões da Cripta
                 for (int i = 0; i < 6; i++)
                 {
                     bool side = rnd.NextDouble() < 0.5;
@@ -249,12 +287,36 @@ namespace Kezor.Client
             }
             // trono do soberano
             var throne = new MeshBuilder();
-            throne.Box(new Vector3(111.5f, 0.3f, 60), new Vector3(2.6f, 0.6f, 4f), KezorLook.Hex(KezorPalette.CriptaVidroNegro.Trono[1]));
-            throne.Box(new Vector3(112.6f, 2.0f, 60), new Vector3(0.6f, 3.4f, 2.6f), KezorLook.Hex(KezorPalette.CriptaVidroNegro.Trono[0]));
-            throne.Gem(new Vector3(112.3f, 3.9f, 60), 0.4f, 0.9f, KezorLook.Glow(KezorLook.Hex(KezorPalette.CriptaVidroNegro.Brilho)));
+            float tx = look.ThroneX, tz = look.CarpetZ;
+            throne.Box(new Vector3(tx, 0.3f, tz), new Vector3(2.6f, 0.6f, 4f), KezorLook.Hex(look.Throne[1]));
+            throne.Box(new Vector3(tx + 1.1f, 2.0f, tz), new Vector3(0.6f, 3.4f, 2.6f), KezorLook.Hex(look.Throne[0]));
+            throne.Gem(new Vector3(tx + 0.8f, 3.9f, tz), 0.4f, 0.9f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+            if (!look.Crystals)
+            {   // Catacumbas: pilares de ossos empilhados (os obstáculos do servidor) e pilhas de crânios junto das paredes
+                var bone = KezorLook.Hex(KezorPalette.Mundo.Osso[1]); var boneDark = KezorLook.Hex(KezorPalette.Mundo.Osso[0]);
+                foreach (var o in _map.Obstacles)
+                {
+                    throne.Cylinder(new Vector3(o.X, 0, o.Z), o.R * 0.95f, o.R * 0.8f, 3.4f, 7, boneDark);
+                    for (int k = 0; k < 4; k++) throne.Box(new Vector3(o.X, 0.6f + k * 0.8f, o.Z), new Vector3(o.R * 1.9f, 0.18f, o.R * 1.9f), bone);
+                }
+                var brnd = new System.Random(6161);
+                foreach (var f in _map.Floors)
+                {
+                    if (f.X1 - f.X0 < 12 || f.Z1 - f.Z0 < 12) continue;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        bool side = brnd.NextDouble() < 0.5;
+                        float x = side ? (brnd.NextDouble() < 0.5 ? f.X0 + 0.9f : f.X1 - 0.9f) : Mathf.Lerp(f.X0 + 2, f.X1 - 2, (float)brnd.NextDouble());
+                        float z = side ? Mathf.Lerp(f.Z0 + 2, f.Z1 - 2, (float)brnd.NextDouble()) : (brnd.NextDouble() < 0.5 ? f.Z0 + 0.9f : f.Z1 - 0.9f);
+                        float s = 0.5f + (float)brnd.NextDouble() * 0.5f;
+                        throne.Box(new Vector3(x, 0.2f * s, z), new Vector3(1.2f * s, 0.4f * s, 1.0f * s), boneDark);
+                        throne.Gem(new Vector3(x, 0.55f * s, z), 0.22f * s, 0.3f * s, bone);
+                    }
+                }
+            }
             KezorLook.MakeObject("Trono", throne.ToMesh("throne"), parent);
-            walls.Build("Cripta (Blender)", parent, occluder: true);
-            if (proc.VertexCount > 0) KezorLook.MakeObject("Cripta — paredes", proc.ToMesh("crypt walls"), parent, occluder: true);
+            walls.Build(look.Name + " (Blender)", parent, occluder: true);
+            if (proc.VertexCount > 0) KezorLook.MakeObject(look.Name + " — paredes", proc.ToMesh("dungeon walls"), parent, occluder: true);
         }
     }
 

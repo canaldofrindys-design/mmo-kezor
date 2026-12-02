@@ -1,0 +1,29 @@
+# Story 002: Cena e monstros no cliente
+
+> **Epic**: Catacumbas de Ossário
+> **Status**: Complete (código; captura no Unity pendente com Alex)
+> **Layer**: Presentation
+> **Type**: Visual/Feel
+> **Estimate**: S (algumas horas)
+> **Manifest Version**: 2026-11-30
+> **Last Updated**: 2026-12-02
+
+## Context
+
+**GDD**: `design/gdd/map-catacombs.md` §3.3 · **Art bible**: paleta em `design/art/paleta.json`
+
+## Acceptance Criteria
+
+- [x] A cena das Catacumbas usa a mesma montagem da Cripta com outra paleta (osso, cera, brasa de vela), sem violeta nem dourado vivo.
+- [x] Os 5 monstros usam os modelos existentes com tinta própria (Vigia, Mortalha, Carniceiro, Sacerdote, Arquiconde).
+- [x] Minimapa, poeira no ar, névoa baixa e cor do portal das Catacumbas.
+- [ ] Captura em `production/qa/evidence/` (precisa do editor Unity).
+
+## Completion Notes
+
+**Completed**: 2026-12-02 (código). O cliente compila no `Build/ClientCheck` só com os 6 erros antigos (KezorUrp/Painter2D).
+
+- `WorldBuilder.Maps.cs`: `DungeonLook` com os presets Cripta e Catacumbas; `BuildCrypt` recebe o preset (velas como luzes locais,
+  pilares de ossos, pilhas de crânios, trono no fundo do Salão do Trono).
+- `WorldBuilder.cs`: qualquer mapa com `Floors` é chão plano de masmorra (antes era só a Cripta pelo id).
+- `AmbientFx`, `LowPoly.ApplyEnvironment`, `MinimapTexture` e `Models.MonsterSkins` ganharam o caso das Catacumbas.

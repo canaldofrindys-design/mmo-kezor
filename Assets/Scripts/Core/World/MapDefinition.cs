@@ -599,7 +599,7 @@ namespace Kezor.Core.World
             return m;
         }
 
-        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4;
+        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6;
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
@@ -687,6 +687,7 @@ namespace Kezor.Core.World
             foreach (var (x, z) in new (float, float)[] { (52, 60), (54, 92), (66, 46), (66, 104), (88, 64), (88, 88), (110, 62), (110, 90), (126, 60), (126, 92), (38, 30), (38, 120) })
                 m.Obstacles.Add(new Obstacle(x, z, 1.2f));
             m.Portals.Add(new Portal { X = 10, Z = 75, TargetMap = SwampId, TargetX = 119, TargetZ = 70, Label = "Pântano" });
+            m.Portals.Add(new Portal { X = 140, Z = 138, TargetMap = CatacombsId, TargetX = 20, TargetZ = 65, Label = "Catacumbas de Ossário (nível 120+)" });
             return m;
         }
 
@@ -695,8 +696,41 @@ namespace Kezor.Core.World
         public static Dictionary<int, MapDefinition> CreateAll() => new Dictionary<int, MapDefinition>
         {
             { ValeId, Brasalume() }, { SwampId, Swamp() }, { CryptId, Crypt() }, { EscarpId, Escarpment() },
-            { FortressId, Fortress(FortressId) }, { FortressBattleId, Fortress(FortressBattleId) },
+            { FortressId, Fortress(FortressId) }, { FortressBattleId, Fortress(FortressBattleId) }, { CatacombsId, Catacombs() },
         };
+
+        /// <summary>
+        /// Catacumbas de Ossário (nível 120-160; design/gdd/map-catacombs.md): masmorra de salões ligados por corredores, como a Cripta
+        /// (só se anda nos retângulos de chão; os corredores entram 1 m nos salões). A dificuldade cresce do átrio até o Salão do Trono.
+        /// Chega-se pelo portal leste da Escarpa ou por /warp.
+        /// </summary>
+        public static MapDefinition Catacombs()
+        {
+            var m = new MapDefinition { Id = CatacombsId, Name = "Catacumbas de Ossário", Size = 130, SafeRadius = -1, RespawnX = 18, RespawnZ = 65,
+                                        MinLevel = 120, WarpCost = 400_000, WarpCode = "CATACUMBAS" };
+            m.Floors.Add(new FloorRect(8, 55, 28, 75));      // átrio (chegada)
+            m.Floors.Add(new FloorRect(27, 61, 45, 69));     // corredor oeste
+            m.Floors.Add(new FloorRect(44, 48, 68, 82));     // Ossário dos Vigias
+            m.Floors.Add(new FloorRect(52, 81, 60, 99));     // corredor norte
+            m.Floors.Add(new FloorRect(40, 98, 72, 120));    // Galeria das Mortalhas
+            m.Floors.Add(new FloorRect(52, 31, 60, 49));     // corredor sul
+            m.Floors.Add(new FloorRect(40, 10, 72, 32));     // Fosso dos Carniceiros
+            m.Floors.Add(new FloorRect(67, 61, 87, 69));     // corredor leste
+            m.Floors.Add(new FloorRect(86, 46, 104, 84));    // Capela das Vozes
+            m.Floors.Add(new FloorRect(103, 61, 113, 69));   // corredor do trono
+            m.Floors.Add(new FloorRect(112, 50, 126, 80));   // Salão do Trono
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.BoneWarden, 56, 65, 9, 7);
+            G(MonsterCatalog.WanderingShroud, 56, 109, 10, 7);
+            G(MonsterCatalog.BoneButcher, 56, 21, 10, 6);
+            G(MonsterCatalog.OssuaryPriest, 95, 65, 8, 6);
+            G(MonsterCatalog.OssuaryArchcount, 121, 65, 2, 1);
+            // Pilares de ossos (obstáculos) nos cantos do Ossário, da Capela e do Salão do Trono
+            foreach (var (x, z) in new (float, float)[] { (48, 52), (64, 52), (48, 78), (64, 78), (90, 50), (100, 50), (90, 80), (100, 80), (116, 54), (122, 54), (116, 76), (122, 76) })
+                m.Obstacles.Add(new Obstacle(x, z, 1f));
+            m.Portals.Add(new Portal { X = 11, Z = 65, TargetMap = EscarpId, TargetX = 134, TargetZ = 134, Label = "Escarpa da Geada Rubra" });
+            return m;
+        }
 
         /// <summary>
         /// Fortaleza de Cinzarrubra (castle-siege.md §3.3), em cinza (greybox): três muralhas quadradas, uma dentro da outra, com o

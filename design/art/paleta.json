@@ -94,7 +94,8 @@
     "vila": "#ffb347",
     "pantano": "#9ac88a",
     "cripta": "#8fa6c8",
-    "escarpa": "#e05a5a"
+    "escarpa": "#e05a5a",
+    "catacumbas": "#c2a878"
   },
   "cripta_vidro_negro": {
     "_regra": "Brilho frio do vidro negro da Cripta (tapete e gema do trono).",
@@ -103,6 +104,15 @@
     "trono": [
       "#1c1c22",
       "#2a2c36"
+    ]
+  },
+  "catacumbas_ossario": {
+    "_regra": "Osso velho, cera e chama fraca das velas das Catacumbas (tapete e gema do trono). Nada violeta nem dourado vivo (cores do refino).",
+    "brilho": "#b8925a",
+    "tapete": "#2a231c",
+    "trono": [
+      "#2b2620",
+      "#4a4136"
     ]
   },
   "heroi": {
@@ -344,6 +354,15 @@
       "nevoa_inicio": 18,
       "nevoa_fim": 62,
       "nevoa_forca": 0.9
+    },
+    "catacumbas": {
+      "sol": "#9a8a70",
+      "ceu": "#5e564a",
+      "chao": "#1f1a15",
+      "nevoa": "#100d0a",
+      "nevoa_inicio": 12,
+      "nevoa_fim": 42,
+      "nevoa_forca": 0.95
     }
   }
 }

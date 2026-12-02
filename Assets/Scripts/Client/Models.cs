@@ -200,6 +200,12 @@ namespace Kezor.Client
             { 16, (12, new Color(1.2f, 0.75f, 0.85f)) },   // Serpente de Escarcha: espectro avermelhado
             { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
             { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
+            // Catacumbas de Ossário (design/gdd/map-catacombs.md §3.3), até os modelos próprios
+            { 17, (4, new Color(1.15f, 1.05f, 0.8f)) },    // Vigia Ossudo: ossada cor de osso velho
+            { 18, (12, new Color(0.85f, 1.15f, 0.9f)) },   // Mortalha Errante: espectro esverdeado
+            { 19, (5, new Color(1.1f, 1.0f, 0.85f)) },     // Carniceiro de Ossos: golem cor de osso
+            { 20, (7, new Color(1.2f, 1.05f, 0.75f)) },    // Sacerdote Ossário: bruxa cor de cera
+            { 55, (52, new Color(1.25f, 0.95f, 0.7f)) },   // Arquiconde de Ossário: soberano de osso e ferrugem
         };
 
         private static readonly Dictionary<int, string> MonsterNames = new Dictionary<int, string>

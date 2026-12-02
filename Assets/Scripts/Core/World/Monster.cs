@@ -68,13 +68,22 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition CrimsonFrostColossus = new MonsterDefinition { Id = 53, Name = "Colosso da Geada Rubra", Level = 115, Hp = 90000, MinDamage = 260, MaxDamage = 340, Defense = 120, AttackRate = 600, DefenseRate = 160, Experience = 150000, RespawnSeconds = -1, GoldDropMax = 250000, MoveSpeed = 2.4f, AggroRange = 14f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.3f, Boss = true, GuaranteedRunes = 4,
             SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
 
+        // Catacumbas de Ossário (nível 120-160; design/gdd/map-catacombs.md §3.2). Experience é informativo: a exp vem de BaseExpFor
+        public static readonly MonsterDefinition BoneWarden = new MonsterDefinition { Id = 17, Name = "Vigia Ossudo", Level = 124, Hp = 9600, MinDamage = 270, MaxDamage = 330, Defense = 118, AttackRate = 610, DefenseRate = 167, Experience = 8019, RespawnSeconds = 12, GoldDropMax = 18000, MoveSpeed = 3.4f };
+        public static readonly MonsterDefinition WanderingShroud = new MonsterDefinition { Id = 18, Name = "Mortalha Errante", Level = 134, Hp = 11000, MinDamage = 300, MaxDamage = 360, Defense = 128, AttackRate = 660, DefenseRate = 181, Experience = 9412, RespawnSeconds = 12, GoldDropMax = 20000, MoveSpeed = 4.4f, Hover = true };
+        public static readonly MonsterDefinition BoneButcher = new MonsterDefinition { Id = 19, Name = "Carniceiro de Ossos", Level = 144, Hp = 13800, MinDamage = 330, MaxDamage = 400, Defense = 145, AttackRate = 710, DefenseRate = 194, Experience = 10992, RespawnSeconds = 15, GoldDropMax = 23000, MoveSpeed = 2.4f, AttackInterval = 2.0f, AttackRange = 2.6f, Scale = 1.5f };
+        public static readonly MonsterDefinition OssuaryPriest = new MonsterDefinition { Id = 20, Name = "Sacerdote Ossário", Level = 152, Hp = 13000, MinDamage = 360, MaxDamage = 430, Defense = 140, AttackRate = 750, DefenseRate = 205, Experience = 12312, RespawnSeconds = 13, GoldDropMax = 25000, MoveSpeed = 3.2f, AttackRange = 2.4f };
+        public static readonly MonsterDefinition OssuaryArchcount = new MonsterDefinition { Id = 55, Name = "Arquiconde de Ossário", Level = 158, Hp = 160000, MinDamage = 380, MaxDamage = 470, Defense = 160, AttackRate = 780, DefenseRate = 215, Experience = 13304, RespawnSeconds = 300, GoldDropMax = 400000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
+            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+
         // Ecos da Invocadora (aliados, temporários). Os números são a base; a força escala com a energia de quem invocou.
         public static readonly MonsterDefinition ShadowEcho = new MonsterDefinition { Id = 60, Name = "Eco Sombrio", Level = 1, Hp = 300, MinDamage = 10, MaxDamage = 16, Defense = 8, AttackRate = 60, DefenseRate = 15, RespawnSeconds = -1, MoveSpeed = 5.5f, AttackInterval = 1.2f, AttackRange = 2f, Hover = true, Aggressive = false };
         public static readonly MonsterDefinition LuminousEcho = new MonsterDefinition { Id = 61, Name = "Eco Luminoso", Level = 1, Hp = 700, MinDamage = 8, MaxDamage = 13, Defense = 20, AttackRate = 60, DefenseRate = 25, RespawnSeconds = -1, MoveSpeed = 5f, AttackInterval = 1.4f, AttackRange = 2.2f, Hover = true, Aggressive = false, Scale = 1.15f };
 
         public static readonly MonsterDefinition[] All = { MossSlime, AshWolf, Weaver, Wanderer, BasaltGolem, Ashling, AshHerald,
             PeatCrawler, ReedHag, DrownedGhoul, WispMoth, GlassSentinel, ObsidianSpider, GlassWraith, BlackGlassSovereign, ShadowEcho, LuminousEcho,
-            FrostLynx, RimeWarden, FrozenRevenant, RimeSerpent, RiftShard, CrimsonFrostColossus };
+            FrostLynx, RimeWarden, FrozenRevenant, RimeSerpent, RiftShard, CrimsonFrostColossus,
+            BoneWarden, WanderingShroud, BoneButcher, OssuaryPriest, OssuaryArchcount };
         public static MonsterDefinition? Get(int id) => Array.Find(All, m => m.Id == id);
     }
 

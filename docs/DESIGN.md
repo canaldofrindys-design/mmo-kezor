@@ -177,6 +177,7 @@ partículas: **Lâmina Astral Partida** (violeta), **Haste do Juramento Solar** 
 | Pântano de Turfa Negra | 20–45 | portal sudeste do Vale ou `/warp PANTANO` (30 k) | poças de turfa intransponíveis, névoa verde; Rastejante da Turfa (24), Bruxa do Junco (30), Carniçal Afogado (36), Mariposa Fátua (42) |
 | Cripta de Vidro Negro | 45–80 | portal nordeste do Vale ou `/warp CRIPTA` (120 k) | salões e corredores; Sentinela de Vidro (50), Aranha de Obsidiana (58), Espectro Vítreo (66); chefe **Soberano de Vidro Negro** (78, volta a cada 4 min, sempre deixa arma épica ou asas) |
 | Escarpa da Geada Rubra | 80–120 | portal leste do Pântano ou `/warp ESCARPA` (250 k) | planalto gelado com fendas e agulhas de gelo; Lince da Geada (82), Vigia de Gelo Rubro (90), Ossada Congelada (98), Serpe de Geada (106); no centro abre a Fenda |
+| Catacumbas de Ossário | 120–160 | portal nordeste da Escarpa ou `/warp CATACUMBAS` (400 k) | masmorra de cinco salões, ossos e velas; Vigia Ossudo (124), Mortalha Errante (134), Carniceiro de Ossos (144), Sacerdote Ossário (152); chefe **Arquiconde de Ossário** (158, volta a cada 5 min, 4 runas e drop especial) |
 | Fortaleza de Cinzarrubra | — | portal leste do Vale (só a guilda dona e as aliadas; sem `/warp`) | castelo do cerco com 3 portões, 2 estátuas e 4 torres; na batalha de sábado vira a instância única do cerco (mapa 105) |
 
 Voltar ao Vale por `/warp VALE` é grátis. Morrer em qualquer mapa leva à vila.
@@ -232,7 +233,7 @@ ponto de renascer e cura do lado. Detalhes em `design/gdd/castle-siege.md`.
 
 ## Roteiro de conteúdo (próximos mapas, todos originais)
 Faixas do 120 ao 400, sem sobreposição (`design/gdd/maps-and-events.md` §3.9); cada mapa ganha o seu GDD antes dos números:
-- **Catacumbas de Ossário** (120–160, portal na Escarpa), **Pico da Geada Eterna** (160–200), **Dunas de Sal Rubro** (200–250),
+- **Catacumbas de Ossário** (120–160, pronto: `design/gdd/map-catacombs.md`), **Pico da Geada Eterna** (160–200), **Dunas de Sal Rubro** (200–250),
   **Pântano Lúgubre** (250–300), **Cidadela Partida** (300–400). Ids 6 a 10, nessa ordem.
 - Eventos: **Vigília da Chama** (defender a Fonte em ondas), **Arena do Crepúsculo** (PvP por rodadas), em horários fixos.
 

@@ -25,6 +25,9 @@ namespace Kezor.Client
                     fx._follow = Cloud(go.transform, "Neve", KezorLook.Hex("#e8f0ff"), 160, new Vector3(40, 6, 40), 0.06f, 0.5f, false);
                     { var snow = fx._follow.main; snow.gravityModifier = 0.04f; }
                     break;
+                case MapDefinition.CatacombsId:   // pó de osso e cinza de vela
+                    fx._follow = Cloud(go.transform, "Poeira", KezorLook.Hex(KezorPalette.CatacumbasOssario.Brilho), 36, new Vector3(34, 4, 34), 0.05f, 0.22f, false);
+                    break;
                 case MapDefinition.CryptId:
                     fx._follow = Cloud(go.transform, "Poeira", KezorLook.Hex("#a8a0ff"), 40, new Vector3(34, 4, 34), 0.05f, 0.25f, false);
                     break;
