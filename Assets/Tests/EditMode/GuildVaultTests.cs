@@ -153,6 +153,35 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void TradeAndShopWaitForAPendingVaultOp_SoTheRealmSnapshotNeverWritesAnItemThatLeft()
+        {
+            // Arrange: Ana (líder) e Caio no Canal 1, ao lado; Ana tem uma espada gravada
+            var t = new TwoChannels();
+            var ana = t.Hero(t.W1, 1, "Ana");
+            t.Hero(t.W1, 2, "Caio");
+            StringAssert.StartsWith("OK guilda Lobos criada", t.Ask(t.W1, 1, "GUILD CREATE Lobos"));
+            ana.Inventory.TryAdd(new Kezor.Core.Items.Item(Kezor.Core.Items.ItemDatabase.StormBlade), out var sword);
+            t.W1.SaveAll();
+            int Swords(string name) => t.Chars.Load(name)!.Inventory.Items().Count(x => x.item.Def == Kezor.Core.Items.ItemDatabase.StormBlade);
+
+            // Act: Ana deposita (a foto dela vai ao Realm com a espada) e, no mesmo lote, tenta trocar a espada com o Caio
+            Assert.AreSame(GameServer.Deferred, t.W1.Handle(1, "GUILD DEPOSIT 1000"));
+            var replies = new List<string>
+            {
+                t.W1.Handle(1, "TRADE Caio"), t.W1.Handle(2, "TRADE ACCEPT"), t.W1.Handle(1, $"TRADE ADD {sword}"),
+                t.W1.Handle(1, "TRADE LOCK"), t.W1.Handle(2, "TRADE LOCK"), t.W1.Handle(1, "TRADE CONFIRM"), t.W1.Handle(2, "TRADE CONFIRM"),
+                t.W1.Handle(1, "SHOP ADD " + sword + " 100"),
+            };
+            for (int i = 0; i < 50 && t.W1.OpenGoldOps > 0; i++) { t.Round(); Thread.Sleep(1); }
+
+            // Assert: a troca e a loja de Ana esperaram o cofre; no banco a espada está num lugar só
+            Assert.AreEqual(0, t.W1.OpenGoldOps, "o depósito terminou");
+            Assert.AreSame(GameServer.Deferred, replies[0], "a troca de quem tem cofre pendente espera a resposta do Realm");
+            Assert.AreSame(GameServer.Deferred, replies[7], "a loja também espera");
+            Assert.LessOrEqual(Swords("Ana") + Swords("Caio"), 1, "a espada não fica no banco dos dois");
+        }
+
+        [Test]
         public void Deposit_RefusedBeforeTheRealm_WithoutGoldOrFarFromHadrik()
         {
             var t = new TwoChannels();
