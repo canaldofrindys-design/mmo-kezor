@@ -286,7 +286,7 @@ Movida para `guilds-and-war.md` §3.6.
 - [x] A estátua não recupera vida com herói atacante a até 15 m, e estátua destruída não volta até a inversão. (`Statue_RegensWithoutAttackerIn15m_AndStaysDownWhenDestroyed`)
 - [x] Com um selo em andamento, nenhum outro selo começa. (`SiegeBattleTests ("um selo por vez")`)
 - [x] Às 21:00, a Fortaleza comum de todos os canais fica vazia e fechada até 21:10. (`At2100_TheCommonFortressIsEvacuatedToTheEmberFont`)
-- [ ] O selo não começa com o escudo ligado; na inversão, atacantes dentro do escudo vão para o próprio ponto de renascer.
+- [x] O selo não começa com o escudo ligado; na inversão, atacantes dentro do escudo vão para o próprio ponto de renascer. (`SiegeBattleTests.Seal_NeedsShieldDownAndBothSidePedestals_ThenInvertsTheSides`)
 - [ ] Às 21:10, cada herói volta para a vaga guardada no canal de origem; quem volta depois das 21:15 com o canal cheio vai para o canal com mais vagas.
 - [x] O imposto aparece no preço da loja e da forja e vai para o cofre do dono. (`ShopPurchase_PaysTheTaxOnTop_AndItGoesToTheOwnerVault, Forge_PaysTheTaxOnTheRecipeCost`)
 - [x] O estado do castelo sobrevive ao reinício do servidor. (`SiegeStateTests.Attach_LoadsTheCastleAndEveryChannelGetsPhaseAndCastle`)
