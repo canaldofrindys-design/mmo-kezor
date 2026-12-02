@@ -281,7 +281,7 @@ int exitCode = 0;
 realmHost.RealmCrashed = e => { exitCode = 1; RequestStop("erro no Realm"); };   // ADR-0010: sem o Realm ninguém entra; desliga salvando
 try { realmHost.Start(); }
 catch (Exception e) { Log($"ERRO: não foi possível abrir a porta {string.Join(", ", ports)}: {e.Message}"); return 1; }
-if (ports.Count > 1) Log($"AVISO: {ports.Count} canais (portas {string.Join(", ", ports)}). Experimental: guildas e ranking ainda não são compartilhados entre canais (ADR-0016).");
+if (ports.Count > 1) Log($"{ports.Count} canais (portas {string.Join(", ", ports)}) no mesmo Realm: contas, guildas, ranking, baú e cerco valem para todos (ADR-0010, ADR-0016).");
 Log($"Kezor {Protocol.GameVersion}: servidor \"{name}\" canal {channel} ouvindo na porta {port}" +
     (gm ? " (comandos GM para todos)" : options.GmAccounts.Count > 0 ? " (GM: " + string.Join(", ", options.GmAccounts) + ")" : "") + $". Saves em {data}.");
 
