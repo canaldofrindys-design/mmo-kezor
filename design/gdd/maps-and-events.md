@@ -167,6 +167,9 @@ Vale para portal, `/warp` e morte. O herói:
   2. Quando a onda 1 inteira morre, mais 8 Estilhaços.
   3. Quando a onda 2 morre, o Colosso da Geada Rubra (nível 115, 90 000 de vida, chefe).
 - **Contagem de dano:** quando um monstro da Fenda morre, o dano que cada jogador causou nele entra no placar do evento.
+- **Placar na tela** (2026-12-02): uma vez por segundo, quem está na Escarpa recebe a onda, o próprio lugar no placar, o próprio
+  dano, o tempo que falta e quantos estão no placar (`@EV RIFT`); a faixa do evento no HUD mostra isso. Só mostra: o prêmio é
+  decidido pelo servidor no fim.
 - **Vitória:** a morte do Colosso fecha a Fenda. Os 5 primeiros do placar que ainda estão online recebem o prêmio direto
   no inventário. Com o inventário cheio, o prêmio fica no chão aos pés do herói, reservado por 120 s, e some aos 300 s.
 - **Fim por tempo:** 600 s depois da abertura, os monstros somem, ninguém ganha prêmio e o placar é zerado.
@@ -304,6 +307,7 @@ mapa 11, horas pares às :45) e a Arena do Crepúsculo também (`event-arena.md`
 - [x] Fenda vencida com 6 jogadores no placar e o 2º offline: o 1º recebe 3 M e 3 runas, o 3º e o 4º recebem 1,5 M e 2 runas, o 5º e o 6º recebem 700 000 e 1 runa; o 2º não recebe nada. Teste: `RiftPrizeTests.SixOnTheBoard_SecondOffline_PrizesFollowTheOrderAndTheSecondGetsNothing`.
 - [x] Prêmio da Fenda com mochila cheia: fica no chão aos pés do herói, outro jogador recebe "reservado para outro jogador" até 120 s, e o item some aos 300 s. Teste: `RiftPrizeTests.FullBag_PrizeStaysOnTheGround_ReservedFor120s_AndGoneAt300s`.
 - [x] Fenda sem matar o Colosso em 600 s: os monstros somem e ninguém recebe prêmio. Teste: `RiftPrizeTests.ColossusAliveAfter600s_MonstersVanish_AndNobodyGetsAPrize`.
+- [x] Quem está na Escarpa vê a onda, o próprio lugar e o dano a cada segundo, e o placar fecha com a Fenda. Teste: `RiftPrizeTests.HeroAtTheEscarp_SeesHisPlaceAndDamageEverySecond_AndTheBoardClosesWithTheRift` (a faixa no HUD pede captura no Unity).
 - [x] Herói nível 19 no portal do Pântano (20): recusado com a mensagem; nível 20: atravessa e não volta antes de 2 s.
 - [x] Herói de pé dentro da área segura do Vale anda a no máximo 2,2 m/s; fora dela, na velocidade normal.
 

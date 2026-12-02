@@ -41,6 +41,7 @@ Servidor → cliente:
 | `@GUILD nome\|cargo\|membro;cargo;online;canal…` / `@GUILD NONE` | guilda do personagem (canal 0 = fora do jogo; ADR-0016) |
 | `@SIEGE SIDES id:cor:principal\|…` / `@SIEGE STATE defensor;escudo;ladoDoSelo;sSelo;sFaltam;lado:abates,…` | batalha do cerco: cores dos lados (ao começar) e estado a cada segundo, só no mapa 105; o lado de cada herói e se ele é o líder do lado (coroa) vão no fim da ficha `P` (`;lado;líder`). `@EV TRANSIT;cerco\|volta` = tela de trânsito até o próximo `@WELCOME` |
 | `@EV CHAMP;nome` | campeão da Arena desta semana (o 1º da semana anterior; vazio = nenhum): vai a todos quando muda e a quem entra, logo depois do `@WELCOME`; o cliente mostra "Campeão da Arena" sobre o nome dele (`event-arena.md` §3.8) |
+| `@EV RIFT;onda;lugar;dano;segundos;noPlacar` | placar da Fenda, uma vez por segundo, só para quem está na Escarpa (lugar 0 = ainda sem dano; onda 0 = a fenda fechou); a faixa do evento no HUD mostra a onda, o lugar e o tempo (`maps-and-events.md`) |
 | `@ALLY principal\|g1,g2,g3` / `@ALLY NONE` | aliança da guilda, logo depois do `@GUILD` (ADR-0016, Decisão 18) |
 | `@PSHOP dono\|título\|aberta\|slot;preço;item…` | vitrine de uma loja pessoal |
 | `@RANK tipo\|pos;nome;…` | top 10 do ranking pedido |

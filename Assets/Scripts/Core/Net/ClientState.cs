@@ -132,6 +132,8 @@ namespace Kezor.Core.Net
         public bool EventRunning; public string EventName = "";
         /// <summary>Vigília da Chama (<c>@EV VIGIL;chama;máx;onda;ondas;ativo</c>): estado da Pira para a barra do HUD no Santuário.</summary>
         public int VigilFlame, VigilFlameMax, VigilWave, VigilWaves; public bool VigilActive;
+        /// <summary>Placar da Fenda para quem está na Escarpa (<c>@EV RIFT;onda;lugar;dano;segundos;noPlacar</c>; onda 0 = fechada).</summary>
+        public int RiftWave, RiftPlace, RiftSecondsLeft, RiftBoard; public long RiftDamage;
         /// <summary>Arena do Crepúsculo (<c>@EV ARENA;rodada;rodadas;vivos;lutadores;raio;segundos;meus pontos;ativa</c>).</summary>
         public int ArenaRound, ArenaRounds, ArenaAlive, ArenaFighters, ArenaSecondsLeft, ArenaPoints; public float ArenaRadius; public bool ArenaActive;
         /// <summary>Na Arena só assistindo (entrou depois do início ou saiu e voltou); campo 9 do <c>@EV ARENA</c>.</summary>
@@ -567,6 +569,10 @@ namespace Kezor.Core.Net
                     if (f.Length < 8) break;
                     ArenaRound = PI(f[0]); ArenaRounds = PI(f[1]); ArenaAlive = PI(f[2]); ArenaFighters = PI(f[3]); ArenaRadius = PF(f[4]);
                     ArenaSecondsLeft = PI(f[5]); ArenaPoints = PI(f[6]); ArenaActive = f[7] == "1"; ArenaSpectator = f.Length > 8 && f[8] == "1";
+                    break;
+                case "RIFT":
+                    if (f.Length < 5) break;
+                    RiftWave = PI(f[0]); RiftPlace = PI(f[1]); RiftDamage = PL(f[2]); RiftSecondsLeft = PI(f[3]); RiftBoard = PI(f[4]);
                     break;
                 case "VIGIL":
                     if (f.Length < 5) break;

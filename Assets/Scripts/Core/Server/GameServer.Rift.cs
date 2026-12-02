@@ -23,6 +23,9 @@ namespace Kezor.Core.Server
         private readonly HashSet<int> _riftMonsters = new HashSet<int>();
         private readonly Dictionary<int, long> _riftDamage = new Dictionary<int, long>();
 
+        private double _riftBoardAt;
+        private readonly List<KeyValuePair<int, long>> _riftOrder = new List<KeyValuePair<int, long>>();
+
         public bool RiftActive => _riftActive;
         public int RiftWave => _riftWave;
 
@@ -32,6 +35,7 @@ namespace Kezor.Core.Server
             if (!_riftActive) return;   // quando abre vem da agenda (TickSchedule) ou do GM
             _riftMonsters.RemoveWhere(id => !_monsters.ContainsKey(id));
             if (_time >= _riftEnds) { EndRift(null); return; }
+            if (_time >= _riftBoardAt) { _riftBoardAt = _time + 1.0; SendRiftBoard(); }
             if (_riftMonsters.Count == 0)
             {
                 if (_riftWave < 2) SpawnRiftWave(_riftWave + 1);
@@ -46,6 +50,7 @@ namespace Kezor.Core.Server
             _riftActive = true; _riftWave = 0;
             _riftDamage.Clear(); _riftMonsters.Clear();
             _riftEnds = _time + _opt.RiftDuration;
+            _riftBoardAt = _time;
             SpawnRiftWave(1);
             SysAll($"[Evento] A {RiftName} se abriu no centro da Escarpa! Feche-a antes que o gelo tome tudo.");
             Broadcast("@EV EVENT;1;" + RiftName);
@@ -82,6 +87,26 @@ namespace Kezor.Core.Server
             if (m.Def == MonsterCatalog.CrimsonFrostColossus) EndRift(owner);
         }
 
+        /// <summary>
+        /// Uma vez por segundo, a quem está na Escarpa: onda, o lugar dele no placar, o dano dele, o tempo que falta e quantos estão no placar
+        /// (<c>@EV RIFT;onda;lugar;dano;segundos;noPlacar</c>; lugar 0 = ainda sem dano). Só mostra: o prêmio sai do servidor no fim.
+        /// </summary>
+        private void SendRiftBoard()
+        {
+            _riftOrder.Clear();
+            _riftOrder.AddRange(_riftDamage);
+            _riftOrder.Sort((a, b) => b.Value.CompareTo(a.Value));
+            int left = Math.Max(0, (int)Math.Ceiling(_riftEnds - _time));
+            foreach (var s in _sessions.Values)
+            {
+                var c = s.Character;
+                if (c == null || c.MapId != MapDefinition.EscarpId) continue;
+                int place = 0; long dmg = 0;
+                for (int i = 0; i < _riftOrder.Count; i++) if (_riftOrder[i].Key == c.Id) { place = i + 1; dmg = _riftOrder[i].Value; break; }
+                Push(s, $"@EV RIFT;{_riftWave};{place};{dmg};{left};{_riftOrder.Count}");
+            }
+        }
+
         /// <summary>Quanto cada jogador já contribuiu no evento atual (dano em monstros da fenda).</summary>
         public long RiftContribution(int characterId) => _riftDamage.TryGetValue(characterId, out var d) ? d : 0;
 
@@ -91,6 +116,7 @@ namespace Kezor.Core.Server
             _riftMonsters.Clear();
             _riftActive = false; _riftWave = 0;
             Broadcast("@EV EVENT;0;" + RiftName);
+            foreach (var s in _sessions.Values) if (s.Character != null && s.Character.MapId == MapDefinition.EscarpId) Push(s, "@EV RIFT;0;0;0;0;0");
             if (killer == null)
             {
                 SysAll($"[Evento] A {RiftName} se fechou sozinha... ninguém derrotou o Colosso desta vez.");

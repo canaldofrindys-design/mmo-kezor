@@ -151,5 +151,36 @@ namespace Kezor.Tests
             Assert.AreEqual(runes, Runes(a), "sem runas de prêmio");
             Assert.IsTrue(gs.GetSession(1)!.Outbox.Any(l => l.Contains("ninguém derrotou o Colosso")));
         }
-    }
+    
+        [Test]
+        public void HeroAtTheEscarp_SeesHisPlaceAndDamageEverySecond_AndTheBoardClosesWithTheRift()
+        {
+            // Arrange: dois heróis na Escarpa; só o primeiro fere a fenda
+            var gs = NewServer();
+            var a = StrongHeroAtEscarp(gs, 1, "Placar");
+            StrongHeroAtEscarp(gs, 2, "Olhando");
+            StringAssert.StartsWith("OK", gs.Handle(1, "GM RIFT"));
+            KillWith(gs, 1, gs.Monsters.Values.First(m => IsRift(m) && !m.IsDead));
+            gs.DrainOutbox(1); gs.DrainOutbox(2);
+
+            // Act: passa um pouco mais de um segundo
+            for (int i = 0; i < 12; i++) { a.Hp = a.MaxHp; gs.Tick(0.1f); }
+            var viewA = new Kezor.Core.Net.ClientState(); foreach (var l in gs.DrainOutbox(1)!) viewA.Process(l);
+            var viewB = new Kezor.Core.Net.ClientState(); foreach (var l in gs.DrainOutbox(2)!) viewB.Process(l);
+
+            // Assert: o que feriu está em 1º com o dano do servidor; o outro vê que ainda não entrou no placar
+            Assert.AreEqual(1, viewA.RiftWave);
+            Assert.AreEqual(1, viewA.RiftPlace);
+            Assert.AreEqual(gs.RiftContribution(a.Id), viewA.RiftDamage);
+            Assert.AreEqual(1, viewA.RiftBoard);
+            Assert.That(viewA.RiftSecondsLeft, Is.InRange(1, 600));
+            Assert.AreEqual(0, viewB.RiftPlace);
+            Assert.AreEqual(1, viewB.RiftWave);
+
+            // e o tempo acaba: o placar fecha
+            for (int i = 0; i < 7000 && gs.RiftActive; i++) { a.Hp = a.MaxHp; gs.Tick(0.1f); }
+            foreach (var l in gs.DrainOutbox(1)!) viewA.Process(l);
+            Assert.AreEqual(0, viewA.RiftWave);
+        }
+}
 }

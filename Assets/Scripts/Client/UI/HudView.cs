@@ -330,9 +330,11 @@ namespace Kezor.Client.UI
             _minimap.Show(G.MinimapOn);
             bool vigil = S.MapId == MapDefinition.VigilId && S.VigilActive;
             bool arena = S.MapId == MapDefinition.ArenaId && S.ArenaActive;
+            bool rift = S.MapId == MapDefinition.EscarpId && S.RiftWave > 0 && S.EventRunning;
             _eventRibbon.Show(S.EventRunning || vigil || arena);
             if (arena) _eventText.Set($"⚔  Rodada {S.ArenaRound}/{S.ArenaRounds}  ·  de pé {S.ArenaAlive}/{S.ArenaFighters}  ·  {(S.ArenaSpectator ? "assistindo da arquibancada" : $"seus pontos {S.ArenaPoints}")}  ·  {S.ArenaSecondsLeft} s");
             else if (vigil) _eventText.Set($"🔥  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");
+            else if (rift) _eventText.Set($"⚔  Fenda: {(S.RiftWave >= 3 ? "Colosso" : $"onda {S.RiftWave}/2")}  ·  {(S.RiftPlace > 0 ? $"você em {S.RiftPlace}º de {S.RiftBoard} ({S.RiftDamage:N0} de dano)" : "fira os inimigos da fenda para entrar no placar")}  ·  {S.RiftSecondsLeft} s");
             else if (S.EventRunning) _eventText.Set($"⚔  {S.EventName} em andamento — {EventHint(S.EventName)}");
         }
 
