@@ -287,7 +287,7 @@ Movida para `guilds-and-war.md` §3.6.
 - [x] Com um selo em andamento, nenhum outro selo começa. (`SiegeBattleTests ("um selo por vez")`)
 - [x] Às 21:00, a Fortaleza comum de todos os canais fica vazia e fechada até 21:10. (`At2100_TheCommonFortressIsEvacuatedToTheEmberFont`)
 - [x] O selo não começa com o escudo ligado; na inversão, atacantes dentro do escudo vão para o próprio ponto de renascer. (`SiegeBattleTests.Seal_NeedsShieldDownAndBothSidePedestals_ThenInvertsTheSides`)
-- [ ] Às 21:10, cada herói volta para a vaga guardada no canal de origem; quem volta depois das 21:15 com o canal cheio vai para o canal com mais vagas.
+- [x] Às 21:10, cada herói volta para a vaga guardada no canal de origem; quem volta depois das 21:15 com o canal cheio vai para o canal com mais vagas. Testes: `SiegeTransitTests.HeroInTheBattle_KeepsHisSlotOnTheOriginChannel_AndANewLoginGoesToTheChannelWithMostRoom`, `DroppedFromTheBattle_SlotIsHeldUntil2115_AndHeComesBackToHisChannel`, `DroppedFromTheBattle_ComingBackAfter2115_WithTheChannelFull_GoesToTheChannelWithMostRoom` e `ChannelBoardTests` (2026-12-02).
 - [x] O imposto aparece no preço da loja e da forja e vai para o cofre do dono. (`ShopPurchase_PaysTheTaxOnTop_AndItGoesToTheOwnerVault, Forge_PaysTheTaxOnTheRecipeCost`)
 - [x] O estado do castelo sobrevive ao reinício do servidor. (`SiegeStateTests.Attach_LoadsTheCastleAndEveryChannelGetsPhaseAndCastle`)
 - [ ] O cerco cabe no orçamento com 100 jogadores no mapa (teste de carga): no cliente, 16,6 ms por quadro no PC de referência (ADR-0007, Decisão 8); no servidor, o tick de 33 ms do `World` 0 (ADR-0014, Decisão 2).

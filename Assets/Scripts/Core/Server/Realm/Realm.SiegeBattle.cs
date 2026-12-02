@@ -21,6 +21,9 @@ namespace Kezor.Core.Server.Realm
         /// <summary>Liga conexões dos canais ao World da batalha.</summary>
         public SessionRouter Router { get; } = new SessionRouter();
 
+        /// <summary>Ocupação dos canais: quem acha o canal cheio vai ao que tem mais vagas.</summary>
+        public ChannelBoard Channels { get; } = new ChannelBoard();
+
         private bool _battleRunning;
         private DateTimeOffset _battleEnd;
         private string _battleState = "";

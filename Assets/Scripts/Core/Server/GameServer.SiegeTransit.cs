@@ -41,6 +41,7 @@ namespace Kezor.Core.Server
         {
             if (s.OriginWorld >= 0) { GuestDisconnect(s); return true; }
             if (s.RoutedTo < 0 && !s.InTransit) return false;
+            HoldSlotIfSiege(s);   // a vaga no canal de origem fica guardada até 21:15
             if (_router != null)
             {
                 if (s.RoutedTo >= 0) _router.SendIn(s.RoutedTo, SessionRouter.GuestId(WorldId, s.Id), SessionRouter.DisconnectLine);

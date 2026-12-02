@@ -108,7 +108,9 @@ nos portões e cinco moradores com falas próprias. Todos ficam dentro da área 
     mesmo canal, e o mapa comum fica fechado até 21:10.
   - **Canal de origem:** ao entrar na instância, o servidor guarda o canal de origem e uma vaga nele até 21:15.
     Ao sair, o herói volta para essa vaga. Só quem volta depois das 21:15 (por exemplo, reconectando) e acha o canal
-    cheio vai para o canal com mais vagas.
+    cheio vai para o canal com mais vagas. No código: quem está na batalha ocupa a vaga do canal de origem; quem caiu dela tem a
+    vaga guardada até 21:15 (`GameServer.ChannelSlots.cs`); com o canal cheio, o PLAY responde "canal lotado: o Canal N tem mais
+    vagas", com N lido no quadro de ocupação dos canais do Realm (`ChannelBoard`).
   - **Saída às 21:10:** a nova dona e as aliadas vão para a Fortaleza comum do canal de origem. Os outros vão para a
     Fonte de Brasas do canal de origem.
   - **Login:** quem entra no jogo salvo no mapa 5 sem acesso naquela hora (fora da lista na batalha, ou não sendo da

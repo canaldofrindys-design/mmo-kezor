@@ -65,7 +65,7 @@ namespace Kezor.Core.Server
             _realm = realm ?? throw new ArgumentNullException(nameof(realm));
             GuildsToRealm();
             if (realm is Realm.Realm owner) owner.AttachGuilds(this, _guildRepo, _rankRepo, GoldStore);   // o Realm passa a ser o dono das guildas (ADR-0016)
-            if (realm is Realm.Realm r3) _router = r3.Router;   // conexões ligadas à batalha do cerco (ADR-0015 Decisão 5)
+            if (realm is Realm.Realm r3) { _router = r3.Router; _board = r3.Channels; }   // conexões ligadas à batalha do cerco (ADR-0015 Decisão 5)
             if (realm is Realm.Realm r2) r2.AttachSiege(this, _schedule.Siege, _repo as IRealmStateRepository ?? _guildRepo as IRealmStateRepository);   // e do castelo (ADR-0015)
         }
 

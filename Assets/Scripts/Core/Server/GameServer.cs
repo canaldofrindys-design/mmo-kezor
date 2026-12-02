@@ -518,8 +518,10 @@ namespace Kezor.Core.Server
             var name = s.Account.Characters.FirstOrDefault(n => string.Equals(n, p[1], StringComparison.OrdinalIgnoreCase));
             if (name == null) return "ERR personagem não é desta conta";
             if (_sessions.Values.Any(o => o.Character != null && string.Equals(o.Character.Name, name, StringComparison.OrdinalIgnoreCase))) return "ERR já conectado";
-            if (OnlineCount >= _opt.MaxPlayers) return "ERR servidor lotado, tente outro canal";
+            var full = ChannelFullFor(s.Account.Name);   // vaga guardada do cerco e canal com mais vagas (maps-and-events.md §3.4)
+            if (full != null) return full;
             var c = _repo.Load(name);
+            SlotTaken(s.Account.Name);
             if (c == null) return "ERR personagem não encontrado";
             c.Id = _ids.Next();
             c.AccountName = s.Account.Name;
@@ -770,6 +772,7 @@ namespace Kezor.Core.Server
             EvacuateFortressIfBattle();
             TickSiegeField(dt);
             TickSiegeBattle(dt);
+            TickChannelSlots();
             TickPets(dt);
             TickTrades();
             TickShops();

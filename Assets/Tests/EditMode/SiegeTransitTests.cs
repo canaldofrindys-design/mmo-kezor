@@ -51,8 +51,12 @@ namespace Kezor.Tests
             public Realm Realm = null!;
             private readonly Dictionary<(GameServer, int), List<string>> _seen = new Dictionary<(GameServer, int), List<string>>();
 
-            public Setup()
+            /// <summary>Vagas do Canal 1 (os outros ficam com 500).</summary>
+            private readonly int _maxW1;
+
+            public Setup(int maxW1 = 500)
             {
+                _maxW1 = maxW1;
                 NewGuild(Guilds, "Ursos", "Cid", 5);
                 NewGuild(Guilds, "Lobos", "Ana", 20, registered: true);
                 NewGuild(Guilds, "Raposas", "Eli", 3);
@@ -65,7 +69,8 @@ namespace Kezor.Tests
             {
                 _seen.Clear();
                 var repo = new StateChars(Chars, State);
-                W1 = new GameServer(new SystemRandom(1), repo, Opt(1), Accounts, Guilds);
+                var o1 = Opt(1); o1.MaxPlayers = _maxW1;
+                W1 = new GameServer(new SystemRandom(1), repo, o1, Accounts, Guilds);
                 W2 = new GameServer(new SystemRandom(2), repo, Opt(2), Accounts, Guilds);
                 var o0 = Opt(GameServer.SiegeWorldId);
                 o0.World = new WorldOptions { MapIds = new[] { MapDefinition.FortressBattleId }, Events = false };
@@ -152,9 +157,9 @@ namespace Kezor.Tests
         }
 
         /// <summary>Ana (Lobos, na lista) no Canal 1, Cid (Ursos) no Canal 2 e Eli (fora do cerco) no Canal 1; a batalha começa.</summary>
-        private static Setup Battle()
+        private static Setup Battle(int maxW1 = 500)
         {
-            var t = new Setup();
+            var t = new Setup(maxW1);
             t.Enter(t.W1, 1, "Ana");
             t.Enter(t.W2, 1, "Cid");
             t.Enter(t.W1, 2, "Eli");
@@ -329,5 +334,81 @@ namespace Kezor.Tests
             Assert.AreEqual("Cancelled", t.Realm.BattleState);
             Assert.AreEqual("Ursos", t.Realm.Castle.Owner);
         }
-    }
+    
+        // ------------------------------------------------ vaga guardada no canal de origem (castle-siege.md, critério de aceite)
+
+        /// <summary>Conta nova no canal: registra, cria e tenta jogar; devolve a resposta do PLAY.</summary>
+        private static string NewHeroPlays(Setup t, GameServer w, int session, string hero)
+        {
+            StringAssert.StartsWith("OK", t.Ask(w, session, $"REGISTER {hero.ToLowerInvariant()} {Pass}"));
+            StringAssert.StartsWith("OK criado", t.Ask(w, session, $"CREATE {hero} GUA"));
+            var r = t.Ask(w, session, $"PLAY {hero}");
+            t.Rounds(3);
+            return r;
+        }
+
+        [Test]
+        public void HeroInTheBattle_KeepsHisSlotOnTheOriginChannel_AndANewLoginGoesToTheChannelWithMostRoom()
+        {
+            // Arrange: Canal 1 com 2 vagas (Ana e Eli); Ana vai para a batalha
+            var t = Battle(maxW1: 2);
+            t.StepOnPortal(t.W1, 1);
+            Assert.IsNotNull(t.InBattle("Ana"));
+            t.Rounds(12);   // os canais contam a ocupação no quadro do Realm
+
+            // Act: uma conta nova tenta jogar no Canal 1
+            var r = NewHeroPlays(t, t.W1, 3, "Bia");
+
+            // Assert: a vaga de Ana continua dela; Bia é mandada ao Canal 2
+            Assert.AreEqual("ERR canal lotado: o Canal 2 tem mais vagas", r);
+            Assert.IsNull(t.W1.GetCharacter(3));
+            Assert.AreEqual(2, t.W1.OccupiedSlots);
+        }
+
+        [Test]
+        public void DroppedFromTheBattle_SlotIsHeldUntil2115_AndHeComesBackToHisChannel()
+        {
+            // Arrange: Ana cai da batalha às 21:05
+            var t = Battle(maxW1: 2);
+            t.StepOnPortal(t.W1, 1);
+            t.At(Brt(12, 21, 5));
+            t.W1.Disconnect(1);
+            t.Rounds(3);
+            Assert.IsTrue(t.W1.HasHeldSlot("ana"), "vaga guardada no canal de origem");
+
+            // Act: 21:12, a batalha acabou; uma conta nova tenta a vaga e Ana volta
+            t.At(Brt(12, 21, 12));
+            t.Rounds(12);
+            var bia = NewHeroPlays(t, t.W1, 3, "Bia");
+            var ana = t.Relogin(t.W1, 7, "Ana");
+
+            // Assert
+            StringAssert.StartsWith("ERR canal lotado", bia, "a vaga é de Ana até 21:15");
+            StringAssert.StartsWith("OK", ana);
+            Assert.IsNotNull(t.W1.GetCharacter(7), "Ana voltou ao Canal 1");
+            Assert.IsFalse(t.W1.HasHeldSlot("ana"));
+        }
+
+        [Test]
+        public void DroppedFromTheBattle_ComingBackAfter2115_WithTheChannelFull_GoesToTheChannelWithMostRoom()
+        {
+            // Arrange: Ana cai da batalha; às 21:16 a vaga já não está guardada e Bia a ocupa
+            var t = Battle(maxW1: 2);
+            t.StepOnPortal(t.W1, 1);
+            t.W1.Disconnect(1);
+            t.Rounds(3);
+            t.At(Brt(12, 21, 16));
+            t.Rounds(12);
+            Assert.IsFalse(t.W1.HasHeldSlot("ana"), "a vaga guardada acaba às 21:15");
+            StringAssert.StartsWith("OK", NewHeroPlays(t, t.W1, 3, "Bia"));
+            t.Rounds(12);
+
+            // Act: Ana tenta voltar ao Canal 1
+            var r = t.Relogin(t.W1, 7, "Ana");
+
+            // Assert
+            Assert.AreEqual("ERR canal lotado: o Canal 2 tem mais vagas", r);
+            Assert.IsNull(t.W1.GetCharacter(7));
+        }
+}
 }
