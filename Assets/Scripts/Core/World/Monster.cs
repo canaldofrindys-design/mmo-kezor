@@ -100,6 +100,15 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition AncientDrowner = new MonsterDefinition { Id = 58, Name = "Afogador Ancestral", Level = 298, Hp = 860000, MinDamage = 800, MaxDamage = 970, Defense = 280, AttackRate = 1480, DefenseRate = 402, Experience = 49401, RespawnSeconds = 300, GoldDropMax = 850000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
             SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
 
+        // Cidadela Partida (nível 300-400; design/gdd/map-broken-citadel.md §3.2). Experience é informativo: a exp vem de BaseExpFor
+        public static readonly MonsterDefinition BrokenSentinel = new MonsterDefinition { Id = 33, Name = "Sentinela Partida", Level = 310, Hp = 31700, MinDamage = 837, MaxDamage = 1005, Defense = 288, AttackRate = 1540, DefenseRate = 419, Experience = 53559, RespawnSeconds = 12, GoldDropMax = 75000, MoveSpeed = 3.4f };
+        public static readonly MonsterDefinition BlackEmberHound = new MonsterDefinition { Id = 34, Name = "Cão de Brasa Negra", Level = 330, Hp = 34100, MinDamage = 897, MaxDamage = 1075, Defense = 307, AttackRate = 1640, DefenseRate = 446, Experience = 60862, RespawnSeconds = 12, GoldDropMax = 80000, MoveSpeed = 4.6f, AttackInterval = 1.2f };
+        public static readonly MonsterDefinition CrackedColossus = new MonsterDefinition { Id = 35, Name = "Colosso Rachado", Level = 350, Hp = 42000, MinDamage = 957, MaxDamage = 1150, Defense = 326, AttackRate = 1740, DefenseRate = 473, Experience = 68632, RespawnSeconds = 15, GoldDropMax = 86000, MoveSpeed = 2.4f, AttackInterval = 2.0f, AttackRange = 2.6f, Scale = 1.5f };
+        public static readonly MonsterDefinition FacelessJudge = new MonsterDefinition { Id = 36, Name = "Juiz Sem Rosto", Level = 370, Hp = 38900, MinDamage = 1017, MaxDamage = 1220, Defense = 344, AttackRate = 1840, DefenseRate = 500, Experience = 76869, RespawnSeconds = 13, GoldDropMax = 92000, MoveSpeed = 3.2f, AttackRange = 2.4f };
+        public static readonly MonsterDefinition RuptureHerald = new MonsterDefinition { Id = 37, Name = "Arauto da Ruptura", Level = 388, Hp = 41000, MinDamage = 1071, MaxDamage = 1285, Defense = 361, AttackRate = 1930, DefenseRate = 524, Experience = 84843, RespawnSeconds = 13, GoldDropMax = 98000, MoveSpeed = 4.0f, Hover = true };
+        public static readonly MonsterDefinition BrokenKing = new MonsterDefinition { Id = 59, Name = "Rei Partido", Level = 398, Hp = 1_500_000, MinDamage = 1100, MaxDamage = 1330, Defense = 370, AttackRate = 1980, DefenseRate = 537, Experience = 89184, RespawnSeconds = 300, GoldDropMax = 1_200_000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.3f, Boss = true, GuaranteedRunes = 4,
+            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+
         // Ecos da Invocadora (aliados, temporários). Os números são a base; a força escala com a energia de quem invocou.
         public static readonly MonsterDefinition ShadowEcho = new MonsterDefinition { Id = 60, Name = "Eco Sombrio", Level = 1, Hp = 300, MinDamage = 10, MaxDamage = 16, Defense = 8, AttackRate = 60, DefenseRate = 15, RespawnSeconds = -1, MoveSpeed = 5.5f, AttackInterval = 1.2f, AttackRange = 2f, Hover = true, Aggressive = false };
         public static readonly MonsterDefinition LuminousEcho = new MonsterDefinition { Id = 61, Name = "Eco Luminoso", Level = 1, Hp = 700, MinDamage = 8, MaxDamage = 13, Defense = 20, AttackRate = 60, DefenseRate = 25, RespawnSeconds = -1, MoveSpeed = 5f, AttackInterval = 1.4f, AttackRange = 2.2f, Hover = true, Aggressive = false, Scale = 1.15f };
@@ -110,7 +119,8 @@ namespace Kezor.Core.World
             BoneWarden, WanderingShroud, BoneButcher, OssuaryPriest, OssuaryArchcount,
             BlizzardHarpy, PeakBrute, FrostHermit, HibernalKnight, EternalFrostQueen,
             SaltScorpion, SaltGiant, ParchedNomad, SandSeer, CrimsonSaltTyrant,
-            GloomLeech, MireOgre, Lamenter, DrownedWarden, AncientDrowner };
+            GloomLeech, MireOgre, Lamenter, DrownedWarden, AncientDrowner,
+            BrokenSentinel, BlackEmberHound, CrackedColossus, FacelessJudge, RuptureHerald, BrokenKing };
         public static MonsterDefinition? Get(int id) => Array.Find(All, m => m.Id == id);
     }
 

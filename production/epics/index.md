@@ -23,3 +23,4 @@ Engine: Unity 6000.6.7f1
 | Pico da Geada Eterna (mapa 7, 160–200) | Core | pico-da-geada-eterna | design/gdd/map-frost-peak.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
 | Dunas de Sal Rubro (mapa 8, 200–250) | Core | dunas-de-sal-rubro | design/gdd/map-salt-dunes.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
 | Pântano Lúgubre (mapa 9, 250–300) | Core | pantano-lugubre | design/gdd/map-gloom-marsh.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Cidadela Partida (mapa 10, 300–400) | Core | cidadela-partida | design/gdd/map-broken-citadel.md | 2 (2 Complete; captura no Unity com Alex) | In Review |

@@ -599,7 +599,7 @@ namespace Kezor.Core.World
             return m;
         }
 
-        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8, GloomMarshId = 9;
+        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8, GloomMarshId = 9, BrokenCitadelId = 10;
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
@@ -700,6 +700,7 @@ namespace Kezor.Core.World
             { FrostPeakId, FrostPeak() },
             { SaltDunesId, SaltDunes() },
             { GloomMarshId, GloomMarsh() },
+            { BrokenCitadelId, BrokenCitadel() },
         };
 
         /// <summary>
@@ -853,6 +854,45 @@ namespace Kezor.Core.World
                 m.Obstacles.Add(new Obstacle(IsleX + IsleRingRadius * (float)Math.Cos(a), IsleZ + IsleRingRadius * (float)Math.Sin(a), IslePoolRadius));
             }
             m.Portals.Add(new Portal { X = 10, Z = 85, TargetMap = SaltDunesId, TargetX = 150, TargetZ = 86, Label = "Dunas de Sal Rubro" });
+            // no nordeste, longe da ilha (map-broken-citadel.md §3.1)
+            m.Portals.Add(new Portal { X = 152, Z = 155, TargetMap = BrokenCitadelId, TargetX = 20, TargetZ = 85, Label = "Cidadela Partida (nível 300+)" });
+            return m;
+        }
+
+        /// <summary>
+        /// Cidadela Partida (nível 300-400; design/gdd/map-broken-citadel.md): a última fortaleza do roteiro, em ruínas; masmorra de
+        /// salões e corredores como as Catacumbas (só se anda nos retângulos de chão). Do pátio de chegada, a Praça Partida abre para a
+        /// Muralha Norte, o Quartel Sul e o Salão dos Juízes; dali, o Santuário e o Trono do Rei Partido. Portal no Pântano Lúgubre ou /warp.
+        /// </summary>
+        public static MapDefinition BrokenCitadel()
+        {
+            var m = new MapDefinition { Id = BrokenCitadelId, Name = "Cidadela Partida", Size = 180, SafeRadius = -1, RespawnX = 18, RespawnZ = 85,
+                                        MinLevel = 300, WarpCost = 2_000_000, WarpCode = "CIDADELA" };
+            m.Floors.Add(new FloorRect(8, 75, 30, 95));       // pátio de chegada
+            m.Floors.Add(new FloorRect(29, 81, 49, 89));      // ponte oeste
+            m.Floors.Add(new FloorRect(48, 62, 80, 108));     // Praça Partida
+            m.Floors.Add(new FloorRect(60, 107, 68, 125));    // corredor norte
+            m.Floors.Add(new FloorRect(46, 124, 82, 150));    // Muralha Norte
+            m.Floors.Add(new FloorRect(60, 45, 68, 63));      // corredor sul
+            m.Floors.Add(new FloorRect(46, 20, 82, 46));      // Quartel Sul
+            m.Floors.Add(new FloorRect(79, 81, 101, 89));     // corredor leste
+            m.Floors.Add(new FloorRect(100, 60, 126, 110));   // Salão dos Juízes
+            m.Floors.Add(new FloorRect(125, 81, 137, 89));    // corredor do santuário
+            m.Floors.Add(new FloorRect(136, 58, 156, 112));   // Santuário da Ruptura
+            m.Floors.Add(new FloorRect(155, 81, 163, 89));    // corredor do trono
+            m.Floors.Add(new FloorRect(162, 70, 176, 100));   // Trono do Rei Partido
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.BrokenSentinel, 64, 85, 10, 7);
+            G(MonsterCatalog.BlackEmberHound, 64, 137, 10, 7);
+            G(MonsterCatalog.CrackedColossus, 64, 33, 10, 6);
+            G(MonsterCatalog.FacelessJudge, 113, 85, 9, 6);
+            G(MonsterCatalog.RuptureHerald, 146, 85, 8, 6);
+            G(MonsterCatalog.BrokenKing, 170, 85, 2, 1);
+            // colunas partidas (obstáculos) nos cantos da Praça, dos Juízes, do Santuário e do Trono
+            foreach (var (x, z) in new (float, float)[] { (52, 66), (76, 66), (52, 104), (76, 104), (104, 64), (122, 64), (104, 106), (122, 106),
+                                                         (140, 62), (152, 62), (140, 108), (152, 108), (166, 74), (172, 74), (166, 96), (172, 96) })
+                m.Obstacles.Add(new Obstacle(x, z, 1.2f));
+            m.Portals.Add(new Portal { X = 11, Z = 85, TargetMap = GloomMarshId, TargetX = 146, TargetZ = 152, Label = "Pântano Lúgubre" });
             return m;
         }
 

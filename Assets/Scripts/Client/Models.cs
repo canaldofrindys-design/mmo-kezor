@@ -224,6 +224,13 @@ namespace Kezor.Client
             { 31, (12, new Color(0.8f, 1.2f, 1.0f)) },     // Lamentadora: espectro verde-pálido
             { 32, (10, new Color(0.95f, 0.85f, 0.7f)) },   // Guardião Afogado: sentinela de ferrugem e musgo
             { 58, (52, new Color(0.6f, 0.85f, 0.75f)) },   // Afogador Ancestral: soberano preto-esverdeado
+            // Cidadela Partida (design/gdd/map-broken-citadel.md §3.3), até os modelos próprios
+            { 33, (10, new Color(0.85f, 0.85f, 0.85f)) },  // Sentinela Partida: sentinela cinza de pedra
+            { 34, (2, new Color(0.55f, 0.45f, 0.4f)) },    // Cão de Brasa Negra: lobo preto e brasa
+            { 35, (5, new Color(1.0f, 0.8f, 0.65f)) },     // Colosso Rachado: golem de basalto com brasa
+            { 36, (4, new Color(0.8f, 0.8f, 0.82f)) },     // Juiz Sem Rosto: ossada cinza
+            { 37, (12, new Color(1.35f, 0.85f, 0.55f)) },  // Arauto da Ruptura: espectro cor de brasa
+            { 59, (52, new Color(0.95f, 0.8f, 0.7f)) },    // Rei Partido: soberano cinza e brasa
         };
 
         private static readonly Dictionary<int, string> MonsterNames = new Dictionary<int, string>

@@ -26,6 +26,7 @@ namespace Kezor.Client
             MapDefinition.FrostPeakId => KezorLook.Hex(KezorPalette.Portais.Pico),
             MapDefinition.SaltDunesId => KezorLook.Hex(KezorPalette.Portais.Dunas),
             MapDefinition.GloomMarshId => KezorLook.Hex(KezorPalette.Portais.Lugubre),
+            MapDefinition.BrokenCitadelId => KezorLook.Hex(KezorPalette.Portais.Cidadela),
             _ => KezorLook.Hex(KezorPalette.Portais.Vila),
         };
 
@@ -211,6 +212,10 @@ namespace Kezor.Client
             public string SlabA = "", SlabB = "", Seam = "", Wall = "", Carpet = "", Glow = "";
             public string[] Throne = new string[2];
             public bool Crystals;
+            /// <summary>Colunas partidas com brasa e entulho (Cidadela) no lugar dos pilares de ossos (Catacumbas).</summary>
+            public bool Ruins;
+            /// <summary>Tinta das paredes do modelo do Blender (o modelo é o da Cripta).</summary>
+            public Color WallTint = Color.white;
             /// <summary>Tapete do corredor do trono (x inicial, x final, z) e o trono (x).</summary>
             public float CarpetX0, CarpetX1, CarpetZ, ThroneX;
             /// <summary>Velas: luzes quentes fracas (Catacumbas).</summary>
@@ -230,6 +235,18 @@ namespace Kezor.Client
                 Wall = KezorPalette.CatacumbasOssario.Trono[1], Carpet = KezorPalette.CatacumbasOssario.Tapete, Glow = KezorPalette.CatacumbasOssario.Brilho,
                 Throne = KezorPalette.CatacumbasOssario.Trono, Crystals = false, CarpetX0 = 104, CarpetX1 = 125, CarpetZ = 65, ThroneX = 123.5f,
                 Candles = new (float, float)[] { (18, 65), (56, 65), (56, 109), (56, 21), (95, 65), (119, 65) },
+                WallTint = new Color(1.3f, 1.15f, 0.9f),
+            };
+
+            /// <summary>Cidadela Partida (design/gdd/map-broken-citadel.md §3.3): pedra cinza, basalto e brasa viva nas rachaduras.</summary>
+            public static readonly DungeonLook Citadel = new DungeonLook
+            {
+                Name = "Cidadela", SlabA = KezorPalette.CidadelaPartida.Pedra[0], SlabB = KezorPalette.CidadelaPartida.Pedra[1], Seam = KezorPalette.CidadelaPartida.Basalto,
+                Wall = KezorPalette.CidadelaPartida.Pedra[0], Carpet = KezorPalette.CidadelaPartida.Tapete, Glow = KezorPalette.CidadelaPartida.Brasa,
+                Throne = new[] { KezorPalette.CidadelaPartida.Basalto, KezorPalette.CidadelaPartida.Pedra[0] }, Crystals = false, Ruins = true,
+                CarpetX0 = 156, CarpetX1 = 175, CarpetZ = 85, ThroneX = 173.5f,
+                Candles = new (float, float)[] { (18, 85), (64, 85), (64, 137), (64, 33), (113, 85), (146, 85), (170, 85) },
+                WallTint = new Color(1.05f, 1.0f, 0.95f),
             };
         }
 
@@ -309,7 +326,7 @@ namespace Kezor.Client
                         if (CryptFloor(x + nx * 0.6f, z + nz * 0.6f)) continue;     // abertura para outro salão/corredor
                         var p = new Vector3(x + nx * 0.4f, 0, z + nz * 0.4f);
                         var rot = Quaternion.Euler(0, yaw, 0);
-                        if (wallPf != null) walls.Add(wallPf, p, rot, new Vector3(len / n / 2f * 1.02f, 1.7f, 1f), Color.white);
+                        if (wallPf != null) walls.Add(wallPf, p, rot, new Vector3(len / n / 2f * 1.02f, 1.7f, 1f), look.WallTint);
                         else { proc.SetTRS(p, rot, Vector3.one); proc.Box(new Vector3(0, 1.6f, 0), new Vector3(len / n, 3.2f, 0.8f), wallCol); }
                     }
                 }
@@ -341,7 +358,31 @@ namespace Kezor.Client
             throne.Box(new Vector3(tx, 0.3f, tz), new Vector3(2.6f, 0.6f, 4f), KezorLook.Hex(look.Throne[1]));
             throne.Box(new Vector3(tx + 1.1f, 2.0f, tz), new Vector3(0.6f, 3.4f, 2.6f), KezorLook.Hex(look.Throne[0]));
             throne.Gem(new Vector3(tx + 0.8f, 3.9f, tz), 0.4f, 0.9f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
-            if (!look.Crystals)
+            if (look.Ruins)
+            {   // Cidadela: colunas partidas em alturas diferentes (os obstáculos do servidor), com uma racha de brasa, e entulho nas paredes
+                var stoneA = KezorLook.Hex(look.SlabA); var stoneB = KezorLook.Hex(look.SlabB);
+                var ember = KezorLook.Glow(KezorLook.Hex(look.Glow), 0.5f);
+                var rrnd = new System.Random(7171);
+                foreach (var o in _map.Obstacles)
+                {
+                    float h = 1.6f + (float)rrnd.NextDouble() * 3.4f;
+                    throne.Cylinder(new Vector3(o.X, 0, o.Z), o.R * 0.95f, o.R * 0.85f, h, 8, stoneA, stoneB);
+                    throne.Box(new Vector3(o.X + o.R * 0.8f, h * 0.5f, o.Z), new Vector3(0.08f, h * 0.7f, 0.25f), ember);   // racha de brasa
+                }
+                foreach (var f in _map.Floors)
+                {
+                    if (f.X1 - f.X0 < 12 || f.Z1 - f.Z0 < 12) continue;
+                    for (int i = 0; i < 7; i++)
+                    {
+                        bool side = rrnd.NextDouble() < 0.5;
+                        float x = side ? (rrnd.NextDouble() < 0.5 ? f.X0 + 1f : f.X1 - 1f) : Mathf.Lerp(f.X0 + 2, f.X1 - 2, (float)rrnd.NextDouble());
+                        float z = side ? Mathf.Lerp(f.Z0 + 2, f.Z1 - 2, (float)rrnd.NextDouble()) : (rrnd.NextDouble() < 0.5 ? f.Z0 + 1f : f.Z1 - 1f);
+                        float s = 0.6f + (float)rrnd.NextDouble() * 0.7f;
+                        throne.Ico(new Vector3(x, 0.25f * s, z), new Vector3(1.1f, 0.5f, 0.9f) * s, (i & 1) == 0 ? stoneA : stoneB, 0.25f, i * 31 + (int)x);
+                    }
+                }
+            }
+            else if (!look.Crystals)
             {   // Catacumbas: pilares de ossos empilhados (os obstáculos do servidor) e pilhas de crânios junto das paredes
                 var bone = KezorLook.Hex(KezorPalette.Mundo.Osso[1]); var boneDark = KezorLook.Hex(KezorPalette.Mundo.Osso[0]);
                 foreach (var o in _map.Obstacles)

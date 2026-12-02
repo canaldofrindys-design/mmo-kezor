@@ -113,7 +113,7 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 | Drops e ouro (11) | este depende | regras de drop sem mudança; chefe com runas e drop especial |
 | Progressão (4) | este depende | curva `Total(N)` com a parcela do 256+ |
 | Dunas (mapa 8) | depende deste | ganha o portal atrás do Templo de Sal |
-| Cidadela Partida (mapa 10, futuro) | depende deste | portal no leste do Pântano Lúgubre |
+| Cidadela Partida (mapa 10, `map-broken-citadel.md`) | depende deste | portal no nordeste (152, 155), longe da ilha |
 
 ## Tuning Knobs
 
@@ -142,10 +142,11 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
    suavizar, o lugar é a taxa do servidor ou um bônus de exp do mapa, não a fórmula.
 2. **Itens do 120+**: continua a pergunta das Catacumbas (`items-and-forge.md`).
 3. **Modelos próprios** dos monstros e do Afogador (Blender), no lugar das tintas.
-4. O portal para a Cidadela Partida (mapa 10) entra quando o mapa 10 tiver GDD.
+4. ✅ Portal para a Cidadela Partida (mapa 10) no nordeste (`map-broken-citadel.md` §3.1).
 
 ## Version History
 
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
+| 2026-12-02 | Claude | Portal da Cidadela Partida no nordeste |

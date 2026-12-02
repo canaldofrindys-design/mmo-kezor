@@ -75,6 +75,7 @@ namespace Kezor.Client
                 case MapDefinition.GloomMarshId: BuildSwamp(root.transform); break;
                 case MapDefinition.CryptId: BuildCrypt(root.transform, DungeonLook.Crypt); break;
                 case MapDefinition.CatacombsId: BuildCrypt(root.transform, DungeonLook.Catacombs); break;
+                case MapDefinition.BrokenCitadelId: BuildCrypt(root.transform, DungeonLook.Citadel); break;
                 case MapDefinition.EscarpId:
                 case MapDefinition.FrostPeakId: BuildEscarpment(root.transform); break;
                 case MapDefinition.SaltDunesId: BuildDunes(root.transform); break;
