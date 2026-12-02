@@ -128,6 +128,13 @@ if (mode == "novato")
             if (c.Inventory.FreeSlots < 8)   // mochila quase cheia: vende o equipamento que não usa, como um jogador
                 foreach (var (slot, it) in c.Inventory.Items().Where(x => x.item.Def.Slot != EquipSlot.None).ToList())
                     gs.Handle(1, $"SELL {slot} SIM");
+            // passo 6 do guia sem item da classe: compra as Luvas de Couro, como o texto do passo sugere
+            if (c.Guide.Current?.Signal == GuideSignal.Equipped && !c.Equipment.ContainsKey(EquipSlot.Gloves)
+                && gs.Handle(1, $"BUY {ItemDatabase.LeatherGloves.Id} 1").StartsWith("OK"))
+            {
+                var gl = c.Inventory.Items().First(x => x.item.Def == ItemDatabase.LeatherGloves).slot;
+                if (gs.Handle(1, $"EQUIP {gl}").StartsWith("OK")) equipped++;
+            }
             foreach (var d in ItemDatabase.All.Where(d => d.IsSkillBook && d.ShopPrice > 0 && (d.AllowedClasses & ClassDefinition.MaskOf(c.Class)) != 0))
             {
                 var sk = Kezor.Core.Combat.SkillCatalog.Find(d.TeachesSkill);
@@ -193,6 +200,12 @@ if (mode == "novato")
             t += 3 * Dt;
         }
         if (c.Level != lastLevel) marks[c.Level] = t;
+        if (Environment.GetEnvironmentVariable("DBG") == "2")
+        {
+            Console.WriteLine($"  {code} veste: {string.Join(", ", c.Equipment.Select(e => $"{e.Key}={e.Value.Def.Name}"))}");
+            foreach (var (slot, it) in c.Inventory.Items().Where(x => x.item.Def.Slot != EquipSlot.None))
+                Console.WriteLine($"  {code} mochila: {it.Def.Name} ({it.Def.Slot}) {(c.CanEquip(it, out var why) ? "pode" : why)}");
+        }
         string Mark(int lv) => marks.TryGetValue(lv, out var m) ? $"{m / 60:0} min" : "—";
         Console.WriteLine($"{code}: nível {c.Level} em {t / 60:0} min (nível 6: {Mark(6)}, 12: {Mark(12)}, 20: {Mark(20)}); passo do guia {c.Guide.Number}/10, " +
                           $"{books} livros, {kills} abates ({kills / Math.Max(1, (t - idle) / 60):0.0}/min caçando), {deaths} mortes, {potions} poções ({bought} compradas), {equipped} itens vestidos, {idle / 60:0.0} min esperando a vida, ouro {c.Gold:N0}");

@@ -54,7 +54,7 @@ equipar e comprar, sem abrir um manual, e cada passo paga o suficiente para ele 
 | 9 | Chegar ao nível 12 | Nível 12 | 6.000 ouro |
 | 10 | Chegar ao nível 20 (aviso da Invasão) | Nível 20 | 15.000 ouro + 30 Poção Rubra |
 
-O passo 8 aponta os pergaminhos de skill da classe na Mercadora (desde 2026-12-02; com eles a Arcanista chega ao 20 na metade
+O passo 6 sugere as Luvas de Couro da loja para quem não acha item da classe (o herói começa sem luvas), e o passo 8 aponta os pergaminhos de skill da classe na Mercadora (desde 2026-12-02; com eles a Arcanista chega ao 20 na metade
 do tempo, `design/balance/primeira-hora.md`). Os textos dos passos 1, 2, 7 e 9 apontam lugares (desde 2026-12-02): o portão sul, em frente à Fonte, com os Lodos lá fora; os
 Lobos ao norte; as Aranhas a noroeste e a sudeste. Qualquer portão e qualquer monstro continuam valendo para o passo; o texto só
 evita mandar o herói de nível 1 para os Lobos (`maps-and-events.md` §3.6, Primeiro contato).

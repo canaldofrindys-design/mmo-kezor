@@ -94,6 +94,12 @@ do ouro) e mantém os ecos da Invocadora. Antes ele lutava a primeira hora intei
    energia lê no nível 10. O eco continua escalando com a energia e o nível (`combat-and-skills.md`), então o eco do nível 10 é
    fraco perto do eco do 100. Testes: `FirstBooksTests`.
 
+3. **O passo 6 do guia (equipar) diz que as Luvas de Couro estão na loja.** O drop é um sorteio entre os itens de todas as classes,
+   e a 10× o Comandante e o Punho de Brasa passaram a primeira hora sem nenhum item da própria classe: ficavam parados no passo 6 e
+   sem os prêmios do 7 ao 10. Com o texto novo, quem não acha item compra as Luvas (250 ouro; o herói começa sem luvas). Na rodada
+   seguinte as 7 classes chegaram ao 20 dentro da hora, e todas menos a Lâmina (que chega ao 20 em 5 min, antes de comprar algo no
+   passo 8) fecharam o guia.
+
 A 1× nada muda na primeira hora (nível 8 a 10 em 60 min; a energia ainda não chega aos requisitos).
 
 ## Leitura (primeira medição, no meio do grupo)
