@@ -329,15 +329,18 @@ namespace Kezor.Client.UI
             foreach (var kv in _menuBtns) kv.Value.SetClass("hud-menu__btn--on", G.IsOpen(kv.Key));
             _minimap.Show(G.MinimapOn);
             bool vigil = S.MapId == MapDefinition.VigilId && S.VigilActive;
-            _eventRibbon.Show(S.EventRunning || vigil);
-            if (vigil) _eventText.Set($"🔥  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");
+            bool arena = S.MapId == MapDefinition.ArenaId && S.ArenaActive;
+            _eventRibbon.Show(S.EventRunning || vigil || arena);
+            if (arena) _eventText.Set($"⚔  Rodada {S.ArenaRound}/{S.ArenaRounds}  ·  de pé {S.ArenaAlive}/{S.ArenaFighters}  ·  seus pontos {S.ArenaPoints}  ·  {S.ArenaSecondsLeft} s");
+            else if (vigil) _eventText.Set($"🔥  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");
             else if (S.EventRunning) _eventText.Set($"⚔  {S.EventName} em andamento — {EventHint(S.EventName)}");
         }
 
         /// <summary>Onde ir em cada evento (o nome vem do servidor no <c>@EV EVENT</c>).</summary>
         private static string EventHint(string name) =>
             name.StartsWith("Vigília") ? "defenda a Pira (/warp VIGILIA)" :
-            name.StartsWith("Fenda") ? "na Escarpa (/warp ESCARPA)" : "portão sul!";
+            name.StartsWith("Fenda") ? "na Escarpa (/warp ESCARPA)" :
+            name.StartsWith("Arena") ? "todos contra todos, fique dentro do crepúsculo" : "portão sul!";
 
         private void TickBuffs()
         {

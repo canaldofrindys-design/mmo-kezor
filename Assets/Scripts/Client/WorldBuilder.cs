@@ -23,6 +23,7 @@ namespace Kezor.Client
             if (_map.Id == MapDefinition.EscarpId || _map.Id == MapDefinition.FrostPeakId) return FrostHeight(x, z);
             if (_map.Id == MapDefinition.SaltDunesId) return DunesHeight(x, z);
             if (_map.Id == MapDefinition.VigilId) return VigilHeight(x, z);
+            if (_map.Id == MapDefinition.ArenaId) return ArenaHeight(x, z);
             float h = (Mathf.PerlinNoise(x * 0.045f + 11.3f, z * 0.045f + 7.1f) - 0.5f) * 3.2f
                     + (Mathf.PerlinNoise(x * 0.16f + 3.7f, z * 0.16f + 1.9f) - 0.5f) * 0.7f;
             float dTown = TownDist(x, z);
@@ -81,6 +82,7 @@ namespace Kezor.Client
                 case MapDefinition.FrostPeakId: BuildEscarpment(root.transform); break;
                 case MapDefinition.SaltDunesId: BuildDunes(root.transform); break;
                 case MapDefinition.VigilId: BuildVigil(root.transform); break;
+                case MapDefinition.ArenaId: BuildArena(root.transform); break;
                 default:
                     BuildTerrain(root.transform);
                     BuildTown(root.transform);
@@ -89,7 +91,7 @@ namespace Kezor.Client
                     break;
             }
             BuildPortals(root.transform);
-            if (map.Floors.Count == 0 && map.Id != MapDefinition.EscarpId && map.Id != MapDefinition.FrostPeakId && map.Id != MapDefinition.SaltDunesId && map.Id != MapDefinition.GloomMarshId && map.Id != MapDefinition.VigilId && map.ArtId != MapDefinition.FortressId) GroundScatter.Build(root.transform, map);   // grama, flores, pedrinhas, poças
+            if (map.Floors.Count == 0 && map.Id != MapDefinition.EscarpId && map.Id != MapDefinition.FrostPeakId && map.Id != MapDefinition.SaltDunesId && map.Id != MapDefinition.GloomMarshId && map.Id != MapDefinition.VigilId && map.Id != MapDefinition.ArenaId && map.ArtId != MapDefinition.FortressId) GroundScatter.Build(root.transform, map);   // grama, flores, pedrinhas, poças
             AmbientFx.Build(root.transform, map);                                            // vagalumes, poeira
             if (map.Id == MapDefinition.ValeId) TownAmbience.Build(root.transform, map);    // fonte, forja, mercado, grilos, coruja
             return root;

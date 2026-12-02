@@ -213,6 +213,7 @@ namespace Kezor.Client
                 case Kezor.Core.World.MapDefinition.GloomMarshId: sun = Quaternion.Euler(62f, 35f, 0) * Vector3.forward; key = "lugubre"; break;
                 case Kezor.Core.World.MapDefinition.BrokenCitadelId: sun = Quaternion.Euler(70f, -30f, 0) * Vector3.forward; key = "cidadela"; break;
                 case Kezor.Core.World.MapDefinition.VigilId: sun = Quaternion.Euler(48f, 60f, 0) * Vector3.forward; key = "vigilia"; break;
+                case Kezor.Core.World.MapDefinition.ArenaId: sun = Quaternion.Euler(22f, 95f, 0) * Vector3.forward; key = "arena"; break;   // sol baixo de crepúsculo
                 default:
                     if (Day) { sun = Quaternion.Euler(52f, -35f, 0) * Vector3.forward; key = "vale_dia"; }   // dia claro: sol quente e alto
                     else { sun = Quaternion.Euler(50f, -35f, 0) * Vector3.forward; key = "vale_noite"; }      // luar frio; o calor vem dos braseiros

@@ -215,7 +215,7 @@ Decidido na revisão cruzada: nenhum número acima do nível 120 é ajustado ant
 portais do portão leste. Ele só abre para os 25 inscritos de cada aliança na hora da batalha e para a guilda dona e as
 aliadas fora dela. Fora da batalha, ela é um mapa comum em cada canal; na batalha, uma instância única com limite
 próprio de 100 (regras de viagem em §3.4). A Vigília da Chama tem GDD próprio (`event-vigil.md`: Santuário da Vigília,
-mapa 11, horas pares às :45). A Arena do Crepúsculo continua como evento planejado, também em horário fixo.
+mapa 11, horas pares às :45) e a Arena do Crepúsculo também (`event-arena.md`: PvP por rodadas, mapa 12, horas ímpares às :15).
 
 ## Formulas
 

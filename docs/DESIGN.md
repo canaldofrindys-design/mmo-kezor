@@ -153,7 +153,11 @@ Grupo: até 5 no raio de 25 u; bônus do MU de 160/180/200/220% (2 a 5 membros) 
   Vigília (`/warp VIGILIA`, de graça, só do aviso até o fim). Quatro ondas de 12 marcham dos três portões até a Pira (cada monstro que
   chega tira 4 de 100 de chama); a 5ª traz o **Devorador de Brasas** (240). Derrubá-lo com a Pira acesa premia os 5 primeiros em dano
   (runas e ouro proporcional à chama). Detalhes em `design/gdd/event-vigil.md`.
-- Se o servidor ligar no meio de um horário, o evento daquele horário não acontece. Para testar: `GM EVENT`, `GM RIFT`, `GM VIGIL`.
+- **Arena do Crepúsculo**: a cada 2 h às :15 das horas ímpares (01:15, ..., 23:15), **nível 100+**, `/warp ARENA` de graça nos 60 s
+  antes do início. Três rodadas de todos contra todos (grupo e guilda não protegem, sem PK): o crepúsculo fecha o fosso de 20 m a
+  4 m e queima 8% da vida por segundo de quem fica fora. Abate +2, último de pé +3. Com 4 heróis ou mais, o pódio leva runas e
+  ouro (2,5 M / 1,2 M / 600 k). Detalhes em `design/gdd/event-arena.md`.
+- Se o servidor ligar no meio de um horário, o evento daquele horário não acontece. Para testar: `GM EVENT`, `GM RIFT`, `GM VIGIL`, `GM ARENA` (abre a entrada; de novo, começa).
 (Detalhes em `design/gdd/maps-and-events.md` §3.7–3.9.)
 
 ## Conjuntos de armadura (bônus com as 5 peças)
@@ -243,7 +247,7 @@ ponto de renascer e cura do lado. Detalhes em `design/gdd/castle-siege.md`.
 Faixas do 120 ao 400, sem sobreposição (`design/gdd/maps-and-events.md` §3.9); cada mapa ganha o seu GDD antes dos números:
 - **Catacumbas de Ossário** (120–160, pronto: `design/gdd/map-catacombs.md`), **Pico da Geada Eterna** (160–200, pronto: `design/gdd/map-frost-peak.md`), **Dunas de Sal Rubro** (200–250, pronto: `design/gdd/map-salt-dunes.md`),
   **Pântano Lúgubre** (250–300, pronto: `design/gdd/map-gloom-marsh.md`), **Cidadela Partida** (300–400, pronto: `design/gdd/map-broken-citadel.md`). Ids 6 a 10, nessa ordem.
-- Eventos: **Vigília da Chama** (pronto: defender a Pira do Santuário em ondas, `design/gdd/event-vigil.md`), **Arena do Crepúsculo** (PvP por rodadas), em horários fixos.
+- Eventos: **Vigília da Chama** (pronto: defender a Pira do Santuário em ondas, `design/gdd/event-vigil.md`), **Arena do Crepúsculo** (pronto: PvP por rodadas, `design/gdd/event-arena.md`), em horários fixos.
 
 
 ## Inventário em grade (itens por tamanho)

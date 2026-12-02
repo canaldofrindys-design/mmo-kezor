@@ -100,7 +100,8 @@
     "dunas": "#e8907a",
     "lugubre": "#6fb8a0",
     "cidadela": "#e07a3a",
-    "vigilia": "#f08a4a"
+    "vigilia": "#f08a4a",
+    "arena": "#d07060"
   },
   "cripta_vidro_negro": {
     "_regra": "Brilho frio do vidro negro da Cripta (tapete e gema do trono).",
@@ -179,6 +180,20 @@
     "chama": "#ff7a24",
     "nucleo": "#ffc07a",
     "ferro": "#2a2624"
+  },
+  "arena_crepusculo": {
+    "_regra": "Areia escura e pedra da Arena do Crepúsculo; o crepúsculo é um véu vinho-acinzentado (nunca violeta: é cor do refino). Tochas no laranja do Kezor.",
+    "areia": [
+      "#4a3a30",
+      "#5a4838"
+    ],
+    "pedra": [
+      "#3e3836",
+      "#55504a"
+    ],
+    "crepusculo": "#7a3a3a",
+    "tocha": "#f07a30",
+    "estandarte": "#6a2020"
   },
   "heroi": {
     "metal": [
@@ -473,6 +488,15 @@
       "nevoa_inicio": 18,
       "nevoa_fim": 60,
       "nevoa_forca": 0.9
+    },
+    "arena": {
+      "sol": "#d08a6a",
+      "ceu": "#4a2a2a",
+      "chao": "#1e1614",
+      "nevoa": "#24161a",
+      "nevoa_inicio": 20,
+      "nevoa_fim": 62,
+      "nevoa_forca": 0.85
     }
   }
 }

@@ -57,6 +57,7 @@ namespace Kezor.Core.Visual
             public const string Lugubre = "#6fb8a0";
             public const string Cidadela = "#e07a3a";
             public const string Vigilia = "#f08a4a";
+            public const string Arena = "#d07060";
         }
 
         /// <summary>Grupo "cripta_vidro_negro".</summary>
@@ -119,6 +120,16 @@ namespace Kezor.Core.Visual
             public const string Chama = "#ff7a24";
             public const string Nucleo = "#ffc07a";
             public const string Ferro = "#2a2624";
+        }
+
+        /// <summary>Grupo "arena_crepusculo".</summary>
+        public static class ArenaCrepusculo
+        {
+            public static readonly string[] Areia = { "#4a3a30", "#5a4838" };
+            public static readonly string[] Pedra = { "#3e3836", "#55504a" };
+            public const string Crepusculo = "#7a3a3a";
+            public const string Tocha = "#f07a30";
+            public const string Estandarte = "#6a2020";
         }
 
         /// <summary>Grupo "heroi".</summary>
@@ -217,6 +228,7 @@ namespace Kezor.Core.Visual
             ["lugubre"] = new Ambience { Sun = "#8fa8a0", Sky = "#4a5a5c", Ground = "#1c201a", Fog = "#2a3634", FogStart = 10f, FogEnd = 44f, FogStrength = 0.95f },
             ["cidadela"] = new Ambience { Sun = "#b09a88", Sky = "#5a4e48", Ground = "#201a17", Fog = "#16110f", FogStart = 14f, FogEnd = 46f, FogStrength = 0.95f },
             ["vigilia"] = new Ambience { Sun = "#d0a080", Sky = "#5a3a2c", Ground = "#231814", Fog = "#1c120e", FogStart = 18f, FogEnd = 60f, FogStrength = 0.9f },
+            ["arena"] = new Ambience { Sun = "#d08a6a", Sky = "#4a2a2a", Ground = "#1e1614", Fog = "#24161a", FogStart = 20f, FogEnd = 62f, FogStrength = 0.85f },
         };
 
         /// <summary>Todas as cores da paleta (sem os ambientes), na ordem do JSON. Para testes e auditoria.</summary>
@@ -229,12 +241,13 @@ namespace Kezor.Core.Visual
             "#22343b", "#36505a", "#5a747c", "#3a2622", "#5a3a30", "#7a5a44", "#9a8466", "#6b6250",
             "#9a907a", "#c2b89e", "#4a5866", "#7f93a6", "#b8c8d6", "#ff6a1a", "#c8401a", "#ff6a1a",
             "#ff9a3a", "#ffc870", "#ffb347", "#ff7a2a", "#8fa6c8", "#ffb347", "#9ac88a", "#8fa6c8",
-            "#e05a5a", "#c2a878", "#9fd4f0", "#e8907a", "#6fb8a0", "#e07a3a", "#f08a4a", "#7f9cc0",
-            "#22242e", "#1c1c22", "#2a2c36", "#b8925a", "#2a231c", "#2b2620", "#4a4136", "#8fd0f0",
-            "#cfe8f5", "#4a5260", "#6a7686", "#b0664a", "#c8805e", "#f0dcd4", "#f0a090", "#8a5a44",
-            "#a87458", "#0e1618", "#23261e", "#2e3126", "#2c3a2a", "#38452f", "#7fe0c0", "#3a3f3c",
-            "#525853", "#3c3a3a", "#4e4b49", "#24211f", "#e0702a", "#2a1a14", "#3a3230", "#4a403b",
-            "#5c5450", "#ff7a24", "#ffc07a", "#2a2624", "#2a2d32", "#4a4f57", "#7a8089", "#b4bac2",
+            "#e05a5a", "#c2a878", "#9fd4f0", "#e8907a", "#6fb8a0", "#e07a3a", "#f08a4a", "#d07060",
+            "#7f9cc0", "#22242e", "#1c1c22", "#2a2c36", "#b8925a", "#2a231c", "#2b2620", "#4a4136",
+            "#8fd0f0", "#cfe8f5", "#4a5260", "#6a7686", "#b0664a", "#c8805e", "#f0dcd4", "#f0a090",
+            "#8a5a44", "#a87458", "#0e1618", "#23261e", "#2e3126", "#2c3a2a", "#38452f", "#7fe0c0",
+            "#3a3f3c", "#525853", "#3c3a3a", "#4e4b49", "#24211f", "#e0702a", "#2a1a14", "#3a3230",
+            "#4a403b", "#5c5450", "#ff7a24", "#ffc07a", "#2a2624", "#4a3a30", "#5a4838", "#3e3836",
+            "#55504a", "#7a3a3a", "#f07a30", "#6a2020", "#2a2d32", "#4a4f57", "#7a8089", "#b4bac2",
             "#e2e6ea", "#1c1a1a", "#34302e", "#524c46", "#4e3b24", "#8a6a3e", "#c49a5a", "#6b4f1e",
             "#b08a3e", "#e8c27a", "#24170f", "#3f2a1a", "#5f4129", "#80603e", "#6b4a36", "#9a6e52",
             "#c49a7a", "#e0bfa0", "#4a1a16", "#7a2a22", "#a63a2c", "#22203a", "#3a3462", "#5a5090",
