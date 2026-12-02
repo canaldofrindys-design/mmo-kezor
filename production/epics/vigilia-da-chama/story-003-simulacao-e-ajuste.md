@@ -1,4 +1,4 @@
-# Story 003: Simulação de grupo e ajuste do Devorador
+# Story 003: Simulação de grupo da Vigília
 
 > **Epic**: Vigília da Chama
 > **Status**: Complete
@@ -14,14 +14,13 @@
 
 ## Acceptance Criteria
 
-- [x] `Build/Sim`: simulação no próprio processo da Vigília e da Arena, com tempo de tick.
-- [x] Grupo médio (12 heróis nível 170, equipados) vence; grupo pequeno no começo da faixa (6 heróis nível 170) perde.
+- [x] `Build/Sim`: simulação no próprio processo da Vigília, da Arena e dos chefes do roteiro, com tempo de tick.
+- [x] Grupo médio (12 heróis nível 160–170, equipados, com skills) vence; grupo pequeno no começo da faixa (6 heróis) perde.
 - [x] Tick p99 abaixo de 5 ms com 24 heróis na Vigília e 60 lutadores na Arena (orçamento 33 ms, ADR-0014).
 
 ## Completion Notes
 
-**Completed**: 2026-12-02. Evidência: `production/qa/evidence/eventos-simulacao.md`.
+**Completed**: 2026-12-02. Evidência: `production/qa/evidence/eventos-simulacao.md`. Números do GDD confirmados, sem mudança.
 
-- Ajuste: Devorador 240 000 → 180 000 de vida; `VigilDuration` 600 → 720 s (dentro da faixa segura 420–900).
-- Sem ajuste, 12 heróis nível 170 perdiam por tempo com o Devorador a 37%.
-- Suíte inteira verde depois do ajuste (os testes da Vigília não dependem desses dois números).
+- Um ajuste feito com a simulação só de golpe básico (Devorador 180 000, evento 720 s) foi desfeito quando a simulação com skills
+  mostrou que ele deixava 6 heróis nível 160 vencerem.

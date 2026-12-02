@@ -22,7 +22,7 @@ namespace Kezor.Core.Server
         /// (<see cref="VigilBossHitFlame"/> por golpe). Uma onda inteira sem defesa tira 48: duas ondas perdidas apagam a Pira.</summary>
         public const int VigilLeakFlame = 4, VigilBossHitFlame = 10;
         /// <summary>Uma onda nova sai quando a atual acaba ou depois de tanto tempo, o que vier antes.</summary>
-        public const double VigilWaveSeconds = 75, VigilDuration = 720, VigilEvacuateSeconds = 20;
+        public const double VigilWaveSeconds = 75, VigilDuration = 600, VigilEvacuateSeconds = 20;
 
         private static readonly MonsterDefinition[] VigilWaveMonsters =
             { MonsterCatalog.HungrySpark, MonsterCatalog.HollowCollier, MonsterCatalog.AshStoker, MonsterCatalog.SlagBrute };
