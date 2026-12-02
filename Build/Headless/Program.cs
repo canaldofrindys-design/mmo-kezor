@@ -7,6 +7,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Kezor.Core.Server;
+using Kezor.Core.Server.Persistence;
 using Kezor.Server.Data;
 
 // Servidor dedicado de Kezor sem Unity (mesmo Core). Feito para ficar ligado 24h num VPS (Linux ou Windows).
@@ -133,8 +134,28 @@ foreach (var part in Arg("--channels", Env("KEZOR_CHANNELS", "")).Split(',', Str
     if (int.TryParse(part, out var cp) && cp > 0 && cp < 65536 && !ports.Contains(cp)) ports.Add(cp);
 if (ports.Count == 0) ports.Add(port);
 port = ports[0];
-// vários canais no mesmo processo: o repositório atende um de cada vez (até o PersistenceWriter, épico Persistência 007)
-ICharacterRepository sharedRepo = ports.Count > 1 ? new SynchronizedRepository(repo) : repo;
+// Gravador (ADR-0011, Persistência 007 parte 2): só a thread dele lê e grava no banco. Os canais mandam snapshots em lotes
+// (gravar não espera o banco) e as leituras vão pela fila dele, enxergando o que ainda não foi gravado. O que o banco não
+// aceitar no prazo vai para data/pending/ e entra no próximo início, antes de abrir as portas.
+// --writer off (ou KEZOR_WRITER=off) volta ao caminho antigo (canal chama o banco direto), só para comparar ou se der problema.
+PersistenceWriter? writer = null;
+WriterRepository? writerRepo = null;
+if (!Arg("--writer", Env("KEZOR_WRITER", "on")).Equals("off", StringComparison.OrdinalIgnoreCase) && repo is IRepositorySet set)
+{
+    var pendingDir = Path.Combine(data, "pending");
+    writer = new PersistenceWriter(set, new LogSink(Log), new PersistenceOptions { PendingStore = new PendingFileStore(pendingDir) });
+    if (!writer.ImportPending())
+    {
+        Log($"ERRO: há gravações guardadas em {pendingDir} e o banco ainda não as aceita. Confira o banco e inicie de novo (os arquivos continuam lá).");
+        return 1;
+    }
+    writer.Start();
+    writerRepo = new WriterRepository(writer);
+    Log("Gravador do banco ligado (as gravações saem da thread do jogo).");
+}
+else if (writer == null) Log("AVISO: gravador desligado (--writer off): os canais gravam direto no banco.");
+// sem o gravador e com vários canais: o repositório atende um de cada vez
+ICharacterRepository sharedRepo = writerRepo != null ? writerRepo : ports.Count > 1 ? new SynchronizedRepository(repo) : repo;
 ServerOptions OptionsFor(int ch)
 {
     var o = new ServerOptions { AllowGm = options.AllowGm, RequireAccounts = true, ServerName = name, Channel = ch, MaxPlayers = max, Log = ports.Count > 1 ? (t => Log($"[canal {ch}] {t}")) : Log,
@@ -149,6 +170,20 @@ var game = games[0];   // o console fala com o primeiro canal; aviso vai para to
 void Backup()
 {
     if (!(repo is SqlRepository sq)) return;
+    if (writerRepo != null && sq.Provider == SqlRepository.Kind.Sqlite)
+    {   // com o gravador: a cópia entra na fila depois dos lotes que já estão nela (ADR-0011, Decisão 9)
+        var folder = Path.Combine(data, "backups");
+        var file = Path.Combine(folder, $"kezor-{DateTime.Now:yyyyMMdd-HHmm}.db");
+        try
+        {
+            Directory.CreateDirectory(folder);
+            foreach (var old in Directory.GetFiles(folder, "kezor-*.db").Where(f => !string.Equals(f, file, StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f).Skip(13)) File.Delete(old);
+        }
+        catch (Exception e) { Log("Falha ao limpar backups antigos: " + e.Message); }
+        writerRepo.Backup(file);
+        Log("Backup do banco pedido ao gravador: " + file);
+        return;
+    }
     try { var f = sq.Backup(Path.Combine(data, "backups")); if (f != null) Log("Backup do banco: " + f); }
     catch (Exception e) { Log("Falha no backup do banco: " + e.Message); }
 }
@@ -187,11 +222,12 @@ if (int.TryParse(Arg("--max-per-ip", Env("KEZOR_MAX_PER_IP", "")), out var perIp
 // Desligar com segurança: Ctrl+C, "sair" no console ou o sistema parando o serviço (SIGTERM) salvam todo mundo antes.
 var stopRequested = new ManualResetEventSlim(false);
 var stop = new ManualResetEventSlim(false);
+bool windowClosing = false;   // fechar a janela no Windows dá só uns 5 s: o gravador tem menos prazo
 void RequestStop(string why) { if (stopRequested.IsSet) return; Log($"Desligando ({why})..."); stopRequested.Set(); }
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; RequestStop("Ctrl+C"); };
 using var sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, ctx => { ctx.Cancel = true; RequestStop("serviço parado"); stop.Wait(15000); });
 // Windows: fechar a janela do servidor (X) também salva todo mundo antes (o Windows dá alguns segundos).
-using var sighup = PosixSignalRegistration.Create(PosixSignal.SIGHUP, ctx => { ctx.Cancel = true; RequestStop("janela fechada"); stop.Wait(4500); });
+using var sighup = PosixSignalRegistration.Create(PosixSignal.SIGHUP, ctx => { ctx.Cancel = true; windowClosing = true; RequestStop("janela fechada"); stop.Wait(4500); });
 
 // Comandos digitados no console (lidos numa thread; executados na thread do canal, dona do World).
 var console = new ConcurrentQueue<string>();
@@ -239,8 +275,17 @@ Log($"Kezor {Protocol.GameVersion}: servidor \"{name}\" canal {channel} ouvindo 
     (gm ? " (comandos GM para todos)" : options.GmAccounts.Count > 0 ? " (GM: " + string.Join(", ", options.GmAccounts) + ")" : "") + $". Saves em {data}.");
 
 stopRequested.Wait();
+// Desligamento na ordem da Decisão 9 do ADR-0011: param os comandos → cada canal gera o lote de todos → backup → o gravador esvazia.
 realmHost.Stop();   // o canal salva todo mundo e manda o que falta; depois o Realm e a rede param (Join de até 5 s cada)
-Log("Todos os personagens salvos. Até mais!");
+if (writer != null)
+{
+    Backup();
+    var drainFor = windowClosing ? TimeSpan.FromSeconds(3) : TimeSpan.FromSeconds(10);
+    Log($"Gravando no banco o que falta ({writer.Pending} lote(s))...");
+    if (writer.DrainAndStop(drainFor)) Log("Todos os personagens salvos. Até mais!");
+    else { Log($"AVISO: o banco não gravou tudo em {drainFor.TotalSeconds:0} s; o restante ficou em {Path.Combine(data, "pending")} e entra no próximo início."); }
+}
+else Log("Todos os personagens salvos. Até mais!");
 stop.Set();
 return exitCode;
 
@@ -284,4 +329,13 @@ string ConsoleCommand(string line)
         case "sair": case "exit": case "quit": RequestStop("console"); return "Saindo...";
         default: return "Comando desconhecido. Digite ajuda.";
     }
+}
+
+/// <summary>Resposta do gravador no servidor dedicado: o canal não espera o resultado; só a falha vai para o log.</summary>
+sealed class LogSink : IPersistenceReplySink
+{
+    private readonly Action<string> _log;
+    public LogSink(Action<string> log) { _log = log; }
+    public void Deliver(int channel, SaveResult result) { if (!result.Ok) _log($"AVISO: falha ao gravar {result.Owner}: {result.Error}"); }
+    public void Deliver(int channel, LoadResult result) { }
 }

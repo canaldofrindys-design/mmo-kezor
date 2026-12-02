@@ -1,12 +1,12 @@
 # Story 007: GameServer grava e lê pelo gravador
 
 > **Epic**: Persistência de personagens e contas
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: L (1,5–2 dias)
 > **Manifest Version**: 2026-11-30
-> **Last Updated**: 2026-12-01
+> **Last Updated**: 2026-12-02
 
 ## Context
 
@@ -31,10 +31,10 @@
 
 ## Acceptance Criteria
 
-- [ ] `Create`, `Register`, `Auth`, `CharList`, `Play`, `DeleteChar`, `SaveCharacter` e `SaveAll` usam `LoadRequest`/`SaveBatch`; criar e apagar passam pelo `Realm`.
+- [x] `Create`, `Register`, `Auth`, `CharList`, `Play`, `DeleteChar`, `SaveCharacter` e `SaveAll` usam `LoadRequest`/`SaveBatch`; criar e apagar passam pelo `Realm`. (leitura síncrona pela fila do gravador, ver Dev Notes 2026-12-02)
 - [x] Dois `CREATE` com o mesmo nome em canais diferentes: um cria, o outro recebe `ERR nome em uso`.
 - [x] O autosave é espalhado entre os heróis (não grava todos no mesmo tick).
-- [ ] Todos os testes atuais continuam passando.
+- [x] Todos os testes atuais continuam passando.
 
 ---
 
@@ -86,7 +86,7 @@ Migration Plan passo 4. Depende do Realm (story realm 002). **Commitar antes**: 
 **Story Type**: Integration
 **Required evidence**: Integration: `Assets/Tests/EditMode/PersistenceServerTests.cs`
 
-**Status**: [x] Criado (parte 1: AC-2 e AC-3) — `Assets/Tests/EditMode/PersistenceServerTests.cs`, 5 testes
+**Status**: [x] Criado — parte 1 (AC-2, AC-3): `Assets/Tests/EditMode/PersistenceServerTests.cs`, 5 testes; parte 2 (AC-1): `Assets/Tests/EditMode/WriterRepositoryTests.cs`, 4 testes. Passando no `dotnet test` (falta o Test Runner do Unity)
 
 ---
 
@@ -105,3 +105,26 @@ Migration Plan passo 4. Depende do Realm (story realm 002). **Commitar antes**: 
 
 - Depends on: production/epics/realm-e-canais/story-002-gameserver-iworld-realmhost.md, production/epics/persistencia/story-003-falha-e-pendentes.md
 - Unlocks: production/epics/persistencia/story-008-desligamento-e-backup.md
+
+## Dev Notes (2026-12-02, Claude, bloco autônomo de 10 h)
+
+**Parte 2 feita (AC-1)**, com um desenho mais curto que o do plano, para não mexer nos ~35 pontos do `GameServer`:
+
+- `Core/Server/Persistence/WriterRepository.cs`: implementa as mesmas portas que o `GameServer` já usa (`ICharacterRepository`,
+  `IAccountRepository`, `IGuildRepository`, `IRankingRepository`, `IAtomicSaver`) em cima do `PersistenceWriter`. **Gravar** tira o snapshot
+  (`SnapshotFactory`) na thread do canal e manda um `SaveBatch` (o canal não espera o banco). `SaveTogether` (baú, troca, loja de jogador)
+  vira **um** lote, uma transação. Apagar herói e guilda vira `DeleteItem`. **Ler** usa `PersistenceWriter.LoadNow`, que roda na thread do
+  gravador e enxerga o lote pendente da chave: nunca volta um save mais velho do que o que está na fila. O canal espera a leitura como
+  esperava o banco antes (login, lista, jogar, GM offline), então a ordem de quando as coisas existem na memória **não mudou**: esse era o
+  risco do plano (passos 3 e 4, leitura assíncrona) e ficou de fora. Se um dia a leitura pesar no tick, os passos 3 e 4 continuam valendo.
+- `PersistenceWriter`: `LoadNow`/`RunNow` (pedido síncrono pela caixa de entrada, prazo de 10 s), leituras atendidas entre um lote e outro
+  (uma leitura não espera a fila inteira do autosave), e o `DrainAndStop` agora esvazia **na própria thread** do gravador; o que sobra no
+  prazo vai para `pending/` (story 008, AC-1, caso de borda).
+- `Build/Headless/Program.cs`: o servidor dedicado sobe o gravador (importa `data/pending/` antes de abrir as portas; se o banco não aceitar,
+  não sobe e diz por quê). `--writer off` (ou `KEZOR_WRITER=off`) volta ao caminho antigo, só para comparar ou em emergência.
+  `Assets/Scripts/Client/ServerBootstrap.cs`: o servidor do editor também usa o gravador e o para no `StopServer`.
+- Testes (`WriterRepositoryTests`): registrar, criar dois, listar, jogar, salvar, voltar à seleção e apagar com o gravador na thread dele
+  e um banco que anota a thread de cada chamada: **uma** thread só, a do gravador. Leitura logo depois de um save que ainda está na fila
+  (banco lento) devolve o snapshot novo. Desligamento com banco fora do ar deixa o lote em `pending/`. Guilda e ranking ida e volta.
+  Vistos falhando: com a leitura ignorando o pendente e sem o `pending/` no desligamento, 3 dos 4 falham.
+- Quedas: ver `production/qa/evidence/conservacao-kill9-baseline.md`, rodada 3 (com o gravador).

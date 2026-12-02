@@ -104,3 +104,28 @@ rodadas: a loja é o fluxo mais lento dos bots (o vendedor precisa anunciar e ab
 Mais 20 quedas na mesma montagem (troca, baú e loja), em segundos sorteados entre 5 e 40 (semente fixa): 18, 23, 38, 16, 22, 21, 36,
 31, 15, 30, 8, 28, 40, 35, 40, 33, 35, 8, 18 e 36 s. O resumo deu `ce7bdac4ccadcce1` nas 20. **Total do dia: 42 quedas por `kill -9`,
 nenhuma diferença.**
+
+## Rodada 3: com o gravador (Persistência 007 parte 2), 2026-12-02
+
+Servidor com o `PersistenceWriter` ligado (padrão agora; `--writer off` volta ao caminho antigo): os canais mandam snapshots em lotes e só a
+thread do gravador toca o SQLite. Mesmo roteiro da rodada 2: `--autosave 2`, 40 bots de troca (`bott`) e 30 no baú (`botv`) ao mesmo tempo,
+`kill -9` no segundo indicado (os bots terminam de entrar por volta de 22 s), depois `Kezor.Server --audit`. Banco novo; referência com dois
+desligamentos limpos seguidos (SIGTERM): 70 contas, 70 heróis, ouro 1 400 000, 1 960 itens em 5 tipos/níveis, resumo `46613c1ab44ef73c`.
+Numa das rodadas os bots contaram 107 trocas concluídas antes da queda.
+
+| Queda (kill -9) | Ouro nos heróis | Ouro nos baús | Resumo |
+|---|---|---|---|
+| 31 s | 1 346 570 | 53 430 | `46613c1ab44ef73c` |
+| 24 s | 1 345 769 | 54 231 | `46613c1ab44ef73c` |
+| 38 s | 1 326 310 | 73 690 | `46613c1ab44ef73c` |
+| 27 s | 1 322 225 | 77 775 | `46613c1ab44ef73c` |
+| 35 s | 1 301 167 | 98 833 | `46613c1ab44ef73c` |
+| 29 s | 1 287 036 | 112 964 | `46613c1ab44ef73c` |
+| 42 s | 1 264 497 | 135 503 | `46613c1ab44ef73c` |
+| 33 s | 1 252 107 | 147 893 | `46613c1ab44ef73c` |
+| 26 s | 1 247 301 | 152 699 | `46613c1ab44ef73c` |
+| 40 s | 1 228 744 | 171 256 | `46613c1ab44ef73c` |
+
+Dez quedas com o gravador, nada sumiu nem duplicou. Com o gravador, herói e conta (baú) e os dois lados de uma troca vão no mesmo lote,
+numa transação, então a janela entre "herói gravado" e "conta gravada" deixou de existir também no caminho do gravador. O backup feito no
+desligamento limpo (`backups/kezor-<data>.db`) abre com `--audit --db sqlite:<cópia>` e dá o mesmo resumo e a mesma divisão herói/baú do banco.

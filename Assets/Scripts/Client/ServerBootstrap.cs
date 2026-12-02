@@ -1,5 +1,6 @@
 using UnityEngine;
 using Kezor.Core.Server;
+using Kezor.Core.Server.Persistence;
 using Kezor.Core.Server.Realm;
 
 namespace Kezor.Client
@@ -28,6 +29,7 @@ namespace Kezor.Client
         [SerializeField] private string dataFolder = "";
 
         private RealmHost? _realmHost;
+        private PersistenceWriter? _writer;
 
         /// <summary>
         /// Sobe o Realm com um canal (ADR-0010, story realm-e-canais 002): o World roda na thread dele, não no Update.
@@ -42,7 +44,13 @@ namespace Kezor.Client
             var options = new ServerOptions { AllowGm = allowGm, RequireAccounts = true, ServerName = serverName, Channel = channel, MaxPlayers = maxPlayers, ExperienceRate = experienceRate > 0 ? experienceRate : 1f,
                 RuneDropRate = sliceMode ? ServerOptions.SliceRuneDropRate : 1, SliceStart = sliceMode };
             foreach (var a in gmAccounts) if (!string.IsNullOrWhiteSpace(a)) options.GmAccounts.Add(a.Trim());
-            var game = new GameServer(repo: new JsonFileRepository(folder), options: options);
+            // ADR-0011 (Persistência 007/008): só o gravador toca os saves, na thread dele; o que não gravar vai para pending/
+            var writer = new PersistenceWriter(new JsonFileRepository(folder), new LogSink(),
+                new PersistenceOptions { PendingStore = new PendingFileStore(System.IO.Path.Combine(folder, "pending")) });
+            if (!writer.ImportPending()) Debug.LogWarning("[Kezor] há saves em pending/ que ainda não entraram; ficam para o próximo Play");
+            writer.Start();
+            _writer = writer;
+            var game = new GameServer(repo: new WriterRepository(writer), options: options);
             // ADR-0012: o servidor do Unity fala texto puro, então escuta só neste PC (127.0.0.1). Servidor público = Build/Headless com TLS.
             var net = new TcpServerHost(game, port, bind: System.Net.IPAddress.Loopback);
             // hash de senha fora da thread do canal (ADR-0012); o host é dono do worker e o para no Stop
@@ -68,9 +76,20 @@ namespace Kezor.Client
 #endif
             var host = _realmHost;
             _realmHost = null;
-            if (host == null) return;
-            host.Stop();
-            Debug.Log($"[Kezor] servidor parado ({host.AliveThreads} thread(s) do Realm/World ainda vivas)");
+            var writer = _writer;
+            _writer = null;
+            if (host != null) host.Stop();   // Decisão 9 do ADR-0011: o canal gera o lote de todos, depois o gravador esvazia
+            if (writer != null && !writer.DrainAndStop(System.TimeSpan.FromSeconds(10)))
+                Debug.LogWarning("[Kezor] o gravador não terminou no prazo; o resto ficou em pending/ e entra no próximo Play");
+            if (host != null)
+                Debug.Log($"[Kezor] servidor parado ({host.AliveThreads} thread(s) do Realm/World ainda vivas, gravador {(writer != null && writer.IsRunning ? "VIVO" : "parado")})");
+        }
+
+        /// <summary>Resposta do gravador: só a falha aparece no Console (o canal não espera o resultado).</summary>
+        private sealed class LogSink : IPersistenceReplySink
+        {
+            public void Deliver(int channel, SaveResult result) { if (!result.Ok) Debug.LogWarning($"[Kezor] falha ao gravar {result.Owner}: {result.Error}"); }
+            public void Deliver(int channel, LoadResult result) { }
         }
     }
 }

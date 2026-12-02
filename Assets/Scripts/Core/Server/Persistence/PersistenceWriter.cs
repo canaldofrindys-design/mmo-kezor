@@ -27,12 +27,14 @@ namespace Kezor.Core.Server.Persistence
         private readonly IPersistenceReplySink _sink;
         private readonly ConcurrentQueue<object> _inbox = new ConcurrentQueue<object>();
         private readonly LinkedList<Entry> _queue = new LinkedList<Entry>();             // só na thread do gravador
+        private readonly List<object> _deferred = new List<object>();                    // chegou no meio da gravação (ServeReads)
         private readonly PersistenceOptions _opt;
         private readonly Dictionary<string, SnapshotItem> _parked = new Dictionary<string, SnapshotItem>(StringComparer.OrdinalIgnoreCase);
         private bool _anyParked;
         private readonly Dictionary<string, long> _written = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         private readonly object _gate = new object();
         private volatile bool _stopping;
+        private DateTime _drainUntil;
         private Thread? _thread;
         private int _pendingCount;
 
@@ -69,14 +71,10 @@ namespace Kezor.Core.Server.Persistence
         /// <summary>Um passo: puxa a caixa de entrada (coalescendo), responde leituras e grava a fila. Devolve quantos lotes gravou.</summary>
         public int Pump()
         {
-            var loads = new List<LoadRequest>();
-            while (_inbox.TryDequeue(out var m))
-            {
-                if (m is SaveBatch b) Add(b);
-                else if (m is LoadRequest l) loads.Add(l);
-            }
-            // Leituras depois de puxar os lotes: assim um pedido que chegou depois de um save enxerga o pendente.
-            foreach (var l in loads) Load(l);
+            // Em ordem de chegada: a leitura que chegou depois de um save enxerga o pendente (o lote já está na fila).
+            foreach (var m in _deferred) Handle(m);
+            _deferred.Clear();
+            while (_inbox.TryDequeue(out var m)) Handle(m);
             int written = 0;
             var now = _opt.Now();
             var blocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // chaves com lote esperando à frente
@@ -93,7 +91,9 @@ namespace Kezor.Core.Server.Persistence
                     if (outcome == Outcome.Written)
                     {
                         _sink.Deliver(e.Batch.ReplyChannel, new SaveResult(e.Batch.Owner, e.Batch.ReplySession, true, null));
-                        Done(n); written++; n = next; continue;
+                        Done(n); written++; n = next;
+                        ServeReads();   // leitura que chegou enquanto a fila grava não espera a fila inteira
+                        continue;
                     }
                     if (outcome == Outcome.Permanent)
                     {
@@ -117,6 +117,73 @@ namespace Kezor.Core.Server.Persistence
                 n = next;
             }
             return written;
+        }
+
+        private void Handle(object m)
+        {
+            if (m is SaveBatch b) Add(b);
+            else if (m is LoadRequest l) Load(l);
+            else if (m is SyncCall sc) sc.Run(this);
+        }
+
+        /// <summary>
+        /// No meio da gravação da fila: responde as leituras que chegaram, na ordem. Ao achar um lote novo, para e guarda ele e o
+        /// que vem depois para o próximo passo (mexer na fila agora atrapalharia o laço; e a leitura de depois tem de ver o lote).
+        /// </summary>
+        private void ServeReads()
+        {
+            if (_deferred.Count > 0) return;
+            while (_inbox.TryDequeue(out var m))
+            {
+                if (m is SaveBatch) { _deferred.Add(m); while (_inbox.TryDequeue(out var r)) _deferred.Add(r); return; }
+                Handle(m);
+            }
+        }
+
+        /// <summary>Pedido síncrono (<see cref="LoadNow"/>, <see cref="RunNow{T}"/>): roda na thread do gravador e acorda quem pediu.</summary>
+        private sealed class SyncCall
+        {
+            private readonly Action<PersistenceWriter> _work;
+            public readonly ManualResetEventSlim Done = new ManualResetEventSlim(false);
+            public Exception? Error;
+            public SyncCall(Action<PersistenceWriter> work) { _work = work; }
+            public void Run(PersistenceWriter w)
+            {
+                try { _work(w); } catch (Exception e) { Error = e; }
+                finally { Done.Set(); }
+            }
+        }
+
+        /// <summary>Prazo padrão de uma leitura síncrona.</summary>
+        public static readonly TimeSpan DefaultReadTimeout = TimeSpan.FromSeconds(10);
+
+        private void Call(SyncCall call, TimeSpan? timeout)
+        {
+            _inbox.Enqueue(call);
+            if (!IsRunning) { while (!call.Done.IsSet) Pump(); }   // testes e boot: quem pede faz o passo
+            else if (!call.Done.Wait(timeout ?? DefaultReadTimeout))
+                throw new TimeoutException("o gravador não respondeu a leitura no prazo");
+            if (call.Error != null) throw new InvalidOperationException("leitura do banco falhou: " + call.Error.Message, call.Error);
+        }
+
+        /// <summary>
+        /// Leitura síncrona de uma chave pela thread do gravador (ADR-0011: só ele toca o banco). Enxerga o lote pendente da chave,
+        /// então nunca devolve um save mais velho do que o que está na fila. Quem chama espera (login, lista, jogar, GM offline).
+        /// <example><code>var r = writer.LoadNow("char:ana"); if (r.Ok &amp;&amp; r.Json != null) { ... }</code></example>
+        /// </summary>
+        public LoadResult LoadNow(string key, TimeSpan? timeout = null)
+        {
+            LoadResult? result = null;
+            Call(new SyncCall(w => result = w.Resolve(new LoadRequest(key, 0, 0))), timeout);
+            return result!;
+        }
+
+        /// <summary>Roda uma leitura qualquer no banco pela thread do gravador (guildas e ranking no início do canal).</summary>
+        public T RunNow<T>(Func<IRepositorySet, T> read, TimeSpan? timeout = null)
+        {
+            T result = default!;
+            Call(new SyncCall(w => result = read(w._db)), timeout);
+            return result;
         }
 
         /// <summary>Texto do <c>SaveResult</c> quando o banco não voltou no prazo (o lote ficou em <c>pending/</c>).</summary>
@@ -231,7 +298,9 @@ namespace Kezor.Core.Server.Persistence
             return _parked.TryGetValue(key, out var parked) ? parked : null;   // venceu o prazo e foi para pending/
         }
 
-        private void Load(LoadRequest l)
+        private void Load(LoadRequest l) => _sink.Deliver(l.ReplyChannel, Resolve(l));
+
+        private LoadResult Resolve(LoadRequest l)
         {
             var pending = PendingItem(l.Key);
             if (pending != null)
@@ -245,8 +314,7 @@ namespace Kezor.Core.Server.Persistence
                     RealmStateItem s => s.Json,
                     _ => null,                            // apagado
                 };
-                _sink.Deliver(l.ReplyChannel, new LoadResult(l.Key, l.ReplySession, true, json, null));
-                return;
+                return new LoadResult(l.Key, l.ReplySession, true, json, null);
             }
             try
             {
@@ -254,8 +322,7 @@ namespace Kezor.Core.Server.Persistence
                 string kind = colon < 0 ? l.Key : l.Key.Substring(0, colon), name = colon < 0 ? "" : l.Key.Substring(colon + 1);
                 if (kind == "charlist")
                 {
-                    _sink.Deliver(l.ReplyChannel, new LoadResult(l.Key, l.ReplySession, true, null, _db.LoadCharacterList(name)));
-                    return;
+                    return new LoadResult(l.Key, l.ReplySession, true, null, _db.LoadCharacterList(name));
                 }
                 string? json = kind switch
                 {
@@ -265,11 +332,11 @@ namespace Kezor.Core.Server.Persistence
                     "realm" => _db.LoadRealmState(name),
                     _ => null,
                 };
-                _sink.Deliver(l.ReplyChannel, new LoadResult(l.Key, l.ReplySession, true, json, null));
+                return new LoadResult(l.Key, l.ReplySession, true, json, null);
             }
             catch (Exception)
             {
-                _sink.Deliver(l.ReplyChannel, new LoadResult(l.Key, l.ReplySession, false, null, null));
+                return new LoadResult(l.Key, l.ReplySession, false, null, null);
             }
         }
 
@@ -282,9 +349,10 @@ namespace Kezor.Core.Server.Persistence
             _stopping = false;
             _thread = new Thread(() =>
             {
-                while (!_stopping)
+                // Parando: a própria thread esvazia a fila até o prazo (o banco continua sendo tocado só por ela).
+                while (!_stopping || (Pending > 0 && DateTime.UtcNow < _drainUntil))
                 {
-                    if (Pump() == 0) Thread.Sleep(idleMs);
+                    if (Pump() == 0) Thread.Sleep(_stopping ? 10 : idleMs);
                 }
             }) { IsBackground = true, Name = "Kezor.PersistenceWriter" };
             _thread.Start();
@@ -296,13 +364,27 @@ namespace Kezor.Core.Server.Persistence
         public bool DrainAndStop(TimeSpan timeout)
         {
             var t = _thread;
-            _stopping = true;
-            if (t != null && t.IsAlive) t.Join(TimeSpan.FromSeconds(5));
-            _thread = null;
             var until = DateTime.UtcNow + timeout;
-            while (Pending > 0 && DateTime.UtcNow < until)
-                if (Pump() == 0) Thread.Sleep(10);
-            return Pending == 0;
+            _drainUntil = until;
+            _stopping = true;
+            if (t != null && t.IsAlive) t.Join(timeout + TimeSpan.FromSeconds(5));
+            _thread = null;
+            if (t == null)   // sem thread (testes): quem pede esvazia
+                while (Pending > 0 && DateTime.UtcNow < until)
+                    if (Pump() == 0) Thread.Sleep(10);
+            if (Pending == 0) return true;
+            // Prazo vencido (banco lento ou fora): o que sobrou vai para pending/ e entra no próximo boot (story 008, AC-1).
+            foreach (var m in _deferred) if (m is SaveBatch b) Add(b);
+            _deferred.Clear();
+            while (_inbox.TryDequeue(out var m)) if (m is SaveBatch b) Add(b);
+            if (_opt.PendingStore != null)
+                for (var n = _queue.First; n != null;)
+                {
+                    var next = n.Next;
+                    if (!n.Value.Batch.Items.All(i => i is BackupItem)) Park(n.Value.Batch, "desligamento: o banco não gravou no prazo");
+                    Done(n); n = next;
+                }
+            return false;
         }
     }
 
