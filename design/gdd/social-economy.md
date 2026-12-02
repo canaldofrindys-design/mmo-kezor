@@ -99,7 +99,6 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 - **Atualização:** ao subir de nível, ao salvar e, para quem está online, a cada consulta. O ranking é salvo quando muda.
 - **Personagem apagado:** desde 2026-11-29 sai do ranking. Antes, ele ficava lá para sempre (corrigido; teste em
   `CharacterSelectTests.DeleteNeedsTheExactNameAndFreesTheSlot`).
-
 - **Arena** (`RANKING ARENA`): pontos da Arena do Crepúsculo na semana; regras em `event-arena.md` §3.8.
 
 ### 3.5 Fluxo do ouro
