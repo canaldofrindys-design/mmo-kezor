@@ -31,8 +31,8 @@
 
 ## Acceptance Criteria
 
-- [ ] Os 8 critérios de fórmula do GDD §8 (acerto, dano de skill, Golpe Ascendente e Crítico, redutor de 0,3, piso de nível/10, absorção de 80%, combo do Guardião, Fluxo de Brasa) têm teste EditMode.
-- [ ] Se um teste falhar, é bug: vira story nova.
+- [x] Os 8 critérios de fórmula do GDD §8 (acerto, dano de skill, Golpe Ascendente e Crítico, redutor de 0,3, piso de nível/10, absorção de 80%, combo do Guardião, Fluxo de Brasa) têm teste EditMode. Todos marcados no GDD §8 com o teste de cada um (conferido em 2026-12-02).
+- [x] Se um teste falhar, é bug: vira story nova. Nenhum falhou.
 
 ---
 

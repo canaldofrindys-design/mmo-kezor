@@ -31,9 +31,9 @@
 
 ## Acceptance Criteria
 
-- [ ] Refino superior custa `2 kk × (alvo − 9) × (1 + nível de drop ÷ 50)`: item de nível de drop 100 custa 3 × o de nível de drop 0.
-- [ ] Arma do Vórtice usa o fator do item principal (o de maior nível de drop).
-- [ ] Conserto (`REPAIR`) usa o mesmo fator; a prévia da Forja mostra o custo novo.
+- [x] Refino superior custa `2 kk × (alvo − 9) × (1 + nível de drop ÷ 50)`: item de nível de drop 100 custa 3 × o de nível de drop 0. Teste: `ForgeCostTests.FactorIsOnePlusDropLevelOverFifty`, `SuperiorRefineCostUsesTheItemFactorAndPreviewMatchesMix`.
+- [x] Arma do Vórtice usa o fator do item principal (o de maior nível de drop). Teste: `ForgeCostTests.VortexWeaponUsesTheHighestDropLevel`.
+- [x] Conserto (`REPAIR`) usa o mesmo fator; a prévia da Forja mostra o custo novo. Teste: `ForgeCostTests.RepairCostUsesTheFactor`, `SuperiorRefineCostUsesTheItemFactorAndPreviewMatchesMix`.
 
 ---
 

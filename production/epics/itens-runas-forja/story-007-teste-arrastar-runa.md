@@ -30,9 +30,9 @@
 
 ## Acceptance Criteria
 
-- [ ] A decisão do arrastar sai de `Items.Resolve` para uma função pura (`DropIntent.For(from, to, bag)`) sem mudar o comportamento.
-- [ ] Testes: runa simples (Aurora/Eclipse/Vital) solta num item que aceita refino na mochila gera `RUNE <de> <alvo>`; Vórtice solto num item gera `IMOVE`; item comum gera `IMOVE`.
-- [ ] Runa solta num item equipado gera o aviso "tire o item primeiro" e nenhum comando.
+- [x] A decisão do arrastar sai de `Items.Resolve` para uma função pura (`DropIntent.For(from, to, bag)`) sem mudar o comportamento. Teste: `DropIntentTests` (a função pura `DropIntent.For`).
+- [x] Testes: runa simples (Aurora/Eclipse/Vital) solta num item que aceita refino na mochila gera `RUNE <de> <alvo>`; Vórtice solto num item gera `IMOVE`; item comum gera `IMOVE`. Teste: `DropIntentTests.SimpleRuneOnUpgradableItemAppliesTheRune`, `VortexCrystalAndOtherItemsJustMove`.
+- [x] Runa solta num item equipado gera o aviso "tire o item primeiro" e nenhum comando. Teste: `DropIntentTests.SimpleRuneOnEquippedItemSendsNothingAndExplains`.
 
 ---
 

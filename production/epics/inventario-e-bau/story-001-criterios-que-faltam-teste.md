@@ -31,8 +31,8 @@
 
 ## Acceptance Criteria
 
-- [ ] Os 11 critérios testáveis do GDD §8 têm teste EditMode (os já cobertos por `InventoryGridTests`/`VaultTests` são só marcados).
-- [ ] Se um teste falhar, é bug: vira story nova; o teste não muda para passar.
+- [x] Os 11 critérios testáveis do GDD §8 têm teste EditMode (os já cobertos por `InventoryGridTests`/`VaultTests` são só marcados). Todos marcados no GDD §8 com o teste de cada um (conferido em 2026-12-02).
+- [x] Se um teste falhar, é bug: vira story nova; o teste não muda para passar. Nenhum falhou.
 
 ---
 

@@ -31,9 +31,9 @@
 
 ## Acceptance Criteria
 
-- [ ] Existe uma função única (`ItemRules.CanLeaveOwner(item, motivo)`) usada por baú, troca, loja pessoal, venda, largar no chão e queda do PK.
-- [ ] Item vinculado é recusado nos seis caminhos com a mensagem de cada caso, e a queda do PK nunca escolhe um item vinculado.
-- [ ] Um teste falha se aparecer `Def.Bound` fora de `ItemRules` no Core (varredura de texto do código).
+- [x] Existe uma função única (`ItemRules.CanLeaveOwner(item, motivo)`) usada por baú, troca, loja pessoal, venda, largar no chão e queda do PK. Teste: `BoundItemTests.TheSingleCheckRefusesBoundAndAllowsTheRest`.
+- [x] Item vinculado é recusado nos seis caminhos com a mensagem de cada caso, e a queda do PK nunca escolhe um item vinculado. Teste: `BoundItemTests.EveryPathRefusesTheBoundItemWithItsMessage`, `PkPenaltyTests.Pick_NeverChoosesABoundItem_AndFailsAboveTheChance`.
+- [x] Um teste falha se aparecer `Def.Bound` fora de `ItemRules` no Core (varredura de texto do código). Teste: `BoundItemTests.NoOtherBoundCheckInTheCore`.
 
 ---
 
