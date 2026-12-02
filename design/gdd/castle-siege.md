@@ -274,22 +274,22 @@ Movida para `guilds-and-war.md` §3.6.
 
 ## Acceptance Criteria
 
-- [ ] Só uma aliança com líder 200+, 20 membros e uma aliada consegue se inscrever, e só na janela de inscrição.
-- [ ] As 3 maiores pela fórmula viram atacantes, e o anúncio sai na quinta às 12:00.
-- [ ] Na batalha, o escudo da Torre só desliga com as 4 estátuas destruídas.
-- [ ] O selo conclui em 30 s com dois pedestais ocupados e falha se o líder morrer ou um pedestal esvaziar.
-- [ ] O selo concluído inverte os lados e restaura as estátuas.
-- [ ] Às 21:10, a guilda com o selo vira dona e o servidor anuncia.
-- [ ] Matar alguém de outro lado na Fortaleza durante a batalha não dá PK; o mesmo abate fora da Fortaleza dá.
-- [ ] Ninguém atinge o próprio lado, nem com skill em área.
-- [ ] Sair, expulsar, dissolver e mudar de aliança são recusados de quinta 12:00 até sábado 21:10.
-- [ ] A estátua não recupera vida com herói atacante a até 15 m, e estátua destruída não volta até a inversão.
-- [ ] Com um selo em andamento, nenhum outro selo começa.
-- [ ] Às 21:00, a Fortaleza comum de todos os canais fica vazia e fechada até 21:10.
+- [x] Só uma aliança com líder 200+, 20 membros e uma aliada consegue se inscrever, e só na janela de inscrição. (`SiegeRegistrationTests.Register_OnlyTheAllianceLeaderWithLevelAndMembers_DuringRegistration`)
+- [x] As 3 maiores pela fórmula viram atacantes, e o anúncio sai na quinta às 12:00. (`Announcement_OnThursdayNoon_PicksTheTopThree_SavesTheWeek_AndTellsBothChannels`)
+- [x] Na batalha, o escudo da Torre só desliga com as 4 estátuas destruídas. (`SiegeBattleTests.Seal_NeedsShieldDownAndBothSidePedestals_ThenInvertsTheSides`)
+- [x] O selo conclui em 30 s com dois pedestais ocupados e falha se o líder morrer ou um pedestal esvaziar. (`SiegeBattleTests.Seal_FailsWhenTheSealerMoves_APedestalEmpties_OrTheSealerFalls, TimeUp_SealOfTheLastTickCounts_TwentyNineSecondsDoesNot`)
+- [x] O selo concluído inverte os lados e restaura as estátuas. (`SiegeBattleTests.Seal_NeedsShieldDownAndBothSidePedestals_ThenInvertsTheSides`)
+- [x] Às 21:10, a guilda com o selo vira dona e o servidor anuncia. (`Result_GivesTheCastleToTheSealer_WithTaxZero_AndKeepsTheLevels`)
+- [x] Matar alguém de outro lado na Fortaleza durante a batalha não dá PK; o mesmo abate fora da Fortaleza dá. (`SiegeBattleTests.Sides_AreAlliances_NoFriendlyFire_AreaScaled_NoPkNoWar`)
+- [x] Ninguém atinge o próprio lado, nem com skill em área. (`SiegeBattleTests.Sides_AreAlliances_NoFriendlyFire_AreaScaled_NoPkNoWar`)
+- [x] Sair, expulsar, dissolver e mudar de aliança são recusados de quinta 12:00 até sábado 21:10. (`GuildSiegeLockTests`)
+- [x] A estátua não recupera vida com herói atacante a até 15 m, e estátua destruída não volta até a inversão. (`Statue_RegensWithoutAttackerIn15m_AndStaysDownWhenDestroyed`)
+- [x] Com um selo em andamento, nenhum outro selo começa. (`SiegeBattleTests ("um selo por vez")`)
+- [x] Às 21:00, a Fortaleza comum de todos os canais fica vazia e fechada até 21:10. (`At2100_TheCommonFortressIsEvacuatedToTheEmberFont`)
 - [ ] O selo não começa com o escudo ligado; na inversão, atacantes dentro do escudo vão para o próprio ponto de renascer.
 - [ ] Às 21:10, cada herói volta para a vaga guardada no canal de origem; quem volta depois das 21:15 com o canal cheio vai para o canal com mais vagas.
-- [ ] O imposto aparece no preço da loja e da forja e vai para o cofre do dono.
-- [ ] O estado do castelo sobrevive ao reinício do servidor.
+- [x] O imposto aparece no preço da loja e da forja e vai para o cofre do dono. (`ShopPurchase_PaysTheTaxOnTop_AndItGoesToTheOwnerVault, Forge_PaysTheTaxOnTheRecipeCost`)
+- [x] O estado do castelo sobrevive ao reinício do servidor. (`SiegeStateTests.Attach_LoadsTheCastleAndEveryChannelGetsPhaseAndCastle`)
 - [ ] O cerco cabe no orçamento com 100 jogadores no mapa (teste de carga): no cliente, 16,6 ms por quadro no PC de referência (ADR-0007, Decisão 8); no servidor, o tick de 33 ms do `World` 0 (ADR-0014, Decisão 2).
 
 ## Open Questions and Follow-Up Work
