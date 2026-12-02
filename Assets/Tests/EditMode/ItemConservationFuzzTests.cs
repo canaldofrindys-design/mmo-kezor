@@ -287,7 +287,7 @@ namespace Kezor.Tests
         {
             long gold = 0;
             var items = new Dictionary<int, int>();
-            var seen = new HashSet<Item>(ReferenceEqualityComparer.Instance);
+            var seen = new HashSet<Item>(SameObject.Instance);
             void Count(Item it, string where)
             {
                 if (!seen.Add(it)) Assert.Fail($"o mesmo item ({it.Def.Name}) está em dois lugares ({where})");
@@ -308,6 +308,14 @@ namespace Kezor.Tests
             }
             foreach (var g in gs.GroundItems.Values) Count(g.Item, "chão");
             return (gold, items);
+        }
+    
+        /// <summary>Compara por objeto (o ReferenceEqualityComparer do .NET 5 não existe no .NET Standard 2.1 do Unity).</summary>
+        private sealed class SameObject : IEqualityComparer<Item>
+        {
+            public static readonly SameObject Instance = new SameObject();
+            public bool Equals(Item? a, Item? b) => ReferenceEquals(a, b);
+            public int GetHashCode(Item it) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(it);
         }
     }
 }
