@@ -31,3 +31,6 @@
   pilares de ossos, pilhas de crânios, trono no fundo do Salão do Trono).
 - `WorldBuilder.cs`: qualquer mapa com `Floors` é chão plano de masmorra (antes era só a Cripta pelo id).
 - `AmbientFx`, `LowPoly.ApplyEnvironment`, `MinimapTexture` e `Models.MonsterSkins` ganharam o caso das Catacumbas.
+
+**Evidência**: `production/qa/evidence/roteiro-120-400-plantas.png` (planta dos mapas 6 a 10 desenhada com os dados do servidor:
+chão, obstáculos, acampamentos, chefe, portais e chegada). A captura da cena dentro do Unity continua com Alex.

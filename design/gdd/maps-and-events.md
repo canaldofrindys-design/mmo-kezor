@@ -203,6 +203,11 @@ A duração continua a mesma (Invasão 300 s, Fenda 600 s). Se o servidor ligar 
 | Cidadela Partida | 300–400 | portal no Pântano Lúgubre |
 
 Cada mapa novo traz seus monstros e um chefe na faixa dele, como decidido em `monsters-and-drops.md`.
+
+**Implementado em 2026-12-02** (propostas do Claude, aguardando revisão de Alex): um GDD por mapa, com os números e a planta —
+[map-catacombs.md](map-catacombs.md), [map-frost-peak.md](map-frost-peak.md), [map-salt-dunes.md](map-salt-dunes.md),
+[map-gloom-marsh.md](map-gloom-marsh.md) e [map-broken-citadel.md](map-broken-citadel.md). Planta dos cinco em
+`production/qa/evidence/roteiro-120-400-plantas.png`.
 Os ids seguem a ordem: 5 é a Fortaleza de Cinzarrubra, e os mapas do roteiro usam 6 a 10, na ordem da tabela.
 Decidido na revisão cruzada: nenhum número acima do nível 120 é ajustado antes de cada mapa ter o seu GDD (`progression.md`).
 

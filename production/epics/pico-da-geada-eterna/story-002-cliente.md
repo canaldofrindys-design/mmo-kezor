@@ -30,3 +30,6 @@
 - `WorldBuilder.Frost.cs`: `IsPeak`, `IsPeakRock`, subida até o cume em `FrostHeight`, gelo do cume em `FrostColor`, `BuildPeakThrone`.
 - `WorldBuilder`, `WorldBuilder.Terrain`, `WorldBuilder.Maps` (cor do portal), `MinimapTexture`, `AmbientFx` (nevasca),
   `LowPoly.ApplyEnvironment` e `Models.MonsterSkins` ganharam o caso do Pico.
+
+**Evidência**: `production/qa/evidence/roteiro-120-400-plantas.png` (planta dos mapas 6 a 10 desenhada com os dados do servidor:
+chão, obstáculos, acampamentos, chefe, portais e chegada). A captura da cena dentro do Unity continua com Alex.

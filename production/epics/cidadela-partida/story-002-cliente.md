@@ -26,3 +26,6 @@
 
 - `DungeonLook` ganhou `Ruins` e `WallTint`: as paredes do modelo do Blender (o da Cripta) agora levam a tinta do mapa. As Catacumbas
   passaram a usar um tom de osso nas paredes (antes ficavam com a cor da Cripta).
+
+**Evidência**: `production/qa/evidence/roteiro-120-400-plantas.png` (planta dos mapas 6 a 10 desenhada com os dados do servidor:
+chão, obstáculos, acampamentos, chefe, portais e chegada). A captura da cena dentro do Unity continua com Alex.

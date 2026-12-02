@@ -24,3 +24,6 @@
 
 **Completed**: 2026-12-02 (código). `Build/ClientCheck` (agora conferindo o corpo de todos os métodos) só com os erros conhecidos do
 pacote antigo (`painter2D`, `textEdition`).
+
+**Evidência**: `production/qa/evidence/roteiro-120-400-plantas.png` (planta dos mapas 6 a 10 desenhada com os dados do servidor:
+chão, obstáculos, acampamentos, chefe, portais e chegada). A captura da cena dentro do Unity continua com Alex.
