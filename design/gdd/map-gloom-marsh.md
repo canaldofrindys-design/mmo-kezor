@@ -59,10 +59,10 @@ alguém chega perto, e gemidos que vêm da ilha onde o Afogador Ancestral puxa o
 
 | Monstro | Id | Nv | HP | Dano | Defesa | Exp base (fórmula) | Renasce | Comportamento |
 |---|---|---|---|---|---|---|---|---|
-| Sanguessuga Lúgubre | 29 | 256 | 25 200 | 675–810 | 238 | 36 267 | 12 s | agressiva, rápida, ataca a cada 1,2 s |
-| Ogro do Lodo | 30 | 268 | 30 600 | 710–855 | 249 | 39 843 | 15 s | agressivo, lento, golpe de 2,6 m |
-| Lamentadora | 31 | 280 | 28 100 | 745–895 | 260 | 43 587 | 13 s | agressiva, flutua, alcance de 2,4 m |
-| Guardião Afogado | 32 | 292 | 29 500 | 785–940 | 272 | 47 499 | 13 s | agressivo, corpo a corpo |
+| Sanguessuga Lúgubre | 29 | 256 | 6 900 | 675–810 | 167 | 36 267 | 12 s | agressiva, rápida, ataca a cada 1,2 s |
+| Ogro do Lodo | 30 | 268 | 8 000 | 710–855 | 174 | 39 843 | 15 s | agressivo, lento, golpe de 2,6 m |
+| Lamentadora | 31 | 280 | 7 000 | 745–895 | 182 | 43 587 | 13 s | agressiva, flutua, alcance de 2,4 m |
+| Guardião Afogado | 32 | 292 | 7 100 | 785–940 | 190 | 47 499 | 13 s | agressivo, corpo a corpo |
 | **Afogador Ancestral** | 58 | 298 | 860 000 | 800–970 | 280 | 49 401 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - Experiência pela fórmula `BaseExpFor`; o monstro não guarda número de experiência.
@@ -115,6 +115,8 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 | Progressão (4) | este depende | curva `Total(N)` com a parcela do 256+ |
 | Dunas (mapa 8) | depende deste | ganha o portal atrás do Templo de Sal |
 | Cidadela Partida (mapa 10, `map-broken-citadel.md`) | depende deste | portal no nordeste (152, 155), longe da ilha |
+
+> **Corte de 2026-12-02 (decisão de Alex: seguir a recomendação de `design/balance/ritmo-de-abates.md`).** A vida e a defesa desta tabela já são as cortadas: defesa ×0,7 e vida de ×0,6 (nível 98) a ×0,2 (nível 350), com transição do 66 ao 98. Chefes e monstros de evento não mudaram. Teste: `MonsterCurveTests`.
 
 ## Tuning Knobs
 

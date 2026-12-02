@@ -61,10 +61,10 @@ jogo.
 
 | Monstro | Id | Nv | HP | Dano | Defesa | Exp base (fórmula) | Renasce | Comportamento |
 |---|---|---|---|---|---|---|---|---|
-| Harpia da Nevasca | 21 | 164 | 14 200 | 400–480 | 156 | 14 432 | 12 s | agressiva, rápida, voa, ataca a cada 1,2 s |
-| Brutamontes do Pico | 22 | 174 | 17 700 | 430–515 | 172 | 16 272 | 15 s | agressivo, lento, golpe de 2,6 m |
-| Eremita da Geada | 23 | 184 | 16 600 | 460–550 | 170 | 18 338 | 13 s | agressivo, alcance de 2,4 m |
-| Cavaleiro Hibernal | 24 | 194 | 17 800 | 490–590 | 190 | 20 402 | 13 s | agressivo, corpo a corpo |
+| Harpia da Nevasca | 21 | 164 | 4 600 | 400–480 | 109 | 14 432 | 12 s | agressiva, rápida, voa, ataca a cada 1,2 s |
+| Brutamontes do Pico | 22 | 174 | 5 500 | 430–515 | 120 | 16 272 | 15 s | agressivo, lento, golpe de 2,6 m |
+| Eremita da Geada | 23 | 184 | 5 000 | 460–550 | 119 | 18 338 | 13 s | agressivo, alcance de 2,4 m |
+| Cavaleiro Hibernal | 24 | 194 | 5 300 | 490–590 | 133 | 20 402 | 13 s | agressivo, corpo a corpo |
 | **Rainha da Geada Eterna** | 56 | 198 | 280 000 | 520–640 | 200 | 21 284 | 300 s | chefe: flutua, aggro 12 m, golpe de 3,2 m |
 
 - A experiência por abate vem da fórmula do MU pelo nível (`GameServer.BaseExpFor`), vezes 1,0–1,5, o bônus de grupo e a taxa do
@@ -120,6 +120,8 @@ Com a fórmula, um herói do mesmo nível do monstro precisa de 45 a 46 abates p
 | Progressão (4) | este depende | curva `Total(N)` para calibrar a experiência |
 | Catacumbas (mapa 6) | depende deste | ganha o portal no Salão do Trono |
 | Dunas de Sal Rubro (mapa 8, `map-salt-dunes.md`) | depende deste | portal atrás do cume (143, 75), fora do aggro da Rainha |
+
+> **Corte de 2026-12-02 (decisão de Alex: seguir a recomendação de `design/balance/ritmo-de-abates.md`).** A vida e a defesa desta tabela já são as cortadas: defesa ×0,7 e vida de ×0,6 (nível 98) a ×0,2 (nível 350), com transição do 66 ao 98. Chefes e monstros de evento não mudaram. Teste: `MonsterCurveTests`.
 
 ## Tuning Knobs
 
