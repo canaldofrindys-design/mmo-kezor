@@ -19,6 +19,7 @@ derruba o Devorador de Brasas. Prêmio por dano, proporcional à chama que sobro
 |---|---|---|---|
 | 001 | [Santuário, ondas, marcha, agenda e prêmio no servidor](story-001-servidor.md) | Logic | Complete |
 | 002 | [Cena do Santuário, barra da Pira e monstros no cliente](story-002-cliente.md) | Visual/Feel | Complete (código; captura no Unity com Alex) |
+| 003 | [Simulação de grupo e ajuste do Devorador](story-003-simulacao-e-ajuste.md) | Config/Data | Complete |
 
 ## Definition of Done
 

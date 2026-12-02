@@ -153,7 +153,7 @@ Grupo: até 5 no raio de 25 u; bônus do MU de 160/180/200/220% (2 a 5 membros) 
   acontece (é a hora do cerco).
 - **Fenda da Geada Rubra**: a cada 2 h na meia hora ímpar (01:30, 03:30, ..., 23:30), 10 min, no centro da Escarpa: Estilhaços da
   Fenda (95) e o chefe **Colosso da Geada Rubra** (115).
-- **Vigília da Chama**: a cada 2 h às :45 das horas pares (00:45, 02:45, ..., 22:45), até 10 min, **nível 150+**, no Santuário da
+- **Vigília da Chama**: a cada 2 h às :45 das horas pares (00:45, 02:45, ..., 22:45), até 12 min, **nível 150+**, no Santuário da
   Vigília (`/warp VIGILIA`, de graça, só do aviso até o fim). Quatro ondas de 12 marcham dos três portões até a Pira (cada monstro que
   chega tira 4 de 100 de chama); a 5ª traz o **Devorador de Brasas** (240). Derrubá-lo com a Pira acesa premia os 5 primeiros em dano
   (runas e ouro proporcional à chama). Detalhes em `design/gdd/event-vigil.md`.

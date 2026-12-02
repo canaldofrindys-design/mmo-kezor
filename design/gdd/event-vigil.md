@@ -21,7 +21,7 @@ Devorador com a Pira acesa premia os cinco que mais causaram dano, com ouro prop
 
 A Vigília é o evento cooperativo da faixa 150–250: diferente da Invasão (caça livre no Vale) e da Fenda (ondas que só atacam
 heróis), aqui os monstros ignoram quem não estiver no caminho e vão direto para um alvo fixo. Perder tempo num monstro deixa
-outros passarem. O evento dura no máximo 10 minutos e acaba em vitória (Devorador caído) ou derrota (Pira apagada ou tempo
+outros passarem. O evento dura no máximo 12 minutos e acaba em vitória (Devorador caído) ou derrota (Pira apagada ou tempo
 esgotado). Vinte segundos depois do fim todos voltam ao Vale.
 
 ## Player Fantasy
@@ -66,7 +66,7 @@ Horas pares no horário de Brasília (00:45, 02:45, …, 22:45), aviso de 30 s p
 | 2 | Carvoeiro Oco | 12 | 180 | 16 100 |
 | 3 | Atiçador de Cinzas | 12 | 200 | 18 500 |
 | 4 | Bruto de Escória (bruto) | 12 | 220 | 24 000 |
-| 5 | Devorador de Brasas (chefe) + 6 Brutos de escolta | 7 | 240 | 240 000 (chefe) |
+| 5 | Devorador de Brasas (chefe) + 6 Brutos de escolta | 7 | 240 | 180 000 (chefe) |
 
 - Cada onda se divide pelos três portões (4 por portão, com espalhamento de 4 m).
 - A próxima onda sai quando a atual acaba (morta ou queimada na Pira) **ou** 75 s depois de sair, o que vier antes.
@@ -79,7 +79,7 @@ Horas pares no horário de Brasília (00:45, 02:45, …, 22:45), aviso de 30 s p
 - A Pira começa com 100 de chama.
 - Monstro comum que chega à Pira se joga nela: tira **4** de chama e some (sem experiência nem drop).
 - O Devorador fica batendo: **10** de chama a cada golpe (intervalo de 1,9 s).
-- Chama 0 = derrota imediata. 600 s sem o Devorador cair = derrota.
+- Chama 0 = derrota imediata. 720 s sem o Devorador cair = derrota.
 
 ### 3.5 Prêmio (só na vitória)
 
@@ -112,6 +112,23 @@ Variáveis: `lugar` 1–5; `chama` 0–100 (inteiro).
 Exemplos: `G(1, 100)` = 3 500 000; `G(1, 0)` = 1 750 000; `G(2, 50)` = 1 800 000 × 75 / 100 = 1 350 000. Com 40 de chama o
 1º lugar (2 450 000) ainda ganha mais que o 2º com a Pira cheia (1 800 000).
 
+### Simulação (2026-12-02)
+
+`Build/Sim` (`dotnet run -c Release --project Build/Sim -- vigil --heroes N --level L`): heróis-bot equipados como jogadores da
+faixa, um terço em cada portão, só golpe básico e vida cheia a cada 0,5 s. Resultado com os números atuais (evidência em
+`production/qa/evidence/eventos-simulacao.md`):
+
+| Grupo | Resultado |
+|---|---|
+| 6 heróis nível 170 | derrota (a escolta e o Devorador apagam a Pira) |
+| 12 heróis nível 170 | vitória aos 648 s |
+| 24 heróis nível 170 | vitória aos 456 s |
+| 6 heróis nível 240 | vitória aos 458 s |
+
+Antes do ajuste (Devorador com 240 000 de vida e 600 s de evento), 12 heróis nível 170 perdiam por tempo com o Devorador a
+37% da vida. O alvo é: um grupo médio (10–12 heróis no meio da faixa) vence com folga pequena; um grupo pequeno só vence no
+topo da faixa.
+
 ## Edge Cases
 
 - **Ninguém defende**: as ondas chegam à Pira, cada uma tira até 48; a 3ª onda apaga a Pira. Anúncio de derrota, sem prêmio.
@@ -141,7 +158,7 @@ Exemplos: `G(1, 100)` = 3 500 000; `G(1, 0)` = 1 750 000; `G(2, 50)` = 1 800 000
 | `VigilWaveSeconds` | 75 | 45–120 | quanto tempo o grupo tem por onda |
 | `VigilLeakFlame` | 4 | 2–8 | punição por deixar passar |
 | `VigilBossHitFlame` | 10 | 5–20 | urgência no Devorador |
-| `VigilDuration` | 600 s | 420–900 | tempo total |
+| `VigilDuration` | 720 s | 420–900 | tempo total |
 | Ouro base 1º/2º–3º/4º–5º | 3,5M / 1,8M / 0,8M | ±50% | escoamento/entrada de ouro |
 | Horário | horas pares, :45 | qualquer slot livre | concorrência com Invasão e Fenda |
 
@@ -168,3 +185,4 @@ Exemplos: `G(1, 100)` = 3 500 000; `G(1, 0)` = 1 750 000; `G(2, 50)` = 1 800 000
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
+| 2026-12-02 | Claude | Simulação: Devorador 240 000 → 180 000 de vida e evento de 600 → 720 s |
