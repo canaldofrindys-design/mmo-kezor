@@ -78,7 +78,7 @@ namespace Kezor.Core.Server
                 c.Gold -= gold; c.Inventory.Touch();
                 var text = svc.Deposit(c.Name, gold, out var g);
                 if (g == null || text.StartsWith("ERR")) { c.Gold += gold; return text; }
-                GoldStore.SaveGuildAndHero(g, GoldStore.SnapshotHero(c));
+                GoldStore.SaveGuildAndHero(g, GoldStore.SnapshotHero(c), heroFirst: true);   // o herói pagou: grava antes
                 return text;
             }
             var key = "local:" + (++_nextGoldOp);
@@ -86,7 +86,7 @@ namespace Kezor.Core.Server
             if (err != null) return err;
             c.Gold += gold; c.Inventory.Touch();
             var guild = svc.CommitWithdraw(key, c.Name)!;
-            GoldStore.SaveGuildAndHero(guild, GoldStore.SnapshotHero(c));
+            GoldStore.SaveGuildAndHero(guild, GoldStore.SnapshotHero(c), heroFirst: false);   // o cofre pagou: grava antes
             return $"OK sacou do cofre da guilda {guild.Name} (saldo {guild.VaultGold:N0})";
         }
 

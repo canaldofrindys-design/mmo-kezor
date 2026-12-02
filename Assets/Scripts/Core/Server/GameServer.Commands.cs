@@ -229,7 +229,8 @@ namespace Kezor.Core.Server
             {
                 Id = _ids.Next(), Item = it, MapId = c.MapId,
                 X = map.ClampCoord(c.X + _rng.Range(-0.6f, 0.6f)), Z = map.ClampCoord(c.Z + _rng.Range(-0.6f, 0.6f)),
-                OwnerId = c.Id, OwnerPartyId = 0, ReservedUntil = _time + ReservedSeconds, ExpiresAt = _time + GroundItemSeconds
+                OwnerId = c.Id, OwnerPartyId = 0, ReservedUntil = _time + ReservedSeconds, ExpiresAt = _time + GroundItemSeconds,
+                DroppedBy = c.Id
             };
             _ground[g.Id] = g;
             return $"OK {it.DisplayName} no chão";

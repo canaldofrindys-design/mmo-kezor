@@ -346,9 +346,9 @@ namespace Kezor.Core.Server
                     case "PARTY": return PartyCmd(c, parts);
                     case "MOUNT": return MountCmd(c);
                     case "WARP": return Warp(s, c, parts);
-                    case "TRADE": return TradeCmd(s, c, parts);
+                    case "TRADE": return s.OriginWorld >= 0 ? NoTransferInBattle : TradeCmd(s, c, parts);
                     case "GUILD": return GuildCmd(s, c, parts);
-                    case "SHOP": return ShopCmd(s, c, parts, line);
+                    case "SHOP": return s.OriginWorld >= 0 ? NoTransferInBattle : ShopCmd(s, c, parts, line);
                     case "RANKING": return RankingCmd(s, c, parts);
                     case "SIEGE": return SiegeCmd(s, c, parts);
                     case "GSAY": return GuildSay(s, c, line.Trim().Substring(4).Trim());
@@ -357,7 +357,7 @@ namespace Kezor.Core.Server
                     case "VCLOSE": ReleaseVaultLease(s, notifyClient: false); return "OK";
                     case "VPUT": return VaultPut(s, c, parts);
                     case "IMOVE": return c.Inventory.MoveOrSwap(Int(parts, 1), Int(parts, 2), out var sw) ? (sw >= 0 ? $"OK troca {sw}" : "OK") : "ERR não cabe aí";
-                    case "DROP": return DropToGround(c, parts);
+                    case "DROP": return s.OriginWorld >= 0 ? NoTransferInBattle : DropToGround(c, parts);
                     case "VMOVE": { var w = NearVault(c); if (w != "") return w; return c.Vault.Items.MoveOrSwap(Int(parts, 1), Int(parts, 2), out var vsw) ? (vsw >= 0 ? $"OK troca {vsw}" : "OK") : "ERR não cabe aí"; }
                     case "VTAKE": return VaultTake(s, c, parts);
                     case "VGOLDIN": return VaultGold(s, c, parts, true);
@@ -543,6 +543,12 @@ namespace Kezor.Core.Server
         }
 
         /// <summary>Salva o personagem da sessão e a conta (com o baú).</summary>
+        /// <summary>
+        /// Na batalha do cerco o herói é convidado do World 0 e só grava ao sair (Fonte de Brasas). Item que passasse para outro
+        /// herói (troca, loja, chão) ficaria gravado com quem saiu antes, e uma queda do World 0 devolveria o primeiro com ele também.
+        /// </summary>
+        private const string NoTransferInBattle = "ERR na batalha do cerco não há troca, loja nem itens largados no chão";
+
         private void SaveCharacter(Session s) => SaveTogether(s, null);
 
         /// <summary>
@@ -746,6 +752,7 @@ namespace Kezor.Core.Server
                     if (g.MapId != c.MapId || MathK.Dist(c.X, c.Z, g.X, g.Z) > PetCollectRange) continue;
                     bool mine = g.OwnerId == c.Id || (g.OwnerPartyId != 0 && _partyOf.TryGetValue(c.Id, out var pp) && pp == g.OwnerPartyId);
                     if (!mine && _time < g.ReservedUntil) continue;
+                    SaveDropperFirst(g, c);
                     if (!c.Inventory.TryAdd(g.Item, out _)) break;
                     _ground.Remove(g.Id);
                     Sys(s, $"Diabrete recolheu: {g.Item.DisplayName}");
@@ -1138,7 +1145,7 @@ namespace Kezor.Core.Server
             {
                 Id = _ids.Next(), Item = d.Item, MapId = victim.MapId,
                 X = map.ClampCoord(victim.X + _rng.Range(-0.6f, 0.6f)), Z = map.ClampCoord(victim.Z + _rng.Range(-0.6f, 0.6f)),
-                OwnerId = 0, OwnerPartyId = 0, ReservedUntil = _time, ExpiresAt = _time + GroundItemSeconds
+                OwnerId = 0, OwnerPartyId = 0, ReservedUntil = _time, ExpiresAt = _time + GroundItemSeconds, DroppedBy = victim.Id
             };
             _ground[g.Id] = g;
             Sys(victim, $"Você perdeu {d.Item.DisplayName} ao cair: assassinos deixam cair itens.");
@@ -1305,10 +1312,24 @@ namespace Kezor.Core.Server
             if (rm != null) foreach (var id in rm) _ground.Remove(id);
         }
 
+        /// <summary>
+        /// Item que outro herói largou vai mudar de dono: grava quem largou (já sem o item) antes. O gravador é uma fila, então a perda
+        /// chega ao banco antes do ganho; uma queda no meio perde o item (dreno), nunca o duplica. Quem largou e já saiu foi gravado
+        /// na saída. Grava uma vez por item.
+        /// </summary>
+        private void SaveDropperFirst(GroundItem g, Character taker)
+        {
+            if (g.DroppedBy == 0 || g.DroppedBy == taker.Id) return;
+            var ds = SessionOf(g.DroppedBy);
+            if (ds != null) SaveCharacter(ds);
+            g.DroppedBy = 0;
+        }
+
         private void DoPick(Session s, Character c, GroundItem g)
         {
             bool mine = g.OwnerId == c.Id || (g.OwnerPartyId != 0 && _partyOf.TryGetValue(c.Id, out var p) && p == g.OwnerPartyId);
             if (!mine && _time < g.ReservedUntil) { Sys(s, "Este item está reservado para outro jogador."); return; }
+            SaveDropperFirst(g, c);
             if (!c.Inventory.TryAdd(g.Item, out _))
             {   // mochila cheia: completa as pilhas que já tem; o resto fica no chão (inventario-e-bau story 004)
                 int moved = c.Inventory.FillStacks(g.Item);

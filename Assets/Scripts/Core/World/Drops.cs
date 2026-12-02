@@ -14,6 +14,9 @@ namespace Kezor.Core.World
         public int OwnerId;
         public int OwnerPartyId;
         public double ReservedUntil, ExpiresAt;
+        /// <summary>Herói que tirou o item da própria mochila (DROP ou queda de assassino); 0 = drop de monstro ou já gravado.
+        /// Antes de outro herói pegar, quem largou é gravado sem o item, para uma queda do servidor nunca deixar o item nos dois.</summary>
+        public int DroppedBy;
     }
 
     /// <summary>Tabela de drop: chances em "por mil".</summary>

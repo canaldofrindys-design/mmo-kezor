@@ -170,6 +170,10 @@ namespace Kezor.Core.Server
         {
             var sa = _sessions[t.Sides[0].SessionId]; var sb = _sessions[t.Sides[1].SessionId];
             var a = sa.Character!; var b = sb.Character!;
+            // o que o outro viu e confirmou tem de ser o que sai: item no lugar mas mudado (quantidade, nível...) depois da trava
+            // destrava e mostra de novo; item que saiu do lugar cai no Check abaixo e cancela, como antes
+            if (FieldsChanged(t.Sides[0], a) || FieldsChanged(t.Sides[1], b))
+            { OfferChanged(t, a, b); t.Unlock(); SendTrade(t); return "ERR um item da troca mudou; confira e trave de novo"; }
             string? Check(TradeSide side, Character owner)
             {
                 foreach (var (slot, item) in side.Items)
@@ -215,18 +219,36 @@ namespace Kezor.Core.Server
                 var a = sa?.Character; var b = sb?.Character;
                 if (a == null || b == null || a.IsDead || b.IsDead || a.MapId != b.MapId || MathK.Dist(a.X, a.Z, b.X, b.Z) > TradeBreakRange)
                 { EndTrade(t, "Troca cancelada: vocês se afastaram."); continue; }
-                // Item oferecido mudou (usou uma poção da pilha, refinou, vendeu...): destrava e mostra de novo
-                bool changed = false;
-                foreach (var (side, owner) in new[] { (t.Sides[0], a), (t.Sides[1], b) })
-                    for (int i = side.Items.Count - 1; i >= 0; i--)
-                    {
-                        var (slot, item) = side.Items[i];
-                        if (!ReferenceEquals(owner.Inventory.Get(slot), item)) { side.Items.RemoveAt(i); side.Seen.RemoveAt(i); changed = true; continue; }
-                        var f = ItemFields(item);
-                        if (f != side.Seen[i]) { side.Seen[i] = f; changed = true; }
-                    }
-                if (changed) { t.Unlock(); SendTrade(t); }
+                if (OfferChanged(t, a, b)) { t.Unlock(); SendTrade(t); }
             }
+        }
+
+        /// <summary>
+        /// Item oferecido mudou (usou uma poção da pilha, guardou parte no baú, refinou, vendeu...): tira o que saiu do lugar, anota o
+        /// novo estado e diz se algo mudou. Quem chama destrava e mostra de novo. Roda no Tick e também na confirmação final, porque o
+        /// cliente pode mandar <c>USE</c> e <c>TRADE CONFIRM</c> no mesmo lote, antes do próximo Tick. Este diz só se um item que
+        /// continua no lugar mudou.
+        /// </summary>
+        private static bool FieldsChanged(TradeSide side, Character owner)
+        {
+            for (int i = 0; i < side.Items.Count; i++)
+                if (ReferenceEquals(owner.Inventory.Get(side.Items[i].slot), side.Items[i].item) && ItemFields(side.Items[i].item) != side.Seen[i]) return true;
+            return false;
+        }
+
+        /// <summary>Anota o estado novo dos itens oferecidos (tira os que saíram do lugar) e diz se algo mudou.</summary>
+        private static bool OfferChanged(Trade t, Character a, Character b)
+        {
+            bool changed = false;
+            foreach (var (side, owner) in new[] { (t.Sides[0], a), (t.Sides[1], b) })
+                for (int i = side.Items.Count - 1; i >= 0; i--)
+                {
+                    var (slot, item) = side.Items[i];
+                    if (!ReferenceEquals(owner.Inventory.Get(slot), item)) { side.Items.RemoveAt(i); side.Seen.RemoveAt(i); changed = true; continue; }
+                    var f = ItemFields(item);
+                    if (f != side.Seen[i]) { side.Seen[i] = f; changed = true; }
+                }
+            return changed;
         }
 
         /// <summary>

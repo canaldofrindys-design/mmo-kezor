@@ -160,6 +160,7 @@ Variáveis: NvM = nível do monstro; ‰ = por mil.
 - ✅ Monstro não pisa na zona segura; se o alvo entra nela, ele volta.
 - ✅ Item reservado não pode ser pego por quem não é dono nem do grupo (mensagem "reservado para outro jogador").
 - ✅ Herói morto: monstros que o perseguiam voltam.
+- ✅ Item que um herói largou (DROP ou queda de assassino) e outro pega: quem largou é gravado sem o item antes da passagem; uma queda do servidor no meio perde o item, nunca o duplica (2026-12-02, `GroundItemTests.HeroPicksWhatAnotherDropped_TheDropperIsSavedFirst_SoACrashNeverLeavesTheItemOnBoth`).
 
 **Unclear**:
 - ✅ DECIDIDO (Alex Lima, 2026-11-29): os monstros acima do nível 115 chegam junto com os mapas do roteiro (sistema 27).

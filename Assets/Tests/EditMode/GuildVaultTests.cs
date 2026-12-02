@@ -153,6 +153,71 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void TradeAndShopWaitForAPendingVaultOp_SoTheRealmSnapshotNeverWritesAnItemThatLeft()
+        {
+            // Arrange: Ana (líder) e Caio no Canal 1, ao lado; Ana tem uma espada gravada
+            var t = new TwoChannels();
+            var ana = t.Hero(t.W1, 1, "Ana");
+            t.Hero(t.W1, 2, "Caio");
+            StringAssert.StartsWith("OK guilda Lobos criada", t.Ask(t.W1, 1, "GUILD CREATE Lobos"));
+            ana.Inventory.TryAdd(new Kezor.Core.Items.Item(Kezor.Core.Items.ItemDatabase.StormBlade), out var sword);
+            t.W1.SaveAll();
+            int Swords(string name) => t.Chars.Load(name)!.Inventory.Items().Count(x => x.item.Def == Kezor.Core.Items.ItemDatabase.StormBlade);
+
+            // Act: Ana deposita (a foto dela vai ao Realm com a espada) e, no mesmo lote, tenta trocar a espada com o Caio
+            Assert.AreSame(GameServer.Deferred, t.W1.Handle(1, "GUILD DEPOSIT 1000"));
+            var replies = new List<string>
+            {
+                t.W1.Handle(1, "TRADE Caio"), t.W1.Handle(2, "TRADE ACCEPT"), t.W1.Handle(1, $"TRADE ADD {sword}"),
+                t.W1.Handle(1, "TRADE LOCK"), t.W1.Handle(2, "TRADE LOCK"), t.W1.Handle(1, "TRADE CONFIRM"), t.W1.Handle(2, "TRADE CONFIRM"),
+                t.W1.Handle(1, "SHOP ADD " + sword + " 100"),
+            };
+            for (int i = 0; i < 50 && t.W1.OpenGoldOps > 0; i++) { t.Round(); Thread.Sleep(1); }
+
+            // Assert: a troca e a loja de Ana esperaram o cofre; no banco a espada está num lugar só
+            Assert.AreEqual(0, t.W1.OpenGoldOps, "o depósito terminou");
+            Assert.AreSame(GameServer.Deferred, replies[0], "a troca de quem tem cofre pendente espera a resposta do Realm");
+            Assert.AreSame(GameServer.Deferred, replies[7], "a loja também espera");
+            Assert.LessOrEqual(Swords("Ana") + Swords("Caio"), 1, "a espada não fica no banco dos dois");
+        }
+
+        /// <summary>Heróis e guildas sem transação (JSON, servidor local), anotando a ordem das gravações.</summary>
+        private sealed class OrderedSaves : ICharacterRepository, IGuildRepository
+        {
+            public readonly List<string> Log = new List<string>();
+            private readonly InMemoryCharacterRepository _chars = new InMemoryCharacterRepository();
+            private readonly InMemoryGuildRepository _guilds = new InMemoryGuildRepository();
+            public Character? Load(string name) => _chars.Load(name);
+            public void Save(Character c) { Log.Add("herói"); _chars.Save(c); }
+            public IEnumerable<Guild> LoadAllGuilds() => _guilds.LoadAllGuilds();
+            public void SaveGuild(Guild g) { Log.Add("guilda"); _guilds.SaveGuild(g); }
+            public void DeleteGuild(string name) => _guilds.DeleteGuild(name);
+        }
+
+        [Test]
+        public void SingleServerWithoutTransactions_WhoPaysIsSavedFirst_DepositHeroThenGuild_WithdrawGuildThenHero()
+        {
+            // Arrange: servidor sem Realm e sem gravador; Ana (líder) perto do Hadrik
+            var db = new OrderedSaves();
+            var gs = new GameServer(new SystemRandom(4), db, new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }, guilds: db);
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ana GUA"));
+            var ana = gs.GetCharacter(1)!;
+            while (ana.Level < Guild.CreateMinLevel) ana.GainExperience(1_000_000);
+            ana.Gold = 1_000_000;
+            var hadrik = gs.Map.Npcs.Single(n => n.Role == "guild");
+            ana.X = hadrik.X + 1.5f; ana.Z = hadrik.Z;
+            StringAssert.StartsWith("OK guilda Lobos criada", gs.Handle(1, "GUILD CREATE Lobos"));
+
+            // Act + Assert: no depósito o herói (que pagou) grava antes; no saque, a guilda
+            db.Log.Clear();
+            StringAssert.StartsWith("OK", gs.Handle(1, "GUILD DEPOSIT 5000"));
+            CollectionAssert.AreEqual(new[] { "herói", "guilda" }, db.Log, "depósito: uma queda no meio perde o ouro, nunca o duplica");
+            db.Log.Clear();
+            StringAssert.StartsWith("OK", gs.Handle(1, "GUILD WITHDRAW 2000"));
+            CollectionAssert.AreEqual(new[] { "guilda", "herói" }, db.Log, "saque: a guilda que pagou grava antes");
+        }
+
+        [Test]
         public void Deposit_RefusedBeforeTheRealm_WithoutGoldOrFarFromHadrik()
         {
             var t = new TwoChannels();

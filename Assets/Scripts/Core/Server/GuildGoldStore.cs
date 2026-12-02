@@ -19,6 +19,12 @@ namespace Kezor.Core.Server
         object SnapshotHero(Character c);
         /// <summary>Grava a guilda e, se houver, a foto do herói, juntos.</summary>
         void SaveGuildAndHero(Guild g, object? hero);
+        /// <summary>
+        /// Igual, dizendo quem perdeu: <paramref name="heroFirst"/> = o herói pagou (depósito, Insígnias), então, sem transação, a foto
+        /// dele vai antes da guilda; senão (saque) a guilda vai antes. Uma queda entre os dois perde o valor, nunca o duplica. Com o
+        /// gravador é uma transação e a ordem não importa.
+        /// </summary>
+        void SaveGuildAndHero(Guild g, object? hero, bool heroFirst) => SaveGuildAndHero(g, hero);
         /// <summary>Grava só a foto do herói (resgate de canal que caiu).</summary>
         void SaveHero(object hero);
         /// <summary>Guilda, herói e um estado do Realm (o castelo, nas melhorias do cerco) juntos.</summary>
@@ -39,6 +45,13 @@ namespace Kezor.Core.Server
         {
             _guilds.SaveGuild(g);
             if (hero != null) SaveHero(hero);
+        }
+
+        /// <summary>Sem transação, quem perdeu grava primeiro (ver <see cref="IGuildGoldStore.SaveGuildAndHero(Guild, object?, bool)"/>).</summary>
+        public void SaveGuildAndHero(Guild g, object? hero, bool heroFirst)
+        {
+            if (heroFirst && hero != null) { SaveHero(hero); _guilds.SaveGuild(g); }
+            else SaveGuildAndHero(g, hero);
         }
 
         /// <summary>Sem gravador: um depois do outro; o estado vai para o repositório de heróis ou de guildas que souber guardá-lo.</summary>
