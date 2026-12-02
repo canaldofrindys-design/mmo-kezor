@@ -93,10 +93,10 @@ zen soma +40% por opção, e o mascote Coletor soma o seu bônus.
 | Drop | Chance | Regra |
 |---|---|---|
 | Item de equipamento | 12% (chefe 100%) | Qualquer item com nível de drop ≤ nível do monstro + 5; refino +0 a +min(nível/10, 6) |
-| — Sorte | 10% do item | |
-| — Skill | 30% do item | Só armas e escudos que têm skill (MU) |
-| — Opção adicional | 25% do item | +1 ou +2 |
-| — Ascendente (excelente) | 0,1% do item (chefe 20%) | 1 opção, 20% de chance de 2 (MU) |
+| — Sorte | 25% do item | MU (OpenMU) |
+| — Skill | 50% do item | Só armas e escudos que têm skill (MU) |
+| — Opção adicional | 25% do item | nível 1 a 3 (+4 a +12), MU |
+| — Ascendente (excelente) | 0,1% do item (chefe 20%) | 1 opção, 20% de chance de 2; cai +0 e com a skill da arma (MU) |
 | Runa | 2,5% | Cristal do Vórtice (peso 2), Runa Vital, Runa do Eclipse, Runa da Aurora |
 | Runas garantidas | chefes de evento | Arauto 3, Soberano 2, Colosso 4 |
 | Poção | 9% | 1 a 3; tipo pelo nível do monstro (20+ e 70+ dão poções maiores) |
@@ -226,7 +226,7 @@ Variáveis: NvM = nível do monstro; ‰ = por mil.
 ## Open Questions and Follow-Up Work
 
 Respondidas por Alex Lima em 2026-11-29:
-1. ~~Chances do Kezor ou do MU?~~ Seguir o MU. Pendente: extrair as tabelas do OpenMU e ajustar `DropSystem`.
+1. ~~Chances do Kezor ou do MU?~~ Seguir o MU. Feito em 2026-12-02 (`design/balance/drops-mu.md`): sorte 25%, skill 50%, opção 1 a 3 e excelente +0 com skill vieram do OpenMU; as chances por morte já batiam com o MU. Ficam para Alex duas diferenças de propósito: a faixa de itens que cai (o MU só dá itens até 12 níveis abaixo do monstro, e as tabelas do Kezor têm buracos de 70 a 100 níveis) e as runas (2,5% aqui, 0,1% no grupo de joias do OpenMU).
 2. ~~15 s de reserva e 90 s no chão?~~ Reserva de 30 s, some aos 90 s. Aplicado em `GameServer.ReservedSeconds`.
 3. ~~Monstros acima do 115?~~ Chegam com os mapas do roteiro (sistema 27).
 

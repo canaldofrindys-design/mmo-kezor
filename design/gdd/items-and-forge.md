@@ -98,7 +98,7 @@ Fada Celeste (Arcanista, Invocadora). Bônus das asas: dano +12/+32/+39/+46%, ab
 por nível de runa +1% de dano e +0,5% de absorção. Absorção total máx. 80%.
 
 **Drops de item** (`Drops.Roll`, por abate): item 12% (chefe 100%) da lista com nível de drop ≤ nível do monstro + 5;
-refino 0 a min(nv/10, 6); Sorte 10%; Skill 30% (só itens com skill); opção 25% (1 a 2 pontos); Ascendente 0,1% (chefe 20%).
+refino 0 a min(nv/10, 6); Sorte 25%; Skill 50% (só itens com skill); opção 25% (1 a 3 pontos); Ascendente 0,1% (chefe 20%), que cai +0 e com skill (regras do MU, `design/balance/drops-mu.md`).
 Também: runa 2,5%, poção 9%, Pena 4% (nv 14+), orbe/pergaminho 1,5% (chefe 30%), joia 1,2% (chefe 25%); ouro 50% de chance, valor exp + 7.
 
 > **Dono das chances de drop:** `monsters-and-drops.md` (decidido: seguir o MU, valores do OpenMU). Os números acima são os

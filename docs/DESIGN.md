@@ -143,7 +143,7 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção.
 | Ossada Errante | 22 | 620 | sudoeste, nordeste | agressiva |
 | Golem de Basalto | 35 | 1500 | cantos queimados | agressivo, lento, forte |
 
-Drops por abate: item 12% (refino até +min(nv/10, 6), Sorte 10%, Skill 30% em armas, opção 25%, Ascendente 0,1%, chefe 20%) · runa 2,5% · poção 9% · ouro com 50% de chance (exp ganha + 7).
+Drops por abate: item 12% (refino até +min(nv/10, 6), Sorte 25%, Skill 50% em armas, opção 25% de +4 a +12, Ascendente 0,1% sem refino e com skill, chefe 20%; como no MU, `design/balance/drops-mu.md`) · runa 2,5% · poção 9% · ouro com 50% de chance (exp ganha + 7).
 Grupo: até 5 no raio de 25 u; bônus do MU de 160/180/200/220% (2 a 5 membros) ou 230/270/300% com classes todas diferentes (3+), dividido por nível.
 
 ## Eventos (horários fixos de Brasília)
