@@ -47,17 +47,21 @@ em uma hora). **Decisão (Claude, 2026-12-02):** não mexer no balanço do come�
 subirem de faixa mais cedo e pegarem o monstro mais forte antes; o ritmo das outras cabe na primeira hora. O número que decide é o do
 playtest real (ver Próximo passo).
 
-### Herói de nível 1 contra um monstro sozinho
+### Herói de nível 1 fora do portão
 
-20 tentativas por classe, herói recém-criado com o kit inicial, atacando um monstro sozinho de longe (magos) ou de perto:
+20 tentativas por classe (10 no monstro sozinho), herói recém-criado com o kit inicial e sem poção, atacando de longe (magos) ou de
+perto. "Grupo" é o que acontece de verdade fora do portão: os Lobos são agressivos (aggro de 6 m num grupo de raio 9 m) e vêm
+juntos. "Sozinho" tira os outros do grupo de perto, só para comparar.
 
-| Classe | Lodo Musgoso (2) | Lobo Cinzento (8) |
-|---|---|---|
-| Guardião, Patrulheiro, Comandante | 20 de 20, 3,7 s por abate | 0 de 20, morre todas |
-| Arcanista | 20 de 20, 7,6 s | 0 de 20 |
-| Lâmina | 20 de 20, 3,2 s | 0 de 20 |
-| Invocadora | 20 de 20, 4,0 s | 0 de 20 |
-| Punho de Brasa | 20 de 20, 3,8 s | 1 de 20 |
+| Classe | Lodo Musgoso (2) | Grupo de Lobos (8) | Um Lobo sozinho |
+|---|---|---|---|
+| Guardião | 20 de 20, 3,7 s por abate | 0 de 20 | 10 de 10 |
+| Arcanista | 20 de 20, 7,6 s | 0 de 20 | 0 de 10 |
+| Patrulheiro | 20 de 20, 3,7 s | 0 de 20 | 9 de 10 |
+| Lâmina | 20 de 20, 3,2 s | 0 de 20 | 10 de 10 |
+| Comandante | 20 de 20, 3,7 s | 0 de 20 | 10 de 10 |
+| Invocadora | 20 de 20, 4,0 s | 0 de 20 | 6 de 10 |
+| Punho de Brasa | 20 de 20, 3,8 s | 1 de 20 | 10 de 10 |
 
 O herói desperta na Fonte, ao sul da praça, e o portão mais perto é o sul (45 m). **Fora dele ficavam os Lobos**, agressivos, a uns
 40 m do portão. **Decisão (Claude, 2026-12-02):** os grupos do portão norte e do sul trocaram de lugar. Agora o primeiro monstro fora do

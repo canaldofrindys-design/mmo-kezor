@@ -562,7 +562,7 @@ namespace Kezor.Core.World
             m.AddTown();
             void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = C + x, Z = C + z, Radius = r, Count = n });
             // Anel próximo (fora dos quatro portões). O portão sul é o mais perto da Fonte, onde o herói desperta: fora dele ficam os
-            // Lodos, que não atacam; os Lobos (nível 8, matam um herói de nível 1) ficam ao norte (ValeFirstContactTests).
+            // Lodos, que não atacam; os Lobos (nível 8; o grupo mata um herói de nível 1) ficam ao norte (ValeFirstContactTests).
             G(MonsterCatalog.MossSlime, 0, -100, 8, 6);
             G(MonsterCatalog.MossSlime, 100, -42, 8, 6);
             G(MonsterCatalog.MossSlime, -100, 0, 8, 5);

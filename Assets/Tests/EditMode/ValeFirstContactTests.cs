@@ -1,5 +1,5 @@
 // Primeiro contato (player-journey.md, "O primeiro abate fora do portão"): o herói desperta na Fonte, ao sul da praça, e o portão
-// mais perto é o sul. Lá fora tem que estar o Lodo (nível 2, não ataca), não o Lobo (nível 8), que mata um herói de nível 1 de
+// mais perto é o sul. Lá fora tem que estar o Lodo (nível 2, não ataca), não o Lobo (nível 8): o grupo de Lobos mata um herói de nível 1 de
 // qualquer classe (medição de 2026-12-02 em design/balance/primeira-hora.md).
 using System;
 using System.Linq;
