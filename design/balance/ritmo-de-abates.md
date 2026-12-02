@@ -71,7 +71,8 @@ Lamentadora tira ~400 por golpe (depois da redução de 26%) de um herói com 2 
 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são
   proposta minha ainda sem a revisão de Alex; um corte de vida e defesa muda a sensação do jogo inteiro do 100 em diante e mexe nas
-  simulações já feitas da Vigília e da Fenda. É um ajuste de uma linha por monstro quando Alex decidir.
+  simulações já feitas da Vigília e da Fenda. Cortar só os mapas 6 a 10 (que são proposta minha) também não serve: o Vigia Ossudo (124) ficaria com menos vida que a
+  Ossada Congelada (98) da Escarpa, e a curva inverteria. É um ajuste de uma linha por monstro quando Alex decidir.
 - **Ajuste recomendado**, se o playtest confirmar: a Cripta (58) é a referência, porque ali o Guardião +7 precisa de ~40 golpes
   básicos e faz 4 abates por minuto com skills. Com a defesa dos comuns ×0,7, a vida que dá os mesmos 40 golpes é
   `vida = 40 × (dano médio do herói − defesa × 0,7)`:
