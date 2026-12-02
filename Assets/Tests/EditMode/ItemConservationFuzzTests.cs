@@ -119,13 +119,17 @@ namespace Kezor.Tests
                 var rng = new Random(2027);
                 var log = new List<string>();
                 int switches = 0, relogs = 0;
+                var script = new Queue<(int sid, Func<string> make)>();
 
                 // Act + Assert: 20 000 linhas; 1 em 20 troca de herói (SELECT + PLAY) ou cai (Disconnect + AUTH + PLAY)
                 for (int i = 0; i < 20000; i++)
                 {
                     int k = rng.Next(2), sid = k + 1;
                     int roll = rng.Next(40);
-                    var line = roll == 0 ? "SWITCH" : roll == 1 ? "QUIT" : Line(rng, gs, Hero(k), Hero(1 - k));
+                    if (script.Count == 0 && rng.Next(15) == 0) Episode(rng, script, n => Hero(n - 1));
+                    string line;
+                    if (script.Count > 0 && roll > 1 && rng.Next(5) != 0) { var (who, make) = script.Dequeue(); sid = who; k = who - 1; line = make(); }
+                    else line = roll == 0 ? "SWITCH" : roll == 1 ? "QUIT" : Line(rng, gs, Hero(k), Hero(1 - k));
                     log.Add($"{sid}: {line}");
                     try
                     {
