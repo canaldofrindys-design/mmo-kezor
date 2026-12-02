@@ -102,6 +102,64 @@ do ouro) e mantém os ecos da Invocadora. Antes ele lutava a primeira hora intei
 
 A 1× nada muda na primeira hora (nível 8 a 10 em 60 min; a energia ainda não chega aos requisitos).
 
+### Quarta medição: simulador corrigido (2026-12-02, noite)
+
+Três falhas do simulador deixavam as medições acima longe do jogo, e foram corrigidas: **(1)** as mortes no Vale não eram contadas
+(o herói desperta no mesmo mapa); **(2)** o herói não bebia Poção Cerúlea, então lutava sem skill quando a mana acabava; **(3)** na
+vila ele "esperava a vida voltar", mas no Kezor a vida não volta sozinha (MU, `docs/MECANICAS_MU.md`), e o `ATTACK` ainda ativo o
+levava de volta à luta. Agora ele bebe as poções que comprou e compra a poção maior quando o ouro deixa. As decisões acima (portão
+sul, pergaminhos, Eco com energia 45, Luvas no passo 6) continuam valendo com o simulador corrigido (Invocadora com energia 90:
+nível 20 em 32 min; com 45: 12 min. Arcanista sem pergaminhos: nível 19 em 60 min, com 9 mortes; com eles: 18 min).
+
+| Classe | 10×: nível 20 em | 1×: nível em 60 min | Mortes até o 20 |
+|---|---|---|---|
+| Guardião | 22 min | 10 | 0 |
+| Arcanista | 18 min | 11 | 0 |
+| Patrulheiro | 24 min | 11 | 0 |
+| Lâmina | 5 min | 18 | 0 |
+| Comandante | 6 min | 13 | 0 |
+| Invocadora | 12 min | 10 | 0 |
+| Punho de Brasa | 8 min | 15 | 0 |
+
+**O guia cabe na primeira hora para as 7 classes a 10×.** A 1× a primeira hora fica entre o nível 10 e o 18; a Lâmina é a mais
+rápida em qualquer taxa (base 26/26/26/26 e 7 pontos por nível, como o Gladiador do MU).
+
+### Segunda fase: do 20 ao 45 a 10× (Pântano de Turfa)
+
+`--until 45 --minutes 180`. Do 20 em diante o simulador usa o portal para o Pântano de Turfa quando lá há monstro mais forte que
+ele caça (até o nível dele + 1).
+
+| Classe | 30 em | Em 180 min | Abates/min | Mortes | Arma no fim |
+|---|---|---|---|---|---|
+| Guardião | 51 min | 34, sem ouro | 0,9 | 130 | Machado de Guerra (loja) |
+| Arcanista | 60 min | 34, sem ouro | 1,0 | 145 | Varinha de Âmbar (loja) |
+| Patrulheiro | 42 min | 34, sem ouro | 0,9 | 196 | Arco de Caça |
+| Lâmina | 24 min | 43 | 1,2 | 0 | Sabre do Crepúsculo Arcano (loja) |
+| Comandante | 41 min | 34, sem ouro | 0,9 | 252 | Lança do Recruta (sem força para a de 15) |
+| Invocadora | 27 min | **45 em 65 min** | 3,6 | 0 | Sino de Prata Velada (loja) |
+| Punho de Brasa | 16 min | **45 em 42 min** | 5,5 | 0 | Manoplas de Ferro Fundido (loja) |
+
+**Leitura:**
+1. Do 20 ao 45 **5 das 7 classes caem para 1 abate por minuto**, gastam todo o ouro em poção e passam a morrer. Invocadora (ecos)
+   e Punho de Brasa passam bem.
+2. **A arma da classe quase nunca cai**: o drop sorteia entre 90 a 140 itens de todas as classes, e cada classe tem 2 ou 3 armas
+   abaixo do nível 45, então cerca de 0,3% dos abates dão uma arma da própria classe. Antes da mudança abaixo, Guardião, Arcanista,
+   Patrulheiro, Lâmina e Comandante chegavam ao 34–43 **com a arma do nível 1**.
+3. A arma de nível 15 acelera o abate em cerca de 25% a 30% no nível 30 (Guardião contra a Bruxa do Junco: 14 s com a Lâmina de
+   Ferro, 10 s com o Machado; Patrulheiro 34 s → 26 s; Comandante 14 s → 11 s). Ajuda, mas não resolve o item 1.
+4. O resto vem do ritmo de 10×: o herói sobe de nível mais rápido do que o equipamento cai. O simulador caça até o nível dele + 1
+   (Carniçal 36 no nível 35 custa ao Guardião 3 vidas por abate); um jogador escolheria monstros mais fáceis, e com 1× ele junta
+   mais drops por nível. Por isso **não mexi na vida nem no dano do Pântano de Turfa**: o número que decide é o playtest.
+
+**Decisão (Claude, 2026-12-02):** a Mercadora Tália vende a **arma de nível de drop 15 de cada classe por 6 000 ouro**
+(`ItemDatabase.WeaponShopPriceDl15`; Machado de Guerra, Varinha de Âmbar, Arco Composto, Sabre do Crepúsculo Arcano, Lança de
+Vanguarda, Sino de Prata Velada, Manoplas de Ferro Fundido). No MU as lojas das primeiras cidades também vendem armas de meio
+caminho. As de nível 30 em diante continuam só no drop. Testes: `ShopWeaponTests`.
+
+**Pergunta para o Alex (playtest do 20 ao 45):** quanto tempo e quantas poções um jogador de verdade gasta do 20 ao 30 com cada
+classe? Se for perto do simulador, as alternativas são: subir a chance de o drop ser da classe de quem matou (hoje é uniforme),
+vender também a arma de 30 ou cortar a vida do Pântano de Turfa.
+
 ## Leitura (primeira medição, no meio do grupo)
 
 1. **A 10×, a taxa recomendada para o lançamento** (`horas-por-faixa.md`), o guia cabe na primeira hora para as classes de corpo a

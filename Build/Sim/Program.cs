@@ -126,7 +126,7 @@ if (mode == "novato")
                 if (gs.Handle(1, $"EQUIP {slot}").StartsWith("OK")) equipped++;
             }
         }
-        int books = 0, manaPotions = 0; double nextSummon = 0;
+        int books = 0, manaPotions = 0; double nextSummon = 0; bool broke = false; int shopWeapons = 0;
         void Books()
         {   // compra e lê os livros de skill da classe que a loja vende, quando cumpre os requisitos e o livro custa até metade do ouro
             if (c.MapId != 1) return;   // fora do Vale: compra na próxima ida à vila
@@ -135,6 +135,18 @@ if (mode == "novato")
             if (c.Inventory.FreeSlots < 8)   // mochila quase cheia: vende o equipamento que não usa, como um jogador
                 foreach (var (slot, it) in c.Inventory.Items().Where(x => x.item.Def.Slot != EquipSlot.None).ToList())
                     gs.Handle(1, $"SELL {slot} SIM");
+            // arma da classe vendida na loja, quando é melhor que a atual, cumpre os requisitos e custa até metade do ouro
+            foreach (var d in ItemDatabase.All.Where(d => d.IsWeapon && d.ShopPrice > 0 && (d.AllowedClasses & ClassDefinition.MaskOf(c.Class)) != 0)
+                         .OrderByDescending(d => d.DropLevel))
+            {
+                var cur = c.Equipment.GetValueOrDefault(EquipSlot.RightHand);
+                if (cur != null && Score(cur) >= d.MaxDamage + d.MagicPowerPercent) break;
+                if (d.ShopPrice * 2 > c.Gold || !c.CanEquip(new Item(d), out _)) continue;
+                if (!gs.Handle(1, $"BUY {d.Id} 1").StartsWith("OK")) continue;
+                var ws = c.Inventory.Items().First(x => x.item.Def == d).slot;
+                if (gs.Handle(1, $"EQUIP {ws}").StartsWith("OK")) { equipped++; shopWeapons++; }
+                break;
+            }
             // passo 6 do guia sem item da classe: compra as Luvas de Couro, como o texto do passo sugere
             if (c.Guide.Current?.Signal == GuideSignal.Equipped && !c.Equipment.ContainsKey(EquipSlot.Gloves)
                 && gs.Handle(1, $"BUY {ItemDatabase.LeatherGloves.Id} 1").StartsWith("OK"))
@@ -210,7 +222,7 @@ if (mode == "novato")
             if (c.Hp < c.MaxHp * 2 / 5)
             {
                 if (gs.Handle(1, "USEQ 0").StartsWith("OK")) potions++;
-                else
+                else if (c.Gold >= ItemDatabase.HealthPotion.ShopPrice * 5)
                 {   // sem poção: volta à vila, compra poções com a Mercadora (se tiver ouro) e espera a vida voltar
                     gs.Handle(1, "STOP");   // larga o alvo: sem isso o herói voltava sozinho para a luta enquanto esperava na vila
                     if (c.MapId != 1 && gs.Handle(1, "WARP VALE").StartsWith("OK")) t += 60;
@@ -233,6 +245,7 @@ if (mode == "novato")
                     }
                     continue;
                 }
+                else broke = true;   // sem poção e sem ouro: segue lutando com a vida que tem (e morre, se for o caso)
             }
             // sem mana para a skill de dano: bebe Poção Cerúlea (W), como um jogador
             if (!noMana && skill == null && c.Mp < c.MaxMp / 3 && Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
@@ -259,7 +272,7 @@ if (mode == "novato")
         }
         string Mark(int lv) => marks.TryGetValue(lv, out var m) ? $"{m / 60:0} min" : "—";
         Console.WriteLine($"{code}: nível {c.Level} em {t / 60:0} min (nível 6: {Mark(6)}, 12: {Mark(12)}, 20: {Mark(20)}{(until > 20 ? $", 30: {Mark(30)}, 45: {Mark(45)}" : "")}); passo do guia {c.Guide.Number}/10, " +
-                          $"{books} livros, {kills} abates ({kills / Math.Max(1, (t - idle) / 60):0.0}/min caçando), {deaths} mortes, {potions} poções ({bought} compradas), {manaPotions} de mana, {equipped} itens vestidos, {idle / 60:0.0} min na vila, ouro {c.Gold:N0}");
+                          $"{books} livros, {kills} abates ({kills / Math.Max(1, (t - idle) / 60):0.0}/min caçando), {deaths} mortes, {potions} poções ({bought} compradas), {manaPotions} de mana, {equipped} itens vestidos, {idle / 60:0.0} min na vila, ouro {c.Gold:N0}{(broke ? " (ficou sem ouro para poção)" : "")}; {shopWeapons} arma(s) da loja; arma {c.Equipment.GetValueOrDefault(EquipSlot.RightHand)?.Def.Name ?? "-"}");
     }
     return;
 }

@@ -78,6 +78,7 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 |---|---|
 | Poções | Rubra 40, Rubra Maior 300, Rubra Suprema 1 500, Cerúlea 50, Cerúlea Maior 400 (compra em pilha) |
 | Armas iniciais | 800 cada (Lâmina de Ferro, Cajado do Aprendiz, Arco de Caça, Lâmina Rúnica Curta, Lança do Recruta, Tomo do Eco Menor, Manoplas de Couro Cru) |
+| Armas de meio caminho (desde 2026-12-02) | 6 000 cada, a de nível de drop 15 de cada classe (Machado de Guerra, Varinha de Âmbar, Arco Composto, Sabre do Crepúsculo Arcano, Lança de Vanguarda, Sino de Prata Velada, Manoplas de Ferro Fundido). Motivo: a arma da classe quase nunca cai do 20 ao 45 (`design/balance/primeira-hora.md`) |
 | Couro | elmo 300, armadura 500, calças 400, luvas 250, botas 250 |
 | Montarias e companheiros | Diabrete de Cinza 300 000, Lume Guardião 800 000, Lagarto de Basalto 1 500 000, Lobo de Brasas 6 000 000 |
 | Anéis e amuleto | Pulso Vivo 90 000, Maré Arcana 90 000, Basalto 120 000, Amuleto do Lume 350 000 |
