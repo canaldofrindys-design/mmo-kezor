@@ -287,6 +287,29 @@ namespace Kezor.Core.Server
             }
         }
 
+        private string _arenaChampion = "";
+        private double _championCheckAt;
+
+        /// <summary>Campeão da Arena desta semana: o 1º da semana anterior ("" = nenhum). Título ao lado do nome (event-arena.md §3.8).</summary>
+        public string ArenaChampion => _arenaChampion;
+
+        /// <summary>Sem Realm, o canal confere o próprio ranking uma vez por segundo; com Realm, o aviso vem de lá.</summary>
+        private void TickArenaChampion()
+        {
+            if (_realm != null || _time < _championCheckAt) return;
+            _championCheckAt = _time + 1.0;
+            SetArenaChampion(_ranking.ArenaChampion(ArenaWeekNow) ?? "");
+        }
+
+        /// <summary>Troca o campeão e avisa todos (<c>@EV CHAMP;nome</c>, vazio = nenhum).</summary>
+        private void SetArenaChampion(string hero)
+        {
+            if (hero == _arenaChampion) return;
+            _arenaChampion = hero;
+            Broadcast("@EV CHAMP;" + hero);
+            if (hero != "") SysAll($"[Arena] {hero} é o campeão da {ArenaName} desta semana!");
+        }
+
         /// <summary>Semana da Arena agora (segunda 00:00 de Brasília).</summary>
         public int ArenaWeekNow => Ranking.ArenaWeekOf(Kezor.Core.Time.ServerZone.ToLocal(Kezor.Core.Time.ServerZone.Resolve(), _opt.Clock.UtcNow));
 

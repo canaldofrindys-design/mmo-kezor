@@ -277,6 +277,47 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void ArenaChampion_IsLastWeeksFirst_KeepsTheTitleAllWeek_AndSurvivesTheSave()
+        {
+            // Arrange: semana 150, Bia em 1º; na 151 Bia luta de novo (zera os pontos dela) antes de alguém perguntar
+            var r = new Ranking();
+            r.AddArena("Ana", CharacterClass.Warden, 150, 9);
+            r.AddArena("Bia", CharacterClass.Ranger, 150, 20);
+            r.AddArena("Bia", CharacterClass.Ranger, 151, 1);
+            r.AddArena("Ana", CharacterClass.Warden, 151, 50);
+
+            // Act + Assert: o campeão da 151 é quem venceu a 150, mesmo com a Ana à frente nesta semana
+            Assert.AreEqual("Bia", r.ArenaChampion(151));
+            var back = new Ranking();
+            back.Load(r.Entries.Select(e => Ranking.FromJson(Ranking.ToJson(e))).ToList());
+            Assert.AreEqual("Bia", back.ArenaChampion(151), "o título volta depois de reiniciar");
+            Assert.AreEqual("Ana", back.ArenaChampion(152), "na semana seguinte, o 1º da 151");
+            Assert.IsNull(back.ArenaChampion(160), "semana anterior sem Arena: sem campeão");
+        }
+
+        [Test]
+        public void ArenaChampion_WithoutRealm_IsAnnouncedAndSentToWhoLogsIn()
+        {
+            // Arrange: Bia venceu a semana passada no ranking deste canal
+            var gs = NewServer();
+            gs.Handle(1, "CREATE Ana GUA");
+            gs.Ranking.AddArena("Bia", CharacterClass.Ranger, gs.ArenaWeekNow - 1, 12);
+            gs.DrainOutbox(1);
+
+            // Act
+            for (int i = 0; i < 12; i++) gs.Tick(0.1f);
+            gs.Handle(2, "CREATE Bia ARC");
+
+            // Assert
+            Assert.AreEqual("Bia", gs.ArenaChampion);
+            Assert.Contains("@EV CHAMP;Bia", gs.DrainOutbox(1)!, "quem está no jogo recebe o título");
+            Assert.Contains("@EV CHAMP;Bia", gs.DrainOutbox(2)!, "quem entra recebe junto com o @WELCOME");
+            var view = new Kezor.Core.Net.ClientState();
+            view.Process("@EV CHAMP;Bia");
+            Assert.AreEqual("Bia", view.ArenaChampion);
+        }
+
+        [Test]
         public void ASingleFighterCancelsTheArena()
         {
             var gs = NewServer();

@@ -638,6 +638,7 @@ namespace Kezor.Core.Server
             s.PortalReadyAt = _time + PortalCooldown;
             RankUpdate(c, always: true);
             Push(s, $"@WELCOME {c.Id} {map.Id}");
+            if (_arenaChampion != "") Push(s, "@EV CHAMP;" + _arenaChampion);   // título do campeão da Arena (event-arena.md §3.8)
             Sys(s, $"Bem-vindo a {map.Name}! Clique no chão para andar, clique num monstro para atacar.");
             BroadcastExcept(s, $"@EV SYS;{c.Name} entrou no mundo.");
             GuildHeroEntered(s, c);
@@ -773,6 +774,7 @@ namespace Kezor.Core.Server
             TickSiegeField(dt);
             TickSiegeBattle(dt);
             TickChannelSlots();
+            TickArenaChampion();
             TickPets(dt);
             TickTrades();
             TickShops();

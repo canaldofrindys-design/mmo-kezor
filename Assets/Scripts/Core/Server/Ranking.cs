@@ -26,6 +26,8 @@ namespace Kezor.Core.Server
         public int ArenaWeek, ArenaPoints;
         /// <summary>Pontos da Arena na semana pedida (0 se a linha é de outra semana).</summary>
         public int ArenaPointsIn(int week) => ArenaWeek == week ? ArenaPoints : 0;
+        /// <summary>Semana em que o herói foi o 1º da Arena (-1 = nunca): dá o título de campeão na semana seguinte (event-arena.md §3.8).</summary>
+        public int ChampionWeek = -1;
     }
 
     public sealed class GuildRankingEntry
@@ -64,9 +66,39 @@ namespace Kezor.Core.Server
         public void AddArena(string name, CharacterClass cls, int week, int points)
         {
             if (points <= 0) return;
+            SealArenaWeek(week);   // fecha o campeão da semana anterior antes de zerar os pontos dela
             if (!_entries.TryGetValue(name, out var e)) _entries[name] = e = new RankingEntry { Name = name, Class = cls };
             if (e.ArenaWeek != week) { e.ArenaWeek = week; e.ArenaPoints = 0; }
             e.ArenaPoints += points;
+            Dirty = true;
+        }
+
+        private int _sealedFor = int.MinValue;
+
+        /// <summary>
+        /// Campeão da Arena que vale na semana <paramref name="currentWeek"/>: o 1º da semana anterior (event-arena.md §3.8).
+        /// null quando ninguém pontuou na semana anterior. O título dura a semana inteira, mesmo que ele volte a lutar.
+        /// </summary>
+        public string? ArenaChampion(int currentWeek)
+        {
+            SealArenaWeek(currentWeek);
+            foreach (var e in _entries.Values) if (e.ChampionWeek == currentWeek - 1) return e.Name;
+            return null;
+        }
+
+        /// <summary>
+        /// Guarda o 1º da semana anterior a <paramref name="currentWeek"/> na linha dele (<see cref="RankingEntry.ChampionWeek"/>), antes que
+        /// os pontos dessa semana sejam zerados por uma Arena nova. Uma vez por semana; depois de reiniciar, refaz a conta, que dá o mesmo.
+        /// </summary>
+        private void SealArenaWeek(int currentWeek)
+        {
+            if (_sealedFor == currentWeek) return;
+            _sealedFor = currentWeek;
+            int prev = currentWeek - 1;
+            foreach (var e in _entries.Values) if (e.ChampionWeek == prev) return;
+            var top = ArenaTop(prev, 1).FirstOrDefault();
+            if (top == null) return;
+            top.ChampionWeek = prev;
             Dirty = true;
         }
 
@@ -77,7 +109,7 @@ namespace Kezor.Core.Server
         /// <summary>Semana da Arena: começa na segunda 00:00 do horário de Brasília. Número de semanas desde 01/01/2024 (uma segunda).</summary>
         public static int ArenaWeekOf(DateTime brasiliaLocal) => (int)Math.Floor((brasiliaLocal.Date - new DateTime(2024, 1, 1)).TotalDays / 7);
 
-        public void Load(IEnumerable<RankingEntry> entries) { foreach (var e in entries) _entries[e.Name] = e; }
+        public void Load(IEnumerable<RankingEntry> entries) { foreach (var e in entries) _entries[e.Name] = e; _sealedFor = int.MinValue; }
         /// <summary>Tira do ranking um personagem apagado.</summary>
         public void Remove(string name) { if (_entries.Remove(name)) Dirty = true; }
         public void MarkSaved() => Dirty = false;
@@ -177,13 +209,13 @@ namespace Kezor.Core.Server
 
         public static Dictionary<string, object?> ToJson(RankingEntry e) => new Dictionary<string, object?>
         { ["name"] = e.Name, ["class"] = e.Class.ToString(), ["level"] = e.Level, ["rebirths"] = e.Rebirths, ["exp"] = e.Experience, ["cmd"] = e.Command, ["asc"] = e.Ascension,
-          ["aw"] = e.ArenaWeek, ["ap"] = e.ArenaPoints };
+          ["aw"] = e.ArenaWeek, ["ap"] = e.ArenaPoints, ["cw"] = e.ChampionWeek };
 
         public static RankingEntry FromJson(IDictionary<string, object?> o)
         {
             Enum.TryParse<CharacterClass>(o.S("class"), out var cls);
             return new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp"), Command = o.I("cmd"), Ascension = o.I("asc"),
-                                     ArenaWeek = o.I("aw"), ArenaPoints = o.I("ap") };
+                                     ArenaWeek = o.I("aw"), ArenaPoints = o.I("ap"), ChampionWeek = o.I("cw", -1) };
         }
     }
 

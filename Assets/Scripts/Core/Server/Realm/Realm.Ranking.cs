@@ -39,11 +39,32 @@ namespace Kezor.Core.Server.Realm
         /// <summary>Conta o tempo até a próxima gravação; grava só se mudou.</summary>
         private void AdvanceRankingTime(double dt)
         {
+            CheckArenaChampion(dt);
             _rankingSaveIn -= dt;
             if (_rankingSaveIn > 0) return;
             _rankingSaveIn = RankingSaveSeconds;
             SaveRanking();
         }
+
+        private string? _championSent;
+        private double _championCheckIn;
+
+        /// <summary>Uma vez por segundo: o campeão da semana mudou (virada de segunda 00:00 ou ranking novo)? Avisa todos os canais.</summary>
+        private void CheckArenaChampion(double dt)
+        {
+            _championCheckIn -= dt;
+            if (_championCheckIn > 0) return;
+            _championCheckIn = 1;
+            int week = Ranking.ArenaWeekOf(Kezor.Core.Time.ServerZone.ToLocal(Kezor.Core.Time.ServerZone.Resolve(), _clock.UtcNow));
+            var champ = _ranking.ArenaChampion(week) ?? "";
+            if (champ == _championSent) return;
+            _championSent = champ;
+            var msg = new ArenaChampionNotice(champ);
+            foreach (var w in _worlds.Values) w.Deliver(msg);
+        }
+
+        /// <summary>Campeão da Arena desta semana ("" = nenhum; testes).</summary>
+        public string ArenaChampionNow => _championSent ?? "";
 
         /// <summary>Grava o ranking se mudou (o <see cref="RealmHost"/> chama no desligamento, depois da última passada da caixa).</summary>
         public void SaveRanking()

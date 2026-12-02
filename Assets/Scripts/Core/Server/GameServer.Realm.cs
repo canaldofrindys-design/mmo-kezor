@@ -107,6 +107,7 @@ namespace Kezor.Core.Server
                     case SiegeAttackersUpdate sa: _attackersCopy = sa; break;
                     case SiegeSetup setup: StartSiegeBattle(setup); break;
                     case HeroTicket ticket: AdmitTicket(ticket); break;
+                    case ArenaChampionNotice ac: SetArenaChampion(ac.Hero); break;
                 }
             }
             PumpRouterIn();    // linhas dos convidados (só no World da batalha)

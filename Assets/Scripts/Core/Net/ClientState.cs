@@ -452,6 +452,8 @@ namespace Kezor.Core.Net
         public bool TransitPending;
         /// <summary>"cerco" (indo) ou "volta".</summary>
         public string TransitKind = "";
+        /// <summary>Campeão da Arena desta semana ("" = nenhum): título sobre o nome dele (<c>@EV CHAMP;nome</c>, event-arena.md §3.8).</summary>
+        public string ArenaChampion = "";
         /// <summary>Quantos <c>@WELCOME</c> chegaram (a tela de trânsito fecha no próximo, mesmo sem trocar de mapa).</summary>
         public int WelcomeCount;
 
@@ -546,7 +548,8 @@ namespace Kezor.Core.Net
             switch (type)
             {
                 case "SYS": AddLog("sys", rest); break;
-                case "TRANSIT": TransitPending = true; TransitKind = f[0]; break;   // tela de carregamento até o próximo @WELCOME
+                case "TRANSIT": TransitPending = true; TransitKind = f[0]; break;
+                case "CHAMP": ArenaChampion = f[0]; break;   // tela de carregamento até o próximo @WELCOME
                 case "CHAT": AddLog(f[0], $"{f[1]}: {(f.Length > 2 ? f[2] : "")}"); break;
                 case "INVITE": PendingInvite = f[0]; AddLog("sys", $"{f[0]} convidou você para um grupo (tecla P para aceitar)."); break;
                 case "PARTY":

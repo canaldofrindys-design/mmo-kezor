@@ -79,6 +79,9 @@ namespace Kezor.Core.Server.Realm
     public sealed record RankingSubmit(int WorldId, RankingRow Row) : RealmRequest(WorldId, 0);
 
     /// <summary>Pontos de uma Arena do Crepúsculo com prêmio, para o ranking semanal (event-arena.md §3.8).</summary>
+    /// <summary>Realm → todos os Worlds: o campeão da Arena desta semana mudou ("" = nenhum). event-arena.md §3.8.</summary>
+    public sealed record ArenaChampionNotice(string Hero) : RealmReply(0, 0);
+
     public sealed record ArenaPointsSubmit(int WorldId, string Hero, int Class, int Week, int Points) : RealmRequest(WorldId, 0);
 
     /// <summary>Herói apagado: sai do ranking do Realm.</summary>

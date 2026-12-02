@@ -118,6 +118,10 @@ fim todos voltam ao Vale.
   Protocolo `@RANK ARENA|pos;nome;classe;pontos;guilda`.
 - Com canais, o ranking da Arena vive no Realm junto com o ranking geral (ADR-0016, Decisão 14): o canal manda
   `ArenaPointsSubmit` no fim da Arena. A linha do ranking guarda a semana e os pontos (`aw`, `ap` no JSON salvo).
+- **Campeão da semana** (2026-12-02): o 1º da semana anterior ganha o título **Campeão da Arena** sobre o nome, a semana inteira,
+  mesmo que volte a lutar. O ranking guarda a semana do título na linha do herói (`cw` no JSON) antes que a primeira Arena da
+  semana nova zere os pontos da anterior. Com canais, o Realm confere uma vez por segundo e avisa todos os canais
+  (`ArenaChampionNotice`); o cliente recebe `@EV CHAMP;nome`. Semana anterior sem Arena com prêmio: sem campeão.
 
 ## Formulas
 
@@ -183,12 +187,14 @@ Na simulação de 6 heróis nível 200 (evidência), o 1º fez 9 pontos e cada r
 - [x] Com 2 heróis não há ouro; com 1 a Arena é cancelada e ele volta ao Vale (testes).
 - [x] A agenda abre a entrada às 03:14 e começa às 03:15 de Brasília, nunca em hora par (teste).
 - [x] O `ClientState` lê o `@EV ARENA` e o login fora do evento cai no Vale (testes).
+- [x] O 1º da semana anterior é o campeão da semana inteira, guardado no ranking e avisado a todos os canais (`ArenaTests.ArenaChampion_IsLastWeeksFirst_KeepsTheTitleAllWeek_AndSurvivesTheSave`, `ArenaChampion_WithoutRealm_IsAnnouncedAndSentToWhoLogsIn`, `RankingRealmTests.ArenaChampion_ComesFromTheRealm_ToBothChannels`).
+- [ ] O título "Campeão da Arena" aparece sobre o nome do campeão (captura em `production/qa/evidence/`).
 - [ ] O cliente monta o fosso, o anel do crepúsculo e a faixa da rodada (captura em `production/qa/evidence/`).
 
 ## Open Questions and Follow-Up Work
 
-1. ✅ **Ranking da Arena** (semanal, por pontos): feito (§3.8). Falta o **título do campeão** da semana, que pede um sistema de
-   títulos (não existe hoje).
+1. ✅ **Ranking da Arena** (semanal, por pontos): feito (§3.8). ✅ **Título do campeão** da semana: feito (§3.8, 2026-12-02), só
+   para a Arena; um sistema geral de títulos fica para quando houver outro título.
 2. **Equilíbrio entre classes no PvP**: a simulação (um herói de cada uma das 6 classes, todos nível 200, sem equipamento) deu de
    0 a 9 pontos. Um bot que só ataca o mais próximo não prova nada sobre classes: precisa de playtest real com Alex.
 3. ✅ **Espectadores**: feito (§3.7).
@@ -200,3 +206,4 @@ Na simulação de 6 heróis nível 200 (evidência), o 1º fez 9 pontos e cada r
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
 | 2026-12-02 | Claude | Espectadores (§3.7); quem sai depois do início não volta às rodadas |
 | 2026-12-02 | Claude | Ranking semanal da Arena (§3.8) |
+| 2026-12-02 | Claude | Título de campeão da semana (§3.8) |
