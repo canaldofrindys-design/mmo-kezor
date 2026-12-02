@@ -66,8 +66,9 @@ alguém chega perto, e gemidos que vêm da ilha onde o Afogador Ancestral puxa o
 | **Afogador Ancestral** | 58 | 298 | 860 000 | 800–970 | 280 | 49 401 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - Experiência pela fórmula `BaseExpFor`; o monstro não guarda número de experiência.
-- O Afogador é como o Tirano: 2,2× de tamanho, ouro, item, **4 runas garantidas** e um drop especial: uma das 7 armas do
-  Sal Rubro ou o Amuleto do Coração do Colosso (`items-high-tier.md` §3.1).
+- O Afogador é como o Tirano: 2,2× de tamanho, ouro, item, **4 runas garantidas** e um drop especial: uma das 7 armas da
+  faixa do Pântano Lúgubre (nível 260, desde 2026-12-02; antes eram as do Sal Rubro) ou o Amuleto do Coração do Colosso
+  (`items-high-tier.md` §3.1). A Sanguessuga e os comuns seguintes também soltam essa faixa pela regra geral.
 - Drops comuns: regras de `monsters-and-drops.md` §3.1 sem mudança.
 
 ### 3.3 Cliente
@@ -159,3 +160,4 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
 | 2026-12-02 | Claude | Portal da Cidadela Partida no nordeste |
 | 2026-12-02 | Claude | Teto de dano dos comuns do 150+ (1,5 por segundo por nível) |
+| 2026-12-02 | Claude | Faixa de armas do Pântano Lúgubre (nível 260) no drop do Afogador |

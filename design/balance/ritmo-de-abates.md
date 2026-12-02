@@ -155,6 +155,29 @@ No Pântano Lúgubre (275) as mortes caíram de 12 para 0 no Guardião, de 44 pa
   6). É o próximo ponto: uma faixa de armas no Pântano (por volta do 260).
 - **A armadura do 120+** continua o buraco maior; quando os conjuntos novos chegarem (fase de arte), este teto pode subir.
 
+### Faixa de armas do Pântano e pontos do GM KIT (2026-12-02, bloco 2)
+
+- **Faixa nova de armas no nível 260** (`items-high-tier.md`, tier 6): uma por classe e um escudo do Guardião, soltas pelo Afogador
+  Ancestral e pelos comuns do Pântano. A Cidadela virou tier 7.
+- **GM KIT e o simulador pagam primeiro os requisitos da arma da faixa** (`GameServer.SpendKitPoints`). Antes o Arcanista e a
+  Lâmina do 275 e do 350 ficavam com armas do nível 78 a 210 porque a divisão de pontos não chegava à força pedida; a Lâmina agora
+  põe 15% em agilidade (a taxa de defesa dela era 8, e todo golpe a acertava).
+
+Medido de novo (+7, 10 min; abates por minuto e mortes †):
+
+| Nível | Guardião | Comandante | Punho de Brasa | Lâmina | Arcanista | Invocador | Patrulheiro |
+|---|---|---|---|---|---|---|---|
+| 140 | 5,1 | 5,8 (1†) | 13,5 (2†) | 3,2 (1†) | 6,5 (10†) | 1,1 (15†) | 2,5 (2†) |
+| 180 | 4,7 | 5,3 (5†) | 4,0 (15†) | 2,2 (16†) | 5,2 (20†) | 1,1 (14†) | 1,7 (13†) |
+| 225 | 5,4 | 6,6 (5†) | 7,5 (1†) | 2,8 (8†) | 7,5 (6†) | 1,6 (8†) | 2,1 (6†) |
+| 275 | 6,3 (2†) | 3,6 (27†) | 3,8 (22†) | 1,0 (30†) | 4,8 (31†) | 1,9 (20†) | 1,3 (26†) |
+| 350 | 3,5 (12†) | 8,0 (10†) | 4,0 (30†) | 2,0 (25†) | 1,3 (37†) | 0,4 (29†) | 0,9 (28†) |
+
+**Leitura honesta.** O ritmo de abates subiu onde a arma nova entrou (Lâmina no 275: de 0,1 a 1,0; Arcanista com o cajado da
+faixa), mas o número de mortes do simulador agora oscila muito entre uma rodada e outra: com os pontos indo para a arma, sobra menos
+vitalidade, e o simulador fica parado no meio do bando em vez de puxar um monstro por vez. **Daqui em diante, mortes se medem no
+playtest de verdade** (`GM LEVEL` + `GM KIT` + `/ritmo`), não no simulador. O simulador segue bom para comparar abates por minuto.
+
 ## Recomendação (a que foi seguida)
 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são

@@ -22,12 +22,7 @@ foreach (var L in levels)
     gs.Handle(1, "GM SKILLS");
     var c = gs.GetCharacter(1)!;
     bool magic = c.Class == CharacterClass.Arcanist || c.Class == CharacterClass.Invoker;
-    int fp = c.FreePoints;
-    if (magic) { c.AddPoints(StatType.Strength, Math.Min(30, fp / 10), out _); fp = c.FreePoints; c.AddPoints(StatType.Energy, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 20 / 100, out _); }
-    else if (c.Class == CharacterClass.Bladeweaver) { c.AddPoints(StatType.Strength, fp * 40 / 100, out _); c.AddPoints(StatType.Energy, fp * 35 / 100, out _); }
-    else if (c.Class == CharacterClass.Ranger) { c.AddPoints(StatType.Agility, fp * 55 / 100, out _); c.AddPoints(StatType.Strength, fp * 25 / 100, out _); }
-    else { c.AddPoints(StatType.Strength, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 25 / 100, out _); }
-    c.AddPoints(StatType.Vitality, c.FreePoints, out _);
+    GameServer.SpendKitPoints(c, refine);   // a mesma distribuição do GM KIT
 
     c.Equipment.Clear();   // tira o equipamento inicial
     foreach (var def in ItemDatabase.All.Where(d => d.Slot != EquipSlot.None && d.Slot != EquipSlot.Mount && d.Slot != EquipSlot.Pet && d.DropLevel <= L + 10)

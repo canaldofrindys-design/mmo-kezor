@@ -18,7 +18,8 @@ namespace Kezor.Tests
 
         [TestCase(4, 140)]
         [TestCase(5, 210)]
-        [TestCase(6, 310)]
+        [TestCase(6, 260)]
+        [TestCase(7, 310)]
         public void EachBand_HasOneWeaponPerClass_AtTheBandDropLevel(int tier, int dropLevel)
         {
             var weapons = ItemDatabase.All.Where(d => d.IsWeapon && d.Tier == tier).ToList();
@@ -44,8 +45,9 @@ namespace Kezor.Tests
         public void MagicWeapons_GainMagicPowerPerBand()
         {
             Assert.AreEqual(70, ItemDatabase.FuneralCandleStaff.MagicPowerPercent);   // 58 + 12
-            Assert.AreEqual(94, ItemDatabase.BrokenKingStaff.MagicPowerPercent);      // 58 + 36
-            Assert.AreEqual(58, ItemDatabase.FacelessJudgeBlade.MagicPowerPercent);   // 34 + 3 × 8 (espada do Lâmina)
+            Assert.AreEqual(94, ItemDatabase.LamenterStaff.MagicPowerPercent);        // 58 + 36
+            Assert.AreEqual(106, ItemDatabase.BrokenKingStaff.MagicPowerPercent);     // 58 + 48
+            Assert.AreEqual(66, ItemDatabase.FacelessJudgeBlade.MagicPowerPercent);   // 34 + 4 × 8 (espada do Lâmina)
             Assert.AreEqual(0, ItemDatabase.RuptureGreatsword.MagicPowerPercent);
         }
 
@@ -56,7 +58,7 @@ namespace Kezor.Tests
             {
                 var t3 = ItemDatabase.All.Single(d => d.IsWeapon && d.Tier == 3 && d.AllowedClasses == cls);
                 int prev = t3.MaxDamage;
-                for (int tier = 4; tier <= 6; tier++)
+                for (int tier = 4; tier <= 7; tier++)
                 {
                     var w = WeaponOf(tier, cls);
                     Assert.Greater(w.MaxDamage, prev, w.Name);
@@ -69,8 +71,8 @@ namespace Kezor.Tests
         [TestCase(55, 4)]   // Arquiconde de Ossário
         [TestCase(56, 4)]   // Rainha da Geada Eterna
         [TestCase(57, 5)]   // Tirano de Sal Rubro
-        [TestCase(58, 5)]   // Afogador Ancestral
-        [TestCase(59, 6)]   // Rei Partido
+        [TestCase(58, 6)]   // Afogador Ancestral (faixa do Pântano Lúgubre)
+        [TestCase(59, 7)]   // Rei Partido
         public void RoadmapBoss_SpecialDropComesFromItsBand(int bossId, int tier)
         {
             var boss = MonsterCatalog.Get(bossId)!;
@@ -101,6 +103,24 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void MarshCommons_DropTheMarshBand_ButTheDunesDoNot()
+        {
+            // Arrange: a Sanguessuga (256) é o primeiro comum do Pântano; a Vidente das Areias (242) é o último das Dunas.
+            var rng = new SystemRandom(5);
+            bool leechDropped = false;
+
+            // Act
+            for (int i = 0; i < 20000 && !leechDropped; i++)
+                leechDropped = DropSystem.Roll(MonsterCatalog.GloomLeech, rng).Any(d => d.Def.IsWeapon && d.Def.Tier == 6);
+            for (int i = 0; i < 3000; i++)
+                foreach (var d in DropSystem.Roll(MonsterCatalog.SandSeer, rng).Where(d => d.Def.IsWeapon))
+                    Assert.Less(d.Def.Tier, 6, d.Def.Name);
+
+            // Assert
+            Assert.IsTrue(leechDropped, "a Sanguessuga solta a faixa do Pântano");
+        }
+
+        [Test]
         public void LevelThreeHundredWarden_CanWieldTheRuptureGreatsword_ButALevelOneHundredCannot()
         {
             var item = new Item(ItemDatabase.RuptureGreatsword);
@@ -117,10 +137,10 @@ namespace Kezor.Tests
         [Test]
         public void GuardianShields_FollowTheBands_AndGrowInDefense()
         {
-            var shields = new[] { ItemDatabase.OssuaryPavise, ItemDatabase.CrimsonSaltShield, ItemDatabase.BrokenBulwark };
+            var shields = new[] { ItemDatabase.OssuaryPavise, ItemDatabase.CrimsonSaltShield, ItemDatabase.GloomMarshShield, ItemDatabase.BrokenBulwark };
 
-            CollectionAssert.AreEqual(new[] { 140, 210, 310 }, shields.Select(s => s.DropLevel).ToArray());
-            CollectionAssert.AreEqual(new[] { 32, 44, 60 }, shields.Select(s => s.Defense).ToArray());
+            CollectionAssert.AreEqual(new[] { 140, 210, 260, 310 }, shields.Select(s => s.DropLevel).ToArray());
+            CollectionAssert.AreEqual(new[] { 32, 44, 52, 60 }, shields.Select(s => s.Defense).ToArray());
             Assert.IsTrue(shields.All(s => s.Kind == ItemKind.Shield && s.AllowedClasses == ClassMask.Warden));
             Assert.Greater(shields[0].Defense, ItemDatabase.WardenShield.Defense);
         }

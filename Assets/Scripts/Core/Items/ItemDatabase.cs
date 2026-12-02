@@ -309,26 +309,36 @@ namespace Kezor.Core.Items
         public static readonly ItemDefinition SandsCanticle = HighTierWeapon(FrostboundCodex, 89, "Cântico das Areias", 5);
         public static readonly ItemDefinition SaltCrystalFists = HighTierWeapon(RimeEmberFists, 90, "Manoplas de Cristal de Sal", 5);
 
-        public static readonly ItemDefinition RuptureGreatsword = HighTierWeapon(CrimsonFrostGreatsword, 91, "Montante da Ruptura", 6);
-        public static readonly ItemDefinition BrokenKingStaff = HighTierWeapon(WinterCrownStaff, 92, "Cajado do Rei Partido", 6);
-        public static readonly ItemDefinition BrokenWallBow = HighTierWeapon(GlacialGaleBow, 93, "Arco da Muralha Partida", 6);
-        public static readonly ItemDefinition FacelessJudgeBlade = HighTierWeapon(RimeCrystalSword, 94, "Lâmina do Juiz Sem Rosto", 6);
-        public static readonly ItemDefinition HeraldLance = HighTierWeapon(CrimsonPeakLance, 95, "Lança do Arauto", 6);
-        public static readonly ItemDefinition BrokenCrownCodex = HighTierWeapon(FrostboundCodex, 96, "Códice da Coroa Partida", 6);
-        public static readonly ItemDefinition BlackEmberFists = HighTierWeapon(RimeEmberFists, 97, "Punhos da Brasa Negra", 6);
+        // Pântano Lúgubre (tier 6, nível 260): a faixa que faltava entre as Dunas (210) e a Cidadela (310); decisão de 2026-12-02
+        public static readonly ItemDefinition MireGreatsword = HighTierWeapon(CrimsonFrostGreatsword, 98, "Montante do Lodo Lúgubre", 6);
+        public static readonly ItemDefinition LamenterStaff = HighTierWeapon(WinterCrownStaff, 99, "Cajado da Lamentadora", 6);
+        public static readonly ItemDefinition DrownedReedBow = HighTierWeapon(GlacialGaleBow, 105, "Arco do Junco Afogado", 6);
+        public static readonly ItemDefinition GloomMistBlade = HighTierWeapon(RimeCrystalSword, 106, "Lâmina da Névoa Lúgubre", 6);
+        public static readonly ItemDefinition DrownedWardenLance = HighTierWeapon(CrimsonPeakLance, 107, "Lança do Guardião Afogado", 6);
+        public static readonly ItemDefinition BoundLament = HighTierWeapon(FrostboundCodex, 108, "Lamento Encadernado", 6);
+        public static readonly ItemDefinition BlackMireFists = HighTierWeapon(RimeEmberFists, 109, "Punhos do Lodo Negro", 6);
+
+        public static readonly ItemDefinition RuptureGreatsword = HighTierWeapon(CrimsonFrostGreatsword, 91, "Montante da Ruptura", 7);
+        public static readonly ItemDefinition BrokenKingStaff = HighTierWeapon(WinterCrownStaff, 92, "Cajado do Rei Partido", 7);
+        public static readonly ItemDefinition BrokenWallBow = HighTierWeapon(GlacialGaleBow, 93, "Arco da Muralha Partida", 7);
+        public static readonly ItemDefinition FacelessJudgeBlade = HighTierWeapon(RimeCrystalSword, 94, "Lâmina do Juiz Sem Rosto", 7);
+        public static readonly ItemDefinition HeraldLance = HighTierWeapon(CrimsonPeakLance, 95, "Lança do Arauto", 7);
+        public static readonly ItemDefinition BrokenCrownCodex = HighTierWeapon(FrostboundCodex, 96, "Códice da Coroa Partida", 7);
+        public static readonly ItemDefinition BlackEmberFists = HighTierWeapon(RimeEmberFists, 97, "Punhos da Brasa Negra", 7);
 
         // Escudos do roteiro (Guardião): defesa e FOR na mesma faixa das armas (items-high-tier.md §3.2)
         public static readonly ItemDefinition OssuaryPavise = Add(new ItemDefinition { Id = 122, Name = "Pavês de Ossos", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 32, ReqStrength = 200, BaseDurability = 52, AllowedClasses = W, DropLevel = 140, Tier = 4 });
         public static readonly ItemDefinition CrimsonSaltShield = Add(new ItemDefinition { Id = 123, Name = "Escudo do Sal Rubro", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 44, ReqStrength = 290, BaseDurability = 58, AllowedClasses = W, DropLevel = 210, Tier = 5 });
-        public static readonly ItemDefinition BrokenBulwark = Add(new ItemDefinition { Id = 124, Name = "Baluarte Partido", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 60, ReqStrength = 400, BaseDurability = 64, AllowedClasses = W, DropLevel = 310, Tier = 6 });
+        public static readonly ItemDefinition GloomMarshShield = Add(new ItemDefinition { Id = 125, Name = "Escudo do Pântano Lúgubre", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 52, ReqStrength = 345, BaseDurability = 61, AllowedClasses = W, DropLevel = 260, Tier = 6 });
+        public static readonly ItemDefinition BrokenBulwark = Add(new ItemDefinition { Id = 124, Name = "Baluarte Partido", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 60, ReqStrength = 400, BaseDurability = 64, AllowedClasses = W, DropLevel = 310, Tier = 7 });
 
         // Joias do roteiro: anel das Catacumbas e do Pico, amuleto das Dunas e do Pântano Lúgubre, anel só do Rei Partido.
         public static readonly ItemDefinition OssuaryRing = Add(new ItemDefinition { Id = 608, Name = "Anel do Ossário", Kind = ItemKind.Ring, Slot = EquipSlot.Ring1, JewelHp = 220, JewelResistPercent = 9, ReqLevel = 130, BaseDurability = 100, DropLevel = 150, Value = 4_000_000, Tier = 4 });
         public static readonly ItemDefinition SaltMirageAmulet = Add(new ItemDefinition { Id = 609, Name = "Amuleto da Miragem de Sal", Kind = ItemKind.Amulet, Slot = EquipSlot.Amulet, JewelHp = 300, JewelMp = 120, JewelDamagePercent = 12, ReqLevel = 210, BaseDurability = 100, DropLevel = 230, Value = 9_000_000, Tier = 5 });
-        public static readonly ItemDefinition BrokenKingSeal = Add(new ItemDefinition { Id = 610, Name = "Selo do Rei Partido", Kind = ItemKind.Ring, Slot = EquipSlot.Ring1, JewelHp = 400, JewelResistPercent = 12, JewelDamagePercent = 8, ReqLevel = 300, BaseDurability = 100, DropLevel = 999, Value = 20_000_000, Tier = 6 });
+        public static readonly ItemDefinition BrokenKingSeal = Add(new ItemDefinition { Id = 610, Name = "Selo do Rei Partido", Kind = ItemKind.Ring, Slot = EquipSlot.Ring1, JewelHp = 400, JewelResistPercent = 12, JewelDamagePercent = 8, ReqLevel = 300, BaseDurability = 100, DropLevel = 999, Value = 20_000_000, Tier = 7 });
 
-        /// <summary>Nível de drop de cada faixa de armas do roteiro (tier 4 = Catacumbas e Pico, 5 = Dunas e Pântano Lúgubre, 6 = Cidadela).</summary>
-        public static int HighTierDropLevel(int tier) => tier switch { 4 => 140, 5 => 210, 6 => 310, _ => 0 };
+        /// <summary>Nível de drop de cada faixa de armas do roteiro (tier 4 = Catacumbas e Pico, 5 = Dunas, 6 = Pântano Lúgubre, 7 = Cidadela).</summary>
+        public static int HighTierDropLevel(int tier) => tier switch { 4 => 140, 5 => 210, 6 => 260, 7 => 310, _ => 0 };
 
         /// <summary>
         /// Arma do roteiro escalada de uma arma da Geada Rubra (tier 3, nível de drop 78): dano e requisitos × (nível de drop + 40) /

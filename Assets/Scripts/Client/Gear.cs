@@ -36,10 +36,13 @@ namespace Kezor.Client
             // Sal Rubro (tier 5): modelos das épicas cor de sal rosado
             { 84, "Arma_FendenteRubro" }, { 85, "Arma_CetroAuroraVelada" }, { 86, "Arma_ArcoSussurroBrasa" }, { 87, "Arma_LaminaAstralPartida" },
             { 88, "Arma_HasteJuramentoSolar" }, { 89, "Arma_SinoSilencioEterno" }, { 90, "Arma_NucleoBrasaViva" },
-            // Cidadela Partida (tier 6): modelos das épicas em brasa negra
+            // Pântano Lúgubre (tier 6): modelos das épicas cor de lodo esverdeado
+            { 98, "Arma_FendenteRubro" }, { 99, "Arma_CetroAuroraVelada" }, { 105, "Arma_ArcoSussurroBrasa" }, { 106, "Arma_LaminaAstralPartida" },
+            { 107, "Arma_HasteJuramentoSolar" }, { 108, "Arma_SinoSilencioEterno" }, { 109, "Arma_NucleoBrasaViva" },
+            // Cidadela Partida (tier 7): modelos das épicas em brasa negra
             { 91, "Arma_FendenteRubro" }, { 92, "Arma_CetroAuroraVelada" }, { 93, "Arma_ArcoSussurroBrasa" }, { 94, "Arma_LaminaAstralPartida" },
             { 95, "Arma_HasteJuramentoSolar" }, { 96, "Arma_SinoSilencioEterno" }, { 97, "Arma_NucleoBrasaViva" },
-            { 122, "Escudo_PavesJuramento" }, { 123, "Escudo_PavesJuramento" }, { 124, "Escudo_PavesJuramento" },
+            { 122, "Escudo_PavesJuramento" }, { 123, "Escudo_PavesJuramento" }, { 124, "Escudo_PavesJuramento" }, { 125, "Escudo_PavesJuramento" },
         };
 
         internal static readonly Dictionary<int, string> ExtraModels = new Dictionary<int, string>
@@ -408,8 +411,10 @@ namespace Kezor.Client
             if (covers) head.enabled = false;
         }
 
-        // Tintas das armas do roteiro (antes de WeaponTints, que as usa): osso (Catacumbas), sal rosado (Dunas), brasa negra (Cidadela)
-        private static readonly Color Bone = new Color(1.15f, 1.05f, 0.82f), Salt = new Color(1.3f, 0.86f, 0.8f), BlackEmber = new Color(0.55f, 0.42f, 0.42f);
+        // Tintas das armas do roteiro (antes de WeaponTints, que as usa): osso (Catacumbas), sal rosado (Dunas), lodo (Pântano Lúgubre),
+        // brasa negra (Cidadela)
+        private static readonly Color Bone = new Color(1.15f, 1.05f, 0.82f), Salt = new Color(1.3f, 0.86f, 0.8f), Mire = new Color(0.72f, 0.95f, 0.78f),
+            BlackEmber = new Color(0.55f, 0.42f, 0.42f);
         /// <summary>Armas que reaproveitam um modelo com outra cor (Geada Rubra: vermelho com reflexo de gelo).</summary>
         internal static readonly Dictionary<int, Color> WeaponTints = new Dictionary<int, Color>
         {
@@ -417,8 +422,9 @@ namespace Kezor.Client
             { 74, new Color(1.25f, 0.62f, 0.7f) }, { 75, new Color(1.25f, 0.62f, 0.7f) }, { 76, new Color(1.25f, 0.62f, 0.7f) },
             { 77, Bone }, { 78, Bone }, { 79, Bone }, { 80, Bone }, { 81, Bone }, { 82, Bone }, { 83, Bone },
             { 84, Salt }, { 85, Salt }, { 86, Salt }, { 87, Salt }, { 88, Salt }, { 89, Salt }, { 90, Salt },
+            { 98, Mire }, { 99, Mire }, { 105, Mire }, { 106, Mire }, { 107, Mire }, { 108, Mire }, { 109, Mire },
             { 91, BlackEmber }, { 92, BlackEmber }, { 93, BlackEmber }, { 94, BlackEmber }, { 95, BlackEmber }, { 96, BlackEmber }, { 97, BlackEmber },
-            { 122, Bone }, { 123, Salt }, { 124, BlackEmber },
+            { 122, Bone }, { 123, Salt }, { 125, Mire }, { 124, BlackEmber },
         };
 
         private static void TintWeapon(List<Renderer> rs, int itemId)

@@ -96,7 +96,7 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition Lamenter = new MonsterDefinition { Id = 31, Name = "Lamentadora", Level = 280, Hp = 7000, MinDamage = 610, MaxDamage = 730, Defense = 182, AttackRate = 1390, DefenseRate = 378, RespawnSeconds = 13, MoveSpeed = 3.4f, Hover = true, AttackRange = 2.4f };
         public static readonly MonsterDefinition DrownedWarden = new MonsterDefinition { Id = 32, Name = "Guardião Afogado", Level = 292, Hp = 7100, MinDamage = 635, MaxDamage = 760, Defense = 190, AttackRate = 1450, DefenseRate = 394, RespawnSeconds = 13, MoveSpeed = 3.6f };
         public static readonly MonsterDefinition AncientDrowner = new MonsterDefinition { Id = 58, Name = "Afogador Ancestral", Level = 298, Hp = 860000, MinDamage = 800, MaxDamage = 970, Defense = 280, AttackRate = 1480, DefenseRate = 402, RespawnSeconds = 300, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
-            SpecialDrops = new[] { 84, 85, 86, 87, 88, 89, 90, 607 } };
+            SpecialDrops = new[] { 98, 99, 105, 106, 107, 108, 109, 607 } };
 
         // Cidadela Partida (nível 300-400; design/gdd/map-broken-citadel.md §3.2). A experiência vem de GameServer.BaseExpFor.
         public static readonly MonsterDefinition BrokenSentinel = new MonsterDefinition { Id = 33, Name = "Sentinela Partida", Level = 310, Hp = 7200, MinDamage = 675, MaxDamage = 810, Defense = 202, AttackRate = 1540, DefenseRate = 419, RespawnSeconds = 12, MoveSpeed = 3.4f };

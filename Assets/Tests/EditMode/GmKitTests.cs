@@ -14,13 +14,39 @@ namespace Kezor.Tests
         const int Level = 140;
         const int DefaultRefine = 7;
 
-        static (GameServer gs, Character c) HeroAt(int level, bool gm = true)
+        static (GameServer gs, Character c) HeroAt(int level, bool gm = true, string cls = "GUA")
         {
             var gs = new GameServer(new SystemRandom(3), options: new ServerOptions { AllowGm = gm, EventFirstDelay = 99999, AutosaveSeconds = 0 });
-            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Kit GUA"));
+            StringAssert.StartsWith("OK", gs.Handle(1, $"CREATE Kit {cls}"));
             var c = gs.GetCharacter(1)!;
             if (gm) gs.Handle(1, $"GM LEVEL {level}");
             return (gs, c);
+        }
+
+        [Test]
+        public void Kit_EveryClass_WieldsTheWeaponOfItsBand([Values("GUA", "ARC", "PAT", "LAM", "COM", "INV", "PUN")] string cls,
+                                                             [Values(275, 350)] int level)
+        {
+            // Arrange: a arma da faixa do nível (a de maior nível de drop até o nível + 10) da classe
+            var (gs, c) = HeroAt(level, cls: cls);
+            var band = ItemDatabase.All.Where(d => d.IsWeapon && !d.Epic && d.Tier >= 4 && d.DropLevel <= level + 10 && (d.AllowedClasses & ClassDefinition.MaskOf(c.Class)) != 0)
+                .OrderByDescending(d => d.DropLevel).First();
+
+            // Act
+            StringAssert.StartsWith("OK", gs.Handle(1, "GM KIT"));
+
+            // Assert: os pontos pagam os requisitos da arma antes do resto
+            Assert.AreEqual(band.Id, c.Equipment[EquipSlot.RightHand].Def.Id, $"{cls} {level} segura {band.Name}");
+        }
+
+        [Test]
+        public void Kit_Bladeweaver_GetsSomeAgility_ToBeHitLessOften()
+        {
+            var (gs, c) = HeroAt(275, cls: "LAM");
+
+            gs.Handle(1, "GM KIT");
+
+            Assert.GreaterOrEqual(c.GetCombatStats().DefenseRate, 60, "a Lâmina não fica com taxa de defesa quase zero");
         }
 
         [Test]

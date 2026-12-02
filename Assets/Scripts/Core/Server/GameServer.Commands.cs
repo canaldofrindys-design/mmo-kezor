@@ -548,15 +548,37 @@ namespace Kezor.Core.Server
         /// </summary>
         private const int KitPotionStacks = 2;   // pilhas de cada poção no GM KIT
 
-        private string GmKit(Character c, int refine)
+        /// <summary>
+        /// Distribui os pontos livres como um jogador da faixa (GM KIT e o simulador <c>Build/Ritmo</c>): primeiro os requisitos da arma
+        /// da faixa da classe (a de maior nível de drop até o nível + 10, já refinada), depois a divisão da classe e o resto em vitalidade.
+        /// Ex.: Arcanista 350 paga a força do Cajado do Rei Partido antes de pôr energia.
+        /// </summary>
+        public static void SpendKitPoints(Character c, int refine)
         {
+            var mask = ClassDefinition.MaskOf(c.Class);
+            var band = ItemDatabase.All.Where(d => d.IsWeapon && !d.Epic && d.DropLevel <= c.Level + 10 && (d.AllowedClasses & mask) != 0)
+                .OrderByDescending(d => d.DropLevel).FirstOrDefault();
+            if (band != null)
+            {
+                var it = new Item(band, refine);
+                int str = it.RequiredStrength - c.Stats.Strength, agi = it.RequiredAgility - c.Stats.Agility, ene = band.ReqEnergy - c.Stats.Energy;
+                if (str > 0 && str <= c.FreePoints) c.AddPoints(StatType.Strength, str, out _);
+                if (agi > 0 && agi <= c.FreePoints) c.AddPoints(StatType.Agility, agi, out _);
+                if (ene > 0 && ene <= c.FreePoints) c.AddPoints(StatType.Energy, ene, out _);
+            }
             int fp = c.FreePoints;
             bool magic = c.Class == CharacterClass.Arcanist || c.Class == CharacterClass.Invoker;
-            if (magic) { c.AddPoints(StatType.Strength, Math.Min(30, fp / 10), out _); fp = c.FreePoints; c.AddPoints(StatType.Energy, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 20 / 100, out _); }
-            else if (c.Class == CharacterClass.Bladeweaver) { c.AddPoints(StatType.Strength, fp * 40 / 100, out _); c.AddPoints(StatType.Energy, fp * 35 / 100, out _); }
+            if (magic) { c.AddPoints(StatType.Energy, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 20 / 100, out _); }
+            // a Lâmina é meio mágica, mas sem agilidade todo golpe a acerta (taxa de defesa quase zero)
+            else if (c.Class == CharacterClass.Bladeweaver) { c.AddPoints(StatType.Strength, fp * 30 / 100, out _); c.AddPoints(StatType.Energy, fp * 30 / 100, out _); c.AddPoints(StatType.Agility, fp * 15 / 100, out _); }
             else if (c.Class == CharacterClass.Ranger) { c.AddPoints(StatType.Agility, fp * 55 / 100, out _); c.AddPoints(StatType.Strength, fp * 25 / 100, out _); }
             else { c.AddPoints(StatType.Strength, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 25 / 100, out _); }
             if (c.FreePoints > 0) c.AddPoints(StatType.Vitality, c.FreePoints, out _);
+        }
+
+        private string GmKit(Character c, int refine)
+        {
+            SpendKitPoints(c, refine);
 
             var done = new HashSet<EquipSlot>();
             int equipped = 0;
