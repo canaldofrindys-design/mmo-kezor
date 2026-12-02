@@ -52,6 +52,11 @@ foreach (var L in levels)
         .Where(s => s.NeedsTarget && c.HasSkill(s) && s.MissingRequirement(c.Level, c.Stats) == "")
         .OrderByDescending(s => s.DamagePercent + s.FlatDamage).FirstOrDefault() : null;
 
+    // Invocador: mantém os ecos (as skills de invocação, a mais forte primeiro) como um jogador faria
+    var summons = useSkill ? Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
+        .Where(s => s.Kind == Kezor.Core.Combat.SkillKind.Summon && c.HasSkill(s) && s.MissingRequirement(c.Level, c.Stats) == "")
+        .OrderByDescending(s => s.ReqEnergy).ToList() : new List<Kezor.Core.Combat.SkillDefinition>();
+    double nextSummon = 0;
     int kills = 0, deaths = 0, target = 0;
     var dead = new HashSet<int>();
     for (double t = 0; t < minutes * 60;)
@@ -66,6 +71,11 @@ foreach (var L in levels)
             var n = gs.Monsters.Values.Where(m => m.MapId == map && m.Level == M && !m.IsDead)
                 .OrderBy(m => (m.X - c.X) * (m.X - c.X) + (m.Z - c.Z) * (m.Z - c.Z)).FirstOrDefault();
             if (n != null && gs.Handle(1, "ATTACK " + n.Id).StartsWith("OK")) target = n.Id;
+        }
+        if (summons.Count > 0 && t >= nextSummon)
+        {
+            int mine = gs.Monsters.Values.Count(m => m.OwnerId == c.Id && !m.IsDead);
+            if (mine < summons[0].MaxSummons && gs.Handle(1, $"SKILL {summons[0].Id} {target}").StartsWith("OK")) nextSummon = t + summons[0].Cooldown;
         }
         if (skill != null && target != 0) gs.Handle(1, $"SKILL {skill.Id} {target}");
         if (c.Mp < c.MaxMp / 4) c.Mp = c.MaxMp;

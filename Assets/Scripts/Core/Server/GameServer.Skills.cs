@@ -75,7 +75,7 @@ namespace Kezor.Core.Server
                     var e = Spawn(def, c.MapId, sx, sz);
                     e.OwnerId = c.Id;
                     e.ExpiresAt = _time + duration;
-                    e.Power = 1f + c.Stats.Energy / 110f + c.Level / 100f;
+                    e.Power = 1f + c.Stats.Energy / 110f + c.Level / 10f;   // nível/10 (era /100): o eco precisa passar a defesa dos monstros da faixa (EchoPowerTests)
                     e.Hp = e.MaxHp;
                     e.State = MonsterState.Idle;
                     break;

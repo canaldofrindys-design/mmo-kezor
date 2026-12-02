@@ -196,6 +196,14 @@ com 8; o Comandante, de 27 mortes para 2. **O que continua:** Arcanista, Invocad
 e morrem no simulador já no 140 (faixa que não mudou), porque ele fica parado no bando. E o **Invocador abate pouco em toda faixa**
 (0,4 a 1,4 por minuto), um problema da classe e não do mapa: próximo item a olhar, com o playtest.
 
+### Ecos da Invocadora (2026-12-02, bloco 2)
+
+O Eco Sombrio tinha força `1 + ENE/110 + nível/100` e golpe de 10–16 vezes a força: no 60 batia 35 num monstro de defesa 52, e no
+350 batia 151 num de defesa 228. O eco não feria nada da faixa desde o começo. A força agora usa **nível/10**
+(`combat-and-skills.md`, teste `EchoPowerTests`) e o simulador mantém os ecos invocados. Invocadora +7, abates por minuto: 60: 0,9 → 1,7;
+140: 1,1 → 2,0; 225: 1,4 → 3,1; 275: 1,2 → 2,0; 350: 0,4 → 0,6. Do 275 em diante ela ainda morre muito no simulador (manto de
+defesa baixa, parada no bando).
+
 ## Recomendação (a que foi seguida)
 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são
