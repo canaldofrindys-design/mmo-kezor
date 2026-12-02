@@ -393,7 +393,7 @@ namespace Kezor.Core.Server
             var r = _forge.Mix(items, ref gold, c.Class);
             if (r.RecipeName == "") return "ERR " + r.Message;
             c.Gold = gold;
-            ChargeTax(tax);
+            ChargeTax(c, tax);
             foreach (var it in r.Consumed) c.Inventory.RemoveItem(it);
             foreach (var it in r.Outputs)
                 if (!c.Inventory.Contains(it) && !c.Inventory.TryAdd(it, out _)) LogLine($"ERRO Forja: {it.DisplayName} de {c.Name} não coube na mochila");
@@ -414,7 +414,7 @@ namespace Kezor.Core.Server
             if (c.Gold < cost) return $"ERR ouro insuficiente ({cost})";
             if (!c.Inventory.TryAdd(new Item(def) { Quantity = qty }, out _)) return "ERR inventário cheio";
             c.Gold -= cost;
-            ChargeTax(tax);
+            ChargeTax(c, tax);
             return tax > 0 ? $"OK comprou {def.Name} x{qty} por {cost} ouro (imposto {tax})" : $"OK comprou {def.Name} x{qty} por {cost} ouro";
         }
 

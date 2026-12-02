@@ -181,12 +181,16 @@ namespace Kezor.Core.Server
         /// <summary>Taxa cobrada agora: a da dona, 0 sem dona e 0 na batalha.</summary>
         public int TaxRateNow => SiegePhaseNow == SiegePhase.Battle || Castle.Owner == null ? 0 : Castle.TaxPercent;
 
+        /// <summary>Quem pagou imposto neste tick: grava antes de o ouro ir ao cofre da dona (<see cref="FlushTax"/>).</summary>
+        private readonly List<Character> _taxPayers = new List<Character>();
+
         /// <summary>Soma o imposto de uma compra; vai ao dono das guildas no fim do tick (<see cref="FlushTax"/>).</summary>
-        private void ChargeTax(long tax)
+        private void ChargeTax(Character payer, long tax)
         {
             if (tax <= 0) return;
             TaxCollected += tax;
             _taxOwed += tax;
+            if (!_taxPayers.Contains(payer)) _taxPayers.Add(payer);
         }
 
         /// <summary>Manda o imposto do tick: ao Realm (sempre aceito) ou, sem Realm, direto ao cofre da dona.</summary>
@@ -195,6 +199,12 @@ namespace Kezor.Core.Server
             if (_taxOwed <= 0) return;
             long gold = _taxOwed;
             _taxOwed = 0;
+            // Quem pagou grava primeiro: o gravador é uma fila, então o débito do herói chega ao banco antes do crédito no cofre.
+            // Uma queda entre os dois perde o imposto (dreno), nunca o duplica (o herói voltaria com o ouro e o cofre com o imposto).
+            foreach (var payer in _taxPayers)
+                foreach (var ps in _sessions.Values)
+                    if (ReferenceEquals(ps.Character, payer)) { SaveCharacter(ps); break; }
+            _taxPayers.Clear();
             if (_realm != null) { _realm.Post(new TaxCreditRequest(WorldId, gold)); return; }
             var owner = Castle.Owner;
             if (_localGuilds != null && owner != null && _localGuilds.Guilds.TryGetValue(owner, out var g))

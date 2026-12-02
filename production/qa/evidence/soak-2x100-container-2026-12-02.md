@@ -38,3 +38,20 @@ derrubada (0), tick em 30 ± 1 Hz (30,0). O log não teve erro nem exceção.
    minuto fecha com 1 800 ticks.
 4. **Não fecha a story 003**: ela pede o VPS de referência, bots em outra máquina, TLS e o cenário da praça. Os critérios ficam
    abertos até Alex rodar lá.
+
+## Segunda rodada: praça (12:00 a 12:08)
+
+Mesma linha de comando, `--scenario praca` (heróis parados na vila, 10% andando), 600 s.
+
+| Canal | No mundo | Caídos | Banda por cliente (média / p99) | PING p50 / p99 / máx | `@S` fora de sincronia |
+|---|---|---|---|---|---|
+| 1 | 100/100 | 0 | 1,9 / 2,1 KB/s | 20,5 / 41,7 / 91,7 ms | 0 |
+| 2 | 100/100 | 0 | 2,0 / 2,2 KB/s | 20,5 / 41,9 / 71,4 ms | 0 |
+
+| Minuto | Ticks | p50 | p99 | Máx | Atrasados |
+|---|---|---|---|---|---|
+| 12:02 | 1 801 | 1,2 ms | 6,4 ms | 15,2 ms | 50 (a suíte de testes rodou na mesma máquina nesse minuto) |
+| 12:07 | 1 801 | 1,2 ms | 3,6 ms | 8,3 ms | 5 |
+
+Com o snapshot por diferença (Protocolo 005–007) a praça caiu de 85 KB/s por cliente na linha de base de 2026-11-30
+(`soak-baseline.md`) para 2 KB/s.

@@ -190,6 +190,8 @@ Valores das estruturas (MU, ajustar após playtest):
 
 - **Imposto:** o Senhor escolhe o imposto da loja da Tália e da forja do Bram, de 0% a 10% (sugestão Kezor; o MU não fixa o teto no guia).
   - O imposto cai no cofre da guilda (`guilds-and-war.md` §3.7).
+  - Quem paga é gravado antes de o imposto chegar ao cofre. Se o servidor cair entre as duas gravações, o imposto some (dreno);
+    ele nunca volta ao herói ficando também no cofre.
   - Ele só pode ser mudado de 2 h depois do cerco até o próximo.
   - Durante a batalha, não há imposto.
   - Quando o castelo troca de dona, o imposto da nova dona começa em **0%**; ela não herda a taxa da anterior (decidido por Alex Lima em 2026-11-29).
