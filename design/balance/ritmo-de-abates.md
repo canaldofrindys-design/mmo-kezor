@@ -65,12 +65,12 @@ Lamentadora tira ~400 por golpe (depois da redução de 26%) de um herói com 2 
 
 ## Recomendação
 
-- **Não mudar números de monstro agora.** Duas coisas que mudam o poder do herói ainda estão abertas: os sets de armadura
-  (refeitos em outra frente, PR #23; o simulador usou os sets atuais) e o playtest de Alex. Mexer na vida dos monstros antes delas
-  ajustaria contra um herói que vai mudar.
-- **Rodar `Build/Ritmo` de novo depois do PR #23** (10 min de relógio para as 5 classes). Se o Guardião +7 continuar abaixo de
-  3 por minuto no 140 e morrendo no 180, o ajuste recomendado é nos mapas 6 a 10 e na Escarpa: **vida ×0,5 e defesa ×0,7** nos
-  comuns (Tuning Knobs de cada GDD de mapa), mirando 15 a 20 golpes por monstro do próprio nível, como no Vale e no Pântano.
+- **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são
+  proposta minha ainda sem a revisão de Alex; um corte de vida e defesa muda a sensação do jogo inteiro do 100 em diante e mexe nas
+  simulações já feitas da Vigília e da Fenda. É um ajuste de uma linha por monstro quando Alex decidir.
+- **Ajuste recomendado**, se o playtest confirmar: nos comuns da Escarpa e dos mapas 6 a 10, **vida ×0,5 e defesa ×0,7** (Tuning
+  Knobs de cada GDD de mapa), mirando 15 a 20 golpes por monstro do próprio nível, como no Vale e no Pântano. Depois, rodar
+  `Build/Ritmo` de novo (10 min de relógio para as 5 classes) e conferir 3 ou mais por minuto no Guardião +7 até o 225.
 - **No playtest**, o número a anotar é o mesmo: abates por minuto e mortes por hora num monstro do próprio nível, por classe.
 - `primeira-runa.md` usa 4 por minuto; com 2 por minuto (o ritmo medido do 100 ao 225) a primeira Runa do Eclipse em 1 h cai de 70%
   para 45%, e alguma runa continua caindo em 95 de cada 100 sessões de 1 h.
