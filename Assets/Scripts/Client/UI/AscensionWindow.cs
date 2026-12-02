@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Kezor.Core.Characters;
+using Kezor.Core.Combat;
 
 namespace Kezor.Client.UI
 {
@@ -10,6 +11,7 @@ namespace Kezor.Client.UI
     /// Árvore da Ascensão (tecla A): janela de tela cheia com os três ramos da classe lado a lado (Bastião, Fúria e o
     /// ramo próprio). Cada ramo tem 5 linhas × 3 nós ligados ao de cima; aprendido brilha dourado, disponível pulsa em
     /// brasa, trancado fica apagado. Clique aprende (o servidor valida); "Redistribuir" devolve os pontos por ouro.
+    /// O botão "Maestria" troca para a lista das skills da classe (design/gdd/master-skills.md): cada clique sobe um rank.
     /// </summary>
     public sealed class AscensionWindow : GameWindow
     {
@@ -25,6 +27,10 @@ namespace Kezor.Client.UI
         private readonly Dictionary<int, VisualElement> _links = new Dictionary<int, VisualElement>();
         private readonly Label[] _branchSpent = new Label[3];
         private readonly Label[] _branchTitle = new Label[3];
+        private readonly VisualElement _mastery;
+        private readonly Button _modeBtn;
+        private bool _masteryMode;
+        private readonly Dictionary<int, (VisualElement root, Label rank, Label effect, Label cost)> _mstRows = new Dictionary<int, (VisualElement, Label, Label, Label)>();
 
         public AscensionWindow(UiRoot ui) : base(ui, "asc2", "Árvore da Ascensão", 1500, new Vector2(50, 4))
         {
@@ -39,9 +45,12 @@ namespace Kezor.Client.UI
             _exp.AddToClassList("asc-exp");
             var right = Kz.El("asc-head__right", head, pick: true);
             _resetCost = Kz.Text("", "kz-text-3", right);
-            _reset = Kz.Btn("Redistribuir", () => G.Send("ASC RESET"), "kz-btn kz-btn--small", right);
+            _modeBtn = Kz.Btn("Maestria", () => _masteryMode = !_masteryMode, "kz-btn kz-btn--small", right);
+            _reset = Kz.Btn("Redistribuir", () => G.Send(_masteryMode ? "MST RESET" : "ASC RESET"), "kz-btn kz-btn--small", right);
             _lockMsg = Kz.Text("", "asc-lock", Body);
             _branches = Kz.El("asc-branches", Body, pick: true);
+            _mastery = Kz.El("kz-panel-dark mst-panel", Body, pick: true);
+            _mastery.Show(false);
             Kz.Text("Clique num nó para aprender um rank · cada linha pede pontos gastos no ramo · os bônus valem sempre, mesmo depois de renascer",
                     "kz-text-3 asc-foot", Body);
         }
@@ -53,6 +62,7 @@ namespace Kezor.Client.UI
         {
             _builtFor = cls;
             _branches.Clear(); _nodes.Clear(); _links.Clear();
+            BuildMastery(cls);
             var all = AscensionTree.For(cls);
             for (int b = 0; b < 3; b++)
             {
@@ -85,6 +95,46 @@ namespace Kezor.Client.UI
                     Ui.Hud.Tip(root, () => NodeTip(id));
                     _nodes[n.Id] = (root, icon, rank);
                 }
+            }
+        }
+
+        /// <summary>Lista da Maestria: uma linha por skill da classe (ícone, nome, rank, efeito e custo do próximo rank).</summary>
+        private void BuildMastery(CharacterClass cls)
+        {
+            _mastery.Clear(); _mstRows.Clear();
+            Kz.Text("Maestria de skills", "kz-h2 mst-title", _mastery);
+            Kz.Text($"Cada nível de Ascensão dá também 1 ponto de Maestria. Ranks até {SkillMastery.MaxRank}; o custo sobe a cada 5 (1, 2, 3, 4 pontos). " +
+                    "Só skills que você conhece agora (as de arma pedem a arma equipada).", "kz-text-3 mst-help", _mastery);
+            var grid = Kz.El("mst-grid", _mastery, pick: true);
+            foreach (var sk in SkillCatalog.All.Where(k => SkillMastery.Eligible(k, cls)))
+            {
+                var row = Kz.El("mst-row", grid, pick: true);
+                var icon = Kz.Icon(SkillIcons.Get(sk), "mst-row__icon", row);
+                var col = Kz.El("mst-row__text", row);
+                Kz.Text(sk.Name, "mst-row__name", col);
+                var effect = Kz.Text("", "kz-text-3 mst-row__effect", col);
+                var rank = Kz.Text("", "mst-row__rank", row);
+                var cost = Kz.Text("", "kz-text-3 mst-row__cost", row);
+                int id = sk.Id;
+                row.RegisterCallback<ClickEvent>(_ => G.Send($"MST LEARN {id}"));
+                _mstRows[id] = (row, rank, effect, cost);
+            }
+        }
+
+        private void RefreshMastery()
+        {
+            foreach (var kv in _mstRows)
+            {
+                var sk = SkillCatalog.Find(kv.Key)!;
+                int r = S.MasteryRanks.TryGetValue(kv.Key, out var x) ? x : 0;
+                bool known = S.Me.HasSkill(kv.Key), max = r >= SkillMastery.MaxRank;
+                int next = SkillMastery.CostOf(r + 1);
+                kv.Value.rank.Set($"{r}/{SkillMastery.MaxRank}");
+                kv.Value.effect.Set(r > 0 ? SkillMastery.Describe(sk, r) : known ? $"rank 1: {SkillMastery.Describe(sk, 1)}" : "aprenda a skill primeiro");
+                kv.Value.cost.Set(max ? "máximo" : $"{next} pt");
+                kv.Value.root.SetClass("mst-row--learned", r > 0);
+                kv.Value.root.SetClass("mst-row--available", S.AscUnlocked && known && !max && S.MasteryPoints >= next);
+                kv.Value.root.SetClass("mst-row--locked", !known);
             }
         }
 
@@ -132,11 +182,24 @@ namespace Kezor.Client.UI
             _level.Set(S.AscUnlocked ? $"◆  Nível de Ascensão: {S.AscLevel}" : "◆  Ascensão trancada");
             float frac = S.AscNext > 0 ? Mathf.Clamp01(S.AscExp / (float)S.AscNext) : 0f;
             _exp.Set(frac, S.AscUnlocked ? (S.AscLevel >= AscensionTree.MaxLevel ? "Experiência: máximo" : $"Experiência: {frac * 100f:0.00}%") : "");
-            _points.Set($"◆  Pontos de Ascensão: {S.AscPoints}");
+            _points.Set(_masteryMode ? $"◆  Pontos de Maestria: {S.MasteryPoints}" : $"◆  Pontos de Ascensão: {S.AscPoints}  ·  Maestria: {S.MasteryPoints}");
+            _modeBtn.text = _masteryMode ? "Árvore" : "Maestria";
+            _branches.Show(!_masteryMode);
+            _mastery.Show(_masteryMode);
+            if (_masteryMode)
+            {
+                int mSpent = S.MasteryRanks.Values.Sum(SkillMastery.TotalCost);
+                _reset.SetEnabled(mSpent > 0);
+                _resetCost.Set(mSpent > 0 ? $"custa {AscensionTree.ResetCost(mSpent):N0} de ouro" : "");
+                RefreshMastery();
+            }
             _lockMsg.Show(!S.AscUnlocked);
             _lockMsg.Set($"A Ascensão libera no nível {AscensionTree.UnlockLevel} (você está no {S.Me.Level}). No 400 toda a experiência vira Ascensão: 1 ponto por nível, até {AscensionTree.MaxLevel}.");
-            _reset.SetEnabled(spent > 0);
-            _resetCost.Set(spent > 0 ? $"custa {AscensionTree.ResetCost(spent):N0} de ouro" : "");
+            if (!_masteryMode)
+            {
+                _reset.SetEnabled(spent > 0);
+                _resetCost.Set(spent > 0 ? $"custa {AscensionTree.ResetCost(spent):N0} de ouro" : "");
+            }
             for (int b = 0; b < 3; b++) _branchTitle[b].Set($"{AscensionTree.BranchName(b, cls)}: {SpentIn(b)}");
             foreach (var kv in _nodes)
             {

@@ -298,6 +298,13 @@ Saves antigos são reempacotados ao carregar; o que não couber na mochila vai p
   O servidor manda `@ASC liberado;nível;exp;próximo;pontos;nó:rank,...` quando algo muda. Tudo é salvo no personagem.
 - **Janela**: tecla A (ou o botão com a runa no menu), em tela cheia, com os três ramos lado a lado.
 
+## Maestria de skills (skills de mestre)
+- Cada nível de Ascensão dá também **1 ponto de Maestria** (bolso separado da Árvore). Cada skill da classe que o herói conhece
+  sobe de rank 1 a 20; o rank custa 1, 2, 3 ou 4 pontos (sobe a cada 5), então uma skill no 20 custa 50.
+- Por rank: **+2% de dano** (e na chaga), **−1% de mana**, **+3% de efeito e duração** em buffs, estandartes, ecos e lentidão.
+- `MST INFO`, `MST LEARN <skill>`, `MST RESET` (mesmo preço da Árvore). Aba "Maestria" na janela da Ascensão. Detalhes em
+  `design/gdd/master-skills.md`.
+
 ## Login com lista de servidores
 - Fluxo: **servidor → conta → seleção em fileira**. O fundo é a vila à noite, com a câmera passeando baixo e devagar.
 - **Seleção de herói**: pátio noturno com os 5 discos. O herói escolhido dá um passo à frente, faz uma pose de golpe e fica

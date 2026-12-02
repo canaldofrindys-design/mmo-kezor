@@ -26,3 +26,4 @@ Engine: Unity 6000.6.7f1
 | Cidadela Partida (mapa 10, 300–400) | Core | cidadela-partida | design/gdd/map-broken-citadel.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
 | Vigília da Chama (evento, Santuário, 150+) | Core | vigilia-da-chama | design/gdd/event-vigil.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
 | Arena do Crepúsculo (evento PvP, 100+) | Core | arena-do-crepusculo | design/gdd/event-arena.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Maestria de skills (skills de mestre) | Core | maestria-de-skills | design/gdd/master-skills.md | 2 (2 Complete; captura no Unity com Alex) | In Review |

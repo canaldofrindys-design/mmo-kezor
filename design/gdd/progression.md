@@ -163,7 +163,8 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 - ✅ Tabela do MU, experiência por monstro, grupo, renascimento, Ascensão e ranking, cobertos por `CharacterTests`, `AscensionTests`, `MuMechanicsTests`, `RankingWarTests`.
 
 **What's Missing**:
-- ❌ Skills de mestre do MU (decidido: entram, além da Ascensão).
+- ❌ Skills de mestre do MU (decidido: entram, além da Ascensão). Proposta em `master-skills.md` (Maestria de skills: 1 ponto por
+  nível de Ascensão, ranks por skill).
 - ❌ Nível de Ascensão na pontuação do ranking.
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode):
