@@ -119,6 +119,42 @@ menos de 1 morte em 10 minutos, **não**: do 180 em diante o herói ainda morre,
 duro**, com 29 a 44 mortes nas classes frágeis. O próximo botão, como dizia a recomendação, é o dano dos monstros (sobretudo os do
 Pântano Lúgubre) ou o equipamento que cai até o 285; fica para depois do playtest com `/ritmo`.
 
+## Teto de dano (2026-12-02, bloco 2)
+
+Decisão do Claude, com a autorização de Alex para seguir as recomendações. Aplicada em `Assets/Scripts/Core/World/Monster.cs`, só
+nos comuns de mapa do nível 150 em diante (chefes, Fenda e Vigília não mudaram).
+
+**Por que.** Do nível 140 ao 350 a vida do herói só dobra (Lâmina +7: 1 107 → 2 351; Arcanista: 904 → 1 938), porque a armadura
+para no nível 65 (não existe conjunto acima dele: é trabalho da fase de arte, `items-high-tier.md` Q1) e a vida por nível cresce
+menos que o nível. Já o dano médio por segundo dos comuns passava de cerca de 1,5 por nível nas Catacumbas para 1,8 do Pico em
+diante, e 2,2 a 2,5 nos monstros rápidos (Harpia, Escorpião, Sanguessuga, Cão de Brasa). Um bando de cinco Lamentadoras tirava a
+vida inteira de uma Lâmina em menos de 2 segundos.
+
+**Regra.** Dano médio por segundo `(mínimo + máximo) / 2 / intervalo ≤ 1,5 × nível`. Quem passava foi reduzido na mesma proporção
+no mínimo e no máximo (arredondado a 5): de ×0,92 (Sacerdote Ossário) a ×0,6 (Cão de Brasa Negra); os lentos de golpe de 2 s já
+estavam abaixo e não mudaram (o Colosso perdeu 7 pontos de arredondamento). Teste:
+`MonsterCurveTests.FieldCommonsFrom150_DealAtMostOneAndAHalfDamagePerSecondPerLevel`.
+
+### Medido depois do teto (+7, 10 min; abates por minuto e mortes †)
+
+| Nível | Guardião | Comandante | Punho de Brasa | Lâmina | Arcanista | Invocador | Patrulheiro |
+|---|---|---|---|---|---|---|---|
+| 140 (sem mudança) | 4,4 | 5,2 (1†) | 13,6 | 3,0 (3†) | 4,4 (10†) | 0,9 (12†) | 1,5 (8†) |
+| 180 | 4,6 | 6,4 (1†) | 5,3 (8†) | 3,0 (6†) | 5,4 (17†) | 1,3 (13†) | 1,0 (13†) |
+| 225 | 5,2 | 6,3 (2†) | 5,0 (2†) | 2,6 (7†) | 5,3 (8†) | 1,8 (8†) | 2,1 (6†) |
+| 275 | 5,8 | 5,2 (8†) | 5,7 (9†) | 0,6 (37†) | 5,4 (22†) | 2,0 (12†) | 1,0 (20†) |
+| 350 | 5,0 (6†) | 7,5 (5†) | 6,1 (8†) | 2,9 (12†) | 1,9 (26†) | 0,3 (23†) | 0,9 (28†) |
+
+No Pântano Lúgubre (275) as mortes caíram de 12 para 0 no Guardião, de 44 para 9 no Punho, de 35 para 8 no Comandante e de 32 para
+12 no Invocador. O que continua, e por quê:
+
+- **Classes frágeis à distância (Arcanista, Invocador, Patrulheiro) morrem já no 140**, faixa que não mudou. O simulador para dentro
+  do bando e não recua; um jogador de verdade puxa um ou dois por vez. Não é um problema de número de monstro.
+- **A Lâmina no Pântano (0,6 por minuto)**: o golpe dela tira só uns 190 da Lamentadora (dano 329–464 menos defesa 182) e a arma
+  melhor que ela usa no 275 é do nível 210; entre o 210 e o 310 não há arma nova para nenhuma classe (`items-high-tier.md`, faixas 4 a
+  6). É o próximo ponto: uma faixa de armas no Pântano (por volta do 260).
+- **A armadura do 120+** continua o buraco maior; quando os conjuntos novos chegarem (fase de arte), este teto pode subir.
+
 ## Recomendação (a que foi seguida)
 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são

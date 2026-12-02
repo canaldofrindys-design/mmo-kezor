@@ -61,10 +61,10 @@ jogo.
 
 | Monstro | Id | Nv | HP | Dano | Defesa | Exp base (fórmula) | Renasce | Comportamento |
 |---|---|---|---|---|---|---|---|---|
-| Harpia da Nevasca | 21 | 164 | 4 600 | 400–480 | 109 | 14 432 | 12 s | agressiva, rápida, voa, ataca a cada 1,2 s |
+| Harpia da Nevasca | 21 | 164 | 4 600 | 265–320 | 109 | 14 432 | 12 s | agressiva, rápida, voa, ataca a cada 1,2 s |
 | Brutamontes do Pico | 22 | 174 | 5 500 | 430–515 | 120 | 16 272 | 15 s | agressivo, lento, golpe de 2,6 m |
-| Eremita da Geada | 23 | 184 | 5 000 | 460–550 | 119 | 18 338 | 13 s | agressivo, alcance de 2,4 m |
-| Cavaleiro Hibernal | 24 | 194 | 5 300 | 490–590 | 133 | 20 402 | 13 s | agressivo, corpo a corpo |
+| Eremita da Geada | 23 | 184 | 5 000 | 400–480 | 119 | 18 338 | 13 s | agressivo, alcance de 2,4 m |
+| Cavaleiro Hibernal | 24 | 194 | 5 300 | 420–505 | 133 | 20 402 | 13 s | agressivo, corpo a corpo |
 | **Rainha da Geada Eterna** | 56 | 198 | 280 000 | 520–640 | 200 | 21 284 | 300 s | chefe: flutua, aggro 12 m, golpe de 3,2 m |
 
 - A experiência por abate vem da fórmula do MU pelo nível (`GameServer.BaseExpFor`), vezes 1,0–1,5, o bônus de grupo e a taxa do
@@ -123,6 +123,11 @@ Com a fórmula, um herói do mesmo nível do monstro precisa de 45 a 46 abates p
 
 > **Corte de 2026-12-02 (decisão de Alex: seguir a recomendação de `design/balance/ritmo-de-abates.md`).** A vida e a defesa desta tabela já são as cortadas: defesa ×0,7 e vida de ×0,6 (nível 98) a ×0,2 (nível 350), com transição do 66 ao 98. Chefes e monstros de evento não mudaram. Teste: `MonsterCurveTests`.
 
+> **Teto de dano de 2026-12-02 (bloco 2, decisão do Claude com a autorização de Alex).** Do nível 150 em diante o dano médio por
+> segundo de um comum fica em até 1,5 por nível (o ritmo das Catacumbas); o dano desta tabela já é o reduzido, e a fórmula de dano
+> acima vale só até esse teto. Motivo e medições em `design/balance/ritmo-de-abates.md` (Teto de dano). Teste:
+> `MonsterCurveTests.FieldCommonsFrom150_DealAtMostOneAndAHalfDamagePerSecondPerLevel`.
+
 ## Tuning Knobs
 
 | Knob | Valor | Faixa segura | Afeta |
@@ -156,3 +161,4 @@ Com a fórmula, um herói do mesmo nível do monstro precisa de 45 a 46 abates p
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
 | 2026-12-02 | Claude | Portal das Dunas de Sal Rubro atrás do cume |
+| 2026-12-02 | Claude | Teto de dano dos comuns do 150+ (1,5 por segundo por nível) |

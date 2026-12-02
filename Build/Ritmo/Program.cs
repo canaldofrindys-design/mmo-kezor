@@ -46,6 +46,7 @@ foreach (var L in levels)
     {
         var cs = c.GetCombatStats();
         Console.WriteLine($"  herói {cls} {L}: vida {c.MaxHp}, dano {cs.MinDamage}-{cs.MaxDamage}, magia {cs.MinMagic}-{cs.MaxMagic}, defesa {cs.Defense}, taxa ataque {cs.AttackRate}, taxa defesa {cs.DefenseRate}, redução {cs.DamageReductionPercent}%, bônus {cs.DamageBonusPercent}%");
+        Console.WriteLine("  equipamento: " + string.Join(", ", c.Equipment.Select(e => $"{e.Key}:{e.Value.Def.Name}(nv {e.Value.Def.DropLevel}, def {e.Value.Def.Defense})")));
     }
     var commons = gs.Monsters.Values.Where(m => !m.Def.Boss && !gs.Maps[m.MapId].EventOnly && m.Level <= L + offset).ToList();
     int M = commons.Max(m => m.Level);
