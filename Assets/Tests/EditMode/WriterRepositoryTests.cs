@@ -270,5 +270,24 @@ namespace Kezor.Tests
             Assert.AreEqual(5000, repo.LoadAllGuilds().Single().VaultGold);
             Assert.AreEqual(100, repo.Load("Ana")!.Gold);
         }
+
+        [Test]
+        public void CastleUpgrade_GuildHeroAndCastleGoInOneTransaction()
+        {
+            // Story: production/epics/cerco-ao-castelo/story-006-melhorias.md (ouro do cofre, runas do herói e o nível novo juntos)
+            var db = new ThreadRecordingSet();
+            var writer = new PersistenceWriter(db, new NullSink());
+            var repo = new WriterRepository(writer);
+            var g = new Guild { Name = "Lobos", VaultGold = 4_000_000 };
+            g.Members["Ana"] = GuildRank.Leader;
+            var ana = new Kezor.Core.Characters.Character(1, "Ana", Kezor.Core.Characters.CharacterClass.Warden) { Gold = 100 };
+
+            repo.SaveGuildHeroAndRealmState(g, repo.SnapshotHero(ana), CastleState.Key, MiniJson.Write(new CastleState { Owner = "Lobos", GateHp = 1 }.ToJson(), pretty: false));
+            writer.Pump();
+
+            Assert.AreEqual(1, db.Commits, "um lote, uma transação");
+            Assert.AreEqual(4_000_000, repo.LoadAllGuilds().Single().VaultGold);
+            StringAssert.Contains("\"gateHp\":1", db.Inner.LoadRealmState("cerco"));
+        }
     }
 }

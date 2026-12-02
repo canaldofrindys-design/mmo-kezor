@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Kezor.Core.Characters;
+using Kezor.Core.Items;
 using Kezor.Core.Server.Realm;
 
 namespace Kezor.Core.Server
@@ -97,7 +98,8 @@ namespace Kezor.Core.Server
             {
                 case GoldKind.Deposit: c.Gold -= op.Gold; break;
                 case GoldKind.Withdraw: c.Gold += op.Gold; break;
-                case GoldKind.Insignia: TakeInsignias(c, (int)op.Gold); break;
+                case GoldKind.Insignia: TakeItems(c, ItemDatabase.FortressInsignia, (int)op.Gold); break;
+                case GoldKind.Upgrade: TakeItems(c, ItemDatabase.RuneOfTheWall, (int)op.Gold); break;
             }
             c.Inventory.Touch();
         }
@@ -110,7 +112,8 @@ namespace Kezor.Core.Server
             {
                 case GoldKind.Deposit: c.Gold += op.Gold; break;
                 case GoldKind.Withdraw: c.Gold -= op.Gold; break;
-                case GoldKind.Insignia: ReturnInsignias(c, (int)op.Gold, dropIfFull); break;
+                case GoldKind.Insignia: ReturnItems(c, ItemDatabase.FortressInsignia, (int)op.Gold, dropIfFull); break;
+                case GoldKind.Upgrade: ReturnItems(c, ItemDatabase.RuneOfTheWall, (int)op.Gold, dropIfFull); break;
             }
             c.Inventory.Touch();
         }

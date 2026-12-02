@@ -68,7 +68,8 @@ namespace Kezor.Core.Server
                     return SiegeListCmd(s, c, op, p.Length > 3 ? p[3] : null);
                 }
                 case "SEALER": return SiegeListCmd(s, c, "SEALER", p.Length > 2 ? p[2] : null);
-                default: return "ERR use SIEGE INFO | SIEGE REGISTER | SIEGE INSIGNIA <quantidade> | SIEGE LIST [ADD|REMOVE <herói>] | SIEGE SEALER <herói>";
+                case "UPGRADE": return SiegeUpgrade(s, c, p.Length > 2 ? p[2] : null, p.Length > 3 ? p[3] : null);
+                default: return "ERR use SIEGE INFO | SIEGE REGISTER | SIEGE INSIGNIA <quantidade> | SIEGE LIST [ADD|REMOVE <herói>] | SIEGE SEALER <herói> | SIEGE UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>";
             }
         }
 
@@ -128,9 +129,9 @@ namespace Kezor.Core.Server
             if (_tradeOf.ContainsKey(s.Id) || _shops.ContainsKey(s.Id)) return "ERR feche a troca e a loja antes";
             if (_localGuilds != null)
             {
-                TakeInsignias(c, n);
+                TakeItems(c, ItemDatabase.FortressInsignia, n);
                 var text = SiegeRegistry.HandIn(_localGuilds, c.Name, n, SiegeWeekNow, SiegePhaseNow, out var g);
-                if (g == null) { ReturnInsignias(c, n, dropIfFull: true); return text; }
+                if (g == null) { ReturnItems(c, ItemDatabase.FortressInsignia, n, dropIfFull: true); return text; }
                 GoldStore.SaveGuildAndHero(g, GoldStore.SnapshotHero(c));
                 return text;
             }
@@ -142,13 +143,41 @@ namespace Kezor.Core.Server
             return BeginGuild(s, new GuildGoldRequest(WorldId, s.Id, op.Id, GoldKind.Insignia, n, snap));
         }
 
-        private static int CountInsignias(Character c) =>
-            c.Inventory.Items().Where(x => x.item.Def == ItemDatabase.FortressInsignia).Sum(x => x.item.Quantity);
-
-        /// <summary>Tira <paramref name="n"/> Insígnias do inventário (pilhas menores primeiro). Quem chama já conferiu que há.</summary>
-        private static void TakeInsignias(Character c, int n)
+        /// <summary>
+        /// SIEGE UPGRADE estrutura atributo: o canal confere o Capitão, a fase e as runas pela cópia do castelo; as runas saem pelo
+        /// caminho do cofre (operação com número) e o Realm confere dona, líder, nível e ouro, e grava tudo num lote.
+        /// </summary>
+        private string SiegeUpgrade(Session s, Character c, string? structure, string? stat)
         {
-            foreach (var (slot, it) in c.Inventory.Items().Where(x => x.item.Def == ItemDatabase.FortressInsignia).OrderBy(x => x.item.Quantity).ToList())
+            var near = NearCaptain(c); if (near != "") return near;
+            if (!SiegeUpgrades.TryParse(structure, stat, out var st, out var at)) return "ERR use SIEGE UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>";
+            if (SiegePhaseNow != SiegePhase.Preparation) return "ERR as melhorias são feitas de quinta 12:00 até sábado 20:59";
+            var castle = Castle;
+            var g = GuildOf(c.Name);
+            if (g == null || castle.Owner == null || !string.Equals(g.Name, castle.Owner, StringComparison.OrdinalIgnoreCase)) return "ERR só a guilda dona da Fortaleza melhora as estruturas";
+            int level = st == SiegeStructure.Gate ? (at == SiegeStat.Hp ? castle.GateHp : castle.GateDefense) : (at == SiegeStat.Hp ? castle.StatueHp : castle.StatueDefense);
+            if (level >= SiegeUpgrades.MaxLevel) return $"ERR {SiegeUpgrades.Name(st, at)} já estão no nível {SiegeUpgrades.MaxLevel}";
+            int need = SiegeUpgrades.Runes(st, level + 1);
+            if (CountItems(c, ItemDatabase.RuneOfTheWall) < need) return $"ERR o nível {level + 1} pede {need} Runas da Muralha";
+            if (HasGoldOp(c)) return "ERR espere a operação anterior";
+            if (_tradeOf.ContainsKey(s.Id) || _shops.ContainsKey(s.Id)) return "ERR feche a troca e a loja antes";
+            if (_realm == null) return "ERR as melhorias do castelo pedem o servidor com Realm";
+            var op = new GoldOp { Id = ++_nextGoldOp, Session = s, Hero = c, Kind = GoldKind.Upgrade, Gold = need };
+            Redo(op);
+            var snap = GoldStore.SnapshotHero(c);
+            _goldOps[op.Id] = op;
+            return BeginGuild(s, new GuildGoldRequest(WorldId, s.Id, op.Id, GoldKind.Upgrade, need, snap, SiegeUpgrades.Key(st, at)));
+        }
+
+        private static int CountInsignias(Character c) =>
+            CountItems(c, ItemDatabase.FortressInsignia);
+
+        private static int CountItems(Character c, ItemDefinition def) => c.Inventory.Items().Where(x => x.item.Def == def).Sum(x => x.item.Quantity);
+
+        /// <summary>Tira <paramref name="n"/> itens empilháveis do inventário (pilhas menores primeiro). Quem chama já conferiu que há.</summary>
+        private static void TakeItems(Character c, ItemDefinition def, int n)
+        {
+            foreach (var (slot, it) in c.Inventory.Items().Where(x => x.item.Def == def).OrderBy(x => x.item.Quantity).ToList())
             {
                 if (n <= 0) break;
                 int take = Math.Min(n, it.Quantity);
@@ -158,10 +187,10 @@ namespace Kezor.Core.Server
             c.Inventory.Touch();
         }
 
-        /// <summary>Devolve Insígnias ao inventário; sem lugar, vão para o chão aos pés do herói, reservadas a ele.</summary>
-        private void ReturnInsignias(Character c, int n, bool dropIfFull)
+        /// <summary>Devolve itens empilháveis ao inventário; sem lugar, vão para o chão aos pés do herói, reservados a ele.</summary>
+        private void ReturnItems(Character c, ItemDefinition def, int n, bool dropIfFull)
         {
-            var it = new Item(ItemDatabase.FortressInsignia) { Quantity = n };
+            var it = new Item(def) { Quantity = n };
             if (c.Inventory.TryAdd(it, out _)) { c.Inventory.Touch(); return; }
             if (!dropIfFull) return;
             var g = new GroundItem

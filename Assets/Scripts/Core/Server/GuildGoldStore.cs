@@ -21,6 +21,8 @@ namespace Kezor.Core.Server
         void SaveGuildAndHero(Guild g, object? hero);
         /// <summary>Grava só a foto do herói (resgate de canal que caiu).</summary>
         void SaveHero(object hero);
+        /// <summary>Guilda, herói e um estado do Realm (o castelo, nas melhorias do cerco) juntos.</summary>
+        void SaveGuildHeroAndRealmState(Guild g, object? hero, string key, string json);
     }
 
     /// <summary>Para repositórios sem gravador (testes, JSON, banco direto): a foto é o JSON do herói; grava guilda e herói em sequência.</summary>
@@ -37,6 +39,13 @@ namespace Kezor.Core.Server
         {
             _guilds.SaveGuild(g);
             if (hero != null) SaveHero(hero);
+        }
+
+        /// <summary>Sem gravador: um depois do outro; o estado vai para o repositório de heróis ou de guildas que souber guardá-lo.</summary>
+        public void SaveGuildHeroAndRealmState(Guild g, object? hero, string key, string json)
+        {
+            SaveGuildAndHero(g, hero);
+            (_chars as IRealmStateRepository ?? _guilds as IRealmStateRepository)?.SaveRealmState(key, json);
         }
 
         public void SaveHero(object hero)

@@ -206,6 +206,7 @@ namespace Kezor.Core.Items
         public static readonly ItemDefinition EmberFeather = Add(new ItemDefinition { Id = 1010, Name = "Pena de Brasa", Kind = ItemKind.Material, MaxStack = 50, Value = 50_000 });
 
         // Cerco (castle-siege.md §3.2; monsters-and-drops.md §3.1): entregue ao Capitão da Fortaleza para a inscrição da guilda
+        public static readonly ItemDefinition RuneOfTheWall = Add(new ItemDefinition { Id = 1012, Name = "Runa da Muralha", Kind = ItemKind.Material, MaxStack = 50, Value = 100_000 });
         public static readonly ItemDefinition FortressInsignia = Add(new ItemDefinition { Id = 1011, Name = "Insígnia da Fortaleza", Kind = ItemKind.Material, MaxStack = 100, Value = 20_000 });
 
         // Asas (criadas na Forja Arcana): bônus de dano e absorção; aceitam runas como os equipamentos.

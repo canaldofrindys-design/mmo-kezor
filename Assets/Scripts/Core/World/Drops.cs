@@ -47,6 +47,8 @@ namespace Kezor.Core.World
         public const int FeatherMinLevel = 14;
         /// <summary>Insígnia da Fortaleza: 3‰ em monstros nível 80+ (monsters-and-drops.md §3.1, drops do cerco).</summary>
         public const int InsigniaChancePerMil = 3, InsigniaMinLevel = 80;
+        /// <summary>Runa da Muralha (melhorias do castelo): 1‰ em monstros nível 80+ (monsters-and-drops.md §3.1).</summary>
+        public const int WallRuneChancePerMil = 1, WallRuneBossChancePerMil = 100;   // chefe: 10%
         public const int JewelChancePerMil = 12;
         /// <summary>Orbe/pergaminho de skill: 1,5% (chefe 30%), entre os de nível de drop até o do monstro + 5.</summary>
         public const int SkillBookChancePerMil = 15;
@@ -112,6 +114,7 @@ namespace Kezor.Core.World
             }
             // Insígnia da Fortaleza (cerco): por último, para não mudar a sorte dos outros drops
             if (m.Level >= InsigniaMinLevel && rng.RollPerMil(InsigniaChancePerMil)) drops.Add(new Item(ItemDatabase.FortressInsignia));
+            if (m.Level >= InsigniaMinLevel && rng.RollPerMil(m.Boss ? WallRuneBossChancePerMil : WallRuneChancePerMil)) drops.Add(new Item(ItemDatabase.RuneOfTheWall));
             return drops;
         }
     }

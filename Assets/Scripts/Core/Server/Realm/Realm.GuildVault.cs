@@ -45,6 +45,27 @@ namespace Kezor.Core.Server.Realm
                 Reply(new GoldReply(q.WorldId, q.SessionId, q.OpId, GoldOutcome.Refused, _guildSvc == null ? "ERR guildas indisponíveis" : "ERR faça LOGIN ou CREATE primeiro"));
                 return;
             }
+            if (q.Kind == GoldKind.Upgrade)
+            {   // melhoria do castelo (cerco story 006): runas do herói, ouro do cofre e o nível novo num lote só
+                Guild? ug = null;
+                var utext = _siegeCal == null ? "ERR o cerco está indisponível"
+                    : SiegeUpgrades.Apply(_guildSvc, _castle, hero, (int)Math.Min(int.MaxValue, q.Gold), q.Detail, _siegePhase, out ug);
+                _goldOps[key] = (q.Kind, ug != null ? GoldStatus.Applied : GoldStatus.Refused);
+                if (ug != null)
+                {
+                    var castleJson = MiniJson.Write(_castle.ToJson(), pretty: false);
+                    try
+                    {
+                        if (_goldStore != null) _goldStore.SaveGuildHeroAndRealmState(ug, q.HeroSnap, CastleState.Key, castleJson);
+                        else { _guildRepo?.SaveGuild(ug); _realmState?.SaveRealmState(CastleState.Key, castleJson); }
+                    }
+                    catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao gravar a melhoria do castelo: {e.Message}"); }
+                    _guildCopies.Add(CastleUpdate.Of(_castle));
+                }
+                FlushGuild();
+                Reply(new GoldReply(q.WorldId, q.SessionId, q.OpId, ug != null ? GoldOutcome.Done : GoldOutcome.Refused, utext));
+                return;
+            }
             if (q.Kind == GoldKind.Deposit || q.Kind == GoldKind.Insignia)
             {
                 Guild? g;

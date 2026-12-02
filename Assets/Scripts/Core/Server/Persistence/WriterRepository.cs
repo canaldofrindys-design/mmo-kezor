@@ -147,6 +147,19 @@ namespace Kezor.Core.Server.Persistence
 
         public void SaveHero(object hero) { if (hero is CharacterItem h) Send(h.Key, h); }
 
+        /// <summary>Guilda, herói e estado do Realm num lote só (melhoria do castelo: ouro do cofre, runas do herói e o nível novo).</summary>
+        public void SaveGuildHeroAndRealmState(Guild g, object? hero, string key, string json)
+        {
+            var gk = "guild:" + g.Name.ToLowerInvariant();
+            var sk = key.ToLowerInvariant();
+            long gv, sv;
+            lock (_gate) { gv = _snaps.Next(gk); sv = _snaps.Next("realm:" + sk); }
+            var guild = new GuildItem(new GuildSnapshot(g.Name, MiniJson.Write(GuildSave.ToJson(g), pretty: false), gv));
+            var state = new RealmStateItem(sk, json, sv);
+            if (hero is CharacterItem h) Send(gk, guild, h, state);
+            else Send(gk, guild, state);
+        }
+
         // ------------------------------------------------------------ ranking
         public IEnumerable<RankingEntry> LoadRanking()
         {

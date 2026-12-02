@@ -89,13 +89,13 @@ namespace Kezor.Core.Server.Realm
 
     // Cofre da guilda (ADR-0016, Decisão 6). Story: production/epics/guildas-compartilhadas/story-004-cofre-da-guilda.md
 
-    public enum GoldKind { Deposit, Withdraw, Insignia }
+    public enum GoldKind { Deposit, Withdraw, Insignia, Upgrade }
 
     /// <summary>
     /// Depósito ou saque. <c>OpId</c> é do canal (único com o <c>WorldId</c>). Depósito: o ouro já saiu do herói e
     /// <c>HeroSnap</c> é a foto dele sem o ouro (<see cref="IGuildGoldStore.SnapshotHero"/>). Saque: sem foto.
     /// </summary>
-    public sealed record GuildGoldRequest(int WorldId, int SessionId, long OpId, GoldKind Kind, long Gold, object? HeroSnap) : RealmRequest(WorldId, SessionId);
+    public sealed record GuildGoldRequest(int WorldId, int SessionId, long OpId, GoldKind Kind, long Gold, object? HeroSnap, string? Detail = null) : RealmRequest(WorldId, SessionId);
 
     /// <summary>Saque, passo 2: o ouro entrou no herói; <c>HeroSnap</c> é a foto com o ouro. O Realm grava guilda e herói juntos.</summary>
     public sealed record GuildGoldCommit(int WorldId, long OpId, string Hero, object HeroSnap) : RealmRequest(WorldId, 0);

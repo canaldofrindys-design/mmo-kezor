@@ -1,7 +1,7 @@
 # Story 006: Melhorias das estruturas com a Runa da Muralha
 
 > **Epic**: Cerco ao castelo
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (2–3 h)
@@ -15,9 +15,14 @@
 
 ## Acceptance Criteria
 
-- [ ] Item novo Runa da Muralha (joia, empilhável, trocável), drop 1‰ em monstros nível 80+.
-- [ ] `SIEGE UPGRADE <estrutura> <VIDA|DEFESA>` só pelo líder da dona, só na `Preparation`, com o Capitão: runas do inventário e ouro do cofre (tabela do §3.3); níveis 0–3 gravados em `realm:cerco`.
+- [x] Item novo Runa da Muralha (joia, empilhável, trocável), drop 1‰ em monstros nível 80+.
+- [x] `SIEGE UPGRADE <estrutura> <VIDA|DEFESA>` só pelo líder da dona, só na `Preparation`, com o Capitão: runas do inventário e ouro do cofre (tabela do §3.3); níveis 0–3 gravados em `realm:cerco`.
 
 ## Test Evidence
 
 `Assets/Tests/EditMode/SiegeUpgradeTests.cs`.
+
+## Completion Notes
+
+**Completed**: 2026-12-02 · **Tests**: `SiegeUpgradeTests` (5) e `WriterRepositoryTests.CastleUpgrade_GuildHeroAndCastleGoInOneTransaction`.
+**Como ficou**: `SIEGE UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>` com o Capitão. As runas saem do inventário pelo caminho do cofre (`GoldKind.Upgrade`); o Realm confere dona, líder, Preparação, nível e ouro, tira o ouro do cofre, sobe o nível e grava guilda, herói e `realm:cerco` num lote só (`IGuildGoldStore.SaveGuildHeroAndRealmState`). Recusa devolve as runas. Runa da Muralha: item 1012, material empilhável (50), 1‰ em monstros 80+ e 10% em chefes 80+ (tabela do `monsters-and-drops.md`). Tabelas de vida e defesa por nível ficam em `SiegeUpgrades` para a story das estruturas. Sem Realm, a melhoria é recusada (o "Servidor deste PC" não grava o castelo).
