@@ -61,6 +61,8 @@ namespace Kezor.Client.UI
         private VisualElement? _tipOwner;
         private readonly VisualElement _eventRibbon;
         private readonly Label _eventText;
+        private readonly VisualElement _guide;
+        private readonly Label _guideTitle, _guideText;
         private int _lastLevel = -1, _lastMap = -1; private bool _lastEvent; private string _lastInvite = "", _lastWarInvite = "";
 
         public static readonly Dictionary<CharacterClass, Color> ClassTint = new Dictionary<CharacterClass, Color>
@@ -103,6 +105,11 @@ namespace Kezor.Client.UI
             _eventRibbon = Kz.El("hud-toast hud-toast--event", hud);
             _eventRibbon.style.position = Position.Absolute; _eventRibbon.style.top = 96; _eventRibbon.style.left = Length.Percent(50); _eventRibbon.style.translate = new Translate(Length.Percent(-50), 0);
             _eventText = Kz.Text("", "hud-toast__text", _eventRibbon);
+
+            // ---------------- guia da primeira hora (design/gdd/first-hour-guide.md), embaixo do minimapa
+            _guide = Kz.El("kz-panel hud-guide", hud);
+            _guideTitle = Kz.Text("", "hud-guide__title", _guide);
+            _guideText = Kz.Text("", "hud-guide__text", _guide);
 
             // ---------------- minimapa
             _minimap = Kz.El("hud-minimap", hud, pick: true);
@@ -331,6 +338,8 @@ namespace Kezor.Client.UI
             bool vigil = S.MapId == MapDefinition.VigilId && S.VigilActive;
             bool arena = S.MapId == MapDefinition.ArenaId && S.ArenaActive;
             bool rift = S.MapId == MapDefinition.EscarpId && S.RiftWave > 0 && S.EventRunning;
+            _guide.Show(S.GuideStep > 0);
+            if (S.GuideStep > 0) { _guideTitle.Set($"Guia  {S.GuideStep}/{S.GuideTotal}"); _guideText.Set(S.GuideText); }
             _eventRibbon.Show(S.EventRunning || vigil || arena);
             if (arena) _eventText.Set($"⚔  Rodada {S.ArenaRound}/{S.ArenaRounds}  ·  de pé {S.ArenaAlive}/{S.ArenaFighters}  ·  {(S.ArenaSpectator ? "assistindo da arquibancada" : $"seus pontos {S.ArenaPoints}")}  ·  {S.ArenaSecondsLeft} s");
             else if (vigil) _eventText.Set($"🔥  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");

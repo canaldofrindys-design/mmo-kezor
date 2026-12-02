@@ -282,6 +282,18 @@ namespace Kezor.Core.Server
         /// <summary>Processa um comando e retorna a resposta. Mensagens extras vão para o Outbox da sessão.</summary>
         public string Handle(int sessionId, string line)
         {
+            var result = HandleLine(sessionId, line);
+            if (result.StartsWith("OK") && _sessions.TryGetValue(sessionId, out var gs) && gs.Character is Character gc)
+            {   // guia da primeira hora: comandos que deram certo contam como sinais
+                int sp = line.TrimStart().IndexOf(' ');
+                string verb = (sp < 0 ? line.Trim() : line.TrimStart().Substring(0, sp)).ToUpperInvariant();
+                GuideAfterCommand(gc, verb, result);
+            }
+            return result;
+        }
+
+        private string HandleLine(int sessionId, string line)
+        {
             if (!_sessions.TryGetValue(sessionId, out var s)) s = Connect(sessionId);
             if (RouteLine(s, line)) return Deferred;   // conexão ligada à batalha do cerco, ou herói em trânsito (ADR-0015 Decisão 5)
             if (HoldWhileWaiting(s, line)) return Deferred;   // login esperando o Realm: responde depois, na ordem (ADR-0016 Decisão 17)
@@ -651,6 +663,7 @@ namespace Kezor.Core.Server
             Push(s, $"@WELCOME {c.Id} {map.Id}");
             if (_arenaChampion != "") Push(s, "@EV CHAMP;" + _arenaChampion);   // título do campeão da Arena (event-arena.md §3.8)
             Sys(s, $"Bem-vindo a {map.Name}! Clique no chão para andar, clique num monstro para atacar.");
+            Push(s, GuideLine(c.Guide));
             BroadcastExcept(s, $"@EV SYS;{c.Name} entrou no mundo.");
             GuildHeroEntered(s, c);
         }
@@ -779,6 +792,7 @@ namespace Kezor.Core.Server
                 c.TickVitals(dt);
                 c.TickPk(dt);
                 TickPlayer(s, c, dt);
+                if (s.Character == c) GuideTick(c);
                 if (s.Character == c && !c.IsDead) CheckPortals(s, c);
             }
             TickMonsters(dt);
@@ -1018,6 +1032,7 @@ namespace Kezor.Core.Server
             int ownerId = m.TopDamager();
             var owner = CharById(ownerId) ?? killer;
             owner.Hunt.Kills++;
+            GuideHit(owner, Kezor.Core.Characters.GuideSignal.Kill);
 
             // Experiência (MU): base pelo nível do monstro; no grupo, pela média de nível, com o bônus do grupo,
             // dividida pelo nível de cada membro. Sorteio de 100% a 150% e taxa do servidor.

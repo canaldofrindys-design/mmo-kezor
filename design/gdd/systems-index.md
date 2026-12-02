@@ -55,6 +55,7 @@ só apresenta o estado.
 | 28 | Skills de mestre (além da Ascensão, decidido) | Progression | Full Vision | In Progress (Maestria de skills implementada no servidor e na janela da Ascensão; proposta aguardando Alex) | [master-skills.md](master-skills.md) | 2, 4 |
 | 29 | Cerco ao castelo (Fortaleza de Cinzarrubra, mecânica do MU, 10 min) | Meta | Full Vision | Implemented (cerco-ao-castelo 001–011, In Review; capturas e layout com Alex) | [castle-siege.md](castle-siege.md) | 2, 6, 11, 13, 15, 16, 18, 20, 22, 30 |
 | 30 | Aliança de guildas (até 3) e cofre da guilda | Meta | Full Vision | Implemented (Guildas compartilhadas 004–005, In Review; travas do cerco esperam o sistema 29) | [guilds-and-war.md](guilds-and-war.md) §3.6–3.7 | 18 |
+| 31 | Guia da primeira hora (10 passos até o nível 20) | Onboarding | MVP | Implemented (proposta aguardando Alex) | [first-hour-guide.md](first-hour-guide.md) | 2, 4, 5, 17, 23 |
 
 ---
 

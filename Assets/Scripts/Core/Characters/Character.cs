@@ -31,6 +31,8 @@ namespace Kezor.Core.Characters
         public int Infamy { get; set; }
         /// <summary>Ritmo da caçada desta entrada no jogo (só na memória; comando RITMO).</summary>
         public HuntTally Hunt { get; } = new HuntTally();
+        /// <summary>Guia da primeira hora (design/gdd/first-hour-guide.md). Herói novo começa no passo 1; o save guarda o passo.</summary>
+        public GuideProgress Guide { get; set; } = new GuideProgress();
 
         // Posição no mapa (plano XZ, unidades do mundo)
         public float X { get; set; }

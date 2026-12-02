@@ -110,6 +110,7 @@ namespace Kezor.Core.Server
                 ["quick"] = c.QuickSlots.Select(q => (object?)(long)q).ToList(),
                 ["skills"] = c.LearnedSkills.OrderBy(x => x).Select(x => (object?)(long)x).ToList(),
                 ["skillbar"] = c.SkillBar.Select(x => (object?)(long)x).ToList(),
+                ["guide"] = new List<object?> { (long)c.Guide.Step, (long)c.Guide.Count },
                 ["asc"] = new Dictionary<string, object?>
                 {
                     ["unlocked"] = c.Ascension.Unlocked, ["level"] = c.Ascension.Level, ["exp"] = c.Ascension.Exp,
@@ -189,6 +190,11 @@ namespace Kezor.Core.Server
                     if (sk.Source == SkillSource.Book && sk.MissingRequirement(c.Level, c.Stats) == "") c.LearnedSkills.Add(sk.Id);
             }
             Array.Clear(c.SkillBar, 0, c.SkillBar.Length);
+            // guia da primeira hora: save sem a chave é de herói de antes do guia, que não precisa dele
+            var guide = o.A("guide");
+            c.Guide = guide.Count >= 2
+                ? new GuideProgress { Step = Math.Clamp((int)Convert.ToInt64(guide[0]), 0, GuideCatalog.Steps.Length), Count = (int)Convert.ToInt64(guide[1]) }
+                : GuideProgress.Completed();
             if (o.ContainsKey("skillbar"))
             {
                 var b = o.A("skillbar");

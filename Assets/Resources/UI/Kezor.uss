@@ -168,6 +168,9 @@ Label { padding: 0; margin: 0; }
 .hud-target .kz-bar { width: 320px; height: 16px; }
 
 .hud-minimap { position: absolute; right: 14px; top: 14px; width: 196px; height: 196px; }
+.hud-guide { position: absolute; right: 14px; top: 250px; width: 260px; padding: 10px 14px 12px 14px; }
+.hud-guide__title { -unity-font: resource("Fonts/Cinzel"); -unity-font-definition: initial; -unity-font-style: bold; font-size: 14px; color: var(--gold); margin-bottom: 4px; }
+.hud-guide__text { font-size: 13px; color: var(--text); white-space: normal; }
 .hud-minimap__clip { position: absolute; left: 12px; top: 12px; width: 172px; height: 172px; border-radius: 86px; overflow: hidden; background-color: #121a12; }
 .hud-minimap__map { position: absolute; left: 0; top: 0; width: 172px; height: 172px; }
 .hud-minimap__frame { position: absolute; left: 0; top: 0; width: 196px; height: 196px; background-image: resource("UI/Art/minimap_frame"); }
