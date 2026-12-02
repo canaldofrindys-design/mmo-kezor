@@ -67,9 +67,9 @@ namespace Kezor.Core.Server.Realm
     // Ranking único no Realm (ADR-0016, Decisão 14). Story: production/epics/guildas-compartilhadas/story-002-ranking-no-realm.md
 
     /// <summary>Linha do ranking de um herói, como o canal a vê (classe pelo número do enum).</summary>
-    public sealed record RankingRow(string Name, int Class, int Level, int Rebirths, long Experience)
+    public sealed record RankingRow(string Name, int Class, int Level, int Rebirths, long Experience, int Command = 0)
     {
-        public static RankingRow Of(Characters.Character c) => new RankingRow(c.Name, (int)c.Class, c.Level, c.Rebirths, c.Experience);
+        public static RankingRow Of(Characters.Character c) => new RankingRow(c.Name, (int)c.Class, c.Level, c.Rebirths, c.Experience, c.Stats.Command);
     }
 
     /// <summary>A linha do herói mudou (entrou, subiu de nível, renasceu, foi gravado). O Realm guarda a última.</summary>

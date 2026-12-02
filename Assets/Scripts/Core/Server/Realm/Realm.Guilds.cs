@@ -41,7 +41,7 @@ namespace Kezor.Core.Server.Realm
             if (_guildSvc == null)
             {
                 _guildRepo = repo;
-                _guildSvc = new GuildService(new Presence(this), new Events(this), repo.LoadAllGuilds());
+                _guildSvc = new GuildService(new Presence(this), new Events(this), repo.LoadAllGuilds(), _clock);
             }
             foreach (var g in _guildSvc.Guilds.Values) world.Deliver(GuildView.Of(g, ++_guildViewVersion));
             foreach (var w in _guildSvc.Wars) world.Deliver(new WarUpdate(w.A, w.B, w.ScoreA, w.ScoreB, true));
@@ -181,6 +181,7 @@ namespace Kezor.Core.Server.Realm
             private readonly Realm _r;
             public Presence(Realm r) { _r = r; }
             public int ChannelOf(string hero) => _r._heroes.TryGetValue(hero, out var o) ? o.WorldId : 0;
+            public RankingEntry? RankingOf(string hero) => _r._ranking.Get(hero);
         }
 
         private sealed class Events : IGuildEvents

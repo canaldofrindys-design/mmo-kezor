@@ -42,7 +42,7 @@ cofre e ranking; os canais mandam pedidos e recebem cópias de leitura. Este ép
 |---|-------|------|--------|----|
 | 001 | [Guildas, convites, chat e guerra no Realm](story-001-guildas-no-realm.md) | Integration | In Review | `TR-guilds-001`, `-002`, `-005`, `-006`, `-008` |
 | 002 | [Ranking único no Realm](story-002-ranking-no-realm.md) | Integration | In Review | `TR-economy-004` |
-| 003 | [Entrada de cada membro, herdeiro e limite pelo nível do líder](story-003-entrada-herdeiro-limite.md) | Logic | Ready | `TR-guilds-001`, `TR-guilds-004` |
+| 003 | [Entrada de cada membro, herdeiro e limite pelo nível do líder](story-003-entrada-herdeiro-limite.md) | Logic | In Review | `TR-guilds-001`, `TR-guilds-004` |
 | 004 | [Cofre da guilda: depositar e sacar sem perder ouro](story-004-cofre-da-guilda.md) | Integration | Ready | `TR-guilds-003` |
 | 005 | [Aliança de até 3 guildas e chat de aliança](story-005-alianca.md) | Integration | Ready | `TR-guilds-003`, `TR-guilds-005` |
 | 006 | [Travas da semana do cerco](story-006-travas-do-cerco.md) | Logic | Blocked (cerco, ADR-0015) | `TR-guilds-004` |

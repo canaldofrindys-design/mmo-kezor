@@ -13,6 +13,8 @@ namespace Kezor.Core.Server
         public CharacterClass Class;
         public int Level, Rebirths;
         public long Experience;
+        /// <summary>Comando (só o Comandante): entra no limite de membros da guilda que ele lidera.</summary>
+        public int Command;
         /// <summary>Pontuação: 400 por renascimento + nível (renascer vale mais que qualquer nível).</summary>
         public long Score => Rebirths * 400L + Level;
     }
@@ -33,15 +35,15 @@ namespace Kezor.Core.Server
         public bool Dirty { get; private set; }
 
         /// <summary>Atualiza a linha do herói. true = mudou (ou é nova).</summary>
-        public bool Update(Character c) => Update(c.Name, c.Class, c.Level, c.Rebirths, c.Experience);
+        public bool Update(Character c) => Update(c.Name, c.Class, c.Level, c.Rebirths, c.Experience, c.Stats.Command);
 
         /// <summary>Atualiza a linha de um herói pelos números (o Realm recebe só a linha, ADR-0016 Decisão 14). true = mudou.</summary>
-        public bool Update(string name, CharacterClass cls, int level, int rebirths, long exp)
+        public bool Update(string name, CharacterClass cls, int level, int rebirths, long exp, int command = 0)
         {
             bool isNew = !_entries.TryGetValue(name, out var e);
             if (isNew) _entries[name] = e = new RankingEntry { Name = name };
-            if (!isNew && e!.Class == cls && e.Level == level && e.Rebirths == rebirths && e.Experience == exp) return false;
-            e!.Class = cls; e.Level = level; e.Rebirths = rebirths; e.Experience = exp;
+            if (!isNew && e!.Class == cls && e.Level == level && e.Rebirths == rebirths && e.Experience == exp && e.Command == command) return false;
+            e!.Class = cls; e.Level = level; e.Rebirths = rebirths; e.Experience = exp; e.Command = command;
             Dirty = true;
             return true;
         }
@@ -130,12 +132,12 @@ namespace Kezor.Core.Server
         }
 
         public static Dictionary<string, object?> ToJson(RankingEntry e) => new Dictionary<string, object?>
-        { ["name"] = e.Name, ["class"] = e.Class.ToString(), ["level"] = e.Level, ["rebirths"] = e.Rebirths, ["exp"] = e.Experience };
+        { ["name"] = e.Name, ["class"] = e.Class.ToString(), ["level"] = e.Level, ["rebirths"] = e.Rebirths, ["exp"] = e.Experience, ["cmd"] = e.Command };
 
         public static RankingEntry FromJson(IDictionary<string, object?> o)
         {
             Enum.TryParse<CharacterClass>(o.S("class"), out var cls);
-            return new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp") };
+            return new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp"), Command = o.I("cmd") };
         }
     }
 

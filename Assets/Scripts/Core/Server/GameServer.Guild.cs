@@ -32,7 +32,7 @@ namespace Kezor.Core.Server
         private void InitGuilds(IGuildRepository? repo)
         {
             _guildRepo = repo ?? new InMemoryGuildRepository();
-            _localGuilds = new GuildService(new LocalPresence(this), new LocalEvents(this), _guildRepo.LoadAllGuilds());
+            _localGuilds = new GuildService(new LocalPresence(this), new LocalEvents(this), _guildRepo.LoadAllGuilds(), _opt.Clock);
             foreach (var g in _localGuilds.Guilds.Values) _guildDir.Set(GuildView.Of(g, ++_localViewVersion));
         }
 
@@ -184,6 +184,12 @@ namespace Kezor.Core.Server
             private readonly GameServer _gs;
             public LocalPresence(GameServer gs) { _gs = gs; }
             public int ChannelOf(string hero) => _gs.CharByName(hero) != null ? Math.Max(1, _gs.WorldId) : 0;
+            public RankingEntry? RankingOf(string hero)
+            {
+                var c = _gs.CharByName(hero);
+                if (c != null) _gs._ranking.Update(c);   // online: a linha de agora
+                return _gs._ranking.Get(hero);
+            }
         }
 
         private sealed class LocalEvents : IGuildEvents

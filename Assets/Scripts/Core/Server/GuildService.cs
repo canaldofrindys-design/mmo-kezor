@@ -12,6 +12,8 @@ namespace Kezor.Core.Server
     {
         /// <summary>Canal em que o herói está jogando agora; 0 = fora do jogo.</summary>
         int ChannelOf(string hero);
+        /// <summary>Última linha de ranking do herói (nível, classe, Comando), para o limite de membros; null = não se sabe.</summary>
+        RankingEntry? RankingOf(string hero) => null;
     }
 
     /// <summary>O que sai das regras de guilda: linhas para heróis, avisos, guilda mudada ou removida e guerra mudada.</summary>
@@ -68,9 +70,12 @@ namespace Kezor.Core.Server
         /// <summary>Duração de uma guerra aceita, em segundos de jogo (padrão 10 min).</summary>
         public float WarDuration = 600f;
 
-        public GuildService(IGuildPresence presence, IGuildEvents events, IEnumerable<Guild>? initial = null)
+        private readonly Time.IClock _clock;
+
+        /// <param name="clock">Hora de entrada de cada membro (ADR-0013). Null = relógio do sistema.</param>
+        public GuildService(IGuildPresence presence, IGuildEvents events, IEnumerable<Guild>? initial = null, Time.IClock? clock = null)
         {
-            _presence = presence; _events = events;
+            _presence = presence; _events = events; _clock = clock ?? new Time.SystemClock();
             if (initial != null)
                 foreach (var g in initial)
                     if (g.Members.Count > 0) { _guilds[g.Name] = g; foreach (var m in g.Members.Keys) _guildOfHero[m] = g.Name; }
@@ -83,6 +88,16 @@ namespace Kezor.Core.Server
         public Guild? GuildOf(string hero) => _guildOfHero.TryGetValue(hero, out var g) && _guilds.TryGetValue(g, out var guild) ? guild : null;
         public GuildWar? WarOf(string guild) => _wars.FirstOrDefault(w => w.Involves(guild));
         public bool HasInvite(string hero) => _invites.ContainsKey(hero);
+
+        /// <summary>
+        /// Limite de membros pela última linha de ranking do líder (ADR-0016, Decisão 9); sem linha, <see cref="Guild.MaxMembers"/>.
+        /// Renascer baixa o limite mas não expulsa: só trava convite e entrada novos.
+        /// </summary>
+        public int MemberLimit(Guild g)
+        {
+            var e = _presence.RankingOf(g.Leader);
+            return e == null ? Guild.MaxMembers : Guild.MemberLimit(e.Level, e.Class, e.Command);
+        }
 
         // ------------------------------------------------------------ fundar (o ouro é de quem chama)
 
@@ -101,7 +116,7 @@ namespace Kezor.Core.Server
             var err = CanCreate(hero, name);
             if (err != null) return err;
             var g = new Guild { Name = name, Created = createdUtc };
-            g.Members[hero] = GuildRank.Leader;
+            g.AddMember(hero, GuildRank.Leader, createdUtc);
             _guilds[g.Name] = g;
             _guildOfHero[hero] = g.Name;
             _invites.Remove(hero);
@@ -161,7 +176,8 @@ namespace Kezor.Core.Server
         {
             if (g == null) return "ERR você não está numa guilda";
             if (g.RankOf(hero) < GuildRank.Officer) return "ERR só líder e oficiais convidam";
-            if (g.Members.Count >= Guild.MaxMembers) return $"ERR a guilda está cheia ({Guild.MaxMembers})";
+            int limit = MemberLimit(g);
+            if (g.Members.Count >= limit) return $"ERR a guilda está cheia ({limit})";
             if (string.IsNullOrEmpty(target) || _presence.ChannelOf(target!) == 0) return "ERR jogador não encontrado";
             if (GuildOf(target!) != null) return "ERR o jogador já está numa guilda";
             _invites[target!] = g.Name;
@@ -174,8 +190,9 @@ namespace Kezor.Core.Server
             if (g != null) return "ERR você já está numa guilda";
             if (!_invites.TryGetValue(hero, out var gname) || !_guilds.TryGetValue(gname, out var ig)) return "ERR nenhum convite";
             _invites.Remove(hero);
-            if (ig.Members.Count >= Guild.MaxMembers) return "ERR a guilda está cheia";
-            ig.Members[hero] = GuildRank.Member;
+            int limit = MemberLimit(ig);   // confere de novo: o líder pode ter renascido depois do convite (Decisão 8)
+            if (ig.Members.Count >= limit) return $"ERR a guilda está cheia ({limit})";
+            ig.AddMember(hero, GuildRank.Member, _clock.UtcNow.UtcDateTime);
             _guildOfHero[hero] = ig.Name;
             _events.GuildChanged(ig);
             GuildSys(ig, $"{hero} entrou na guilda.");
@@ -187,12 +204,12 @@ namespace Kezor.Core.Server
         {
             if (g == null) return "ERR você não está numa guilda";
             bool leader = g.RankOf(hero) == GuildRank.Leader;
-            g.Members.Remove(hero);
+            g.RemoveMember(hero);
             _guildOfHero.Remove(hero);
             if (g.Members.Count == 0) { Disband(g); _events.ToHero(hero, "@GUILD NONE"); return "OK você saiu e a guilda foi dissolvida"; }
             if (leader)
-            {   // passa a liderança para o oficial mais antigo na lista (ou para qualquer membro)
-                var heir = g.Members.FirstOrDefault(kv => kv.Value == GuildRank.Officer).Key ?? g.Members.Keys.First();
+            {   // herdeiro: o oficial mais antigo; sem oficial, o membro mais antigo (ADR-0016, Decisão 10)
+                var heir = g.Heir() ?? g.MemberOrder[0];
                 g.Members[heir] = GuildRank.Leader;
                 GuildSys(g, $"{heir} agora lidera a guilda.");
             }
@@ -211,7 +228,7 @@ namespace Kezor.Core.Server
             var mine = g.RankOf(hero); var theirs = g.RankOf(name);
             if (string.Equals(name, hero, StringComparison.OrdinalIgnoreCase)) return "ERR use LEAVE para sair";
             if (mine < GuildRank.Officer || theirs >= mine) return "ERR você não pode expulsar este membro";
-            g.Members.Remove(name);
+            g.RemoveMember(name);
             _guildOfHero.Remove(name);
             _events.GuildChanged(g);
             GuildSys(g, $"{name} foi expulso da guilda.");
@@ -256,7 +273,7 @@ namespace Kezor.Core.Server
             _invites.Remove(hero);
             var g = GuildOf(hero);
             if (g == null) return;
-            g.Members.Remove(hero);
+            g.RemoveMember(hero);
             _guildOfHero.Remove(hero);
             if (g.Members.Count == 0) Disband(g);
             else { _events.GuildChanged(g); SendGuild(g); }
