@@ -111,7 +111,7 @@ Jogador de 25 a 45 anos, mid-core a hardcore, que já jogou MU Online clássico 
 |--------|-------|-----------------|-------------|
 | Login e escolha do servidor Kezor | First Contact | "Entrei rápido" | Abandona antes de jogar |
 | O primeiro abate fora do portão | First Contact | Reconhecimento: "é MU" | Controle estranho, desconfiança |
-| A primeira morte no Vale | Orientation | "Fui longe demais, entendi" | Sente injusto e não volta ao anel |
+| A primeira morte no Vale | Orientation | "Fui longe demais, entendi" | Sente injusto e não volta ao anel. **Feito (2026-12-02):** o aviso da morte diz o monstro e o nível, e quantos níveis acima estava quando são 5 ou mais (`DeathNote`) |
 | Achar o NPC pelo mapa | Orientation | Alívio, autonomia | Perdido na vila (achado real da fatia) |
 | A primeira Runa do Eclipse caindo | First Mastery | Expectativa, frio na barriga | Não cai na sessão; o pilar 2 não aparece |
 | O primeiro +7 brilhando | First Mastery | Orgulho visível | Brilho fraco ou ninguém vê (pendência da fatia) |

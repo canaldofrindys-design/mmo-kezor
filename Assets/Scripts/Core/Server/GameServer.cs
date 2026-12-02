@@ -1110,7 +1110,7 @@ namespace Kezor.Core.Server
             else m.RespawnTimer = m.Def.RespawnSeconds;
         }
 
-        private void OnPlayerKilled(Character victim, Character? killer)
+        private void OnPlayerKilled(Character victim, Character? killer, Monster? byMonster = null)
         {
             victim.Hunt.Deaths++;
             if (victim.MapId == MapDefinition.ArenaId && HasArena) { OnArenaDeath(victim, killer); return; }   // Arena: sem PK, desperta na arquibancada
@@ -1123,7 +1123,7 @@ namespace Kezor.Core.Server
                 if (_pvp.CountsAsPk(killer, victim)) killer.AddPlayerKill();
                 SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
-            else Sys(victim, "Você caiu em combate e despertou na vila.");
+            else Sys(victim, DeathNote.Text(victim.Level, byMonster?.Def));
             if (victim.Infamy > 0 && victim.MapId != MapDefinition.FortressBattleId && _pvp.CanLoseItem(victim, killer)) DropPkItem(victim);
             var vs = SessionOf(victim.Id);
             vs?.ClearIntent();
@@ -1224,7 +1224,7 @@ namespace Kezor.Core.Server
                             BroadcastNear(t.MapId, t.X, t.Z, $"@EV HIT;{m.Id};{t.Id};{(int)h.Type};{h.Damage};0");
                             t.WearEquipment(false, _rng);
                             if (h.Damage > 0) Reflect(t, m, h.Damage);
-                            if (h.Killed) OnPlayerKilled(t, null);
+                            if (h.Killed) OnPlayerKilled(t, null, m);
                         }
                         break;
                     }
