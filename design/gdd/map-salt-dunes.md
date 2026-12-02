@@ -58,10 +58,10 @@ errado. No leste, as muralhas quebradas do Templo de Sal e, lá dentro, o Tirano
 
 | Monstro | Id | Nv | HP | Dano | Defesa | Exp base (fórmula) | Renasce | Comportamento |
 |---|---|---|---|---|---|---|---|---|
-| Escorpião de Sal | 25 | 206 | 19 200 | 525–630 | 192 | 23 104 | 12 s | agressivo, rápido, ataca a cada 1,2 s |
-| Gigante de Sal | 26 | 218 | 23 700 | 560–675 | 203 | 25 974 | 15 s | agressivo, lento, golpe de 2,6 m |
-| Nômade Ressequido | 27 | 230 | 22 100 | 600–715 | 214 | 29 012 | 13 s | agressivo, corpo a corpo |
-| Vidente das Areias | 28 | 242 | 23 500 | 630–760 | 225 | 32 218 | 13 s | agressiva, alcance de 2,4 m |
+| Escorpião de Sal | 25 | 206 | 5 800 | 525–630 | 134 | 23 104 | 12 s | agressivo, rápido, ataca a cada 1,2 s |
+| Gigante de Sal | 26 | 218 | 7 100 | 560–675 | 142 | 25 974 | 15 s | agressivo, lento, golpe de 2,6 m |
+| Nômade Ressequido | 27 | 230 | 6 600 | 600–715 | 150 | 29 012 | 13 s | agressivo, corpo a corpo |
+| Vidente das Areias | 28 | 242 | 6 800 | 630–760 | 158 | 32 218 | 13 s | agressiva, alcance de 2,4 m |
 | **Tirano de Sal Rubro** | 57 | 248 | 490 000 | 660–800 | 235 | 33 976 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - A faixa tem 50 níveis, então os monstros ficam a 12 níveis um do outro (em vez de 10).
@@ -118,6 +118,8 @@ Com a fórmula, um herói do nível do monstro precisa de 44 a 45 abates por ní
 | Progressão (4) | este depende | curva `Total(N)` para calibrar a experiência |
 | Pico (mapa 7) | depende deste | ganha o portal atrás do cume |
 | Pântano Lúgubre (mapa 9, `map-gloom-marsh.md`) | depende deste | portal atrás do Templo de Sal (152, 80), fora do aggro do Tirano |
+
+> **Corte de 2026-12-02 (decisão de Alex: seguir a recomendação de `design/balance/ritmo-de-abates.md`).** A vida e a defesa desta tabela já são as cortadas: defesa ×0,7 e vida de ×0,6 (nível 98) a ×0,2 (nível 350), com transição do 66 ao 98. Chefes e monstros de evento não mudaram. Teste: `MonsterCurveTests`.
 
 ## Tuning Knobs
 

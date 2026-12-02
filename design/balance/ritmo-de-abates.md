@@ -87,7 +87,39 @@ A mesma conta de `horas-por-faixa.md` (abates por faixa, taxa 1×), trocando os 
 Até o 80 a conta original vale; do 120 em diante as faixas ficam 4 vezes mais longas, e o 250–300 (Pântano Lúgubre, onde o herói
 morre sem parar) vira o gargalo do jogo, à frente até do 300–400.
 
-## Recomendação
+## Decisão (2026-12-02)
+
+Alex pediu para seguir a recomendação abaixo, e ela foi aplicada em `Assets/Scripts/Core/World/Monster.cs`, só nos monstros comuns
+de mapa (chefes, Fenda e Vigília têm balanço próprio e não mudaram):
+
+- **defesa ×0,7** do nível 98 em diante;
+- **vida ×0,6** no 98, **×0,35** no 144, **×0,3** do 184 ao 230, **×0,25** no 280 e **×0,2** do 350 em diante, com interpolação linear
+  por nível entre esses pontos (arredondada a 100);
+- **transição do 66 ao 98** (vida de ×1 a ×0,6, defesa de ×1 a ×0,7). A recomendação falava "do 98 em diante", mas sem a transição
+  o Vigia de Gelo Rubro (90) e o Lince (82) ficariam com mais vida e defesa que a Ossada (98) e a curva da Escarpa inverteria;
+- o Carniceiro de Ossos ficou com defesa 100 (a conta dava 102, acima de 0,7 por nível).
+
+O teste `MonsterCurveTests` trava as três regras: defesa de comum do 98+ até 0,7 por nível, nenhum comum com mais de 3 vezes a vida da
+Aranha de Obsidiana (58) e nenhum comum do 98+ com menos vida que ela.
+
+### Medido de novo depois do corte (+7, 10 min, `REFINE=7 dotnet run -c Release -- <classe> 10 skill`)
+
+| Nível | Guardião | Punho de Brasa | Lâmina | Arcanista | Patrulheiro |
+|---|---|---|---|---|---|
+| 60 (sem mudança) | 4,3 | 9,1 | 2,9 | 2,4 (6†) | 1,8 |
+| 100 | 5,2 | 12,4 | 3,3 | 9,9 (2†) | 1,9 (1†) |
+| 140 | 4,4 | 13,6 | 3,0 (3†) | 4,4 (10†) | 1,5 (8†) |
+| 180 | 4,3 (1†) | 4,5 (12†) | 2,3 (13†) | 5,6 (16†) | 1,2 (16†) |
+| 225 | 4,4 (2†) | 4,4 (8†) | 2,8 (6†) | 5,7 (6†) | 2,4 (9†) |
+| 275 | 3,3 (12†) | 0,4 (44†) | 0,1 (42†) | 2,4 (37†) | 0,6 (29†) |
+| 350 | 5,1 (4†) | 6,0 (8†) | 3,6 (6†) | 1,3 (28†) | 0,9 (24†) |
+
+A meta de **3 ou mais por minuto no Guardião +7 até o 350 foi atingida** (de 1,0 a 2,4 antes, agora de 3,3 a 5,2). A outra meta,
+menos de 1 morte em 10 minutos, **não**: do 180 em diante o herói ainda morre, e o **Pântano Lúgubre (275) continua o ponto mais
+duro**, com 29 a 44 mortes nas classes frágeis. O próximo botão, como dizia a recomendação, é o dano dos monstros (sobretudo os do
+Pântano Lúgubre) ou o equipamento que cai até o 285; fica para depois do playtest com `/ritmo`.
+
+## Recomendação (a que foi seguida)
 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são
   proposta minha ainda sem a revisão de Alex; um corte de vida e defesa muda a sensação do jogo inteiro do 100 em diante e mexe nas

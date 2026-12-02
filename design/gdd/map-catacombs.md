@@ -63,10 +63,10 @@ herói veterano prova que passou da Escarpa.
 
 | Monstro | Id | Nv | HP | Dano | Defesa | Exp base (fórmula) | Renasce | Comportamento |
 |---|---|---|---|---|---|---|---|---|
-| Vigia Ossudo | 17 | 124 | 9 600 | 270–330 | 118 | 8 019 | 12 s | agressivo, corpo a corpo |
-| Mortalha Errante | 18 | 134 | 11 000 | 300–360 | 128 | 9 412 | 12 s | agressiva, rápida, flutua |
-| Carniceiro de Ossos | 19 | 144 | 13 800 | 330–400 | 145 | 10 992 | 15 s | agressivo, lento, golpe de 2,6 m |
-| Sacerdote Ossário | 20 | 152 | 13 000 | 360–430 | 140 | 12 312 | 13 s | agressivo, alcance de 2,4 m |
+| Vigia Ossudo | 17 | 124 | 4 400 | 270–330 | 83 | 8 019 | 12 s | agressivo, corpo a corpo |
+| Mortalha Errante | 18 | 134 | 4 400 | 300–360 | 90 | 9 412 | 12 s | agressiva, rápida, flutua |
+| Carniceiro de Ossos | 19 | 144 | 4 800 | 330–400 | 100 | 10 992 | 15 s | agressivo, lento, golpe de 2,6 m |
+| Sacerdote Ossário | 20 | 152 | 4 400 | 360–430 | 98 | 12 312 | 13 s | agressivo, alcance de 2,4 m |
 | **Arquiconde de Ossário** | 55 | 158 | 160 000 | 380–470 | 160 | 13 304 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - A experiência por abate **não é um número do monstro**: vem da fórmula do MU pelo nível (`GameServer.BaseExpFor`, coluna acima),
@@ -120,6 +120,8 @@ fica respeitada).
 | Progressão (4) | este depende | curva `Total(N)` para calibrar a experiência |
 | Escarpa (mapa 4) | depende deste | ganha o portal leste para as Catacumbas |
 | Pico da Geada Eterna (mapa 7, `map-frost-peak.md`) | depende deste | portal no fundo do Salão do Trono (125, 79), fora do aggro do Arquiconde |
+
+> **Corte de 2026-12-02 (decisão de Alex: seguir a recomendação de `design/balance/ritmo-de-abates.md`).** A vida e a defesa desta tabela já são as cortadas: defesa ×0,7 e vida de ×0,6 (nível 98) a ×0,2 (nível 350), com transição do 66 ao 98. Chefes e monstros de evento não mudaram. Teste: `MonsterCurveTests`.
 
 ## Tuning Knobs
 

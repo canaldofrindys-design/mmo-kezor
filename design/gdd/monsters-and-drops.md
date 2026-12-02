@@ -60,15 +60,17 @@ especial é garantido. `[inferred — confirm]`
 | Cripta | Aranha de Obsidiana | 58 | 2 900 | 12 s |
 | Cripta | Espectro Vítreo | 66 | 3 300 | 13 s |
 | Cripta (chefe) | Soberano de Vidro Negro | 78 | 30 000 | 240 s |
-| Escarpa da Geada Rubra (80–120) | Lince da Geada | 82 | 4 200 | 10 s |
-| Escarpa | Vigia de Gelo Rubro | 90 | 6 500 | 14 s |
-| Escarpa | Ossada Congelada | 98 | 6 000 | 12 s |
-| Escarpa | Serpe de Geada | 106 | 7 200 | 13 s |
+| Escarpa da Geada Rubra (80–120) | Lince da Geada | 82 | 3 400 | 10 s |
+| Escarpa | Vigia de Gelo Rubro | 90 | 4 600 | 14 s |
+| Escarpa | Ossada Congelada | 98 | 3 600 | 12 s |
+| Escarpa | Serpe de Geada | 106 | 4 000 | 13 s |
 | Invasão das Cinzas | Cria das Cinzas | 18 | 400 | evento |
 | Invasão das Cinzas (chefe) | Arauto das Cinzas | 30 | 6 000 | evento |
 | Fenda da Geada Rubra | Estilhaço da Fenda | 95 | 5 000 | evento |
 | Fenda da Geada Rubra (chefe) | Colosso da Geada Rubra | 115 | 90 000 | evento |
 | Aliado da Invocadora | Eco Sombrio / Eco Luminoso | 1 | 300 / 700 | — |
+
+A Escarpa (e os mapas 6 a 10) usam a vida cortada em 2026-12-02: Lince ×0,8, Vigia ×0,7, Ossada e Serpe ×0,6, e defesa de ×0,85 a ×0,7. Motivo e medição em `design/balance/ritmo-de-abates.md` (Decisão).
 
 Cada monstro também tem dano, defesa, taxa de ataque e de defesa, intervalo de ataque (padrão 1,6 s), alcance (1,8 u),
 velocidade (3,2 u/s) e escala. Os ecos escalam com a energia de quem invocou (`Power`).
