@@ -168,8 +168,9 @@ carrega a maior parte do dano no nível alto.
 ## Open Questions and Follow-Up Work
 
 1. **Armaduras do 120+**: conjuntos novos por classe pedem modelos no Blender (mesmo fluxo dos sets dos heróis).
-2. **Teto do custo da Forja** (`ForgeCost.MaxDropLevel` = 100): subir para 310 faria a Forja de uma arma da Cidadela custar 7,2×
-   em vez de 3×. Proposta: manter até o `/balance-check` da economia do fim do jogo.
+2. **Teto do custo da Forja** (`ForgeCost.MaxDropLevel` = 100): o balance check (`design/balance/custo-de-refino.md`) mostra que
+   subir o teto para 310 mudaria o custo esperado do +15 em 9% a 23%, porque as runas são quase todo o custo. **Recomendação:
+   manter o teto.**
 3. **Modelos próprios** das 21 armas, no lugar das tintas.
 
 ## Version History

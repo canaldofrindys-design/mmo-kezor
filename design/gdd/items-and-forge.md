@@ -242,7 +242,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 2. **Ouro por monstro**: a chance de 50% é a do MU? (marcado "a confirmar" em MECANICAS_MU §6)
 
 - [x] Atualizar `docs/DESIGN.md` (runas, Sorte na Forja, chance de Ascendente): seção "Itens".
-- [ ] `/balance-check` no custo esperado de refino.
+- [x] `/balance-check` no custo esperado de refino: `design/balance/custo-de-refino.md` (as runas são o custo; a Sorte divide o +15 por 16).
 
 ## Version History
 

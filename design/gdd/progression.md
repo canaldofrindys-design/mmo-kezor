@@ -190,7 +190,8 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 1. ~~Ascensão vs. skills de mestre~~: **decidido**, não substitui (decidido por Alex Lima em 2026-11-29).
 2. ~~Ranking~~: **decidido**, a Ascensão conta com peso 100: `400 × R + nível + 100 × Ascensão` (2026-11-29).
 3. ~~Renascimento × Ascensão~~: **decidido**, Renascimento primeiro e Ascensão depois do R = 50 (2026-11-29).
-4. Pendente: meta de horas por faixa de nível, a definir com os GDDs dos mapas do roteiro.
+4. **Proposta** (2026-12-02): meta de horas por faixa em `design/balance/horas-por-faixa.md`: 6 a 10 h por faixa do 1 ao 300 a 1×,
+   o 300–400 como no MU (≈ 160 h a 1×) e taxa de lançamento 10×. Aguarda Alex.
 
 ## Version History
 
