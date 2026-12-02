@@ -133,7 +133,7 @@ grupo de classes todas diferentes (3+) = 230/270/300% da experiência de um mons
 |---|---|---|
 | Estados | contador de infâmia, nome vermelho | 1 morte = aviso (laranja), 2 = assassino 1º grau (vermelho), 3+ = 2º grau ✏️ |
 | Duração | para sempre | cada grau dura 3 h jogando; depois cai um grau ✏️ |
-| Legítima defesa | não existe | quem foi atacado primeiro pode revidar sem virar PK ✏️ *(duração de 60 s: a confirmar)* |
+| Legítima defesa | não existe | quem foi atacado primeiro pode revidar sem virar PK ✏️ (60 s, conferido no OpenMU em 2026-12-02: `SelfDefensePlugIn`, 1 minuto) |
 | Matar um assassino | dá infâmia | não dá ✏️ |
 | Guerra de guilda | não dá infâmia ✅ | igual |
 
