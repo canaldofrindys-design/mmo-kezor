@@ -35,8 +35,9 @@ namespace Kezor.Core.Server.Realm
         /// Um World ligou (<c>GameServer.AttachRealm</c>, na montagem, antes das threads): o primeiro traz o repositório de guildas e o
         /// Realm carrega todas; cada World recebe as cópias de todas as guildas e guerras antes de abrir a porta (Decisão 2).
         /// </summary>
-        public void AttachGuilds(IWorld world, IGuildRepository repo)
+        public void AttachGuilds(IWorld world, IGuildRepository repo, IRankingRepository? rankRepo = null)
         {
+            AttachRanking(rankRepo);
             if (_guildSvc == null)
             {
                 _guildRepo = repo;
@@ -49,6 +50,7 @@ namespace Kezor.Core.Server.Realm
         /// <summary>Passa o tempo de jogo das guerras (o laço do Realm chama com o tempo real decorrido; ADR-0013 Decisão 6).</summary>
         public void AdvanceGuildTime(double dt)
         {
+            AdvanceRankingTime(dt);
             if (_guildSvc == null) return;
             _guildSvc.Tick(dt);
             FlushGuild();

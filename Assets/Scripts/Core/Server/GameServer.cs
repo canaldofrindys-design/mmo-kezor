@@ -312,7 +312,7 @@ namespace Kezor.Core.Server
                     case "BUY": return Buy(c, parts);
                     case "SELL": return Sell(c, parts);
                     case "REPAIR": return Repair(c);
-                    case "REBIRTH": return c.TryRebirth(out var e2) ? $"OK renascimento #{c.Rebirths}, pontos livres {c.FreePoints}" : "ERR " + e2;
+                    case "REBIRTH": if (!c.TryRebirth(out var e2)) return "ERR " + e2; RankUpdate(c); return $"OK renascimento #{c.Rebirths}, pontos livres {c.FreePoints}";
                     case "SAY": return Say(s, c, line.Trim().Substring(3).Trim());
                     case "PARTY": return PartyCmd(c, parts);
                     case "MOUNT": return MountCmd(c);
@@ -477,7 +477,7 @@ namespace Kezor.Core.Server
             s.Account.Characters.Remove(name);
             _accounts.Save(s.Account);
             _repo.Delete(name);
-            _ranking.Remove(name);   // personagem apagado sai do ranking
+            RankRemove(name);   // personagem apagado sai do ranking (do Realm, com ele ligado)
             return $"OK {name} foi apagado";
         }
 
@@ -517,7 +517,7 @@ namespace Kezor.Core.Server
             foreach (var s in b == null ? new[] { a } : new[] { a, b })
             {
                 if (s.Character == null) continue;
-                _ranking.Update(s.Character);
+                RankUpdate(s.Character);
                 chars.Add(s.Character);
                 if (s.Account != null && !accounts.Contains(s.Account)) accounts.Add(s.Account);
             }
@@ -549,6 +549,7 @@ namespace Kezor.Core.Server
 
         private void SaveRanking()
         {
+            if (_realm != null) return;   // com Realm, o ranking é dele (ADR-0016 Decisão 14): o canal não grava por cima
             if (_rankRepo != null && _ranking.Dirty)
                 try { _rankRepo.SaveRanking(_ranking.Entries); _ranking.MarkSaved(); } catch (Exception e) { Console.Error.WriteLine("[Kezor] ranking: " + e.Message); }
         }
@@ -582,7 +583,7 @@ namespace Kezor.Core.Server
             else { c.X = map.RespawnX + _rng.Range(-2, 2); c.Z = map.RespawnZ + _rng.Range(-2, 2); }
             s.SentInvVersion = -1; s.LastMe = ""; s.SentAscVersion = int.MinValue; s.Restart = true;
             s.PortalReadyAt = _time + PortalCooldown;
-            _ranking.Update(c);
+            RankUpdate(c, always: true);
             Push(s, $"@WELCOME {c.Id} {map.Id}");
             Sys(s, $"Bem-vindo a {map.Name}! Clique no chão para andar, clique num monstro para atacar.");
             BroadcastExcept(s, $"@EV SYS;{c.Name} entrou no mundo.");
@@ -660,36 +661,6 @@ namespace Kezor.Core.Server
             s.ClearIntent();
             s.PendingPick = id;
             return "OK";
-        }
-
-        /// <summary>RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN]: manda @RANK tipo|pos;nome;classe;nível;renasc;guilda|... (top 10) e responde a sua posição.</summary>
-        private string RankingCmd(Session s, Character c, string[] p)
-        {
-            foreach (var o in Online) _ranking.Update(o.Character!);   // quem está online entra atualizado
-            var kind = p.Length > 1 ? p[1].ToUpperInvariant() : "GERAL";
-            var sb = new StringBuilder("@RANK ");
-            if (kind == "GUILDAS" || kind == "GUILDS")
-            {
-                sb.Append("GUILDAS");
-                int pos = 1;
-                foreach (var g in _ranking.Guilds(_guildDir.All.Values))
-                    sb.Append(ListSep).Append(pos++).Append(Sep).Append(g.Name).Append(Sep).Append(g.Score).Append(Sep).Append(g.Members)
-                      .Append(Sep).Append(g.Wins).Append(Sep).Append(g.Losses).Append(Sep).Append(g.Draws);
-                Push(s, sb.ToString());
-                return "OK ranking de guildas";
-            }
-            CharacterClass? cls = null;
-            if (kind != "GERAL" && ClassDefinition.TryParse(kind, out var parsed)) cls = parsed;
-            else if (kind != "GERAL") return "ERR use RANKING GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN";
-            sb.Append(cls == null ? "GERAL" : kind);
-            int i = 1;
-            foreach (var e in _ranking.Top(10, cls))
-                sb.Append(ListSep).Append(i++).Append(Sep).Append(e.Name).Append(Sep).Append((int)e.Class).Append(Sep).Append(e.Level)
-                  .Append(Sep).Append(e.Rebirths).Append(Sep).Append(GuildOf(e.Name)?.Name ?? "");
-            Push(s, sb.ToString());
-            int me = _ranking.PositionOf(c.Name, cls);
-            if (me <= 0) return cls != null && cls != c.Class ? $"OK ranking de {ClassDefinition.Get(cls.Value).DisplayName} (seu herói é de outra classe)" : "OK você ainda não está no ranking";
-            return $"OK você está em {me}º lugar";
         }
 
         private static string MountCmd(Character c)
@@ -984,7 +955,7 @@ namespace Kezor.Core.Server
                 Push(r, $"@EV EXP;{exp}");
                 if (lv > 0)
                 {
-                    _ranking.Update(r);
+                    RankUpdate(r);
                     BroadcastNear(r.MapId, r.X, r.Z, $"@EV LVL;{r.Id};{r.Level}");
                     Sys(r, $"Subiu para o nível {r.Level}! +{lv * r.Def.PointsPerLevel} pontos de atributo (tecla C).");
                 }

@@ -184,6 +184,7 @@ namespace Kezor.Core.Server.Realm
                 }
             }
             try { Realm.Pump(); } catch (Exception e) { Warn("erro no Realm: " + e); }
+            try { Realm.SaveRanking(); } catch (Exception e) { Warn("gravar o ranking: " + e.Message); }   // ADR-0016 Decisão 14
         }
 
         /// <summary>Laço de um canal: prazo fixo de 33,3 ms (ADR-0014), Tick, rede e o extra do canal.</summary>

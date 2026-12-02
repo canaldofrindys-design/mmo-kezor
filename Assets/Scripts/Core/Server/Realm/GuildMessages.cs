@@ -63,4 +63,24 @@ namespace Kezor.Core.Server.Realm
 
     /// <summary>Guerra por abates começou, mudou ou acabou (<c>Active</c> false). O World usa para o abate sem infâmia.</summary>
     public sealed record WarUpdate(string GuildA, string GuildB, int ScoreA, int ScoreB, bool Active) : RealmReply(0, 0);
+
+    // Ranking único no Realm (ADR-0016, Decisão 14). Story: production/epics/guildas-compartilhadas/story-002-ranking-no-realm.md
+
+    /// <summary>Linha do ranking de um herói, como o canal a vê (classe pelo número do enum).</summary>
+    public sealed record RankingRow(string Name, int Class, int Level, int Rebirths, long Experience)
+    {
+        public static RankingRow Of(Characters.Character c) => new RankingRow(c.Name, (int)c.Class, c.Level, c.Rebirths, c.Experience);
+    }
+
+    /// <summary>A linha do herói mudou (entrou, subiu de nível, renasceu, foi gravado). O Realm guarda a última.</summary>
+    public sealed record RankingSubmit(int WorldId, RankingRow Row) : RealmRequest(WorldId, 0);
+
+    /// <summary>Herói apagado: sai do ranking do Realm.</summary>
+    public sealed record RankingRemove(int WorldId, string Hero) : RealmRequest(WorldId, 0);
+
+    /// <summary>
+    /// <c>RANKING [tipo]</c>: o Realm responde com <see cref="SessionLines"/> (<c>@RANK ...</c>) e depois <see cref="GuildReply"/>
+    /// com a posição do herói. O canal manda antes os <see cref="RankingSubmit"/> de quem está online nele (mesma fila, em ordem).
+    /// </summary>
+    public sealed record RankingQuery(int WorldId, int SessionId, string Hero, int HeroClass, string Kind) : RealmRequest(WorldId, SessionId);
 }

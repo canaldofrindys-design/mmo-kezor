@@ -502,6 +502,7 @@ namespace Kezor.Core.Server
                 case "LEVEL":
                     int target = Math.Clamp(Int(p, 2), 1, Character.MaxLevel);
                     while (c.Level < target) c.GainExperience(Character.ExpToNext(c.Level) - c.Experience);
+                    RankUpdate(c);
                     return $"OK nível {c.Level}";
                 case "GOLD": c.Gold += PL(p[2]); return $"OK ouro {c.Gold}";
                 case "RUNES":
