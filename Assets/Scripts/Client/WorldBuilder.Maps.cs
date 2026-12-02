@@ -23,6 +23,7 @@ namespace Kezor.Client
             MapDefinition.CryptId => KezorLook.Hex(KezorPalette.Portais.Cripta),
             MapDefinition.EscarpId => KezorLook.Hex(KezorPalette.Portais.Escarpa),
             MapDefinition.CatacombsId => KezorLook.Hex(KezorPalette.Portais.Catacumbas),
+            MapDefinition.FrostPeakId => KezorLook.Hex(KezorPalette.Portais.Pico),
             _ => KezorLook.Hex(KezorPalette.Portais.Vila),
         };
 

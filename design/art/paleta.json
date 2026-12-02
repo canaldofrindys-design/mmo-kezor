@@ -95,7 +95,8 @@
     "pantano": "#9ac88a",
     "cripta": "#8fa6c8",
     "escarpa": "#e05a5a",
-    "catacumbas": "#c2a878"
+    "catacumbas": "#c2a878",
+    "pico": "#9fd4f0"
   },
   "cripta_vidro_negro": {
     "_regra": "Brilho frio do vidro negro da Cripta (tapete e gema do trono).",
@@ -113,6 +114,15 @@
     "trono": [
       "#2b2620",
       "#4a4136"
+    ]
+  },
+  "pico_geada_eterna": {
+    "_regra": "Gelo velho e azul-claro do cume do Pico (trono de gelo, brilho do cume e rochas do anel). Nada violeta nem dourado vivo (cores do refino).",
+    "brilho": "#8fd0f0",
+    "gelo": "#cfe8f5",
+    "rocha": [
+      "#4a5260",
+      "#6a7686"
     ]
   },
   "heroi": {
@@ -363,6 +373,15 @@
       "nevoa_inicio": 12,
       "nevoa_fim": 42,
       "nevoa_forca": 0.95
+    },
+    "pico": {
+      "sol": "#dbe8fa",
+      "ceu": "#9fb2cc",
+      "chao": "#5a6070",
+      "nevoa": "#7d8ca6",
+      "nevoa_inicio": 16,
+      "nevoa_fim": 54,
+      "nevoa_forca": 0.92
     }
   }
 }

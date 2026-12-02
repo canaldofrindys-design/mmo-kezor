@@ -599,7 +599,7 @@ namespace Kezor.Core.World
             return m;
         }
 
-        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6;
+        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7;
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
@@ -697,6 +697,7 @@ namespace Kezor.Core.World
         {
             { ValeId, Brasalume() }, { SwampId, Swamp() }, { CryptId, Crypt() }, { EscarpId, Escarpment() },
             { FortressId, Fortress(FortressId) }, { FortressBattleId, Fortress(FortressBattleId) }, { CatacombsId, Catacombs() },
+            { FrostPeakId, FrostPeak() },
         };
 
         /// <summary>
@@ -729,6 +730,45 @@ namespace Kezor.Core.World
             foreach (var (x, z) in new (float, float)[] { (48, 52), (64, 52), (48, 78), (64, 78), (90, 50), (100, 50), (90, 80), (100, 80), (116, 54), (122, 54), (116, 76), (122, 76) })
                 m.Obstacles.Add(new Obstacle(x, z, 1f));
             m.Portals.Add(new Portal { X = 11, Z = 65, TargetMap = EscarpId, TargetX = 134, TargetZ = 134, Label = "Escarpa da Geada Rubra" });
+            // no fundo do Salão do Trono, fora do aggro do Arquiconde (map-frost-peak.md §3.1)
+            m.Portals.Add(new Portal { X = 125, Z = 79, TargetMap = FrostPeakId, TargetX = 22, TargetZ = 75, Label = "Pico da Geada Eterna (nível 160+)" });
+            return m;
+        }
+
+        /// <summary>Cume do Pico da Geada Eterna: o trono de gelo da Rainha, dentro do anel de rochas.</summary>
+        public const float PeakX = 122f, PeakZ = 75f, PeakRingRadius = 14f, PeakRockRadius = 3.5f;
+
+        /// <summary>
+        /// Pico da Geada Eterna (nível 160-200; design/gdd/map-frost-peak.md): encosta aberta e gelada que sobe do oeste até o cume.
+        /// Fendas fundas e agulhas de gelo como na Escarpa; no cume, um anel de 8 rochas com 8 passagens guarda a Rainha.
+        /// Chega-se pelo portal do Salão do Trono das Catacumbas ou por /warp.
+        /// </summary>
+        public static MapDefinition FrostPeak()
+        {
+            var m = new MapDefinition { Id = FrostPeakId, Name = "Pico da Geada Eterna", Size = 150, SafeRadius = -1, RespawnX = 18, RespawnZ = 75,
+                                        MinLevel = 160, WarpCost = 600_000, WarpCode = "PICO" };
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.BlizzardHarpy, 42, 40, 9, 6);
+            G(MonsterCatalog.BlizzardHarpy, 42, 110, 9, 6);
+            G(MonsterCatalog.PeakBrute, 72, 28, 9, 5);
+            G(MonsterCatalog.PeakBrute, 72, 122, 9, 5);
+            G(MonsterCatalog.FrostHermit, 98, 46, 8, 6);
+            G(MonsterCatalog.FrostHermit, 98, 104, 8, 6);
+            G(MonsterCatalog.HibernalKnight, 130, 36, 8, 6);
+            G(MonsterCatalog.HibernalKnight, 130, 114, 8, 6);
+            G(MonsterCatalog.EternalFrostQueen, PeakX, PeakZ, 2, 1);
+            // fendas fundas (grandes) e agulhas de gelo (pequenas), posições fixas; o cliente desenha as mesmas
+            foreach (var (x, z, r) in new (float, float, float)[] { (58, 75, 6f), (30, 52, 4f), (30, 98, 4f), (86, 75, 5f), (86, 18, 4.5f), (86, 132, 4.5f) })
+                m.Obstacles.Add(new Obstacle(x, z, r));
+            foreach (var (x, z) in new (float, float)[] { (50, 62), (50, 88), (66, 50), (66, 100), (84, 36), (84, 114), (110, 28), (110, 122), (142, 22), (142, 128) })
+                m.Obstacles.Add(new Obstacle(x, z, 1.2f));
+            // anel do cume: 8 rochas a 22,5° + 45°·k, com as passagens no meio de cada par
+            for (int k = 0; k < 8; k++)
+            {
+                double a = (22.5 + 45 * k) * Math.PI / 180;
+                m.Obstacles.Add(new Obstacle(PeakX + PeakRingRadius * (float)Math.Cos(a), PeakZ + PeakRingRadius * (float)Math.Sin(a), PeakRockRadius));
+            }
+            m.Portals.Add(new Portal { X = 10, Z = 75, TargetMap = CatacombsId, TargetX = 119, TargetZ = 79, Label = "Catacumbas de Ossário" });
             return m;
         }
 

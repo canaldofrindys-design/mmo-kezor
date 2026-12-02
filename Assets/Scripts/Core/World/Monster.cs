@@ -76,6 +76,14 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition OssuaryArchcount = new MonsterDefinition { Id = 55, Name = "Arquiconde de Ossário", Level = 158, Hp = 160000, MinDamage = 380, MaxDamage = 470, Defense = 160, AttackRate = 780, DefenseRate = 215, Experience = 13304, RespawnSeconds = 300, GoldDropMax = 400000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
             SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
 
+        // Pico da Geada Eterna (nível 160-200; design/gdd/map-frost-peak.md §3.2). Experience é informativo: a exp vem de BaseExpFor
+        public static readonly MonsterDefinition BlizzardHarpy = new MonsterDefinition { Id = 21, Name = "Harpia da Nevasca", Level = 164, Hp = 14200, MinDamage = 400, MaxDamage = 480, Defense = 156, AttackRate = 810, DefenseRate = 221, Experience = 14432, RespawnSeconds = 12, GoldDropMax = 28000, MoveSpeed = 4.6f, Hover = true, AttackInterval = 1.2f };
+        public static readonly MonsterDefinition PeakBrute = new MonsterDefinition { Id = 22, Name = "Brutamontes do Pico", Level = 174, Hp = 17700, MinDamage = 430, MaxDamage = 515, Defense = 172, AttackRate = 860, DefenseRate = 235, Experience = 16272, RespawnSeconds = 15, GoldDropMax = 31000, MoveSpeed = 2.4f, AttackInterval = 2.0f, AttackRange = 2.6f, Scale = 1.5f };
+        public static readonly MonsterDefinition FrostHermit = new MonsterDefinition { Id = 23, Name = "Eremita da Geada", Level = 184, Hp = 16600, MinDamage = 460, MaxDamage = 550, Defense = 170, AttackRate = 910, DefenseRate = 248, Experience = 18338, RespawnSeconds = 13, GoldDropMax = 34000, MoveSpeed = 3.2f, AttackRange = 2.4f };
+        public static readonly MonsterDefinition HibernalKnight = new MonsterDefinition { Id = 24, Name = "Cavaleiro Hibernal", Level = 194, Hp = 17800, MinDamage = 490, MaxDamage = 590, Defense = 190, AttackRate = 960, DefenseRate = 262, Experience = 20402, RespawnSeconds = 13, GoldDropMax = 37000, MoveSpeed = 3.6f };
+        public static readonly MonsterDefinition EternalFrostQueen = new MonsterDefinition { Id = 56, Name = "Rainha da Geada Eterna", Level = 198, Hp = 280000, MinDamage = 520, MaxDamage = 640, Defense = 200, AttackRate = 980, DefenseRate = 267, Experience = 21284, RespawnSeconds = 300, GoldDropMax = 500000, MoveSpeed = 2.8f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Hover = true, Boss = true, GuaranteedRunes = 4,
+            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+
         // Ecos da Invocadora (aliados, temporários). Os números são a base; a força escala com a energia de quem invocou.
         public static readonly MonsterDefinition ShadowEcho = new MonsterDefinition { Id = 60, Name = "Eco Sombrio", Level = 1, Hp = 300, MinDamage = 10, MaxDamage = 16, Defense = 8, AttackRate = 60, DefenseRate = 15, RespawnSeconds = -1, MoveSpeed = 5.5f, AttackInterval = 1.2f, AttackRange = 2f, Hover = true, Aggressive = false };
         public static readonly MonsterDefinition LuminousEcho = new MonsterDefinition { Id = 61, Name = "Eco Luminoso", Level = 1, Hp = 700, MinDamage = 8, MaxDamage = 13, Defense = 20, AttackRate = 60, DefenseRate = 25, RespawnSeconds = -1, MoveSpeed = 5f, AttackInterval = 1.4f, AttackRange = 2.2f, Hover = true, Aggressive = false, Scale = 1.15f };
@@ -83,7 +91,8 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition[] All = { MossSlime, AshWolf, Weaver, Wanderer, BasaltGolem, Ashling, AshHerald,
             PeatCrawler, ReedHag, DrownedGhoul, WispMoth, GlassSentinel, ObsidianSpider, GlassWraith, BlackGlassSovereign, ShadowEcho, LuminousEcho,
             FrostLynx, RimeWarden, FrozenRevenant, RimeSerpent, RiftShard, CrimsonFrostColossus,
-            BoneWarden, WanderingShroud, BoneButcher, OssuaryPriest, OssuaryArchcount };
+            BoneWarden, WanderingShroud, BoneButcher, OssuaryPriest, OssuaryArchcount,
+            BlizzardHarpy, PeakBrute, FrostHermit, HibernalKnight, EternalFrostQueen };
         public static MonsterDefinition? Get(int id) => Array.Find(All, m => m.Id == id);
     }
 

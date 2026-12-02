@@ -20,3 +20,4 @@ Engine: Unity 6000.6.7f1
 | Guildas, aliança, cofre e ranking compartilhados | Feature | guildas-compartilhadas | design/gdd/guilds-and-war.md | 6 (5 In Review, 1 Blocked) | In Review |
 | Cerco ao castelo (Fortaleza de Cinzarrubra) | Feature | cerco-ao-castelo | design/gdd/castle-siege.md | 11 (11 Complete; 005, 010 e 011 esperam captura ou aprovação de Alex no Unity) | In Review |
 | Catacumbas de Ossário (mapa 6, 120–160) | Core | catacumbas-de-ossario | design/gdd/map-catacombs.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Pico da Geada Eterna (mapa 7, 160–200) | Core | pico-da-geada-eterna | design/gdd/map-frost-peak.md | 2 (2 Complete; captura no Unity com Alex) | In Review |

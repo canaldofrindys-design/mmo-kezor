@@ -208,6 +208,7 @@ namespace Kezor.Client
                 case Kezor.Core.World.MapDefinition.CryptId: sun = Quaternion.Euler(70f, -60f, 0) * Vector3.forward; key = "cripta"; break;
                 case Kezor.Core.World.MapDefinition.EscarpId: sun = Quaternion.Euler(40f, 30f, 0) * Vector3.forward; key = "escarpa"; break;
                 case Kezor.Core.World.MapDefinition.CatacombsId: sun = Quaternion.Euler(72f, -40f, 0) * Vector3.forward; key = "catacumbas"; break;
+                case Kezor.Core.World.MapDefinition.FrostPeakId: sun = Quaternion.Euler(35f, 50f, 0) * Vector3.forward; key = "pico"; break;
                 default:
                     if (Day) { sun = Quaternion.Euler(52f, -35f, 0) * Vector3.forward; key = "vale_dia"; }   // dia claro: sol quente e alto
                     else { sun = Quaternion.Euler(50f, -35f, 0) * Vector3.forward; key = "vale_noite"; }      // luar frio; o calor vem dos braseiros
@@ -229,7 +230,7 @@ namespace Kezor.Client
             // névoa rasteira (x = topo, y = espessura, z = intensidade, w = puxa para o tom do céu)
             Shader.SetGlobalVector("_KezorLowFog", mapId == Kezor.Core.World.MapDefinition.SwampId ? new Vector4(0.7f, 1.1f, 0.75f, 0.25f)
                 : mapId == Kezor.Core.World.MapDefinition.CryptId || mapId == Kezor.Core.World.MapDefinition.CatacombsId ? new Vector4(0.35f, 0.7f, 0.5f, 0.45f)
-                : mapId == Kezor.Core.World.MapDefinition.EscarpId ? new Vector4(0.6f, 1.4f, 0.55f, 0.5f) : new Vector4(0.8f, 1.2f, 0.5f, 0.35f));
+                : mapId == Kezor.Core.World.MapDefinition.EscarpId || mapId == Kezor.Core.World.MapDefinition.FrostPeakId ? new Vector4(0.6f, 1.4f, 0.55f, 0.5f) : new Vector4(0.8f, 1.2f, 0.5f, 0.35f));
             DetailTextures.Ensure();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = fog;

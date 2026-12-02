@@ -206,6 +206,12 @@ namespace Kezor.Client
             { 19, (5, new Color(1.1f, 1.0f, 0.85f)) },     // Carniceiro de Ossos: golem cor de osso
             { 20, (7, new Color(1.2f, 1.05f, 0.75f)) },    // Sacerdote Ossário: bruxa cor de cera
             { 55, (52, new Color(1.25f, 0.95f, 0.7f)) },   // Arquiconde de Ossário: soberano de osso e ferrugem
+            // Pico da Geada Eterna (design/gdd/map-frost-peak.md §3.3), até os modelos próprios
+            { 21, (9, new Color(1.2f, 1.25f, 1.3f)) },     // Harpia da Nevasca: mariposa branco-gelo
+            { 22, (5, new Color(1.05f, 1.1f, 1.2f)) },     // Brutamontes do Pico: golem cinza de neve
+            { 23, (7, new Color(0.85f, 1.0f, 1.3f)) },     // Eremita da Geada: bruxa azul-pálida
+            { 24, (10, new Color(0.8f, 0.92f, 1.15f)) },   // Cavaleiro Hibernal: sentinela de aço frio
+            { 56, (12, new Color(1.15f, 1.25f, 1.4f)) },   // Rainha da Geada Eterna: espectro branco e azul
         };
 
         private static readonly Dictionary<int, string> MonsterNames = new Dictionary<int, string>

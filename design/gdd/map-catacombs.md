@@ -119,7 +119,7 @@ fica respeitada).
 | Drops e ouro (11) | este depende | regras de drop sem mudança; chefe com runas e drop especial |
 | Progressão (4) | este depende | curva `Total(N)` para calibrar a experiência |
 | Escarpa (mapa 4) | depende deste | ganha o portal leste para as Catacumbas |
-| Pico da Geada Eterna (mapa 7, futuro) | depende deste | portal no fundo das Catacumbas |
+| Pico da Geada Eterna (mapa 7, `map-frost-peak.md`) | depende deste | portal no fundo do Salão do Trono (125, 79), fora do aggro do Arquiconde |
 
 ## Tuning Knobs
 
@@ -146,10 +146,11 @@ fica respeitada).
 1. **Itens do 120+**: hoje o item de maior nível de drop é 80, então os monstros das Catacumbas deixam os mesmos itens da Escarpa.
    Um tier de armas e armaduras para 120–200 é trabalho do GDD de itens (`items-and-forge.md`).
 2. **Modelos próprios** dos monstros e do chefe (Blender), no lugar das tintas.
-3. O portal para o Pico da Geada Eterna (mapa 7) entra quando o mapa 7 tiver GDD.
+3. ✅ Portal para o Pico da Geada Eterna (mapa 7) no fundo do Salão do Trono (`map-frost-peak.md` §3.1).
 
 ## Version History
 
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
+| 2026-12-02 | Claude | Portal do Pico da Geada Eterna no Salão do Trono |

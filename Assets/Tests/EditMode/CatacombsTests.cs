@@ -87,7 +87,7 @@ namespace Kezor.Tests
             Assert.IsFalse(gs.MapOf(c.MapId).IsBlocked(c.X, c.Z));
 
             // e o portal do átrio volta à Escarpa
-            var back = gs.MapOf(MapDefinition.CatacombsId).Portals.Single();
+            var back = gs.MapOf(MapDefinition.CatacombsId).Portals.Single(p => p.TargetMap == MapDefinition.EscarpId);
             Assert.AreEqual(MapDefinition.EscarpId, back.TargetMap);
             c.X = back.X; c.Z = back.Z;
             for (int i = 0; i < 30; i++) gs.Tick(0.1f);
