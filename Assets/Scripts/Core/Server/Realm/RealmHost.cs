@@ -220,7 +220,7 @@ namespace Kezor.Core.Server.Realm
                 }
             }
             // parando (desligamento ou erro): salva todo mundo nesta mesma thread (dona do World) e manda o que ficou na fila
-            try { c.Game.SaveAll(); } catch (Exception e) { Warn($"salvar o canal {c.Game.WorldId}: {e.Message}"); }
+            try { c.Game.SaveAllStopping(); } catch (Exception e) { Warn($"salvar o canal {c.Game.WorldId}: {e.Message}"); }
             try { c.Net?.Flush(); } catch { }
             if (crashed)
             {

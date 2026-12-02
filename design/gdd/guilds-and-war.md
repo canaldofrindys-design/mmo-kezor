@@ -210,7 +210,7 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 - [x] Autor decide as três perguntas abaixo.
 - [ ] Regras de guilda do MU conferidas no OpenMU e aplicadas.
 - [x] GDD do Cerco ao castelo: `castle-siege.md`.
-- [ ] Código: aliança e cofre. (Limite de membros pelo nível do líder: feito em 2026-12-02, story guildas-compartilhadas 003.)
+- [ ] Código: aliança. (Limite de membros e cofre: feitos em 2026-12-02, stories guildas-compartilhadas 003 e 004.)
 - [ ] Teste da guerra: dois abates, fim do tempo e resultado salvo.
 
 ---

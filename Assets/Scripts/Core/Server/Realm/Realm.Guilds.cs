@@ -35,8 +35,9 @@ namespace Kezor.Core.Server.Realm
         /// Um World ligou (<c>GameServer.AttachRealm</c>, na montagem, antes das threads): o primeiro traz o repositório de guildas e o
         /// Realm carrega todas; cada World recebe as cópias de todas as guildas e guerras antes de abrir a porta (Decisão 2).
         /// </summary>
-        public void AttachGuilds(IWorld world, IGuildRepository repo, IRankingRepository? rankRepo = null)
+        public void AttachGuilds(IWorld world, IGuildRepository repo, IRankingRepository? rankRepo = null, IGuildGoldStore? goldStore = null)
         {
+            _goldStore ??= goldStore;
             AttachRanking(rankRepo);
             if (_guildSvc == null)
             {
@@ -141,6 +142,7 @@ namespace Kezor.Core.Server.Realm
         /// <summary>Canal parado: os heróis dele saem do jogo para a guilda e as reservas de nome dele somem.</summary>
         private void GuildWorldStopped(int worldId)
         {
+            GoldWorldStopped(worldId);
             var gone = new List<(int, int)>();
             foreach (var kv in _sessionHero) if (kv.Key.World == worldId) gone.Add(kv.Key);
             foreach (var k in gone) Presence_(new PresenceUpdate(k.Item1, k.Item2, null));

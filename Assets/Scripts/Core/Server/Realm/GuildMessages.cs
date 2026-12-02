@@ -83,4 +83,34 @@ namespace Kezor.Core.Server.Realm
     /// com a posição do herói. O canal manda antes os <see cref="RankingSubmit"/> de quem está online nele (mesma fila, em ordem).
     /// </summary>
     public sealed record RankingQuery(int WorldId, int SessionId, string Hero, int HeroClass, string Kind) : RealmRequest(WorldId, SessionId);
+
+    // Cofre da guilda (ADR-0016, Decisão 6). Story: production/epics/guildas-compartilhadas/story-004-cofre-da-guilda.md
+
+    public enum GoldKind { Deposit, Withdraw }
+
+    /// <summary>
+    /// Depósito ou saque. <c>OpId</c> é do canal (único com o <c>WorldId</c>). Depósito: o ouro já saiu do herói e
+    /// <c>HeroSnap</c> é a foto dele sem o ouro (<see cref="IGuildGoldStore.SnapshotHero"/>). Saque: sem foto.
+    /// </summary>
+    public sealed record GuildGoldRequest(int WorldId, int SessionId, long OpId, GoldKind Kind, long Gold, object? HeroSnap) : RealmRequest(WorldId, SessionId);
+
+    /// <summary>Saque, passo 2: o ouro entrou no herói; <c>HeroSnap</c> é a foto com o ouro. O Realm grava guilda e herói juntos.</summary>
+    public sealed record GuildGoldCommit(int WorldId, long OpId, string Hero, object HeroSnap) : RealmRequest(WorldId, 0);
+
+    /// <summary>Saque desistido pelo canal: a reserva volta ao cofre.</summary>
+    public sealed record GuildGoldCancel(int WorldId, long OpId) : RealmRequest(WorldId, 0);
+
+    /// <summary>O canal tratou a resposta final da operação: o Realm pode esquecer a decisão.</summary>
+    public sealed record GuildGoldAck(int WorldId, long OpId) : RealmRequest(WorldId, 0);
+
+    /// <summary>
+    /// Canal parando (queda ou desligamento) com a operação aberta: as duas fotos do herói, com e sem o efeito. O Realm já decidiu
+    /// (a fila é FIFO) e grava a certa; saque reservado sem confirmação volta ao cofre.
+    /// </summary>
+    public sealed record GoldRescue(int WorldId, long OpId, object IfApplied, object IfNotApplied) : RealmRequest(WorldId, 0);
+
+    public enum GoldOutcome { Done, Refused, Granted }
+
+    /// <summary>Resposta do Realm: feito, recusado (o canal devolve o ouro) ou, no saque, reservado (o canal soma e confirma).</summary>
+    public sealed record GoldReply(int WorldId, int SessionId, long OpId, GoldOutcome Outcome, string Text) : RealmReply(WorldId, SessionId);
 }

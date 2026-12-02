@@ -144,6 +144,8 @@ namespace Kezor.Core.Server
             public bool Restart = true;
             public double LastRefreshAt = -999;
             public int PendingInviteFrom;
+            /// <summary>A conexão caiu com operação de cofre aberta: sai do mundo quando o Realm responder (ADR-0016, Decisão 6).</summary>
+            public bool CloseAfterGold;
             public double PendingInviteAt;
             /// <summary>Conta autenticada nesta conexão (null = convidado).</summary>
             public Account? Account;
@@ -219,6 +221,7 @@ namespace Kezor.Core.Server
         public void Disconnect(int sessionId)
         {
             if (!_sessions.TryGetValue(sessionId, out var s)) return;
+            if (s.Character != null && HasGoldOp(s.Character)) { s.CloseAfterGold = true; return; }   // grava e solta a conta depois da resposta
             LeaveWorld(s);
             TokenAfterDisconnect(s);
             RealmLogout(s);
@@ -516,7 +519,7 @@ namespace Kezor.Core.Server
             var accounts = new List<Account>(2);
             foreach (var s in b == null ? new[] { a } : new[] { a, b })
             {
-                if (s.Character == null) continue;
+                if (s.Character == null || HasGoldOp(s.Character)) continue;   // herói com cofre pendente só grava pelo Realm
                 RankUpdate(s.Character);
                 chars.Add(s.Character);
                 if (s.Account != null && !accounts.Contains(s.Account)) accounts.Add(s.Account);

@@ -24,7 +24,7 @@ namespace Kezor.Core.Server.Persistence
     /// var game = new GameServer(repo: repo, options: options);
     /// </code></example>
     /// </summary>
-    public sealed class WriterRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository, IAtomicSaver
+    public sealed class WriterRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository, IAtomicSaver, IGuildGoldStore
     {
         private readonly PersistenceWriter _writer;
         private readonly SnapshotFactory _snaps;
@@ -127,6 +127,25 @@ namespace Kezor.Core.Server.Persistence
             lock (_gate) v = _snaps.Next(key);
             Send(key, new DeleteItem(key, v));
         }
+
+        // ------------------------------------------------------------ cofre da guilda (ADR-0016, Decisão 6)
+
+        /// <summary>Foto do herói com versão nova (na thread dona do herói).</summary>
+        public object SnapshotHero(Character c) { lock (_gate) return _snaps.Of(c); }
+
+        /// <summary>Guilda e herói num lote só: uma transação, nunca um sem o outro.</summary>
+        public void SaveGuildAndHero(Guild g, object? hero)
+        {
+            var key = "guild:" + g.Name.ToLowerInvariant();
+            var json = MiniJson.Write(GuildSave.ToJson(g), pretty: false);
+            long v;
+            lock (_gate) v = _snaps.Next(key);
+            var guild = new GuildItem(new GuildSnapshot(g.Name, json, v));
+            if (hero is CharacterItem h) Send(key, guild, h);
+            else Send(key, guild);
+        }
+
+        public void SaveHero(object hero) { if (hero is CharacterItem h) Send(h.Key, h); }
 
         // ------------------------------------------------------------ ranking
         public IEnumerable<RankingEntry> LoadRanking()

@@ -23,6 +23,17 @@ namespace Kezor.Core.Server
         public DateTime Created;
         /// <summary>Resultado das guerras de guilda.</summary>
         public int Wins, Losses, Draws;
+        /// <summary>Saque máximo do cofre por vez (GDD guilds-and-war §3.7).</summary>
+        public const long MaxWithdraw = 50_000_000;
+        /// <summary>Ouro do cofre que pode ser sacado agora (GDD §3.7; ADR-0016, Decisão 6).</summary>
+        public long VaultGold;
+        /// <summary>
+        /// Ouro de saques reservados que ainda não foram confirmados (só em memória). O arquivo grava
+        /// <see cref="VaultGold"/> + reservado: uma queda no meio do saque nunca tira o ouro do cofre sem pôr no herói.
+        /// </summary>
+        public long VaultReserved;
+        /// <summary>Saldo que o arquivo guarda (disponível + reservado).</summary>
+        public long VaultTotal => VaultGold + VaultReserved;
         public string Leader => Members.FirstOrDefault(kv => kv.Value == GuildRank.Leader).Key ?? "";
         /// <summary>Quando cada membro entrou (UTC). Quem falta (guilda montada à mão) conta como <see cref="Created"/>.</summary>
         public readonly Dictionary<string, DateTime> Joined = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
@@ -100,14 +111,14 @@ namespace Kezor.Core.Server
     {
         public static Dictionary<string, object?> ToJson(Guild g) => new Dictionary<string, object?>
         {
-            ["v"] = 2, ["name"] = g.Name, ["created"] = g.Created.ToString("o"), ["wins"] = g.Wins, ["losses"] = g.Losses, ["draws"] = g.Draws,
+            ["v"] = 2, ["name"] = g.Name, ["created"] = g.Created.ToString("o"), ["wins"] = g.Wins, ["losses"] = g.Losses, ["draws"] = g.Draws, ["vault"] = g.VaultTotal,
             ["members"] = g.MemberOrder.Select(n => (object?)new Dictionary<string, object?>
                 { ["name"] = n, ["rank"] = g.Members[n].ToString(), ["joined"] = g.JoinedOf(n).ToString("o") }).ToList(),
         };
 
         public static Guild FromJson(IDictionary<string, object?> o)
         {
-            var g = new Guild { Name = o.S("name"), Wins = o.I("wins"), Losses = o.I("losses"), Draws = o.I("draws") };
+            var g = new Guild { Name = o.S("name"), Wins = o.I("wins"), Losses = o.I("losses"), Draws = o.I("draws"), VaultGold = Math.Max(0, o.L("vault")) };
             if (DateTime.TryParse(o.S("created"), null, System.Globalization.DateTimeStyles.RoundtripKind, out var dt)) g.Created = dt;
             // versão 1 não tem "joined": todos entram na hora da fundação, na ordem do arquivo (ADR-0016, Decisão 10)
             foreach (var m in o.A("members").OfType<IDictionary<string, object?>>())

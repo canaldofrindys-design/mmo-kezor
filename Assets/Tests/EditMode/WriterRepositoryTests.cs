@@ -27,6 +27,8 @@ namespace Kezor.Tests
             public int Calls => Threads.Count;
             /// <summary>Gancho: cada commit espera isto (banco lento).</summary>
             public int CommitDelayMs;
+            /// <summary>Transações confirmadas (um lote = uma).</summary>
+            public int Commits;
             private void Mark() => Threads.Add(Thread.CurrentThread.ManagedThreadId);
 
             public IUnitOfWork Begin() { Mark(); return new Uow(this, Inner.Begin()); }
@@ -50,7 +52,7 @@ namespace Kezor.Tests
                 public void Upsert(RankingItem r) { _o.Mark(); _u.Upsert(r); }
                 public void Upsert(RealmStateItem s) { _o.Mark(); _u.Upsert(s); }
                 public void Delete(DeleteItem d) { _o.Mark(); _u.Delete(d); }
-                public void Commit() { _o.Mark(); if (_o.CommitDelayMs > 0) Thread.Sleep(_o.CommitDelayMs); _u.Commit(); }
+                public void Commit() { _o.Mark(); _o.Commits++; if (_o.CommitDelayMs > 0) Thread.Sleep(_o.CommitDelayMs); _u.Commit(); }
                 public void Dispose() => _u.Dispose();
             }
         }
@@ -223,6 +225,25 @@ namespace Kezor.Tests
                 Assert.Less(sw.ElapsedMilliseconds, 2500, "a leitura acorda a thread do gravador");
             }
             finally { writer.DrainAndStop(TimeSpan.FromSeconds(1)); }
+        }
+    
+        [Test]
+        public void GuildVault_GuildAndHeroGoInOneTransaction()
+        {
+            // Story: production/epics/guildas-compartilhadas/story-004-cofre-da-guilda.md (AC-3)
+            var db = new ThreadRecordingSet();
+            var writer = new PersistenceWriter(db, new NullSink());
+            var repo = new WriterRepository(writer);
+            var g = new Guild { Name = "Lobos", VaultGold = 5000 };
+            g.Members["Ana"] = GuildRank.Leader;
+            var ana = new Kezor.Core.Characters.Character(1, "Ana", Kezor.Core.Characters.CharacterClass.Warden) { Gold = 100 };
+
+            repo.SaveGuildAndHero(g, repo.SnapshotHero(ana));
+            writer.Pump();
+
+            Assert.AreEqual(1, db.Commits, "um lote, uma transação");
+            Assert.AreEqual(5000, repo.LoadAllGuilds().Single().VaultGold);
+            Assert.AreEqual(100, repo.Load("Ana")!.Gold);
         }
     }
 }

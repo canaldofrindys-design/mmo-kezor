@@ -147,9 +147,13 @@ namespace Kezor.Core.Server
                 case "DISBAND":
                     if (g == null) return "ERR você não está numa guilda";
                     if (g.RankOf(hero) != GuildRank.Leader) return "ERR só o líder dissolve a guilda";
+                    if (g.VaultTotal > 0) return VaultNotEmpty;
                     GuildSys(g, $"A guilda {g.Name} foi dissolvida.");
                     Disband(g);
                     return "OK guilda dissolvida";
+                case "VAULT":
+                    if (g == null) return "ERR você não está numa guilda";
+                    return $"OK cofre da guilda {g.Name}: {g.VaultGold:N0} de ouro";
                 case "INFO":
                     if (g == null) { _events.ToHero(hero, "@GUILD NONE"); return "OK sem guilda"; }
                     SendGuild(g, onlyTo: hero);
@@ -204,6 +208,7 @@ namespace Kezor.Core.Server
         {
             if (g == null) return "ERR você não está numa guilda";
             bool leader = g.RankOf(hero) == GuildRank.Leader;
+            if (g.Members.Count == 1 && g.VaultTotal > 0) return VaultNotEmpty;   // o último membro dissolveria a guilda
             g.RemoveMember(hero);
             _guildOfHero.Remove(hero);
             if (g.Members.Count == 0) { Disband(g); _events.ToHero(hero, "@GUILD NONE"); return "OK você saiu e a guilda foi dissolvida"; }
@@ -277,6 +282,72 @@ namespace Kezor.Core.Server
             _guildOfHero.Remove(hero);
             if (g.Members.Count == 0) Disband(g);
             else { _events.GuildChanged(g); SendGuild(g); }
+        }
+
+        // ------------------------------------------------------------ cofre (ADR-0016, Decisão 6)
+
+        /// <summary>Resposta de quem tenta dissolver com ouro no cofre (decidido por Alex Lima em 2026-11-29).</summary>
+        public const string VaultNotEmpty = "ERR Saque o cofre antes de dissolver a guilda.";
+
+        private readonly Dictionary<string, (string Guild, long Gold)> _reservations = new Dictionary<string, (string, long)>(StringComparer.Ordinal);
+
+        /// <summary>Saques reservados ainda abertos (testes e status).</summary>
+        public int OpenReservations => _reservations.Count;
+
+        /// <summary>
+        /// Depósito: o ouro já saiu do herói (quem chama tirou). Soma no cofre e devolve a guilda para gravar junto com o herói;
+        /// ERR = nada mudou (quem chama devolve o ouro).
+        /// </summary>
+        public string Deposit(string hero, long gold, out Guild? guild)
+        {
+            guild = GuildOf(hero);
+            if (guild == null) return "ERR você não está numa guilda";
+            if (gold <= 0) return "ERR valor inválido";
+            if (guild.VaultGold > long.MaxValue / 2 - gold) return "ERR o cofre está cheio";
+            guild.VaultGold += gold;
+            GuildSys(guild, $"{hero} depositou {gold:N0} de ouro no cofre.");
+            return $"OK depositou {gold:N0} de ouro no cofre da guilda {guild.Name} (saldo {guild.VaultGold:N0})";
+        }
+
+        /// <summary>
+        /// Saque, passo 1: só o líder, até <see cref="Guild.MaxWithdraw"/> e até o saldo. Tira do saldo e guarda a reserva por
+        /// <paramref name="opKey"/> (o arquivo continua contando o ouro até o <see cref="CommitWithdraw"/>). null = reservado.
+        /// </summary>
+        public string? ReserveWithdraw(string opKey, string hero, long gold)
+        {
+            var g = GuildOf(hero);
+            if (g == null) return "ERR você não está numa guilda";
+            if (g.RankOf(hero) != GuildRank.Leader) return "ERR só o líder saca do cofre";
+            if (gold <= 0) return "ERR valor inválido";
+            if (gold > Guild.MaxWithdraw) return $"ERR o saque máximo é {Guild.MaxWithdraw:N0} de ouro por vez";
+            if (gold > g.VaultGold) return $"ERR o cofre tem só {g.VaultGold:N0} de ouro";
+            if (_reservations.ContainsKey(opKey)) return "ERR operação repetida";
+            g.VaultGold -= gold;
+            g.VaultReserved += gold;
+            _reservations[opKey] = (g.Name, gold);
+            return null;
+        }
+
+        /// <summary>Saque, passo 2: o ouro entrou no herói. A reserva vira saída de verdade; devolve a guilda para gravar com o herói.</summary>
+        public Guild? CommitWithdraw(string opKey, string hero)
+        {
+            if (!_reservations.TryGetValue(opKey, out var r)) return null;
+            _reservations.Remove(opKey);
+            if (!_guilds.TryGetValue(r.Guild, out var g)) return null;   // não acontece: guilda com reserva não se dissolve
+            g.VaultReserved -= r.Gold;
+            GuildSys(g, $"{hero} sacou {r.Gold:N0} de ouro do cofre.");
+            return g;
+        }
+
+        /// <summary>Saque desistido (o herói não pôde receber, ou o canal caiu antes de confirmar): o ouro volta ao saldo.</summary>
+        public Guild? CancelWithdraw(string opKey)
+        {
+            if (!_reservations.TryGetValue(opKey, out var r)) return null;
+            _reservations.Remove(opKey);
+            if (!_guilds.TryGetValue(r.Guild, out var g)) return null;
+            g.VaultReserved -= r.Gold;
+            g.VaultGold += r.Gold;
+            return g;
         }
 
         // ------------------------------------------------------------ chat

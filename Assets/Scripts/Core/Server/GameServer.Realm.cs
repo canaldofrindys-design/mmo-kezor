@@ -64,7 +64,7 @@ namespace Kezor.Core.Server
             if (_realm != null) throw new InvalidOperationException("este World já tem um Realm");
             _realm = realm ?? throw new ArgumentNullException(nameof(realm));
             GuildsToRealm();
-            if (realm is Realm.Realm owner) owner.AttachGuilds(this, _guildRepo, _rankRepo);   // o Realm passa a ser o dono das guildas (ADR-0016)
+            if (realm is Realm.Realm owner) owner.AttachGuilds(this, _guildRepo, _rankRepo, GoldStore);   // o Realm passa a ser o dono das guildas (ADR-0016)
         }
 
         /// <summary>Chamado da thread do Realm: só enfileira. O World trata em <see cref="PumpRealmReplies"/>, na própria thread.</summary>
@@ -98,6 +98,7 @@ namespace Kezor.Core.Server
                     case WarUpdate wu: _guildDir.SetWar(wu); break;
                     case SessionLines sl: DeliverSessionLines(sl); break;
                     case GuildReply gr2: FinishGuild(gr2); break;
+                    case GoldReply gold: FinishGold(gold); break;
                 }
             }
             return n;

@@ -62,10 +62,12 @@ namespace Kezor.Core.Server
 
         private string GuildCmd(Session s, Character c, string[] p)
         {
-            if (p.Length < 2) return "ERR use GUILD CREATE <nome>|INVITE <nome>|ACCEPT|DECLINE|LEAVE|KICK <nome>|PROMOTE <nome>|DEMOTE <nome>|DISBAND|INFO";
+            if (p.Length < 2) return "ERR use GUILD CREATE <nome>|INVITE <nome>|ACCEPT|DECLINE|LEAVE|KICK <nome>|PROMOTE <nome>|DEMOTE <nome>|DISBAND|INFO|VAULT|DEPOSIT <ouro>|WITHDRAW <ouro>";
             var op = p[1].ToUpperInvariant();
             var arg = p.Length > 2 ? p[2] : null;
             if (op == "CREATE") return GuildCreate(s, c, arg);
+            if (op == "DEPOSIT") return GuildGold(s, c, GoldKind.Deposit, arg);
+            if (op == "WITHDRAW") return GuildGold(s, c, GoldKind.Withdraw, arg);
             if (_localGuilds != null) return _localGuilds.Command(c.Name, op, arg);
             if (_realm == null) return "ERR guildas indisponíveis";
             return BeginGuild(s, new GuildCommandRequest(WorldId, s.Id, op, arg));
