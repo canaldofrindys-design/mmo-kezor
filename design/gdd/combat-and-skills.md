@@ -126,7 +126,7 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 | Multiplicador de skill | Guardião 200% + ENE/10%, Lâmina 200%, Comandante 200% + ENE/20%, Punho 50% + ENE/10%, demais 100% | skills por classe | ✅ MU |
 | Combo do Guardião | `(FOR + AGI + ENE) / 2` | golpe extra | ✅ MU |
 | Fluxo de Brasa | `(FOR + AGI) × 0,8` | golpe extra do Punho | Kezor (sem equivalente) |
-| Intervalo de golpe | `max(0,2; 0,8 × 50/(50 + velocidade))` s | velocidade de ataque | ⚠️ a confirmar (MU não publica) |
+| Intervalo de golpe | `max(0,2; 0,8 × 50/(50 + velocidade))` s | velocidade de ataque | ✅ do Kezor: o OpenMU não limita o golpe no servidor (`HitAction` não confere tempo; há só um plug-in opcional de detecção, `SpeedHackDetectPlugIn`), porque no MU a velocidade vira animação no cliente. Como aqui o servidor decide o ritmo, a fórmula fica (conferido em 2026-12-02) |
 | Velocidade de ataque | `AGI / divisor da classe` (+7 da opção excelente) | ritmo | ✅ MU (divisores em MECANICAS_MU §3) |
 | AG máximo | fórmula por classe (dono: `classes-and-attributes.md` §4) + Ascensão | custo das skills | ✅ MU |
 | Recuperação de AG | a cada 3 s: 2 (+3 na zona segura) + 5% do máx (Guardião) ou 3% (demais) | ritmo de skills | ✅ 3 s conferido no OpenMU (2026-12-02) |
@@ -185,7 +185,7 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 | `ShieldRatioPercent` | 90 | MU | ❌ |
 | `ShieldDelaySeconds` / `ShieldRegenPerSecond` | 6 s / 10% | MU | ❌ |
 | `ManaRecovery` | 3,7% | MU | ❌ |
-| Intervalo mínimo de golpe | 0,2 s | | ⚠️ a confirmar |
+| Intervalo mínimo de golpe | 0,2 s | | ✅ do Kezor (ver Intervalo de golpe) |
 
 **Balance Concerns Identified**:
 - ⚠️ As classes deixaram de ser equilibradas entre si de propósito (como no MU). O teste `NewClassesAreBalancedAgainstTheOriginalThree`
@@ -237,7 +237,7 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 
 ### Flagged Follow-Up Work
 - [x] Atualizar `docs/DESIGN.md` (custo de vigor, fórmula do combo): seções "HUD v4" e "Combate".
-- [x] Intervalo de 3 s do AG e da mana conferido no OpenMU (2026-12-02). O intervalo de golpe continua a confirmar (linha "Intervalo de golpe" acima).
+- [x] Intervalo de 3 s do AG e da mana conferido no OpenMU (2026-12-02). O intervalo de golpe é do Kezor (linha "Intervalo de golpe" acima: o MU não o limita no servidor).
 - [x] Criar ADR: "Kezor.Core sem UnityEngine e servidor autoritativo" (ADR-0001 e ADR-0002).
 
 ---
