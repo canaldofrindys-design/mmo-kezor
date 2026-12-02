@@ -149,7 +149,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var com = Hero(gs, 1, CharacterClass.Commander, 50);
-            com.Stats.Energy = 200; com.Stats.Strength = 200;         // o estandarte pede energia 102 e gasta 50 de AG (como no MU)
+            com.Stats.Energy = 200; com.Stats.Strength = 200; com.Stats.Command = 300;   // o estandarte pede energia 102, comando 300 e gasta 50 de AG (como no MU)
             com.Vigor = com.MaxVigor;
             var golem = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.BasaltGolem && !m.IsDead);
             com.X = golem.X + 1.5f; com.Z = golem.Z;
@@ -165,7 +165,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var cmd = Hero(gs, 1, CharacterClass.Commander);
-            cmd.Stats.Energy = 200; cmd.Stats.Strength = 200;
+            cmd.Stats.Energy = 200; cmd.Stats.Strength = 200; cmd.Stats.Command = 300;
             cmd.Vigor = cmd.MaxVigor;
             var ally = Hero(gs, 2, CharacterClass.Ranger);
             var other = Hero(gs, 3, CharacterClass.Warden);
@@ -173,7 +173,7 @@ namespace Kezor.Tests
             ally.X = cmd.X + 3; ally.Z = cmd.Z; other.X = cmd.X - 3; other.Z = cmd.Z;
             StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 17 0"));
             gs.Tick(0.05f);
-            int expected = 15 + cmd.Stats.Energy / 50;
+            int expected = 15 + (300 / 25 + 200 / 30) / 4;   // 19: o bônus do MU (COM/25 + ENE/30) dividido por 4
             Assert.AreEqual(expected, cmd.AuraDamagePercent);
             Assert.AreEqual(expected, ally.AuraDamagePercent);
             Assert.AreEqual(0, other.AuraDamagePercent, "fora do grupo não ganha");
@@ -182,7 +182,7 @@ namespace Kezor.Tests
             for (int i = 0; i < 14; i++) gs.Tick(0.05f);
             StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 20 0")); gs.Tick(0.05f);   // estandarte do vento
             float walk = cmd.Def.MoveSpeed;
-            Assert.AreEqual(walk * 1.2f, cmd.MoveSpeed, 0.01f);
+            Assert.AreEqual(walk * 1.21f, cmd.MoveSpeed, 0.01f);   // 20% + 18/10
             // aparece no snapshot para quem está perto
             var view = new ClientState();
             for (int k = 0; k < 3; k++) gs.Tick(0.05f);   // snapshot a cada 3 ticks (ADR-0014)

@@ -102,17 +102,27 @@ por nível, renascimento), grupo (bônus por classes diferentes), visual do her�
 **API Surface**: `ClassDefinition.Get`, `ClassDefinition.TryParse`, `ClassDefinition.MaskOf`, `Character.AddPoints`,
 `Character.MaxHp`, `MaxMp`, `MaxVigor`, `MaxShield`, `GetCombatStats`, comando de servidor de adicionar pontos (`GameServer.Commands`).
 
-### 3.4 Comando (planejado)
+### 3.4 Comando
 
-Desenho decidido por Claude a pedido de Alex Lima em 2026-11-29, seguindo o Dark Lord do MU. Ainda não implementado.
+Desenho decidido por Claude a pedido de Alex Lima em 2026-11-29, seguindo o Dark Lord do MU. Atributo, pontos, save e janela
+implementados em 2026-11-30 (story `classes-e-vitais/002`); requisitos e estandartes em 2026-12-02 (story `combate-e-skills/003`).
 
 - **Quem tem**: só o Comandante. É o 5º atributo (FOR, AGI, VIT, ENE e COM).
 - **Valor inicial**: 25, como no MU. Recebe pontos dos mesmos 7 por nível. Máximo de 32 767.
 - **Renascimento**: volta para 25, como os outros atributos.
-- **Estandartes**: os bônus passam a crescer com Comando e Energia. Fórmula proposta, adaptada do aumento de crítico do Dark
-  Lord no MU (`COM/25 + ENE/30`): Estandarte da Fúria = 15% + COM/25 % + ENE/30 % de dano. Muralha e Vento seguem a mesma
-  regra no seu bônus.
-- **Requisitos**: as skills do Comandante pedem o Comando da skill equivalente do MU, conferido no OpenMU na hora de implementar.
+- **Estandartes**: os bônus crescem com Comando e Energia. O bônus do MU para a skill equivalente (Aumento de Dano Crítico do
+  Dark Lord, conferido no OpenMU em 2026-12-02: `COM/25 + ENE/30` de dano crítico) entra assim, porque o Comando vai até 32 767 e
+  a soma direta daria auras de centenas de por cento:
+  - Fúria: `15% + (COM/25 + ENE/30) / 4`, até **+50%** de dano;
+  - Muralha: `20 + (COM/25 + ENE/30) / 2` de defesa (e metade disso em % de taxa de defesa), até **+100**;
+  - Vento: `20% + (COM/25 + ENE/30) / 10` de velocidade, até **+35%**.
+  O teto vale antes da Maestria (que soma até +60% sobre o valor). Exemplo: COM 1 500 e ENE 800 → Fúria +36%, Muralha +63,
+  Vento +28%. Antes era só a energia (Fúria e Muralha +1 a cada 50 de energia; Vento fixo).
+- **Requisitos** (conferidos no OpenMU, `SkillsInitializer` da Season 6): Estandarte da Fúria pede **comando 300** (Aumento de
+  Dano Crítico: energia 102, liderança 300, 50 de mana e 50 de AG, iguais aos da Fúria) e Ordem: Cerco de Ferro pede **comando 70**
+  (Grito de Fogo: 130 de dano, energia 150, liderança 70). Estocada de Lança (Força) e Ordem: Investida! (Explosão de Fogo) não
+  pedem liderança no MU. Muralha e Vento são do Kezor e não pedem Comando. Quem já aprendeu a Fúria continua com o livro, mas só
+  usa com comando 300.
 - **Itens**: cetros e equipamentos do Comandante pedem Comando onde o equivalente do MU pede.
 - **Guilda**: se o Comandante é líder, a guilda ganha `Comando ÷ 10` vagas além de `nível ÷ 10`, até 80 membros (regra do Dark Lord no MU, a conferir no OpenMU; ver `guilds-and-war.md` §3.5).
 - **Fora por enquanto**: Corvo e Cavalo do Dark Lord (mascotes que usam Comando no MU). Entram junto com mascotes, se o autor quiser.

@@ -104,7 +104,7 @@ namespace Kezor.Tests
             var weak = Hero(gs, 1, CharacterClass.Commander);
             var strong = Hero(gs, 2, CharacterClass.Commander);
             var ally = Hero(gs, 3, CharacterClass.Ranger);
-            weak.Stats.Energy = 200; strong.Stats.Energy = 400;
+            weak.Stats.Energy = 200; strong.Stats.Energy = 400; weak.Stats.Command = 300; strong.Stats.Command = 600;
             foreach (var c in new[] { weak, strong }) { c.Stats.Strength = 200; c.Mp = c.MaxMp; c.Vigor = c.MaxVigor; }
             gs.Handle(1, $"PARTY INVITE {strong.Name}"); gs.Handle(2, "PARTY ACCEPT");
             gs.Handle(1, $"PARTY INVITE {ally.Name}"); gs.Handle(3, "PARTY ACCEPT");
@@ -115,15 +115,39 @@ namespace Kezor.Tests
             StringAssert.StartsWith("OK", gs.Handle(2, "SKILL 17 0"));
             gs.Tick(0.05f);
             Assert.AreEqual(2, gs.Banners.Count);
-            Assert.AreEqual(15 + 400 / 50, ally.AuraDamagePercent, "vale só o maior, não a soma");
+            Assert.AreEqual(15 + (600 / 25 + 400 / 30) / 4, ally.AuraDamagePercent, "vale só o maior, não a soma");
 
             // tipos diferentes somam: o do vento junta velocidade ao dano
             for (int i = 0; i < 20; i++) gs.Tick(0.05f);
             weak.Mp = weak.MaxMp; weak.Vigor = weak.MaxVigor;
             StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 20 0"));
             gs.Tick(0.05f);
-            Assert.AreEqual(15 + 400 / 50, ally.AuraDamagePercent);
-            Assert.AreEqual(20, ally.AuraSpeedPercent);
+            Assert.AreEqual(15 + (600 / 25 + 400 / 30) / 4, ally.AuraDamagePercent);
+            Assert.AreEqual(20 + (300 / 25 + 200 / 30) / 10, ally.AuraSpeedPercent);
+        }
+
+        [Test]
+        public void CommanderSkills_AskForTheCommandOfTheMuSkill_AndBannersGrowWithCommandUpToTheCap()
+        {
+            // Arrange: Comandante com energia para a Fúria, mas comando inicial (25)
+            var gs = NewServer();
+            var com = Hero(gs, 1, CharacterClass.Commander);
+            com.Stats.Energy = 200; com.Stats.Strength = 200; com.Mp = com.MaxMp; com.Vigor = com.MaxVigor;
+
+            // Act + Assert: Fúria pede comando 300 (Aumento de Dano Crítico) e Cerco de Ferro 70 (Grito de Fogo), como no OpenMU
+            StringAssert.Contains("requer comando 300", gs.Handle(1, "SKILL 17 0"));
+            Assert.AreEqual(300, SkillCatalog.Find(17)!.ReqCommand);
+            Assert.AreEqual(70, SkillCatalog.Find(21)!.ReqCommand);
+            Assert.AreEqual(0, SkillCatalog.Find(19)!.ReqCommand, "a Muralha é do Kezor: sem comando");
+            StringAssert.Contains("comando 300", SkillCatalog.Find(17)!.RequirementText());
+            com.Stats.Command = 300;
+            StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 17 0"));
+
+            // tetos: com comando e energia no máximo a aura para em +50% de dano, +100 de defesa e +35% de velocidade
+            Assert.AreEqual(SkillDefinition.BannerDamageCap, SkillDefinition.BannerValue(BuffKind.Damage, 15, 32767, 32767));
+            Assert.AreEqual(SkillDefinition.BannerDefenseCap, SkillDefinition.BannerValue(BuffKind.Defense, 20, 32767, 32767));
+            Assert.AreEqual(SkillDefinition.BannerSpeedCap, SkillDefinition.BannerValue(BuffKind.Speed, 20, 32767, 32767));
+            Assert.AreEqual(36, SkillDefinition.BannerValue(BuffKind.Damage, 15, 1500, 800));
         }
 
         [Test]

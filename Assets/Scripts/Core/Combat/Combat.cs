@@ -92,6 +92,8 @@ namespace Kezor.Core.Combat
         /// <summary>Requisitos (os do orbe/pergaminho no MU): valem para aprender e para usar.</summary>
         public int ReqLevel = 1;
         public int ReqEnergy, ReqStrength, ReqAgility;
+        /// <summary>Comando exigido (só skills do Comandante; requisito de Liderança da skill equivalente do MU, conferido no OpenMU).</summary>
+        public int ReqCommand;
         /// <summary>Orbe/pergaminho: nível mínimo do monstro que o deixa cair e o valor em ouro (o do MU).
         /// Os de nível de drop até <see cref="SkillCatalog.ShopDropLevel"/> também são vendidos na loja da vila.</summary>
         public int BookDropLevel, BookPrice;
@@ -127,6 +129,25 @@ namespace Kezor.Core.Combat
         /// <summary>AG gasto (nome antigo, usado pela HUD e pelos testes).</summary>
         public int VigorCost => Id == 0 ? 0 : AgCost;
 
+        /// <summary>
+        /// Valor do estandarte do Comandante (classes-and-attributes.md §3.4). O bônus do MU para a skill equivalente
+        /// (Aumento de Dano Crítico do Dark Lord, conferido no OpenMU) é <c>COM/25 + ENE/30</c>; aqui ele entra dividido por
+        /// 4 no dano (%), por 2 na defesa e por 10 na velocidade (%), com teto, porque o Comando vai até 32 767.
+        /// </summary>
+        /// <example><code>SkillDefinition.BannerValue(BuffKind.Damage, 15, command: 1500, energy: 800) // 15 + (60 + 26) / 4 = 36</code></example>
+        public static int BannerValue(BuffKind kind, int baseValue, int command, int energy)
+        {
+            int mu = command / 25 + energy / 30;
+            return kind switch
+            {
+                BuffKind.Damage => System.Math.Min(BannerDamageCap, baseValue + mu / 4),
+                BuffKind.Speed => System.Math.Min(BannerSpeedCap, baseValue + mu / 10),
+                _ => System.Math.Min(BannerDefenseCap, baseValue + mu / 2),
+            };
+        }
+        /// <summary>Tetos dos estandartes: dano +50%, defesa +100, velocidade +35%.</summary>
+        public const int BannerDamageCap = 50, BannerDefenseCap = 100, BannerSpeedCap = 35;
+
         /// <summary>Valor do buff para quem tem esta energia.</summary>
         public int BuffValueFor(int energy) => BuffValue + (BuffEnergyDiv > 0 ? energy / BuffEnergyDiv : 0);
 
@@ -138,6 +159,7 @@ namespace Kezor.Core.Combat
             if (ReqStrength > 0) r.Add($"força {ReqStrength}");
             if (ReqAgility > 0) r.Add($"agilidade {ReqAgility}");
             if (ReqEnergy > 0) r.Add($"energia {ReqEnergy}");
+            if (ReqCommand > 0) r.Add($"comando {ReqCommand}");
             return string.Join(" · ", r);
         }
 
@@ -148,6 +170,7 @@ namespace Kezor.Core.Combat
             if (stats.Strength < ReqStrength) return $"requer força {ReqStrength}";
             if (stats.Agility < ReqAgility) return $"requer agilidade {ReqAgility}";
             if (stats.Energy < ReqEnergy) return $"requer energia {ReqEnergy}";
+            if (stats.Command < ReqCommand) return $"requer comando {ReqCommand}";
             return "";
         }
     }
@@ -208,11 +231,11 @@ namespace Kezor.Core.Combat
 
             // ---------------------------------------------------------------- Comandante do Estandarte (papel do Dark Lord)
             new SkillDefinition { Id = 16, Name = "Estocada de Lança", Description = "Estocada longa com a lança.", Classes = ClassMask.Commander, Source = SkillSource.Innate, ManaCost = 10, FlatDamage = 10, Range = 3.1f },
-            new SkillDefinition { Id = 17, Name = "Estandarte da Fúria", Description = "Finca um estandarte: o grupo perto dele causa +15% de dano (+1% a cada 50 de energia).", Classes = ClassMask.Commander, ManaCost = 50, AgCost = 50, Kind = SkillKind.Banner, Buff = BuffKind.Damage, BuffValue = 15, Duration = 20f, Cooldown = 6f, ReqEnergy = 102, BookDropLevel = 82, BookPrice = 220_000 },
+            new SkillDefinition { Id = 17, Name = "Estandarte da Fúria", Description = "Finca um estandarte: o grupo perto dele causa +15% de dano, mais 1% a cada 100 de comando e a cada 120 de energia (até +50%).", Classes = ClassMask.Commander, ManaCost = 50, AgCost = 50, Kind = SkillKind.Banner, Buff = BuffKind.Damage, BuffValue = 15, Duration = 20f, Cooldown = 6f, ReqEnergy = 102, ReqCommand = 300, BookDropLevel = 82, BookPrice = 220_000 },
             new SkillDefinition { Id = 18, Name = "Ordem: Investida!", Description = "Ordem de ataque: explosão no alvo que pega quem está do lado.", Classes = ClassMask.Commander, ManaCost = 25, FlatDamage = 100, Range = 3.1f, AreaRadius = 1.5f, ReqEnergy = 79, BookDropLevel = 74, BookPrice = 115_000 },
-            new SkillDefinition { Id = 19, Name = "Estandarte da Muralha", Description = "Finca um estandarte: o grupo perto dele ganha +20 de defesa e +10% de taxa de defesa.", Classes = ClassMask.Commander, ManaCost = 25, AgCost = KezorAgCost, Kind = SkillKind.Banner, Buff = BuffKind.Defense, BuffValue = 20, Duration = 20f, Cooldown = 6f, ReqLevel = 20, BookDropLevel = 20, BookPrice = 30_000 },
-            new SkillDefinition { Id = 20, Name = "Estandarte do Vento", Description = "Finca um estandarte: o grupo perto dele anda 20% mais rápido.", Classes = ClassMask.Commander, ManaCost = 25, AgCost = KezorAgCost, Kind = SkillKind.Banner, Buff = BuffKind.Speed, BuffValue = 20, Duration = 20f, Cooldown = 6f, ReqLevel = 40, BookDropLevel = 40, BookPrice = 60_000 },
-            new SkillDefinition { Id = 21, Name = "Ordem: Cerco de Ferro", Description = "Ordem de cerco: dano em área grande e lentidão.", Classes = ClassMask.Commander, ManaCost = 45, AgCost = 10, FlatDamage = 130, Range = 3.1f, AreaRadius = 4f, SlowPercent = 25, SlowSeconds = 3f, ReqEnergy = 150, BookDropLevel = 102, BookPrice = 300_000 },
+            new SkillDefinition { Id = 19, Name = "Estandarte da Muralha", Description = "Finca um estandarte: o grupo perto dele ganha +20 de defesa (e metade disso em % de taxa de defesa), mais 1 a cada 50 de comando e a cada 60 de energia (até +100).", Classes = ClassMask.Commander, ManaCost = 25, AgCost = KezorAgCost, Kind = SkillKind.Banner, Buff = BuffKind.Defense, BuffValue = 20, Duration = 20f, Cooldown = 6f, ReqLevel = 20, BookDropLevel = 20, BookPrice = 30_000 },
+            new SkillDefinition { Id = 20, Name = "Estandarte do Vento", Description = "Finca um estandarte: o grupo perto dele anda 20% mais rápido, mais 1% a cada 250 de comando e a cada 300 de energia (até +35%).", Classes = ClassMask.Commander, ManaCost = 25, AgCost = KezorAgCost, Kind = SkillKind.Banner, Buff = BuffKind.Speed, BuffValue = 20, Duration = 20f, Cooldown = 6f, ReqLevel = 40, BookDropLevel = 40, BookPrice = 60_000 },
+            new SkillDefinition { Id = 21, Name = "Ordem: Cerco de Ferro", Description = "Ordem de cerco: dano em área grande e lentidão.", Classes = ClassMask.Commander, ManaCost = 45, AgCost = 10, FlatDamage = 130, Range = 3.1f, AreaRadius = 4f, SlowPercent = 25, SlowSeconds = 3f, ReqEnergy = 150, ReqCommand = 70, BookDropLevel = 102, BookPrice = 300_000 },
 
             // ---------------------------------------------------------------- Invocadora de Ecos (papel da Summoner)
             new SkillDefinition { Id = 22, Name = "Sussurro do Eco", Description = "Um sussurro cortante de longe.", Classes = ClassMask.Invoker, Source = SkillSource.Innate, ManaCost = 4, FlatDamage = 8, Magic = true, Range = 7f },

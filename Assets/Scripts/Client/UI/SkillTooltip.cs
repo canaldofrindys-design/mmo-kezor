@@ -9,7 +9,7 @@ namespace Kezor.Client.UI
     {
         /// <summary>A skill pode sair agora: o herói tem e cumpre os requisitos (atributos totais).</summary>
         public static bool Usable(SkillDefinition sk, PlayerInfo me) =>
-            me.HasSkill(sk.Id) && me.Level >= sk.ReqLevel && me.Str >= sk.ReqStrength && me.Agi >= sk.ReqAgility && me.Ene >= sk.ReqEnergy;
+            me.HasSkill(sk.Id) && me.Level >= sk.ReqLevel && me.Str >= sk.ReqStrength && me.Agi >= sk.ReqAgility && me.Ene >= sk.ReqEnergy && me.Cmd >= sk.ReqCommand;
 
         public static string Build(SkillDefinition sk, PlayerInfo me, string footer = "")
         {
@@ -20,7 +20,7 @@ namespace Kezor.Client.UI
             string req = sk.RequirementText();
             if (req != "")
             {
-                bool ok = me.Level >= sk.ReqLevel && me.Str >= sk.ReqStrength && me.Agi >= sk.ReqAgility && me.Ene >= sk.ReqEnergy;
+                bool ok = me.Level >= sk.ReqLevel && me.Str >= sk.ReqStrength && me.Agi >= sk.ReqAgility && me.Ene >= sk.ReqEnergy && me.Cmd >= sk.ReqCommand;
                 lines.Add(ok ? $"<color=#7d7366>Requer {req}</color>" : $"<color=#ff6a5a>Requer {req}</color>");
             }
             lines.Add(sk.Description);

@@ -58,7 +58,7 @@ namespace Kezor.Core.Server
                 case SkillKind.Banner:
                 {
                     foreach (var old in _banners.Values.Where(b => b.OwnerId == c.Id && b.Kind == sk.Buff).ToList()) _banners.Remove(old.Id);
-                    int value = SkillMastery.Boost(sk.BuffValue + (sk.Buff == BuffKind.Speed ? 0 : c.Stats.Energy / 50), mPct);   // a energia fortalece a aura
+                    int value = SkillMastery.Boost(SkillDefinition.BannerValue(sk.Buff, sk.BuffValue, c.Stats.Command, c.Stats.Energy), mPct);   // Comando e energia fortalecem a aura (MU)
                     var b = new Banner { Id = _ids.Next(), OwnerId = c.Id, OwnerName = c.Name, MapId = c.MapId, X = c.X, Z = c.Z, Radius = sk.AuraRadius, Kind = sk.Buff, Value = value, Expires = _time + duration };
                     _banners[b.Id] = b;
                     break;
