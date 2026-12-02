@@ -82,8 +82,8 @@ def lobo(coll, name='LoboCinzento', cat='Monsters'):
 
 def aranha(coll, name='AranhaTecela', cat='Monsters'):
     shell = mat('SpiderShell', '#2e2433')
-    mark = mat('SpiderMark', '#7a3b8f')
-    eye = mat('SpiderEye', '#8dff6a', emit=4.0)
+    mark = mat('SpiderMark', '#7a2a10')   # monstro.brasa_monstro[0]: marca em brasa, não violeta
+    eye = mat('SpiderEye', '#c8501a', emit=4.0)   # monstro.brasa_monstro[1]: olho em brasa, não o verde do Ascendente
     fang = mat('SpiderFang', '#c9b9a0')
     b = B()
     b.ico((0, 0.42, 0.68), (0.46, 0.56, 0.4), shell, jit=0.06, seed=7, sub=1, m2=mark, share=0.25)   # abdômen

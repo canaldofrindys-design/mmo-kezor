@@ -71,6 +71,10 @@ Nada de outro jogo é copiado peça por peça.
 | Morte e derrota | Frustração breve, vontade de voltar | A tela dessatura para cinza, com vinheta | pesada, abafada, curta | Baixa | Cinza subindo do corpo; orbe de vida vazia |
 | Login e seleção | Pertencimento e expectativa | Quente, contraste alto, luz de fogo vinda de baixo | solene, épica, ornamentada | Baixa | Heróis junto à fogueira diante da muralha de Brasalume; brasas no ar |
 
+**No jogo (2026-12-02):** as linhas de Morte, Invasão das Cinzas, Masmorra e Cripta e as duas da Forja já mudam a tela inteira
+pelo pós-processamento da URP (`Core/Visual/ScreenMood.cs` guarda os números; `Client/KezorMood.cs` aplica). A Invasão também
+liga a chuva de cinza e brasas em volta da câmera. Os números de cada clima são as constantes do topo do `ScreenMood`.
+
 ## 3. Shape Language
 
 **Heróis: largos no topo, simétricos, ornamentados** (Regra visual; pilares 1 e 3). Ombreiras, elmos e asas formam um triângulo invertido que comunica força e status. A massa sobe com o nível (Princípio 1). Cada classe tem um traço que se lê na distância isométrica:

@@ -111,6 +111,7 @@ namespace Kezor.Client
         private static Volume? _volume;
         private static Bloom? _bloom;
         private static Vignette? _vignette;
+        private static ColorAdjustments? _color;
 
         /// <summary>Liga o pós da URP nesta câmera (HDR, SMAA) e garante o Volume global do Kezor.</summary>
         public static void EnsurePost(Camera cam, float scale = 1f)
@@ -139,9 +140,31 @@ namespace Kezor.Client
                 _vignette.intensity.Override(0.16f);
                 _vignette.smoothness.Override(0.45f);
                 _vignette.color.Override(new Color(0.02f, 0.015f, 0.03f));
+                // clima da tela (ScreenMood): morte, Invasão, masmorra e o pulso da Forja; começa neutro
+                _color = p.Add<ColorAdjustments>(true);
+                _color.saturation.Override(0f);
+                _color.contrast.Override(0f);
+                _color.postExposure.Override(0f);
+                _color.colorFilter.Override(Color.white);
                 _volume.sharedProfile = p;
             }
             RefreshPost();
+        }
+
+        /// <summary>
+        /// Aplica um clima de tela (guia de arte, seção 2) no Volume global: saturação, contraste, exposição, filtro e vinheta.
+        /// Sem URP não faz nada (o Built-in não tem esse pós).
+        /// </summary>
+        /// <example><code>KezorUrp.SetMood(ScreenMood.Target(dead, invasao, mapa.ArtId));</code></example>
+        public static void SetMood(in Kezor.Core.Visual.MoodLook l)
+        {
+            if (_color == null || _vignette == null) return;
+            _color.saturation.value = l.Saturation;
+            _color.contrast.value = l.Contrast;
+            _color.postExposure.value = l.Exposure;
+            _color.colorFilter.value = new Color(l.FilterR, l.FilterG, l.FilterB, 1f);
+            _vignette.intensity.value = l.Vignette;
+            _vignette.color.value = new Color(l.VignetteR, l.VignetteG, l.VignetteB, 1f);
         }
 
         /// <summary>Aplica as Opções (liga/desliga e intensidade do brilho) no Bloom do Volume.</summary>
