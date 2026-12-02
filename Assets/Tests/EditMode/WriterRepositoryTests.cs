@@ -201,5 +201,28 @@ namespace Kezor.Tests
             writer.Pump();
             Assert.AreEqual(0, repo.LoadAllGuilds().Count());
         }
+    
+        [Test]
+        public void ReadOnAnIdleWriter_DoesNotWaitForTheIdleNap()
+        {
+            // Arrange: thread ociosa com cochilo longo (5 s). Antes, a leitura esperava o cochilo inteiro: com 30 logins no mesmo
+            // tick, eram segundos de tick parado (medido com 100 bots, máx 2,9 s no 1º minuto).
+            var db = new ThreadRecordingSet();
+            var writer = new PersistenceWriter(db, new NullSink());
+            writer.Start(idleMs: 5000);
+            try
+            {
+                var repo = new WriterRepository(writer);
+                Thread.Yield();
+                var sw = Stopwatch.StartNew();
+
+                // Act: três leituras seguidas, como no AUTH, CHARS e PLAY
+                for (int i = 0; i < 3; i++) Assert.IsNull(repo.Load("Ninguem" + i));
+
+                // Assert: acordou na hora (com folga larga para máquina lenta; antes eram ~15 s)
+                Assert.Less(sw.ElapsedMilliseconds, 2500, "a leitura acorda a thread do gravador");
+            }
+            finally { writer.DrainAndStop(TimeSpan.FromSeconds(1)); }
+        }
     }
 }

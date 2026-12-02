@@ -27,7 +27,9 @@ namespace Kezor.Core.Server.Persistence
         private readonly IPersistenceReplySink _sink;
         private readonly ConcurrentQueue<object> _inbox = new ConcurrentQueue<object>();
         private readonly LinkedList<Entry> _queue = new LinkedList<Entry>();             // só na thread do gravador
-        private readonly List<object> _deferred = new List<object>();                    // chegou no meio da gravação (ServeReads)
+        private readonly List<object> _deferred = new List<object>();
+        /// <summary>Acorda a thread quando chega lote ou leitura (sem ele, uma leitura esperava o cochilo inteiro da thread ociosa).</summary>
+        private readonly AutoResetEvent _wake = new AutoResetEvent(false);                    // chegou no meio da gravação (ServeReads)
         private readonly PersistenceOptions _opt;
         private readonly Dictionary<string, SnapshotItem> _parked = new Dictionary<string, SnapshotItem>(StringComparer.OrdinalIgnoreCase);
         private bool _anyParked;
@@ -64,9 +66,10 @@ namespace Kezor.Core.Server.Persistence
         {
             Interlocked.Increment(ref _pendingCount);
             _inbox.Enqueue(batch);
+            _wake.Set();
         }
 
-        public void RequestLoad(LoadRequest request) => _inbox.Enqueue(request);
+        public void RequestLoad(LoadRequest request) { _inbox.Enqueue(request); _wake.Set(); }
 
         /// <summary>Um passo: puxa a caixa de entrada (coalescendo), responde leituras e grava a fila. Devolve quantos lotes gravou.</summary>
         public int Pump()
@@ -160,6 +163,7 @@ namespace Kezor.Core.Server.Persistence
         private void Call(SyncCall call, TimeSpan? timeout)
         {
             _inbox.Enqueue(call);
+            _wake.Set();
             if (!IsRunning) { while (!call.Done.IsSet) Pump(); }   // testes e boot: quem pede faz o passo
             else if (!call.Done.Wait(timeout ?? DefaultReadTimeout))
                 throw new TimeoutException("o gravador não respondeu a leitura no prazo");
@@ -352,7 +356,7 @@ namespace Kezor.Core.Server.Persistence
                 // Parando: a própria thread esvazia a fila até o prazo (o banco continua sendo tocado só por ela).
                 while (!_stopping || (Pending > 0 && DateTime.UtcNow < _drainUntil))
                 {
-                    if (Pump() == 0) Thread.Sleep(_stopping ? 10 : idleMs);
+                    if (Pump() == 0) _wake.WaitOne(_stopping ? 10 : idleMs);   // ociosa: dorme até chegar trabalho (ou o prazo, para repetir lote)
                 }
             }) { IsBackground = true, Name = "Kezor.PersistenceWriter" };
             _thread.Start();
@@ -367,6 +371,7 @@ namespace Kezor.Core.Server.Persistence
             var until = DateTime.UtcNow + timeout;
             _drainUntil = until;
             _stopping = true;
+            _wake.Set();
             if (t != null && t.IsAlive) t.Join(timeout + TimeSpan.FromSeconds(5));
             _thread = null;
             if (t == null)   // sem thread (testes): quem pede esvazia
