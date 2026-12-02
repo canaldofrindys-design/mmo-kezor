@@ -180,6 +180,7 @@ partículas: **Lâmina Astral Partida** (violeta), **Haste do Juramento Solar** 
 | Catacumbas de Ossário | 120–160 | portal nordeste da Escarpa ou `/warp CATACUMBAS` (400 k) | masmorra de cinco salões, ossos e velas; Vigia Ossudo (124), Mortalha Errante (134), Carniceiro de Ossos (144), Sacerdote Ossário (152); chefe **Arquiconde de Ossário** (158, volta a cada 5 min, 4 runas e drop especial) |
 | Pico da Geada Eterna | 160–200 | portal no Salão do Trono das Catacumbas ou `/warp PICO` (600 k) | encosta gelada e aberta que sobe até o cume; Harpia da Nevasca (164), Brutamontes do Pico (174), Eremita da Geada (184), Cavaleiro Hibernal (194); chefe **Rainha da Geada Eterna** (198, volta a cada 5 min) no anel de rochas do cume |
 | Dunas de Sal Rubro | 200–250 | portal atrás do cume do Pico ou `/warp DUNAS` (900 k) | deserto de areia avermelhada e sal, com poços de sal e colunas de cristal; Escorpião de Sal (206), Gigante de Sal (218), Nômade Ressequido (230), Vidente das Areias (242); chefe **Tirano de Sal Rubro** (248, volta a cada 5 min) no Templo de Sal |
+| Pântano Lúgubre | 250–300 | portal atrás do Templo de Sal das Dunas ou `/warp LUGUBRE` (1,4 M) | brejo escuro de poças fundas e luzes-fátuas; Sanguessuga Lúgubre (256), Ogro do Lodo (268), Lamentadora (280), Guardião Afogado (292); chefe **Afogador Ancestral** (298, volta a cada 5 min) na ilha de duas passagens |
 | Fortaleza de Cinzarrubra | — | portal leste do Vale (só a guilda dona e as aliadas; sem `/warp`) | castelo do cerco com 3 portões, 2 estátuas e 4 torres; na batalha de sábado vira a instância única do cerco (mapa 105) |
 
 Voltar ao Vale por `/warp VALE` é grátis. Morrer em qualquer mapa leva à vila.
@@ -236,7 +237,7 @@ ponto de renascer e cura do lado. Detalhes em `design/gdd/castle-siege.md`.
 ## Roteiro de conteúdo (próximos mapas, todos originais)
 Faixas do 120 ao 400, sem sobreposição (`design/gdd/maps-and-events.md` §3.9); cada mapa ganha o seu GDD antes dos números:
 - **Catacumbas de Ossário** (120–160, pronto: `design/gdd/map-catacombs.md`), **Pico da Geada Eterna** (160–200, pronto: `design/gdd/map-frost-peak.md`), **Dunas de Sal Rubro** (200–250, pronto: `design/gdd/map-salt-dunes.md`),
-  **Pântano Lúgubre** (250–300), **Cidadela Partida** (300–400). Ids 6 a 10, nessa ordem.
+  **Pântano Lúgubre** (250–300, pronto: `design/gdd/map-gloom-marsh.md`), **Cidadela Partida** (300–400). Ids 6 a 10, nessa ordem.
 - Eventos: **Vigília da Chama** (defender a Fonte em ondas), **Arena do Crepúsculo** (PvP por rodadas), em horários fixos.
 
 

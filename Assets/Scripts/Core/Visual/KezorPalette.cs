@@ -54,6 +54,7 @@ namespace Kezor.Core.Visual
             public const string Catacumbas = "#c2a878";
             public const string Pico = "#9fd4f0";
             public const string Dunas = "#e8907a";
+            public const string Lugubre = "#6fb8a0";
         }
 
         /// <summary>Grupo "cripta_vidro_negro".</summary>
@@ -87,6 +88,16 @@ namespace Kezor.Core.Visual
             public const string Sal = "#f0dcd4";
             public const string Brilho = "#f0a090";
             public static readonly string[] Arenito = { "#8a5a44", "#a87458" };
+        }
+
+        /// <summary>Grupo "pantano_lugubre".</summary>
+        public static class PantanoLugubre
+        {
+            public const string Agua = "#0e1618";
+            public static readonly string[] Lodo = { "#23261e", "#2e3126" };
+            public static readonly string[] Musgo = { "#2c3a2a", "#38452f" };
+            public const string Fatua = "#7fe0c0";
+            public static readonly string[] Pedra = { "#3a3f3c", "#525853" };
         }
 
         /// <summary>Grupo "heroi".</summary>
@@ -182,6 +193,7 @@ namespace Kezor.Core.Visual
             ["catacumbas"] = new Ambience { Sun = "#9a8a70", Sky = "#5e564a", Ground = "#1f1a15", Fog = "#100d0a", FogStart = 12f, FogEnd = 42f, FogStrength = 0.95f },
             ["pico"] = new Ambience { Sun = "#dbe8fa", Sky = "#9fb2cc", Ground = "#5a6070", Fog = "#7d8ca6", FogStart = 16f, FogEnd = 54f, FogStrength = 0.92f },
             ["dunas"] = new Ambience { Sun = "#ffd2a8", Sky = "#d89a7a", Ground = "#6a4030", Fog = "#c08870", FogStart = 22f, FogEnd = 70f, FogStrength = 0.85f },
+            ["lugubre"] = new Ambience { Sun = "#8fa8a0", Sky = "#4a5a5c", Ground = "#1c201a", Fog = "#2a3634", FogStart = 10f, FogEnd = 44f, FogStrength = 0.95f },
         };
 
         /// <summary>Todas as cores da paleta (sem os ambientes), na ordem do JSON. Para testes e auditoria.</summary>
@@ -194,24 +206,25 @@ namespace Kezor.Core.Visual
             "#22343b", "#36505a", "#5a747c", "#3a2622", "#5a3a30", "#7a5a44", "#9a8466", "#6b6250",
             "#9a907a", "#c2b89e", "#4a5866", "#7f93a6", "#b8c8d6", "#ff6a1a", "#c8401a", "#ff6a1a",
             "#ff9a3a", "#ffc870", "#ffb347", "#ff7a2a", "#8fa6c8", "#ffb347", "#9ac88a", "#8fa6c8",
-            "#e05a5a", "#c2a878", "#9fd4f0", "#e8907a", "#7f9cc0", "#22242e", "#1c1c22", "#2a2c36",
-            "#b8925a", "#2a231c", "#2b2620", "#4a4136", "#8fd0f0", "#cfe8f5", "#4a5260", "#6a7686",
-            "#b0664a", "#c8805e", "#f0dcd4", "#f0a090", "#8a5a44", "#a87458", "#2a2d32", "#4a4f57",
-            "#7a8089", "#b4bac2", "#e2e6ea", "#1c1a1a", "#34302e", "#524c46", "#4e3b24", "#8a6a3e",
-            "#c49a5a", "#6b4f1e", "#b08a3e", "#e8c27a", "#24170f", "#3f2a1a", "#5f4129", "#80603e",
-            "#6b4a36", "#9a6e52", "#c49a7a", "#e0bfa0", "#4a1a16", "#7a2a22", "#a63a2c", "#22203a",
-            "#3a3462", "#5a5090", "#1f2a1a", "#34472a", "#56703e", "#1e2230", "#323a52", "#4f5c80",
-            "#3a1414", "#6a2020", "#9a3a1c", "#2a1a30", "#48305a", "#6e4a86", "#2e1a10", "#5a2e14",
-            "#8a4a1e", "#3a2420", "#5a3a30", "#7a5446", "#1a1820", "#2e2a38", "#4a4458", "#2a2622",
-            "#4a433b", "#6e655a", "#7a2a10", "#c8501a", "#2a3a20", "#46602e", "#6a8a40", "#c8401a",
-            "#ff7a2a", "#ffc870", "#4a7aa0", "#8fc0e0", "#d8eef8", "#5a6ad0", "#a8b8ff", "#eef0ff",
-            "#3a5a1a", "#7aa83a", "#c8e07a", "#2a1a3a", "#5a3a7a", "#9a7ac0", "#8a6a2a", "#e8c27a",
-            "#fff0c8", "#5a1010", "#a62020", "#e05040", "#2a6a2a", "#8fe08f", "#0d0b0c", "#16120f",
-            "#241c16", "#33281f", "#2b241f", "#4a3f36", "#6e6052", "#4e3b24", "#8a6a3e", "#c49a5a",
-            "#ff6a1a", "#ffb347", "#e8c27a", "#efe6d4", "#b9ad97", "#7d7366", "#55504a", "#c8261c",
-            "#ff5a3a", "#2457c8", "#6ab0ff", "#d4a94a", "#8fe08f", "#ff6a5a", "#8fd0ff", "#8fd0ff",
-            "#ff6a5a", "#c8261c", "#e8e2d0", "#bfe3ff", "#ffd36a", "#ff8a2a", "#a77bff", "#7af0ff",
-            "#6dff9e", "#ff8a3a",
+            "#e05a5a", "#c2a878", "#9fd4f0", "#e8907a", "#6fb8a0", "#7f9cc0", "#22242e", "#1c1c22",
+            "#2a2c36", "#b8925a", "#2a231c", "#2b2620", "#4a4136", "#8fd0f0", "#cfe8f5", "#4a5260",
+            "#6a7686", "#b0664a", "#c8805e", "#f0dcd4", "#f0a090", "#8a5a44", "#a87458", "#0e1618",
+            "#23261e", "#2e3126", "#2c3a2a", "#38452f", "#7fe0c0", "#3a3f3c", "#525853", "#2a2d32",
+            "#4a4f57", "#7a8089", "#b4bac2", "#e2e6ea", "#1c1a1a", "#34302e", "#524c46", "#4e3b24",
+            "#8a6a3e", "#c49a5a", "#6b4f1e", "#b08a3e", "#e8c27a", "#24170f", "#3f2a1a", "#5f4129",
+            "#80603e", "#6b4a36", "#9a6e52", "#c49a7a", "#e0bfa0", "#4a1a16", "#7a2a22", "#a63a2c",
+            "#22203a", "#3a3462", "#5a5090", "#1f2a1a", "#34472a", "#56703e", "#1e2230", "#323a52",
+            "#4f5c80", "#3a1414", "#6a2020", "#9a3a1c", "#2a1a30", "#48305a", "#6e4a86", "#2e1a10",
+            "#5a2e14", "#8a4a1e", "#3a2420", "#5a3a30", "#7a5446", "#1a1820", "#2e2a38", "#4a4458",
+            "#2a2622", "#4a433b", "#6e655a", "#7a2a10", "#c8501a", "#2a3a20", "#46602e", "#6a8a40",
+            "#c8401a", "#ff7a2a", "#ffc870", "#4a7aa0", "#8fc0e0", "#d8eef8", "#5a6ad0", "#a8b8ff",
+            "#eef0ff", "#3a5a1a", "#7aa83a", "#c8e07a", "#2a1a3a", "#5a3a7a", "#9a7ac0", "#8a6a2a",
+            "#e8c27a", "#fff0c8", "#5a1010", "#a62020", "#e05040", "#2a6a2a", "#8fe08f", "#0d0b0c",
+            "#16120f", "#241c16", "#33281f", "#2b241f", "#4a3f36", "#6e6052", "#4e3b24", "#8a6a3e",
+            "#c49a5a", "#ff6a1a", "#ffb347", "#e8c27a", "#efe6d4", "#b9ad97", "#7d7366", "#55504a",
+            "#c8261c", "#ff5a3a", "#2457c8", "#6ab0ff", "#d4a94a", "#8fe08f", "#ff6a5a", "#8fd0ff",
+            "#8fd0ff", "#ff6a5a", "#c8261c", "#e8e2d0", "#bfe3ff", "#ffd36a", "#ff8a2a", "#a77bff",
+            "#7af0ff", "#6dff9e", "#ff8a3a",
         };
     }
 }

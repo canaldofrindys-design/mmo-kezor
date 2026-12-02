@@ -25,6 +25,7 @@ namespace Kezor.Client
             MapDefinition.CatacombsId => KezorLook.Hex(KezorPalette.Portais.Catacumbas),
             MapDefinition.FrostPeakId => KezorLook.Hex(KezorPalette.Portais.Pico),
             MapDefinition.SaltDunesId => KezorLook.Hex(KezorPalette.Portais.Dunas),
+            MapDefinition.GloomMarshId => KezorLook.Hex(KezorPalette.Portais.Lugubre),
             _ => KezorLook.Hex(KezorPalette.Portais.Vila),
         };
 
@@ -94,8 +95,20 @@ namespace Kezor.Client
             return h;
         }
 
+        /// <summary>Pântano Lúgubre (mapa 9): a mesma montagem do Pântano de Turfa Negra, com outra paleta e a ilha do Afogador.</summary>
+        private static bool IsGloom => _map.Id == MapDefinition.GloomMarshId;
+
         private static Color SwampColor(float x, float z, float h, float rnd)
         {
+            if (IsGloom)
+            {
+                var P = KezorPalette.PantanoLugubre.Lodo; var M = KezorPalette.PantanoLugubre.Musgo; var S = KezorPalette.PantanoLugubre.Pedra;
+                if (h > 2.5f) return Color.Lerp(KezorLook.Hex(S[0]), KezorLook.Hex(S[1]), Mathf.InverseLerp(2.5f, 10f, h) + rnd * 0.1f);
+                float isle = Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.IsleX, MapDefinition.IsleZ));
+                if (isle < MapDefinition.IsleRingRadius - MapDefinition.IslePoolRadius - 1f) return Color.Lerp(KezorLook.Hex(S[0]), KezorLook.Hex(S[1]), rnd * 0.6f);   // pedra afundada
+                if (h < -0.4f) return Color.Lerp(KezorLook.Hex(P[0]), KezorLook.Hex(P[1]), rnd);
+                return Color.Lerp(Color.Lerp(KezorLook.Hex(M[0]), KezorLook.Hex(M[1]), rnd), Color.Lerp(KezorLook.Hex(P[0]), KezorLook.Hex(P[1]), rnd), Mathf.PerlinNoise(x * 0.08f, z * 0.08f));
+            }
             if (h > 2.5f) return Color.Lerp(KezorLook.Hex("#3d3a34"), KezorLook.Hex("#55524a"), Mathf.InverseLerp(2.5f, 10f, h) + rnd * 0.1f);
             if (h < -0.4f) return Color.Lerp(KezorLook.Hex("#2a2418"), KezorLook.Hex("#33291c"), rnd);       // margem de turfa
             var a = Color.Lerp(KezorLook.Hex("#3b4426"), KezorLook.Hex("#4a4f2c"), rnd);
@@ -108,14 +121,17 @@ namespace Kezor.Client
             BuildTerrain(parent);
             // poças fundas: espelho escuro um pouco abaixo do chão (o servidor bloqueia o passo nelas)
             var water = new MeshBuilder();
+            var waterC = KezorLook.Hex(IsGloom ? KezorPalette.PantanoLugubre.Agua : "#16201a");
+            var waterGlow = KezorLook.Glow(KezorLook.Hex(IsGloom ? KezorPalette.PantanoLugubre.Fatua : "#2f6a4a"), IsGloom ? 0.18f : 0.3f);
             foreach (var o in _map.Obstacles)
             {
-                water.Cylinder(new Vector3(o.X, -0.55f, o.Z), o.R + 0.6f, o.R + 0.6f, 0.05f, 12, KezorLook.Hex("#16201a"));
-                water.Ring(new Vector3(o.X, -0.48f, o.Z), o.R * 0.35f, o.R * 0.42f, 12, KezorLook.Glow(KezorLook.Hex("#2f6a4a"), 0.3f));
+                water.Cylinder(new Vector3(o.X, -0.55f, o.Z), o.R + 0.6f, o.R + 0.6f, 0.05f, 12, waterC);
+                water.Ring(new Vector3(o.X, -0.48f, o.Z), o.R * 0.35f, o.R * 0.42f, 12, waterGlow);
             }
-            KezorLook.MakeObject("Poças de turfa", water.ToMesh("pools"), parent);
+            var rnd = new System.Random(IsGloom ? 9090 : 7070);
+            if (IsGloom) BuildGloomIsle(water, rnd);
+            KezorLook.MakeObject(IsGloom ? "Poças do Pântano Lúgubre" : "Poças de turfa", water.ToMesh("pools"), parent);
 
-            var rnd = new System.Random(7070);
             var batch = new StaticBatch();
             var dead = Env("ArvoreMorta"); var stump = Env("TocoPantano"); var reed = Env("Junco"); var mush = Env("CogumeloFatuo"); var rock = Env("Pedra");
             var proc = new MeshBuilder();
@@ -126,6 +142,7 @@ namespace Kezor.Client
                 float s = (0.7f + (float)rnd.NextDouble() * 0.7f) * 1.5f;
                 var rot = Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0);
                 if (NearPortal(x, z, 5f) || Vector2.Distance(new Vector2(x, z), new Vector2(_map.RespawnX, _map.RespawnZ)) < 6f) continue;
+                if (IsGloom && Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.IsleX, MapDefinition.IsleZ)) < MapDefinition.IsleRingRadius - 4f) continue;
                 bool nearPool = false, inPool = false;
                 foreach (var o in _map.Obstacles)
                 {
@@ -139,6 +156,17 @@ namespace Kezor.Client
                 if (nearSpawn && rnd.NextDouble() < 0.75) continue;
                 var p = new Vector3(x, Height(x, z) - 0.05f, z);
                 var tint = Color.Lerp(Color.white, new Color(0.75f, 0.85f, 0.7f), (float)rnd.NextDouble() * 0.5f);
+                if (IsGloom)
+                {   // Lúgubre: juncos cinzentos, mais árvores mortas e nada de cogumelo-fátuo (as luzes são as fátuas flutuando)
+                    tint = Color.Lerp(new Color(0.55f, 0.6f, 0.58f), new Color(0.7f, 0.75f, 0.72f), (float)rnd.NextDouble());
+                    if (nearPool && reed != null) batch.Add(reed, p, rot, Vector3.one * s, tint);
+                    else if (kind < 0.5 && dead != null) batch.Add(dead, p, rot, Vector3.one * (s * 1.3f), new Color(0.5f, 0.54f, 0.52f));
+                    else if (kind < 0.68 && stump != null) batch.Add(stump, p, rot, Vector3.one * s, new Color(0.6f, 0.62f, 0.6f));
+                    else if (kind < 0.78 && rock != null) batch.Add(rock, p, rot, Vector3.one * (s * 0.7f), new Color(0.5f, 0.55f, 0.52f));
+                    else if (kind < 0.9 && reed != null) batch.Add(reed, p, rot, Vector3.one * (s * 0.8f), tint);
+                    else proc.Gem(p + Vector3.up * (1.2f + (float)rnd.NextDouble() * 1.4f), 0.14f, 0.3f, KezorLook.Glow(KezorLook.Hex(KezorPalette.PantanoLugubre.Fatua), 0.2f));   // luz-fátua
+                    continue;
+                }
                 if (nearPool && reed != null) batch.Add(reed, p, rot, Vector3.one * s, tint);
                 else if (kind < 0.32 && dead != null) batch.Add(dead, p, rot, Vector3.one * (s * 1.2f), new Color(0.7f, 0.72f, 0.66f));
                 else if (kind < 0.5 && stump != null) batch.Add(stump, p, rot, Vector3.one * s, Color.white);
@@ -151,8 +179,28 @@ namespace Kezor.Client
                     proc.Cylinder(Vector3.zero, 0.25f, 0.1f, 3f, 5, KezorLook.Hex("#3a312a"));
                 }
             }
-            batch.Build("Pântano (Blender)", parent, occluder: true);
-            if (proc.VertexCount > 0) KezorLook.MakeObject("Pântano", proc.ToMesh("swamp"), parent, occluder: true);
+            batch.Build(IsGloom ? "Pântano Lúgubre (Blender)" : "Pântano (Blender)", parent, occluder: true);
+            if (proc.VertexCount > 0) KezorLook.MakeObject(IsGloom ? "Pântano Lúgubre" : "Pântano", proc.ToMesh("swamp"), parent, occluder: true);
+        }
+
+        /// <summary>Ilha do Afogador: anel de pilares quebrados dentro do anel de poças e o altar com brilho verde-frio no centro.</summary>
+        private static void BuildGloomIsle(MeshBuilder b, System.Random rnd)
+        {
+            float cx = MapDefinition.IsleX, cz = MapDefinition.IsleZ;
+            var stone = KezorPalette.PantanoLugubre.Pedra;
+            var glow = KezorLook.Glow(KezorLook.Hex(KezorPalette.PantanoLugubre.Fatua), 0.35f);
+            for (int k = 0; k < 8; k++)
+            {
+                float a = k * Mathf.PI / 4f + 0.2f, r = 7.5f;
+                float x = cx + Mathf.Cos(a) * r, z = cz + Mathf.Sin(a) * r;
+                float h = 1.2f + (float)rnd.NextDouble() * 3.2f;   // quebrados em alturas diferentes
+                b.Cylinder(new Vector3(x, Height(x, z) - 0.2f, z), 0.7f, 0.6f, h, 7, KezorLook.Hex(stone[k & 1]), KezorLook.Hex(stone[1]));
+            }
+            float y = Height(cx + 3f, cz);
+            b.Box(new Vector3(cx + 3f, y + 0.35f, cz), new Vector3(3.2f, 0.7f, 2.2f), KezorLook.Hex(stone[0]), KezorLook.Hex(stone[1]));   // altar
+            b.Box(new Vector3(cx + 3f, y + 0.95f, cz), new Vector3(2.2f, 0.5f, 1.4f), KezorLook.Hex(stone[1]));
+            b.Gem(new Vector3(cx + 3f, y + 1.7f, cz), 0.35f, 0.9f, glow);
+            b.Ring(new Vector3(cx, Height(cx, cz) + 0.04f, cz), 5.4f, 5.9f, 28, glow);
         }
 
         // ---------------------------------------------------------------- masmorras: Cripta de Vidro Negro e Catacumbas de Ossário

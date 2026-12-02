@@ -116,7 +116,7 @@ Com a fórmula, um herói do nível do monstro precisa de 44 a 45 abates por ní
 | Drops e ouro (11) | este depende | regras de drop sem mudança; chefe com runas e drop especial |
 | Progressão (4) | este depende | curva `Total(N)` para calibrar a experiência |
 | Pico (mapa 7) | depende deste | ganha o portal atrás do cume |
-| Pântano Lúgubre (mapa 9, futuro) | depende deste | portal no leste das Dunas |
+| Pântano Lúgubre (mapa 9, `map-gloom-marsh.md`) | depende deste | portal atrás do Templo de Sal (152, 80), fora do aggro do Tirano |
 
 ## Tuning Knobs
 
@@ -143,10 +143,11 @@ Com a fórmula, um herói do nível do monstro precisa de 44 a 45 abates por ní
 
 1. **Itens do 120+**: continua a pergunta das Catacumbas (`items-and-forge.md`).
 2. **Modelos próprios** dos monstros e do Tirano (Blender), no lugar das tintas.
-3. O portal para o Pântano Lúgubre (mapa 9) entra quando o mapa 9 tiver GDD.
+3. ✅ Portal para o Pântano Lúgubre (mapa 9) atrás do Templo de Sal (`map-gloom-marsh.md` §3.1).
 
 ## Version History
 
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
+| 2026-12-02 | Claude | Portal do Pântano Lúgubre atrás do Templo de Sal |

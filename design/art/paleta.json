@@ -97,7 +97,8 @@
     "escarpa": "#e05a5a",
     "catacumbas": "#c2a878",
     "pico": "#9fd4f0",
-    "dunas": "#e8907a"
+    "dunas": "#e8907a",
+    "lugubre": "#6fb8a0"
   },
   "cripta_vidro_negro": {
     "_regra": "Brilho frio do vidro negro da Cripta (tapete e gema do trono).",
@@ -137,6 +138,23 @@
     "arenito": [
       "#8a5a44",
       "#a87458"
+    ]
+  },
+  "pantano_lugubre": {
+    "_regra": "Água preta-azulada, lodo escuro e luz-fátua verde-fria do Pântano Lúgubre (ilha e altar do Afogador). Nada violeta nem dourado vivo (cores do refino).",
+    "agua": "#0e1618",
+    "lodo": [
+      "#23261e",
+      "#2e3126"
+    ],
+    "musgo": [
+      "#2c3a2a",
+      "#38452f"
+    ],
+    "fatua": "#7fe0c0",
+    "pedra": [
+      "#3a3f3c",
+      "#525853"
     ]
   },
   "heroi": {
@@ -405,6 +423,15 @@
       "nevoa_inicio": 22,
       "nevoa_fim": 70,
       "nevoa_forca": 0.85
+    },
+    "lugubre": {
+      "sol": "#8fa8a0",
+      "ceu": "#4a5a5c",
+      "chao": "#1c201a",
+      "nevoa": "#2a3634",
+      "nevoa_inicio": 10,
+      "nevoa_fim": 44,
+      "nevoa_forca": 0.95
     }
   }
 }

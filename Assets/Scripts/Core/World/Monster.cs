@@ -92,6 +92,14 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition CrimsonSaltTyrant = new MonsterDefinition { Id = 57, Name = "Tirano de Sal Rubro", Level = 248, Hp = 490000, MinDamage = 660, MaxDamage = 800, Defense = 235, AttackRate = 1230, DefenseRate = 335, Experience = 33976, RespawnSeconds = 300, GoldDropMax = 650000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
             SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
 
+        // Pântano Lúgubre (nível 250-300; design/gdd/map-gloom-marsh.md §3.2). Experience é informativo: a exp vem de BaseExpFor
+        public static readonly MonsterDefinition GloomLeech = new MonsterDefinition { Id = 29, Name = "Sanguessuga Lúgubre", Level = 256, Hp = 25200, MinDamage = 675, MaxDamage = 810, Defense = 238, AttackRate = 1270, DefenseRate = 346, Experience = 36267, RespawnSeconds = 12, GoldDropMax = 56000, MoveSpeed = 4.2f, AttackInterval = 1.2f };
+        public static readonly MonsterDefinition MireOgre = new MonsterDefinition { Id = 30, Name = "Ogro do Lodo", Level = 268, Hp = 30600, MinDamage = 710, MaxDamage = 855, Defense = 249, AttackRate = 1330, DefenseRate = 362, Experience = 39843, RespawnSeconds = 15, GoldDropMax = 60000, MoveSpeed = 2.4f, AttackInterval = 2.0f, AttackRange = 2.6f, Scale = 1.5f };
+        public static readonly MonsterDefinition Lamenter = new MonsterDefinition { Id = 31, Name = "Lamentadora", Level = 280, Hp = 28100, MinDamage = 745, MaxDamage = 895, Defense = 260, AttackRate = 1390, DefenseRate = 378, Experience = 43587, RespawnSeconds = 13, GoldDropMax = 64000, MoveSpeed = 3.4f, Hover = true, AttackRange = 2.4f };
+        public static readonly MonsterDefinition DrownedWarden = new MonsterDefinition { Id = 32, Name = "Guardião Afogado", Level = 292, Hp = 29500, MinDamage = 785, MaxDamage = 940, Defense = 272, AttackRate = 1450, DefenseRate = 394, Experience = 47499, RespawnSeconds = 13, GoldDropMax = 68000, MoveSpeed = 3.6f };
+        public static readonly MonsterDefinition AncientDrowner = new MonsterDefinition { Id = 58, Name = "Afogador Ancestral", Level = 298, Hp = 860000, MinDamage = 800, MaxDamage = 970, Defense = 280, AttackRate = 1480, DefenseRate = 402, Experience = 49401, RespawnSeconds = 300, GoldDropMax = 850000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 4,
+            SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
+
         // Ecos da Invocadora (aliados, temporários). Os números são a base; a força escala com a energia de quem invocou.
         public static readonly MonsterDefinition ShadowEcho = new MonsterDefinition { Id = 60, Name = "Eco Sombrio", Level = 1, Hp = 300, MinDamage = 10, MaxDamage = 16, Defense = 8, AttackRate = 60, DefenseRate = 15, RespawnSeconds = -1, MoveSpeed = 5.5f, AttackInterval = 1.2f, AttackRange = 2f, Hover = true, Aggressive = false };
         public static readonly MonsterDefinition LuminousEcho = new MonsterDefinition { Id = 61, Name = "Eco Luminoso", Level = 1, Hp = 700, MinDamage = 8, MaxDamage = 13, Defense = 20, AttackRate = 60, DefenseRate = 25, RespawnSeconds = -1, MoveSpeed = 5f, AttackInterval = 1.4f, AttackRange = 2.2f, Hover = true, Aggressive = false, Scale = 1.15f };
@@ -101,7 +109,8 @@ namespace Kezor.Core.World
             FrostLynx, RimeWarden, FrozenRevenant, RimeSerpent, RiftShard, CrimsonFrostColossus,
             BoneWarden, WanderingShroud, BoneButcher, OssuaryPriest, OssuaryArchcount,
             BlizzardHarpy, PeakBrute, FrostHermit, HibernalKnight, EternalFrostQueen,
-            SaltScorpion, SaltGiant, ParchedNomad, SandSeer, CrimsonSaltTyrant };
+            SaltScorpion, SaltGiant, ParchedNomad, SandSeer, CrimsonSaltTyrant,
+            GloomLeech, MireOgre, Lamenter, DrownedWarden, AncientDrowner };
         public static MonsterDefinition? Get(int id) => Array.Find(All, m => m.Id == id);
     }
 

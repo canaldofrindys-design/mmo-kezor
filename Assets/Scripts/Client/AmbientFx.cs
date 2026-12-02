@@ -30,6 +30,9 @@ namespace Kezor.Client
                     fx._follow = Cloud(go.transform, "Nevasca", KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo), 240, new Vector3(40, 7, 40), 0.06f, 0.9f, false);
                     { var snow = fx._follow.main; snow.gravityModifier = 0.07f; }
                     break;
+                case MapDefinition.GloomMarshId:   // luzes-fátuas frias, poucas e lentas
+                    fx._follow = Cloud(go.transform, "Fátuas", KezorLook.Hex(KezorPalette.PantanoLugubre.Fatua), 40, new Vector3(46, 3, 46), 0.08f, 0.35f, true);
+                    break;
                 case MapDefinition.SaltDunesId:   // areia e sal levados pelo vento quente
                     fx._follow = Cloud(go.transform, "Areia", KezorLook.Hex(KezorPalette.DunasSalRubro.Areia[1]), 90, new Vector3(44, 3, 44), 0.05f, 1.1f, false);
                     break;

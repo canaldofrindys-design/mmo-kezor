@@ -599,7 +599,7 @@ namespace Kezor.Core.World
             return m;
         }
 
-        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8;
+        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8, GloomMarshId = 9;
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
@@ -699,6 +699,7 @@ namespace Kezor.Core.World
             { FortressId, Fortress(FortressId) }, { FortressBattleId, Fortress(FortressBattleId) }, { CatacombsId, Catacombs() },
             { FrostPeakId, FrostPeak() },
             { SaltDunesId, SaltDunes() },
+            { GloomMarshId, GloomMarsh() },
         };
 
         /// <summary>
@@ -812,6 +813,46 @@ namespace Kezor.Core.World
                 m.Boxes.Add(new ObstacleBox(TempleX + s * TempleHalf, TempleZ + off, TempleWall, seg / 2f, 0));
             }
             m.Portals.Add(new Portal { X = 10, Z = 80, TargetMap = FrostPeakId, TargetX = 138, TargetZ = 75, Label = "Pico da Geada Eterna" });
+            // atrás do templo, fora do aggro do Tirano (map-gloom-marsh.md §3.1)
+            m.Portals.Add(new Portal { X = 152, Z = 80, TargetMap = GloomMarshId, TargetX = 22, TargetZ = 85, Label = "Pântano Lúgubre (nível 250+)" });
+            return m;
+        }
+
+        /// <summary>Ilha do Afogador no Pântano Lúgubre: anel de poças fundas com duas passagens (oeste e norte).</summary>
+        public const float IsleX = 145f, IsleZ = 85f, IsleRingRadius = 15f, IslePoolRadius = 4.5f;
+        /// <summary>Ângulos (graus) do anel da ilha sem poça: as duas passagens de terra firme.</summary>
+        public static readonly int[] IslePassages = { 90, 180 };
+
+        /// <summary>
+        /// Pântano Lúgubre (nível 250-300; design/gdd/map-gloom-marsh.md): brejo escuro e aberto, cheio de poças fundas, com névoa
+        /// fria e luzes-fátuas. No leste, a ilha do Afogador Ancestral, cercada por um anel de poças com só duas passagens (oeste e
+        /// norte). Chega-se pelo portal atrás do Templo de Sal das Dunas ou por /warp.
+        /// </summary>
+        public static MapDefinition GloomMarsh()
+        {
+            var m = new MapDefinition { Id = GloomMarshId, Name = "Pântano Lúgubre", Size = 170, SafeRadius = -1, RespawnX = 18, RespawnZ = 85,
+                                        MinLevel = 250, WarpCost = 1_400_000, WarpCode = "LUGUBRE" };
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.GloomLeech, 44, 45, 9, 6);
+            G(MonsterCatalog.GloomLeech, 44, 125, 9, 6);
+            G(MonsterCatalog.MireOgre, 78, 30, 9, 5);
+            G(MonsterCatalog.MireOgre, 78, 140, 9, 5);
+            G(MonsterCatalog.Lamenter, 104, 58, 9, 6);
+            G(MonsterCatalog.Lamenter, 104, 112, 9, 6);
+            G(MonsterCatalog.DrownedWarden, 140, 40, 8, 6);
+            G(MonsterCatalog.DrownedWarden, 140, 130, 8, 6);
+            G(MonsterCatalog.AncientDrowner, IsleX, IsleZ, 2, 1);
+            // poças fundas do brejo (posições fixas; o cliente desenha as mesmas)
+            foreach (var (x, z, r) in new (float, float, float)[] { (60, 85, 6f), (34, 62, 4.5f), (34, 108, 4.5f), (88, 85, 6.5f), (62, 20, 4f), (62, 150, 4f), (118, 25, 5f), (118, 145, 5f), (90, 60, 4f), (90, 110, 4f) })
+                m.Obstacles.Add(new Obstacle(x, z, r));
+            // anel da ilha: uma poça a cada 30°, menos nas passagens
+            for (int k = 0; k < 12; k++)
+            {
+                if (Array.IndexOf(IslePassages, k * 30) >= 0) continue;
+                double a = k * 30 * Math.PI / 180;
+                m.Obstacles.Add(new Obstacle(IsleX + IsleRingRadius * (float)Math.Cos(a), IsleZ + IsleRingRadius * (float)Math.Sin(a), IslePoolRadius));
+            }
+            m.Portals.Add(new Portal { X = 10, Z = 85, TargetMap = SaltDunesId, TargetX = 150, TargetZ = 86, Label = "Dunas de Sal Rubro" });
             return m;
         }
 
