@@ -2,7 +2,7 @@
 
 > **Status**: Draft (escrito por Claude em 2026-11-30 no bloco autônomo autorizado por Alex Lima; **Alex aprova ou corrige**)
 > **Author**: Claude (papel de game-designer)
-> **Last Updated**: 2026-11-30
+> **Last Updated**: 2026-12-02
 > **Links To**: `design/gdd/game-concept.md` (pilares, público, sessão de 1 a 2 h), `design/gdd/maps-and-events.md`, `design/gdd/items-and-forge.md`, `prototypes/kezor-vertical-slice/REPORT.md`
 
 ---
@@ -133,7 +133,7 @@ Jogador de 25 a 45 anos, mid-core a hardcore, que já jogou MU Online clássico 
 |-----------|-----------------|------------------------|
 | **Session Start** | O herói está como ele deixou, com a runa guardada no baú e o próximo mapa logo ali; a guilda está online | Persistência (ADR-0011), baú da conta, chat de guilda |
 | **Session End** | A barra de experiência a 80%, uma runa a mais no baú para a próxima tentativa | Progressão (tabela do MU), drops, baú |
-| **Daily Return** | Invasão das Cinzas toda hora cheia, Fenda da Geada Rubra a cada 2 horas | Agenda de eventos (ADR-0013), `maps-and-events.md` |
+| **Daily Return** | Invasão das Cinzas toda hora cheia, Fenda da Geada Rubra a cada 2 horas, Vigília da Chama nas horas pares e Arena do Crepúsculo nas ímpares; `/eventos` mostra no jogo quanto falta para cada um | Agenda de eventos (ADR-0013), `maps-and-events.md` §3.9, `event-vigil.md`, `event-arena.md` |
 | **Long-Term** | Cerco aos sábados, ranking, renascimento e Ascensão, +15 e asas de tier 4 | Cerco (ADR-0015), ranking, progressão, Forja |
 
 ---
@@ -176,6 +176,6 @@ Jogador de 25 a 45 anos, mid-core a hardcore, que já jogou MU Online clássico 
 
 ## Open Questions
 
-- A taxa de runa do jogo final: a fatia usa ×5 para teste; o jogo normal segue o MU (sem multiplicador). A primeira runa na primeira sessão de 1 a 2 h acontece com a taxa normal? Medir no playtest.
-- Há onboarding além do aviso de objetivo da fatia? Recomendação: só avisos curtos em chat e o mapa, sem tutorial (público veterano).
-- Fases 5 e 6 dependem de sistemas ainda não migrados (guildas compartilhadas, cerco); revisar quando o M1 fechar.
+- A taxa de runa do jogo final: a fatia usa ×5 para teste; o jogo normal segue o MU (sem multiplicador). A primeira runa na primeira sessão de 1 a 2 h acontece com a taxa normal? **Conta feita** (`design/balance/primeira-runa.md`, 2026-12-02): com 4 abates por minuto, alguma runa cai em quase toda sessão de 1 h, e a primeira Runa do Eclipse em cerca de 7 de cada 10 sessões de 1 h e 9 de cada 10 de 2 h. Falta medir o ritmo real de abates no playtest.
+- ~~Há onboarding além do aviso de objetivo da fatia?~~ Aplicada a recomendação (2026-12-02): só avisos curtos em chat e o mapa, sem tutorial (público veterano).
+- ~~Fases 5 e 6 dependem de sistemas ainda não migrados~~: guildas compartilhadas, aliança e cerco estão no Realm desde 2026-12-02 (épicos `guildas-compartilhadas` e `cerco-ao-castelo`). As fases ficam como escritas; o playtest do cerco com Alex confirma o "lag, injustiça, servidor cai" da tabela de momentos.
