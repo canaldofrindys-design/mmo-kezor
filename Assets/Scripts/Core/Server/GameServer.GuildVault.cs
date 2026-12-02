@@ -59,9 +59,9 @@ namespace Kezor.Core.Server
 
             var op = new GoldOp { Id = ++_nextGoldOp, Session = s, Hero = c, Kind = kind, Gold = gold };
             object? snap = null;
-            if (kind == GoldKind.Deposit)
-            {   // o ouro sai agora; a foto vai sem ele (recusa devolve)
-                c.Gold -= gold; c.Inventory.Touch();
+            if (kind != GoldKind.Withdraw)
+            {   // o ouro (ou as Insígnias) sai agora; a foto vai sem ele (recusa devolve)
+                Redo(op);
                 snap = GoldStore.SnapshotHero(c);
             }
             _goldOps[op.Id] = op;
@@ -89,6 +89,32 @@ namespace Kezor.Core.Server
             return $"OK sacou do cofre da guilda {guild.Name} (saldo {guild.VaultGold:N0})";
         }
 
+        /// <summary>Faz o efeito da operação no herói: depósito tira o ouro, saque soma, Insígnias saem do inventário.</summary>
+        private void Redo(GoldOp op)
+        {
+            var c = op.Hero;
+            switch (op.Kind)
+            {
+                case GoldKind.Deposit: c.Gold -= op.Gold; break;
+                case GoldKind.Withdraw: c.Gold += op.Gold; break;
+                case GoldKind.Insignia: TakeInsignias(c, (int)op.Gold); break;
+            }
+            c.Inventory.Touch();
+        }
+
+        /// <summary>Desfaz o efeito. Insígnias sem lugar no inventário vão para o chão, reservadas ao dono (só com <paramref name="dropIfFull"/>).</summary>
+        private void Undo(GoldOp op, bool dropIfFull)
+        {
+            var c = op.Hero;
+            switch (op.Kind)
+            {
+                case GoldKind.Deposit: c.Gold += op.Gold; break;
+                case GoldKind.Withdraw: c.Gold -= op.Gold; break;
+                case GoldKind.Insignia: ReturnInsignias(c, (int)op.Gold, dropIfFull); break;
+            }
+            c.Inventory.Touch();
+        }
+
         /// <summary>Resposta do Realm: saque reservado (soma e confirma), feito, ou recusado (depósito devolve o ouro).</summary>
         private void FinishGold(GoldReply r)
         {
@@ -101,11 +127,8 @@ namespace Kezor.Core.Server
                 _realm!.Post(new GuildGoldCommit(WorldId, op.Id, c.Name, GoldStore.SnapshotHero(c)));
                 return;   // espera o "feito" (o herói continua pendente)
             }
-            if (r.Outcome == GoldOutcome.Refused)
-            {
-                if (op.Kind == GoldKind.Deposit) { c.Gold += op.Gold; c.Inventory.Touch(); }
-                else if (op.Granted) { c.Gold -= op.Gold; c.Inventory.Touch(); }   // saque desfeito depois de somado
-            }
+            if (r.Outcome == GoldOutcome.Refused && (op.Kind != GoldKind.Withdraw || op.Granted))
+                Undo(op, dropIfFull: true);   // depósito e Insígnias voltam; saque desfeito depois de somado sai de novo
             _goldOps.Remove(op.Id);
             _realm?.Post(new GuildGoldAck(WorldId, op.Id));
             var s = op.Session;
@@ -124,13 +147,12 @@ namespace Kezor.Core.Server
                 foreach (var op in _goldOps.Values.ToList())
                 {
                     var c = op.Hero;
-                    // depósito: o ouro já saiu; saque: o ouro só entrou se foi concedido
-                    bool applied = op.Kind == GoldKind.Deposit || op.Granted;
-                    long sign = op.Kind == GoldKind.Deposit ? -1 : 1;
+                    // depósito e Insígnias: já saíram do herói; saque: o ouro só entrou se foi concedido
+                    bool applied = op.Kind != GoldKind.Withdraw || op.Granted;
                     object now = GoldStore.SnapshotHero(c);
-                    c.Gold += applied ? -sign * op.Gold : sign * op.Gold;   // a outra foto
+                    if (applied) Undo(op, dropIfFull: false); else Redo(op);   // a outra foto
                     object other = GoldStore.SnapshotHero(c);
-                    c.Gold -= applied ? -sign * op.Gold : sign * op.Gold;
+                    if (applied) Redo(op); else Undo(op, dropIfFull: false);
                     _realm.Post(applied ? new GoldRescue(WorldId, op.Id, now, other) : new GoldRescue(WorldId, op.Id, other, now));
                 }
             SaveAll();

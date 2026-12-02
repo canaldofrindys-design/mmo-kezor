@@ -314,6 +314,9 @@ namespace Kezor.Core.Server
         /// Depósito: o ouro já saiu do herói (quem chama tirou). Soma no cofre e devolve a guilda para gravar junto com o herói;
         /// ERR = nada mudou (quem chama devolve o ouro).
         /// </summary>
+        /// <summary>Guilda mudou por fora dos comandos daqui (inscrição no cerco): grava e manda a cópia.</summary>
+        public void Changed(Guild g) => _events.GuildChanged(g);
+
         public string Deposit(string hero, long gold, out Guild? guild)
         {
             guild = GuildOf(hero);

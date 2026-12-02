@@ -14,7 +14,7 @@ namespace Kezor.Core.World
     {
         public int Id;
         public string Name = "";
-        public string Role = "";   // "shop" | "forge" | "guard" | "vault" | "guild" | "deco" (morador)
+        public string Role = "";   // "shop" | "forge" | "guard" | "vault" | "guild" | "siege" | "deco" (morador)
         public float X, Z;
         /// <summary>Fala ao clicar (moradores e guardas).</summary>
         public string Greeting = "";
@@ -578,6 +578,7 @@ namespace Kezor.Core.World
             m.Npc(10, "Cavalariço Doran", "deco", C - 46.0f, C - 4.2f, "Lagartos de basalto aguentam qualquer estrada. A Tália vende os filhotes.");
             m.Npc(11, "Velha Moira", "deco", C - 10.5f, C + 3.8f, "Na minha época a fonte era só uma brasa num buraco. Veja como cresceu!");
             m.Npc(12, "Mestre Talo, o Escriba", "deco", C - 12.0f, C + 9.5f, "Cada runa tem seu humor. A da Aurora é gentil; a do Eclipse, nem tanto.");
+            m.Npc(14, "Capitão Varek, da Fortaleza", "siege", C + 22.0f, C - 8.0f);                           // ao pé do Salão das Guildas (cerco, castle-siege.md §3.1)
             m.Npc(13, "Pequeno Bento", "deco", C - 3.8f, C - 10.3f, "Você já viu um golem de basalto? Dizem que moram depois das torres!");
             // Portais fora do portão leste, longe da muralha (o cliente desenha o arco de pedra com o vórtice da cor do destino)
             m.Portals.Add(new Portal { X = C + 92, Z = C - 12, TargetMap = SwampId, TargetX = 20, TargetZ = 70, Label = "Pântano de Turfa Negra (nível 20+)" });

@@ -35,6 +35,6 @@ namespace Kezor.Core.Server
         }
 
         /// <summary>Tempo de jogo das guerras locais (sem Realm, o canal conta; com Realm, o Realm conta no laço dele).</summary>
-        private void TickWars(float dt) => _localGuilds?.Tick(dt);
+        private void TickWars(float dt) { _localGuilds?.Tick(dt); TickSiegeLocal(); }
     }
 }

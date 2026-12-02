@@ -45,9 +45,12 @@ namespace Kezor.Core.Server.Realm
                 Reply(new GoldReply(q.WorldId, q.SessionId, q.OpId, GoldOutcome.Refused, _guildSvc == null ? "ERR guildas indisponíveis" : "ERR faça LOGIN ou CREATE primeiro"));
                 return;
             }
-            if (q.Kind == GoldKind.Deposit)
+            if (q.Kind == GoldKind.Deposit || q.Kind == GoldKind.Insignia)
             {
-                var text = _guildSvc.Deposit(hero, q.Gold, out var g);
+                Guild? g;
+                var text = q.Kind == GoldKind.Deposit ? _guildSvc.Deposit(hero, q.Gold, out g)
+                    : _siegeCal == null ? Refuse("ERR o cerco está indisponível", out g)
+                    : SiegeRegistry.HandIn(_guildSvc, hero, (int)Math.Min(int.MaxValue, q.Gold), SiegeWeek, _siegePhase, out g);   // Insígnias: o mesmo caminho do depósito (cerco story 002)
                 bool ok = !text.StartsWith("ERR");
                 _goldOps[key] = (q.Kind, ok ? GoldStatus.Applied : GoldStatus.Refused);
                 if (ok) SaveGold(g!, q.HeroSnap);   // cofre e herói sem o ouro, no mesmo lote
@@ -127,6 +130,8 @@ namespace Kezor.Core.Server.Realm
                 _goldOps.Remove(k);
             }
         }
+
+        private static string Refuse(string text, out Guild? g) { g = null; return text; }
 
         private void SaveGold(Guild g, object? hero)
         {

@@ -102,6 +102,7 @@ namespace Kezor.Core.Server
                     case GoldReply gold: FinishGold(gold); break;
                     case SiegePhaseChanged sp: _siegeCopy = sp; break;
                     case CastleUpdate cu: _castleCopy = cu; break;
+                    case SiegeAttackersUpdate sa: _attackersCopy = sa; break;
                 }
             }
             return n;

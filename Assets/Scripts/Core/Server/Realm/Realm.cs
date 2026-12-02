@@ -131,7 +131,7 @@ namespace Kezor.Core.Server.Realm
                     case CharNameRelease cr: if (_charNames.TryGetValue((cr.Name ?? "").Trim(), out var by) && by == cr.WorldId) _charNames.Remove(cr.Name!.Trim()); break;
                     case GmCommandRequest gm: Gm(gm); break;
                     case PasswordChangeRequest pc: ChangePassword(pc); break;
-                    default: if (!HandleGuild(r) && !HandleRanking(r)) HandleGold(r); break;   // guildas, guerra e ranking (Realm.Guilds.cs, Realm.Ranking.cs; ADR-0016)
+                    default: if (!HandleGuild(r) && !HandleRanking(r) && !HandleSiege(r)) HandleGold(r); break;   // guildas, guerra e ranking (Realm.Guilds.cs, Realm.Ranking.cs; ADR-0016)
                 }
             }
             if (_passwords != null)

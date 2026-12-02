@@ -15,4 +15,10 @@ namespace Kezor.Core.Server.Realm
     {
         public static CastleUpdate Of(CastleState c) => new CastleUpdate(c.Owner, c.TaxPercent, c.GateHp, c.GateDefense, c.StatueHp, c.StatueDefense);
     }
+
+    /// <summary>SIEGE REGISTER (o canal já conferiu o Capitão; o nível do líder vai junto). Resposta: <see cref="GuildReply"/>.</summary>
+    public sealed record SiegeRegisterRequest(int WorldId, int SessionId, int HeroLevel) : RealmRequest(WorldId, SessionId);
+
+    /// <summary>Atacantes anunciados da semana (cópia para os canais; vazio = sem anúncio ainda ou sem inscritas).</summary>
+    public sealed record SiegeAttackersUpdate(string Week, SiegeAttacker[] Attackers) : RealmReply(0, 0);
 }

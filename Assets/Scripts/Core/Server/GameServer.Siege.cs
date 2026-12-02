@@ -1,9 +1,13 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using Kezor.Core.Characters;
+using Kezor.Core.Items;
 using Kezor.Core.Server.Realm;
 using Kezor.Core.Time;
+using Kezor.Core.World;
 
 namespace Kezor.Core.Server
 {
@@ -16,6 +20,17 @@ namespace Kezor.Core.Server
     {
         private SiegePhaseChanged? _siegeCopy;
         private CastleUpdate? _castleCopy;
+        private SiegeAttackersUpdate? _attackersCopy;
+        /// <summary>Sem Realm: semana já anunciada por este canal (só em memória).</summary>
+        private string _localAnnouncedWeek = "";
+        private double _nextLocalSiegeCheck;
+
+        /// <summary>Distância máxima do Capitão da Fortaleza para os comandos do cerco.</summary>
+        public const float CaptainRange = 6.5f;
+
+        /// <summary>Atacantes anunciados que este canal enxerga (vazio antes de quinta 12:00).</summary>
+        public IReadOnlyList<SiegeAttacker> SiegeAttackers => _attackersCopy?.Attackers ?? (IReadOnlyList<SiegeAttacker>)_localAttackers;
+        private List<SiegeAttacker> _localAttackers = new List<SiegeAttacker>();
 
         /// <summary>Fase do cerco que este canal enxerga.</summary>
         public SiegePhase SiegePhaseNow => _siegeCopy?.Phase ?? _schedule.Siege.PhaseAt(_opt.Clock.UtcNow);
@@ -44,8 +59,109 @@ namespace Kezor.Core.Server
             switch (sub)
             {
                 case "INFO": return SiegeInfo();
-                default: return "ERR use SIEGE INFO";
+                case "REGISTER": return SiegeRegister(s, c);
+                case "INSIGNIA": return SiegeInsignia(s, c, p.Length > 2 ? p[2] : null);
+                default: return "ERR use SIEGE INFO | SIEGE REGISTER | SIEGE INSIGNIA <quantidade>";
             }
+        }
+
+        private string NearCaptain(Character c)
+        {
+            var map = MapOf(c.MapId);
+            foreach (var n in map.Npcs) if (n.Role == "siege" && MathK.Dist(c.X, c.Z, n.X, n.Z) <= CaptainRange) return "";
+            return "ERR fale com o Capitão Varek, da Fortaleza (no Salão das Guildas)";
+        }
+
+        private string SiegeWeekNow => _schedule.Siege.WeekKey(_opt.Clock.UtcNow);
+
+        /// <summary>SIEGE REGISTER: o canal confere o Capitão e o nível; o dono das guildas confere o resto.</summary>
+        private string SiegeRegister(Session s, Character c)
+        {
+            var near = NearCaptain(c); if (near != "") return near;
+            if (SiegePhaseNow != SiegePhase.Registration) return "ERR a inscrição no cerco é de domingo 00:00 a segunda 23:59";
+            if (c.Level < SiegeRegistry.MinLeaderLevel) return $"ERR o líder precisa de nível {SiegeRegistry.MinLeaderLevel}";
+            if (_localGuilds != null)
+            {
+                var text = SiegeRegistry.Register(_localGuilds, c.Name, c.Level, SiegeWeekNow, SiegePhaseNow, Castle.Owner, out var g);
+                if (g != null) _localGuilds.Changed(g);
+                return text;
+            }
+            if (_realm == null) return "ERR o cerco está indisponível";
+            return BeginGuild(s, new SiegeRegisterRequest(WorldId, s.Id, c.Level));
+        }
+
+        /// <summary>
+        /// SIEGE INSIGNIA n: as Insígnias saem do inventário e entram na inscrição da guilda pelo mesmo caminho do depósito no cofre
+        /// (operação com número, herói pendente, guilda e herói no mesmo lote, resgate se o canal parar).
+        /// </summary>
+        private string SiegeInsignia(Session s, Character c, string? arg)
+        {
+            var near = NearCaptain(c); if (near != "") return near;
+            if (arg == null || !int.TryParse(arg, NumberStyles.None, CultureInfo.InvariantCulture, out var n) || n <= 0 || n > SiegeRegistry.MaxInsigniasPerHandIn)
+                return $"ERR use SIEGE INSIGNIA <1 a {SiegeRegistry.MaxInsigniasPerHandIn}>";
+            if (SiegePhaseNow != SiegePhase.Insignias) return "ERR as Insígnias são entregues na terça (00:00 a 23:59)";
+            if (GuildOf(c.Name) == null) return "ERR você não está numa guilda";
+            if (CountInsignias(c) < n) return "ERR você não tem essa quantidade de Insígnias da Fortaleza";
+            if (HasGoldOp(c)) return "ERR espere a operação anterior";
+            if (_tradeOf.ContainsKey(s.Id) || _shops.ContainsKey(s.Id)) return "ERR feche a troca e a loja antes";
+            if (_localGuilds != null)
+            {
+                TakeInsignias(c, n);
+                var text = SiegeRegistry.HandIn(_localGuilds, c.Name, n, SiegeWeekNow, SiegePhaseNow, out var g);
+                if (g == null) { ReturnInsignias(c, n, dropIfFull: true); return text; }
+                GoldStore.SaveGuildAndHero(g, GoldStore.SnapshotHero(c));
+                return text;
+            }
+            if (_realm == null) return "ERR o cerco está indisponível";
+            var op = new GoldOp { Id = ++_nextGoldOp, Session = s, Hero = c, Kind = GoldKind.Insignia, Gold = n };
+            Redo(op);
+            var snap = GoldStore.SnapshotHero(c);
+            _goldOps[op.Id] = op;
+            return BeginGuild(s, new GuildGoldRequest(WorldId, s.Id, op.Id, GoldKind.Insignia, n, snap));
+        }
+
+        private static int CountInsignias(Character c) =>
+            c.Inventory.Items().Where(x => x.item.Def == ItemDatabase.FortressInsignia).Sum(x => x.item.Quantity);
+
+        /// <summary>Tira <paramref name="n"/> Insígnias do inventário (pilhas menores primeiro). Quem chama já conferiu que há.</summary>
+        private static void TakeInsignias(Character c, int n)
+        {
+            foreach (var (slot, it) in c.Inventory.Items().Where(x => x.item.Def == ItemDatabase.FortressInsignia).OrderBy(x => x.item.Quantity).ToList())
+            {
+                if (n <= 0) break;
+                int take = Math.Min(n, it.Quantity);
+                n -= take;
+                if (take == it.Quantity) c.Inventory.Remove(slot); else it.Quantity -= take;
+            }
+            c.Inventory.Touch();
+        }
+
+        /// <summary>Devolve Insígnias ao inventário; sem lugar, vão para o chão aos pés do herói, reservadas a ele.</summary>
+        private void ReturnInsignias(Character c, int n, bool dropIfFull)
+        {
+            var it = new Item(ItemDatabase.FortressInsignia) { Quantity = n };
+            if (c.Inventory.TryAdd(it, out _)) { c.Inventory.Touch(); return; }
+            if (!dropIfFull) return;
+            var g = new GroundItem
+            {
+                Id = _ids.Next(), Item = it, MapId = c.MapId, X = c.X, Z = c.Z,
+                OwnerId = c.Id, OwnerPartyId = 0, ReservedUntil = _time + ReservedSeconds, ExpiresAt = _time + GroundItemSeconds
+            };
+            _ground[g.Id] = g;
+        }
+
+        /// <summary>Sem Realm, o canal anuncia os atacantes (mesma regra do Realm; o anúncio não é gravado).</summary>
+        private void TickSiegeLocal()
+        {
+            if (_localGuilds == null || _time < _nextLocalSiegeCheck) return;
+            _nextLocalSiegeCheck = _time + 1;   // uma conferência por segundo
+            var phase = SiegePhaseNow;
+            if (!SiegeRegistry.AnnounceDue(phase)) return;
+            var week = SiegeWeekNow;
+            if (_localAnnouncedWeek == week) return;
+            _localAnnouncedWeek = week;
+            _localAttackers = SiegeRegistry.Classify(_localGuilds.Guilds.Values, week, leader => _ranking.Get(leader)?.Level ?? 0);
+            SysAll(SiegeRegistry.Announcement(_localAttackers, Castle.Owner));
         }
 
         private string SiegeInfo()
@@ -55,7 +171,9 @@ namespace Kezor.Core.Server
             var next = _siegeCopy?.NextChangeUtc ?? cal.NextChange(now);
             var castle = Castle;
             string owner = castle.Owner == null ? "sem dona" : $"dona {castle.Owner} (imposto {castle.TaxPercent}%)";
-            return $"OK cerco: fase {SiegeCalendar.PhaseName(SiegePhaseNow)} · {owner} · próxima fase: {SiegeCalendar.PhaseName(cal.PhaseAt(next))} {SiegeText.When(cal.Zone, next)}";
+            var text = $"OK cerco: fase {SiegeCalendar.PhaseName(SiegePhaseNow)} · {owner} · próxima fase: {SiegeCalendar.PhaseName(cal.PhaseAt(next))} {SiegeText.When(cal.Zone, next)}";
+            if (SiegeAttackers.Count > 0) text += " · atacantes: " + string.Join(", ", SiegeAttackers.Select(a => a.Guild));
+            return text;
         }
     }
 }

@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using Kezor.Core.Time;
 
 namespace Kezor.Core.Server.Realm
@@ -17,6 +18,14 @@ namespace Kezor.Core.Server.Realm
         private CastleState _castle = new CastleState();
         private SiegePhase _siegePhase;
         private DateTimeOffset _siegeSeen;
+        private string _announcedWeek = "";
+        private List<SiegeAttacker> _attackers = new List<SiegeAttacker>();
+
+        /// <summary>Atacantes anunciados da semana (vazio antes de quinta 12:00).</summary>
+        public IReadOnlyList<SiegeAttacker> SiegeAttackers => _attackers;
+
+        /// <summary>Semana do cerco pelo relógio do Realm ("2026-W49").</summary>
+        public string SiegeWeek => _siegeCal?.WeekKey(_siegeSeen) ?? "";
 
         /// <summary>Estado do castelo (testes e status; só a thread do Realm muda).</summary>
         public CastleState Castle => _castle;
@@ -42,11 +51,64 @@ namespace Kezor.Core.Server.Realm
                 }
                 _siegeSeen = _clock.UtcNow;
                 _siegePhase = calendar.PhaseAt(_siegeSeen);
+                LoadWeek();
                 FixCastleOwner();
+                TryAnnounce();   // ligou depois de quinta 12:00 sem o anúncio gravado: anuncia agora (ADR-0013)
                 FlushGuild();
             }
             world.Deliver(PhaseMessage());
             world.Deliver(CastleUpdate.Of(_castle));
+            world.Deliver(new SiegeAttackersUpdate(_announcedWeek, _attackers.ToArray()));
+        }
+
+        private void LoadWeek()
+        {
+            if (_realmState == null) return;
+            var week = SiegeWeek;
+            try
+            {
+                var json = _realmState.LoadRealmState(SiegeRegistry.WeekStateKey(week));
+                if (json != null && MiniJson.Read(json) is IDictionary<string, object?> o && o.B("announced"))
+                {
+                    _announcedWeek = week;
+                    _attackers = SiegeRegistry.AttackersFromJson(o);
+                }
+            }
+            catch (Exception e) { Console.Error.WriteLine("[Kezor] cerco: semana " + week + ": " + e.Message); }
+        }
+
+        /// <summary>
+        /// Anúncio dos atacantes (castle-siege.md §3.1–3.2): na virada para a Preparação, ou depois dela se ainda não houve. Grava
+        /// <c>realm:siege:&lt;semana&gt;</c> e avisa todos os canais.
+        /// </summary>
+        private void TryAnnounce()
+        {
+            if (_siegeCal == null || _guildSvc == null || !SiegeRegistry.AnnounceDue(_siegePhase)) return;
+            var week = SiegeWeek;
+            if (_announcedWeek == week) return;
+            _announcedWeek = week;
+            _attackers = SiegeRegistry.Classify(_guildSvc.Guilds.Values, week, leader => _ranking.Get(leader)?.Level ?? 0);
+            try { _realmState?.SaveRealmState(SiegeRegistry.WeekStateKey(week), MiniJson.Write(SiegeRegistry.WeekToJson(week, _attackers), pretty: false)); }
+            catch (Exception e) { Console.Error.WriteLine("[Kezor] cerco: falha ao gravar a semana: " + e.Message); }
+            _guildCopies.Add(new SiegeAttackersUpdate(week, _attackers.ToArray()));
+            _guildNotices.Add("@EV SYS;" + Protocol.Clean(SiegeRegistry.Announcement(_attackers, _castle.Owner)));
+        }
+
+        private bool HandleSiege(RealmRequest r)
+        {
+            if (r is not SiegeRegisterRequest q) return false;
+            var hero = HeroOf(q);
+            string text;
+            if (_guildSvc == null || _siegeCal == null) text = "ERR o cerco está indisponível";
+            else if (hero == null) text = "ERR faça LOGIN ou CREATE primeiro";
+            else
+            {
+                text = SiegeRegistry.Register(_guildSvc, hero, q.HeroLevel, SiegeWeek, _siegePhase, _castle.Owner, out var g);
+                if (g != null) _guildSvc.Changed(g);
+            }
+            FlushGuild();
+            Reply(new GuildReply(q.WorldId, q.SessionId, text));
+            return true;
         }
 
         private SiegePhaseChanged PhaseMessage() =>
@@ -63,6 +125,8 @@ namespace Kezor.Core.Server.Realm
             _siegePhase = p;
             var msg = PhaseMessage();
             foreach (var w in _worlds.Values) w.Deliver(msg);
+            TryAnnounce();
+            FlushGuild();
         }
 
         /// <summary>

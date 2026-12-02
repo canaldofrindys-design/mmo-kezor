@@ -38,6 +38,10 @@ namespace Kezor.Core.Server
         public readonly List<string> Allies = new List<string>();
         /// <summary>Guildas por aliança, a principal inclusa (GDD guilds-and-war §3.6).</summary>
         public const int MaxAllies = 3;
+        /// <summary>Semana do cerco em que a guilda se inscreveu (<c>SiegeCalendar.WeekKey</c>, ex. "2026-W49"); "" = nenhuma (castle-siege.md §3.2).</summary>
+        public string SiegeWeek = "";
+        /// <summary>Insígnias da Fortaleza entregues para a inscrição de <see cref="SiegeWeek"/>.</summary>
+        public int SiegeInsignias;
         public bool IsPrincipal => Alliance != null && string.Equals(Alliance, Name, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>Saldo que o arquivo guarda (disponível + reservado).</summary>
@@ -120,6 +124,7 @@ namespace Kezor.Core.Server
         public static Dictionary<string, object?> ToJson(Guild g) => new Dictionary<string, object?>
         {
             ["v"] = 2, ["name"] = g.Name, ["created"] = g.Created.ToString("o"), ["wins"] = g.Wins, ["losses"] = g.Losses, ["draws"] = g.Draws, ["vault"] = g.VaultTotal,
+            ["siegeWeek"] = g.SiegeWeek == "" ? null : g.SiegeWeek, ["insignias"] = g.SiegeInsignias,
             ["alliance"] = g.Alliance, ["allies"] = g.IsPrincipal ? g.Allies.Select(a => (object?)a).ToList() : null,
             ["members"] = g.MemberOrder.Select(n => (object?)new Dictionary<string, object?>
                 { ["name"] = n, ["rank"] = g.Members[n].ToString(), ["joined"] = g.JoinedOf(n).ToString("o") }).ToList(),
@@ -128,6 +133,8 @@ namespace Kezor.Core.Server
         public static Guild FromJson(IDictionary<string, object?> o)
         {
             var g = new Guild { Name = o.S("name"), Wins = o.I("wins"), Losses = o.I("losses"), Draws = o.I("draws"), VaultGold = Math.Max(0, o.L("vault")) };
+            g.SiegeWeek = o.S("siegeWeek");
+            g.SiegeInsignias = Math.Max(0, o.I("insignias"));
             var alliance = o.S("alliance");
             if (alliance != "") g.Alliance = alliance;
             foreach (var a in o.A("allies")) if (a is string s && s != "") g.Allies.Add(s);
