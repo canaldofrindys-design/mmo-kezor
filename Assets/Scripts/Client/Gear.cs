@@ -248,7 +248,7 @@ namespace Kezor.Client
             if (rs.Count == 0) return;
             if (!_maps.TryGetValue(name, out var t))
             {
-                // a peça usa a própria textura ou a do par: Runica_LuvaL -> Runica_Luva; calças e botas -> Runica_Pernas
+                // a peça usa a própria textura, a do par (Runica_LuvaL -> Runica_Luva; calças e botas -> Runica_Pernas) ou a do set
                 foreach (var n in MapNames(name))
                 {
                     t = (Resources.Load<Texture2D>($"Textures/Equip/{n}_Base"), Resources.Load<Texture2D>($"Textures/Equip/{n}_Normal"),
@@ -283,6 +283,7 @@ namespace Kezor.Client
             if (name.EndsWith("L") || name.EndsWith("R")) yield return name.Substring(0, name.Length - 1);
             int u = name.IndexOf('_');
             if (u > 0 && (name.Contains("_Calca") || name.Contains("_Bota"))) yield return name.Substring(0, u) + "_Pernas";
+            if (u > 0) yield return name.Substring(0, u);      // set com uma textura só para todas as peças: Soberano_Base
         }
 
         private static readonly Dictionary<string, HashSet<long>?> _hideCache = new Dictionary<string, HashSet<long>?>();
@@ -374,7 +375,8 @@ namespace Kezor.Client
         /// a viseira. Capuzes e elmos abertos (que não cobrem a cabeça) deixam o rosto à mostra.
         /// </summary>
         /// <summary>Conjuntos de elmo fechado (viseira): os outros (capuz, faixa, gorro) mostram o rosto.</summary>
-        private static readonly HashSet<string> ClosedHelms = new HashSet<string> { "Bastiao" };   // Rúnica (v5), Escamas e Trama têm o rosto aberto
+        // elmos de rosto fechado: a cabeça some por baixo (Escamas e Trama têm o rosto aberto)
+        private static readonly HashSet<string> ClosedHelms = new HashSet<string> { "Bastiao", "Cavaleiro", "Runica", "Templario", "Soberano" };
 
         private static void HideHeadUnderHelm(Rig rig, List<Renderer>? helm)
         {
