@@ -134,5 +134,34 @@ namespace Kezor.Tests
             Assert.IsNull(gs.TradeOfSession(1));
             Assert.IsNull(gs.TradeOfSession(2));
         }
+    
+        [Test]
+        public void OfferedStackShrinksInTheSameBatchAsTheConfirm_TradeUnlocks_AndTheOtherSideKeepsItsGold()
+        {
+            // Arrange: Ana oferece 20 poções por 5 000 de ouro; os dois travam e Beto confirma
+            var (gs, a, b) = Pair();
+            a.Inventory.TryAdd(new Item(ItemDatabase.HealthPotion) { Quantity = 20 }, out var stack);
+            long gb = b.Gold = 100_000;
+            Open(gs);
+            StringAssert.StartsWith("OK", gs.Handle(1, $"TRADE ADD {stack}"));
+            StringAssert.StartsWith("OK", gs.Handle(2, "TRADE GOLD 5000"));
+            gs.Handle(1, "TRADE LOCK"); gs.Handle(2, "TRADE LOCK");
+            StringAssert.StartsWith("OK", gs.Handle(2, "TRADE CONFIRM"));
+
+            // Act: Ana bebe uma poção da pilha oferecida (mesmo objeto, quantidade menor) e confirma no mesmo lote, sem Tick no meio
+            int before = a.Inventory.Get(stack)!.Quantity;
+            a.Hp = 1;
+            var used = gs.Handle(1, $"USE {stack}");
+            Assert.AreEqual(before - 1, a.Inventory.Get(stack)!.Quantity, "a pilha oferecida diminuiu: " + used);
+            var r = gs.Handle(1, "TRADE CONFIRM");
+
+            // Assert: a troca não sai com menos do que Beto viu
+            StringAssert.StartsWith("ERR", r);
+            Assert.AreEqual(gb, b.Gold, "Beto não paga por 20 e recebe 19");
+            Assert.AreEqual(before - 1, a.Inventory.Get(stack)!.Quantity);
+            var t = gs.TradeOfSession(1);
+            Assert.IsNotNull(t, "a troca continua aberta para os dois conferirem");
+            Assert.IsFalse(t!.Sides.Any(x => x.Locked || x.Confirmed), "destravou os dois lados");
+        }
     }
 }
