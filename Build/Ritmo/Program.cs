@@ -1,5 +1,5 @@
 // Ritmo de abates por faixa (design/balance/ritmo-de-abates.md). Um herói sozinho num GameServer de verdade, sem rede:
-// pontos distribuídos (física 55% FOR, 25% AGI; arqueiro 55% AGI, 25% FOR; mágica até 30 de FOR para o cajado, 55% ENE, 20% AGI; resto VIT), o melhor equipamento que a classe e os
+// pontos distribuídos (física 55% FOR, 25% AGI; arqueiro 55% AGI, 25% FOR; Lâmina 40% FOR, 35% ENE; mágica até 30 de FOR para o cajado, 55% ENE, 20% AGI; resto VIT), o melhor equipamento que a classe e os
 // atributos aceitam em cada slot, entre os que caem até o nível + 10 (DropLevel), (refino REFINE, padrão +0; asas e joias sem refino), todas as skills, e a skill de alvo mais forte
 // em cada monstro. Caça o comum de nível mais alto que não passe do nível + 5 (a regra de horas-por-faixa.md). Poções sem limite e
 // sem custo de tempo, então o número é um teto do que o herói consegue sozinho com esse equipamento.
@@ -24,6 +24,7 @@ foreach (var L in levels)
     bool magic = c.Class == CharacterClass.Arcanist || c.Class == CharacterClass.Invoker;
     int fp = c.FreePoints;
     if (magic) { c.AddPoints(StatType.Strength, Math.Min(30, fp / 10), out _); fp = c.FreePoints; c.AddPoints(StatType.Energy, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 20 / 100, out _); }
+    else if (c.Class == CharacterClass.Bladeweaver) { c.AddPoints(StatType.Strength, fp * 40 / 100, out _); c.AddPoints(StatType.Energy, fp * 35 / 100, out _); }
     else if (c.Class == CharacterClass.Ranger) { c.AddPoints(StatType.Agility, fp * 55 / 100, out _); c.AddPoints(StatType.Strength, fp * 25 / 100, out _); }
     else { c.AddPoints(StatType.Strength, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 25 / 100, out _); }
     c.AddPoints(StatType.Vitality, c.FreePoints, out _);

@@ -10,7 +10,7 @@ Um herói sozinho num `GameServer` de verdade, sem rede, 10 minutos simulados po
 
 | Item | Valor |
 |---|---|
-| Pontos | física 55% FOR e 25% AGI; arqueiro 55% AGI e 25% FOR; mágica até 30 de FOR (para o cajado), 55% ENE e 20% AGI; o resto em VIT |
+| Pontos | física 55% FOR e 25% AGI; arqueiro 55% AGI e 25% FOR; Lâmina 40% FOR e 35% ENE (híbrida); mágica até 30 de FOR (para o cajado), 55% ENE e 20% AGI; o resto em VIT |
 | Equipamento | em cada slot, o melhor que a classe e os atributos aceitam entre os que caem até o nível + 10 (`DropLevel`); refino +0 ou +7 (asas e joias sem refino). Sem montaria nem mascote |
 | Combate | todas as skills (`GM SKILLS`); em cada monstro, `ATTACK` e a skill de alvo mais forte da classe |
 | Monstro | o comum (sem chefe, sem mapa de evento) de nível mais alto até o nível + 5, a regra de `horas-por-faixa.md`; abate contado em toda morte desse monstro no mapa (a skill de área conta) |
@@ -23,15 +23,15 @@ recua e puxa um monstro por vez (o simulador não recua).
 
 | Nível | Mapa (monstro) | Guardião | Punho de Brasa | Lâmina | Arcanista | Patrulheiro |
 |---|---|---|---|---|---|---|
-| 15 | Vale (14) | 14,9 / 18,0 | 20,2 / 23,4 | 12,7 / 14,9 | 4,0 / 4,4 | 5,4 / 6,8 |
-| 35 | Pântano de Turfa (36) | 7,3 / 7,1 | 9,4 / 10,9 | 1,4 / 2,0 | 0,9 (4†) / 1,2 (1†) | 2,1 / 3,0 |
-| 60 | Cripta (58) | 3,4 / 4,3 | 8,0 / 9,1 | 0,8 / 1,2 | 1,2 (18†) / 2,4 (6†) | 1,2 / 1,8 |
-| 100 | Escarpa (98) | 1,8 / 2,4 | 5,9 (2†) / 6,9 | 0,5 (1†) / 0,6 | 0,7 (37†) / 6,6 (8†) | 0,2 (15†) / 0,8 (1†) |
-| 140 | Catacumbas (144) | 0,8 / 1,0 | 3,2 (7†) / 3,6 (5†) | 0,2 / 0,2 | 1,4 (8†) / 2,2 (3†) | 0,3 (1†) / 0,5 |
-| 180 | Pico (184) | 0,4 (3†) / 1,0 (1†) | 0,7 (13†) / 1,2 (5†) | 0,3 (6†) / 0,2 (8†) | 0,0 (42†) / 1,6 (20†) | 0,0 (24†) / 0,1 (13†) |
-| 225 | Dunas (230) | 0,9 (1†) / 1,2 (1†) | 1,0 (2†) / 0,8 (10†) | 0,2 (1†) / 0,2 (3†) | 0,8 (23†) / 1,0 (18†) | 0,1 (11†) / 0,4 (3†) |
-| 275 | Pântano Lúgubre (280) | 0,1 (28†) / 0,2 (18†) | 0,0 (48†) / 0,0 (39†) | 0,0 (46†) / 0,0 (41†) | 0,0 (52†) / 0,2 (42†) | 0,0 (35†) / 0,0 (36†) |
-| 350 | Cidadela (350) | 0,5 / 0,6 (2†) | 0,4 (17†) / 0,6 (14†) | 0,0 (17†) / 0,1 (11†) | 0,0 (32†) / 0,0 (27†) | 0,0 (33†) / 0,0 (29†) |
+| 15 | Vale (14) | 14,9 / 18,0 | 20,2 / 23,4 | 17,1 / 21,8 | 4,0 / 4,4 | 5,4 / 6,8 |
+| 35 | Pântano de Turfa (36) | 7,3 / 7,1 | 9,4 / 10,9 | 3,9 / 3,8 | 0,9 (4†) / 1,2 (1†) | 2,1 / 3,0 |
+| 60 | Cripta (58) | 3,4 / 4,3 | 8,0 / 9,1 | 2,3 / 2,9 | 1,2 (18†) / 2,4 (6†) | 1,2 / 1,8 |
+| 100 | Escarpa (98) | 1,8 / 2,4 | 5,9 (2†) / 6,9 | 0,8 (6†) / 1,6 (1†) | 0,7 (37†) / 6,6 (8†) | 0,2 (15†) / 0,8 (1†) |
+| 140 | Catacumbas (144) | 0,8 / 1,0 | 3,2 (7†) / 3,6 (5†) | 0,7 / 0,9 | 1,4 (8†) / 2,2 (3†) | 0,3 (1†) / 0,5 |
+| 180 | Pico (184) | 0,4 (3†) / 1,0 (1†) | 0,7 (13†) / 1,2 (5†) | 0,5 (5†) / 0,6 (5†) | 0,0 (42†) / 1,6 (20†) | 0,0 (24†) / 0,1 (13†) |
+| 225 | Dunas (230) | 0,9 (1†) / 1,2 (1†) | 1,0 (2†) / 0,8 (10†) | 0,4 (8†) / 0,6 (5†) | 0,8 (23†) / 1,0 (18†) | 0,1 (11†) / 0,4 (3†) |
+| 275 | Pântano Lúgubre (280) | 0,1 (28†) / 0,2 (18†) | 0,0 (48†) / 0,0 (39†) | 0,0 (33†) / 0,0 (42†) | 0,0 (52†) / 0,2 (42†) | 0,0 (35†) / 0,0 (36†) |
+| 350 | Cidadela (350) | 0,5 / 0,6 (2†) | 0,4 (17†) / 0,6 (14†) | 0,3 (9†) / 0,5 (3†) | 0,0 (32†) / 0,0 (27†) | 0,0 (33†) / 0,0 (29†) |
 
 Caçando 20 níveis abaixo (`OFFSET=-20`, +7) melhora no meio, mas não no fim: Guardião 6,4 no 100, 3,0 no 140, 2,2 no 225 e 0,4 no 350;
 Punho de Brasa 16,2 no 100 e 10,8 no 140, mas 15 mortes no 225; Arcanista 14,0 no 100 e 0,0 com 21 mortes no 350.
@@ -60,7 +60,10 @@ Lamentadora tira ~400 por golpe (depois da redução de 26%) de um herói com 2 
    abaixo porque o simulador não recua; isso é limitação da medição, não do jogo.
 2. **Do 100 em diante o ritmo cai para 1 a 2 por minuto** com equipamento +7 da faixa, e **do 180 em diante o herói morre** com
    frequência no monstro do próprio nível. Com isso, as horas de `horas-por-faixa.md` do 100 ao 400 ficam de 2 a 4 vezes maiores.
-3. A causa é a escala do monstro (vida e defesa), não a curva de experiência. A Escarpa (98) já existia antes do roteiro, então o
+3. **Entre as classes de corpo a corpo, o Punho de Brasa faz de 2 a 3 vezes o Guardião** do 35 ao 140 (7 pontos por nível e o ataque
+   mais rápido). A Lâmina, com metade dos pontos em ENE, fica abaixo do Guardião do 60 em diante. As duas diferenças são candidatas a
+   olhar no playtest de classes; a distribuição de pontos do simulador é uma só por classe, e jogador bom distribui melhor.
+4. A causa é a escala do monstro (vida e defesa), não a curva de experiência. A Escarpa (98) já existia antes do roteiro, então o
    desvio começa no fim do jogo original e os mapas 6 a 10 o seguem.
 
 ## Recomendação
