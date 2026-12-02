@@ -32,8 +32,8 @@ só apresenta o estado.
 | 5 | Itens e banco de itens | Economy | MVP | Implemented · Approved | [items-and-forge.md](items-and-forge.md) | — |
 | 6 | Runas e Forja Arcana (refino, Arma do Vórtice) | Economy | MVP | Implemented · Approved | [items-and-forge.md](items-and-forge.md) | 5 |
 | 7 | Asas (forja e bônus) | Economy | Vertical Slice | Implemented | [items-and-forge.md](items-and-forge.md) | 5, 6 |
-| 8 | Conjuntos de armadura | Economy | Vertical Slice | Implemented | — | 5 |
-| 9 | Joias, montarias e mascotes | Economy | Alpha | Implemented | — | 5 |
+| 8 | Conjuntos de armadura | Economy | Vertical Slice | Implemented | [sets-and-accessories.md](sets-and-accessories.md) §3.1 (documentado do código em 2026-12-02) | 5 |
+| 9 | Joias, montarias e mascotes | Economy | Alpha | Implemented | [sets-and-accessories.md](sets-and-accessories.md) §3.2–3.4 (documentado do código em 2026-12-02) | 5 |
 | 10 | Inventário em grade e baú da conta | Economy | MVP | Implemented · Approved | [inventory-and-vault.md](inventory-and-vault.md) | 5, 20, 21 |
 | 11 | Drops e ouro | Economy | MVP | Implemented · Approved | [monsters-and-drops.md](monsters-and-drops.md) | 5, 12 |
 | 12 | Monstros e IA (A*) | Gameplay | MVP | Implemented · Approved | [monsters-and-drops.md](monsters-and-drops.md) | 2, 13 |

@@ -101,7 +101,7 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção.
   Qualquer peça **Ascendente** acende uma aura verde nos pés.
 - **Asas** (slot próprio, aceitam runas): dano +12/+32/+39% e absorção 12/25/39% (valores do MU; +1% de dano e +0,5% de absorção por nível de runa)
   e defesa 8/16/28. Absorção total limitada a 80%.
-- **Montarias** (loja da Tália; **R** monta/desmonta): Lagarto de Basalto (nível 20, +35% de velocidade, 1,5 kk) e
+- **Montarias** (loja da Tália; **X** monta/desmonta): Lagarto de Basalto (nível 20, +35% de velocidade, 1,5 kk) e
   Lobo de Brasas (nível 50, +60%, 6 kk). O servidor move o herói, então a velocidade não pode ser forjada pelo cliente.
   Atacar, usar skill, cair ou tirar a montaria desmonta.
 - **Mascotes** (loja da Tália): Diabrete de Cinza (nível 10, 300 k) recolhe os itens do dono num raio de 6 m e dá +10% de ouro;
@@ -163,7 +163,7 @@ Grupo: até 5 no raio de 25 u; bônus do MU de 160/180/200/220% (2 a 5 membros) 
   ouro (2,5 M / 1,2 M / 600 k). Quem chega depois do início assiste da arquibancada; os pontos das Arenas com prêmio somam no
   ranking da semana (`RANKING ARENA`, semana a partir de segunda 00:00). Detalhes em `design/gdd/event-arena.md`.
 - Se o servidor ligar no meio de um horário, o evento daquele horário não acontece. Para testar: `GM EVENT`, `GM RIFT`, `GM VIGIL`, `GM ARENA` (abre a entrada; de novo, começa).
-(Detalhes em `design/gdd/maps-and-events.md` §3.7–3.9.)
+(Detalhes em `design/gdd/maps-and-events.md` §3.7–3.9; conjuntos, joias, montarias e mascotes em `design/gdd/sets-and-accessories.md`.)
 
 ## Conjuntos de armadura (bônus com as 5 peças)
 | Conjunto | Classes | Bônus |
@@ -195,7 +195,7 @@ partículas: **Lâmina Astral Partida** (violeta), **Haste do Juramento Solar** 
 | Dunas de Sal Rubro | 200–250 | portal atrás do cume do Pico ou `/warp DUNAS` (900 k) | deserto de areia avermelhada e sal, com poços de sal e colunas de cristal; Escorpião de Sal (206), Gigante de Sal (218), Nômade Ressequido (230), Vidente das Areias (242); chefe **Tirano de Sal Rubro** (248, volta a cada 5 min) no Templo de Sal |
 | Pântano Lúgubre | 250–300 | portal atrás do Templo de Sal das Dunas ou `/warp LUGUBRE` (1,4 M) | brejo escuro de poças fundas e luzes-fátuas; Sanguessuga Lúgubre (256), Ogro do Lodo (268), Lamentadora (280), Guardião Afogado (292); chefe **Afogador Ancestral** (298, volta a cada 5 min) na ilha de duas passagens |
 | Cidadela Partida | 300–400 | portal no nordeste do Pântano Lúgubre ou `/warp CIDADELA` (2 M) | fortaleza em ruínas, masmorra de sete salões com brasa nas rachaduras; Sentinela Partida (310), Cão de Brasa Negra (330), Colosso Rachado (350), Juiz Sem Rosto (370), Arauto da Ruptura (388); chefe **Rei Partido** (398, volta a cada 5 min) |
-| Fortaleza de Cinzarrubra | — | portal leste do Vale (só a guilda dona e as aliadas; sem `/warp`) | castelo do cerco com 3 portões, 2 estátuas e 4 torres; na batalha de sábado vira a instância única do cerco (mapa 105) |
+| Fortaleza de Cinzarrubra | — | portal oeste do Vale, fora da muralha (só a guilda dona e as aliadas; sem `/warp`; fechada na batalha) | castelo do cerco com 3 muralhas e 3 portões, 4 estátuas guardiãs no pátio interno e 4 torres de guarda fora dos dois primeiros portões; pedra cinza-avermelhada e braseiros; na batalha de sábado vira a instância única do cerco (mapa 105) |
 
 Voltar ao Vale por `/warp VALE` é grátis. Morrer em qualquer mapa leva à vila.
 
