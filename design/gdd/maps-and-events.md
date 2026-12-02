@@ -192,6 +192,10 @@ A duração continua a mesma (Invasão 300 s, Fenda 600 s). Se o servidor ligar 
 
 **Choque com o cerco:** no sábado, a Invasão das 21:00 não acontece, porque é a hora da batalha do cerco (`castle-siege.md` §3.1).
 
+**Agenda dentro do jogo** (2026-12-02, proposta do Claude): `/eventos` (ou `/agenda`) mostra no chat o próximo horário de cada
+evento (Invasão, Fenda, Vigília, Arena) na hora de Brasília, com quanto falta, e a próxima batalha do cerco ("batalha agora"
+durante ela). Funciona também na tela de seleção. Assim o jogador não depende só do aviso de 30 a 60 s. Teste: `AgendaTests`.
+
 **Invasão só para níveis mais altos.** Proposta: nível mínimo 20, o mesmo do Pântano.
 - Herói abaixo do 20 não causa dano nos monstros da Invasão e não é alvo deles. Ele recebe uma mensagem ao tentar atacar.
 - Isso protege quem acabou de começar no Vale sem fechar o mapa inicial.
