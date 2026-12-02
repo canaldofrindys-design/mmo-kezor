@@ -142,8 +142,8 @@ janelas e arte, não HUD: confirmar com Alex que não pedem nada na HUD.
 | Question | Owner | Deadline | Resolution |
 |----------|-------|----------|-----------|
 | Filosofia da HUD: densa nas bordas (proposta) ou adaptativa? | Alex | Antes de Layout Zones | Densa nas bordas, centro livre (Alex, 2026-11-30) |
-| Categorização da Information Architecture: aprovar ou mudar | Alex | Antes de Layout Zones | — |
-| O ouro fica sempre no quadro do herói (hoje) ou só na mochila? | Alex | Antes de Layout Zones | — |
-| Experiência em 10 partes (`UI_GUIDE`) ou 20 de 5% (código)? | Alex | HUD Element Specifications | — |
-| Mapa da jornada do jogador (`design/player-journey.md`) ainda não existe; escrever a partir de `.claude/docs/templates/player-journey.md` | Alex | Antes das próximas UX specs | — |
-| `classes-and-attributes`, `items-and-forge` e `monsters-and-drops` não pedem nada na HUD? | Alex | Antes de HUD Element Specifications | — |
+| Categorização da Information Architecture: aprovar ou mudar | Alex | Antes de Layout Zones | Recomendação aplicada (Claude, 2026-12-02, com a autorização de Alex para aplicar recomendações): fica como está; Alex pode mudar |
+| O ouro fica sempre no quadro do herói (hoje) ou só na mochila? | Alex | Antes de Layout Zones | Recomendação aplicada (Claude, 2026-12-02): fica nos dois, como hoje. Ouro é o número que mais muda durante a caça e o evento (prêmio, venda, conserto); escondê-lo na mochila obriga a abrir uma janela para conferir |
+| Experiência em 10 partes (`UI_GUIDE`) ou 20 de 5% (código)? | Alex | HUD Element Specifications | Recomendação aplicada (Claude, 2026-12-02): 20 de 5%, como no código; o `UI_GUIDE` foi corrigido. No 300–400 um nível leva horas, e 5% por parte mostra progresso dentro da sessão |
+| Mapa da jornada do jogador (`design/player-journey.md`) | Alex | Antes das próximas UX specs | Escrito (Draft de 2026-11-30, aguardando Alex) |
+| `classes-and-attributes`, `items-and-forge` e `monsters-and-drops` não pedem nada na HUD? | Alex | Antes de HUD Element Specifications | Conferido (Claude, 2026-12-02): os três pedem janelas (atributos, Forja, dica do item) e o quadro do alvo, que já está na HUD; nenhum elemento novo |
