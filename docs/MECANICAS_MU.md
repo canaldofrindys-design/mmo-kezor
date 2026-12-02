@@ -18,6 +18,11 @@ Equivalência de classes usada em tudo abaixo:
 
 Legenda: ✅ já era igual · ✏️ muda neste PR · ⏳ fica para depois (motivo na linha)
 
+> **Estado em 2026-12-02** (conferido no código): todas as linhas ✏️ das seções 1 a 3 estão aplicadas: atributos e pontos por
+> nível em `CharacterClass.cs`, vida, mana e AG pelas fórmulas do MU, recuperação a cada 3 s (`Character.ManaRecovery`), defesa
+> final ÷ 2 e velocidade de ataque por classe. As colunas "hoje" abaixo descrevem o Kezor **antes** daquele PR. O Comando existe
+> desde 2026-11-30 e tem efeito nos estandartes e nos requisitos desde 2026-12-02 (`design/gdd/classes-and-attributes.md` §3.4).
+
 ## 1. Atributos e pontos por nível
 
 | Classe | FOR/AGI/VIT/ENE hoje | MU | Pontos por nível hoje → MU |
@@ -30,7 +35,7 @@ Legenda: ✅ já era igual · ✏️ muda neste PR · ⏳ fica para depois (moti
 | Invocadora | 15/18/18/32 ✏️ | 21/21/18/23 | 5 → 5 ✅ |
 | Punho de Brasa | 26/27/22/10 ✏️ | 32/27/25/20 | 5 → **7** ✏️ |
 
-⏳ O atributo **Comando** do Dark Lord não existe no Kezor. Entra num PR próprio (mexe na tela, no protocolo e no banco).
+✅ O atributo **Comando** do Dark Lord existe desde 2026-11-30 (só o Comandante); requisitos das skills e estandartes com Comando desde 2026-12-02.
 
 ## 2. Vida, mana e AG (Vigor)
 
@@ -52,7 +57,7 @@ Gasto de AG: cada skill gasta o AG da skill equivalente do MU (a maioria das mag
 
 **Recuperação** (MU): vida **não** volta sozinha (só poção, opção de item ou descansando); mana volta 3,7% do máximo a cada 3 s;
 AG volta 2 por tique (+3 na zona segura) + 5% do máximo (Guardião) ou 3% (demais). Hoje o Kezor recupera 1% de vida/s (5% na vila)
-e 3%/s de mana (8% na vila). ✏️ *(intervalo de 3 s do AG e da mana: a confirmar)*
+e 3%/s de mana (8% na vila). ✏️ *(intervalo de 3 s do AG e da mana conferido no OpenMU em 2026-12-02: `Regeneration.Interval` = 3 s)*
 
 ## 3. Dano, defesa e taxas
 
