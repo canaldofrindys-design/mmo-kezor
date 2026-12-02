@@ -7,7 +7,8 @@
       "host": "127.0.0.1",
       "region": "BR",
       "channels": [
-        { "name": "Canal 1", "port": 55901 }
+        { "name": "Canal 1", "port": 55901 },
+        { "name": "Canal 2", "port": 55902 }
       ]
     }
   ]

@@ -31,7 +31,7 @@
 
 ## Acceptance Criteria
 
-- [ ] `--channels 55901,55902` no `Program.cs` sobe dois `World`, um por porta, no mesmo `Realm`; `StreamingAssets/servers.json` lista o Canal 2.
+- [x] `--channels 55901,55902` no `Program.cs` sobe dois `World`, um por porta, no mesmo `Realm`; `StreamingAssets/servers.json` lista o Canal 2. Teste: `ServerListTests`; `Build/Headless/Program.cs` (`--channels`), `Tools/Iniciar-Servidor-2canais.bat` e o Canal 2 no `servers.json` (2026-12-02; o `Publicar-Servidor` continua pondo só o Canal 1 do VPS).
 - [x] Dois clientes com a mesma conta, um em cada canal: o segundo recebe "esta conta já está conectada".
 - [x] ADR-0003 e ADR-0006 recebem a linha `Superseded in part by ADR-0010` no Status.
 

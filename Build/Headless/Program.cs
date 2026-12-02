@@ -128,8 +128,8 @@ if (Array.IndexOf(args, "--audit") >= 0)
     return 0;
 }
 // Canais (realm-e-canais story 005): --channels 55901,55902 (ou KEZOR_CHANNELS) sobe um World por porta no mesmo Realm.
-// Sem a flag, só a porta de sempre. Os canais extras são EXPERIMENTAIS até guildas e ranking serem compartilhados (ADR-0016):
-// hoje cada canal carrega as guildas na partida e não vê o que outro canal muda.
+// Sem a flag, só a porta de sempre. Guildas, ranking, baú e cerco são do Realm (ADR-0016), então valem para todos os canais.
+// O Canal 2 está no StreamingAssets/servers.json; com o servidor de um canal só, ele aparece desligado na lista.
 var ports = new System.Collections.Generic.List<int>();
 foreach (var part in Arg("--channels", Env("KEZOR_CHANNELS", "")).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
     if (int.TryParse(part, out var cp) && cp > 0 && cp < 65536 && !ports.Contains(cp)) ports.Add(cp);

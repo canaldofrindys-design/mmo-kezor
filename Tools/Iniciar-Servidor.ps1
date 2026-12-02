@@ -2,6 +2,8 @@
 # Uso: duplo clique em Iniciar-Servidor.bat. A janela que abrir E o servidor: deixe aberta enquanto jogam.
 # Para desligar: digite "sair" na janela (salva todo mundo) ou feche a janela.
 # Depois: abra o jogo, escolha o servidor Kezor na lista (o endereco ja vem no jogo) e entre com a sua conta.
+# Com -DoisCanais (Iniciar-Servidor-2canais.bat) liga o Canal 1 (55901) e o Canal 2 (55902) no mesmo servidor.
+param([switch]$DoisCanais)
 
 $ErrorActionPreference = 'Continue'
 $Projeto = Split-Path -Parent $PSScriptRoot
@@ -35,8 +37,11 @@ else {
 }
 
 # 3. Porta livre? (o jogo com "Servidor deste PC" aberto ja usa a mesma porta)
-$ocupada = Get-NetTCPConnection -LocalPort $Porta -State Listen -ErrorAction SilentlyContinue
-if ($ocupada) { Falha "A porta $Porta ja esta em uso (outro servidor ja esta ligado). Feche o outro e rode de novo." }
+$Portas = @($Porta); if ($DoisCanais) { $Portas += ($Porta + 1) }
+foreach ($p in $Portas) {
+    $ocupada = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
+    if ($ocupada) { Falha "A porta $p ja esta em uso (outro servidor ja esta ligado). Feche o outro e rode de novo." }
+}
 
 # 4. Monta o servidor (so recompila o que mudou)
 Passo "Montando o servidor"
@@ -60,5 +65,6 @@ Write-Host "  Saves em $Dados"
 Write-Host "  Para desligar com seguranca, digite: sair"
 $serv = @("$Porta", '--data', $Dados, '--name', "Servidor de $env:USERNAME")
 if ($gm -ne '') { $serv += @('--gm-account', $gm) }
+if ($DoisCanais) { $serv += @('--channels', ($Portas -join ',')); Write-Host "  Canais: $($Portas -join ', ')" }
 & (Join-Path $Saida 'Kezor.Server.exe') @serv
 Read-Host "Servidor desligado. Aperte Enter para fechar"

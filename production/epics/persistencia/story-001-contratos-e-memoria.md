@@ -31,9 +31,9 @@
 
 ## Acceptance Criteria
 
-- [ ] Existem no Core os records `SnapshotItem` (e filhos), `SaveBatch`, `SaveResult`, `LoadRequest`, `LoadResult` e as interfaces `IUnitOfWork`, `IUnitOfWorkFactory`, `IRepositorySet`, `IPersistenceWriter`, como na seção Key Interfaces do ADR-0011.
-- [ ] `InMemoryRepositorySet` grava um lote numa unidade de trabalho; se falhar no 2º item, nada do lote fica gravado.
-- [ ] Compila no `Build/Core` (netstandard2.1, C# 9) sem pacote de banco.
+- [x] Existem no Core os records `SnapshotItem` (e filhos), `SaveBatch`, `SaveResult`, `LoadRequest`, `LoadResult` e as interfaces `IUnitOfWork`, `IUnitOfWorkFactory`, `IRepositorySet`, `IPersistenceWriter`, como na seção Key Interfaces do ADR-0011. Teste: `Core/Server/Persistence/PersistenceContracts.cs` (todos os tipos).
+- [x] `InMemoryRepositorySet` grava um lote numa unidade de trabalho; se falhar no 2º item, nada do lote fica gravado. Teste: `PersistenceWriterTests.ABatchIsAllOrNothing`.
+- [x] Compila no `Build/Core` (netstandard2.1, C# 9) sem pacote de banco. Teste: `dotnet build Build/Core` (2026-12-02).
 
 ---
 
