@@ -7,14 +7,14 @@ Engine: Unity 6000.6.7f1
 
 | Epic | Layer | System | GDD | Stories | Status |
 |------|-------|--------|-----|---------|--------|
-| Realm e canais | Foundation | realm-e-canais | — (ADRs) | 6 (2 In Review, 4 Ready) | Ready |
-| Persistência de personagens e contas | Foundation | persistencia | — (ADRs) | 9 (6 In Review, 3 Ready) | Ready |
-| Login seguro e TLS | Foundation | seguranca-login-tls | — (ADRs) | 7 (3 In Review, 2 In Progress, 2 Ready) | Ready |
+| Realm e canais | Foundation | realm-e-canais | — (ADRs) | 6 (6 In Review) | Ready |
+| Persistência de personagens e contas | Foundation | persistencia | — (ADRs) | 9 (9 In Review) | Ready |
+| Login seguro e TLS | Foundation | seguranca-login-tls | — (ADRs) | 7 (6 In Review, 1 In Progress) | Ready |
 | Protocolo, tick e relógio | Foundation | rede-protocolo-tick | — (ADRs) | 9 (9 In Review) | Ready |
 | Soak de 100 bots e orçamento por canal | Foundation | soak-100-bots | — (ADRs) | 3 (2 In Review, 1 Ready) | Ready |
 | Classes, atributos e vitais | Core | classes-e-vitais | design/gdd/classes-and-attributes.md | 2 (2 In Review) | Ready |
 | Combate e skills | Core | combate-e-skills | design/gdd/combat-and-skills.md | 2 (2 In Review) | Ready |
-| Itens, runas e Forja Arcana | Core | itens-runas-forja | design/gdd/items-and-forge.md | 7 (5 In Review, 1 Ready, 1 Blocked) | Ready |
-| Inventário em grade e baú da conta | Core | inventario-e-bau | design/gdd/inventory-and-vault.md | 4 (2 In Review, 2 Ready) | Ready |
+| Itens, runas e Forja Arcana | Core | itens-runas-forja | design/gdd/items-and-forge.md | 7 (6 In Review, 1 In Progress) | Ready |
+| Inventário em grade e baú da conta | Core | inventario-e-bau | design/gdd/inventory-and-vault.md | 4 (4 In Review) | Ready |
 | Mapas, portais e área segura | Core | mapas-e-portais | design/gdd/maps-and-events.md | 3 (3 In Review) | Ready |
-| Guildas, aliança, cofre e ranking compartilhados | Feature | guildas-compartilhadas | design/gdd/guilds-and-war.md | 6 (1 In Review, 4 Ready, 1 Blocked) | In Progress |
+| Guildas, aliança, cofre e ranking compartilhados | Feature | guildas-compartilhadas | design/gdd/guilds-and-war.md | 6 (5 In Review, 1 Blocked) | In Review |
