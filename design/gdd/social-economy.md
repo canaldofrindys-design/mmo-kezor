@@ -107,7 +107,7 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 | Entra no jogo | Sai do jogo |
 |---|---|
 | ouro inicial (20 000) | `/warp` (30 k a 250 k) |
-| ouro de monstros e chefes | fundar guilda (valor do MU, a conferir) |
+| ouro de monstros e chefes | — (fundar guilda não cobra, como no MU; `guilds-and-war.md` §3.1) |
 | venda ao NPC | compra no NPC (montarias até 6 M) |
 | prêmio da Fenda (7,4 M por vitória) | forja (custo × fator de nível do item, decidido) |
 | — | renascimento `1 M × (R + 1)` (1,275 bilhão para os 50) |

@@ -194,10 +194,10 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 
 | Parameter | Current Value | Rationale | Needs Tuning? |
 |-----------|--------------|-----------|---------------|
-| `ItemChancePerMil` | 120 | dono: `monsters-and-drops.md` | ⚠️ conferir com o MU |
+| `ItemChancePerMil` | 120 | dono: `monsters-and-drops.md` | conferido: `design/balance/drops-mu.md` (decisão com Alex) |
 | `AscendedChancePerMil` | 1 (0,1%) | MU | ❌ |
 | `SecondExcellentPerMil` | 1 (0,1%) | | ✅ MU (OpenMU `ExcellentOptions`, `AddChance` 0,001) |
-| `RuneChancePerMil` | 25 | dono: `monsters-and-drops.md` | ⚠️ conferir com o MU |
+| `RuneChancePerMil` | 25 | dono: `monsters-and-drops.md` | conferido: `design/balance/drops-mu.md` (decisão com Alex) |
 | `EclipseBaseRate` / `EclipseLuckBonus` | 50 / 25 | MU | ❌ |
 | `VitalRate` | 50 | MU | ❌ |
 | Forja `LuckBonus` / `MaxRate` | 25 / 75 | MU | ❌ |
@@ -230,7 +230,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 - [x] Refino superior de item com nível de drop 100 custa 3 × o de um item com nível de drop 0 (`ForgeCostTests`, 2026-11-30).
 
 **Definition of Done**:
-- [ ] Taxas "a confirmar" conferidas com o OpenMU.
+- [x] Taxas "a confirmar" conferidas com o OpenMU (2026-12-02, `design/balance/drops-mu.md`; runas e janela de nível ficam para Alex).
 - [ ] `docs/DESIGN.md` atualizado onde diverge.
 
 ---

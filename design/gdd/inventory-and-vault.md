@@ -168,7 +168,7 @@ família de heróis da conta, onde o item do personagem principal espera o alter
 ## Open Questions and Follow-Up Work
 
 1. ✅ **Dividir pilha ao pegar:** recomendação aplicada (story `inventario-e-bau/story-004`): completa as pilhas que existem; o que
-   não couber e não tiver casa livre fica no chão (`Inventory.FillStacks`). Falta só conferir no OpenMU se o MU faz igual.
+   não couber e não tiver casa livre fica no chão (`Inventory.FillStacks`). Conferido no OpenMU em 2026-11-30 (ver "A conferir").
 2. **Expandir o baú:** o MU tem baú extra. Fica para depois?
 
 ## Version History
