@@ -140,13 +140,5 @@ namespace Kezor.Tests
             Assert.AreEqual(MapDefinition.SaltDunesId, c.MapId);
             Assert.AreEqual(100_000, c.Gold);
         }
-
-        [Test]
-        public void RoadmapMonsters_InformativeExperience_MatchesTheFormula()
-        {
-            // o campo Experience é só informativo (a exp vem de BaseExpFor), mas não pode mentir para quem lê a tabela
-            foreach (var d in MonsterCatalog.All.Where(d => d.Level >= 120))
-                Assert.AreEqual(GameServer.BaseExpFor(d.Level, d.Level), d.Experience, 1.0, d.Name);
-        }
     }
 }

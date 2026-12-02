@@ -65,7 +65,7 @@ alguém chega perto, e gemidos que vêm da ilha onde o Afogador Ancestral puxa o
 | Guardião Afogado | 32 | 292 | 29 500 | 785–940 | 272 | 47 499 | 13 s | agressivo, corpo a corpo |
 | **Afogador Ancestral** | 58 | 298 | 860 000 | 800–970 | 280 | 49 401 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
-- Experiência pela fórmula `BaseExpFor`; o campo `Experience` é só informativo e bate com ela (teste das Dunas).
+- Experiência pela fórmula `BaseExpFor`; o monstro não guarda número de experiência.
 - O Afogador é como o Tirano: 2,2× de tamanho, ouro, item, **4 runas garantidas** e um drop especial: uma das 7 armas do
   Sal Rubro ou o Amuleto do Coração do Colosso (`items-high-tier.md` §3.1).
 - Drops comuns: regras de `monsters-and-drops.md` §3.1 sem mudança.

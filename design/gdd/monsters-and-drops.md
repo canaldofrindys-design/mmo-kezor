@@ -148,7 +148,7 @@ Os dois itens estão definidos em `items-and-forge.md` §3.4 e são usados em `c
 Variáveis: NvM = nível do monstro; ‰ = por mil.
 
 **Clarifications**:
-- `MonsterDefinition.Experience` e `GoldDropMax` existem nos dados mas **não são usados**: a experiência vem da fórmula do MU (progression.md) e o ouro da regra acima.
+- `MonsterDefinition` não tem experiência nem ouro máximo: a experiência vem da fórmula do MU (progression.md) e o ouro da regra acima. Os campos `Experience` e `GoldDropMax`, que não eram usados, saíram dos dados em 2026-12-02.
 
 ---
 
@@ -218,7 +218,7 @@ Variáveis: NvM = nível do monstro; ‰ = por mil.
 
 **Definition of Done**:
 - [x] Chances de drop do MU extraídas do OpenMU (`design/balance/drops-mu.md`); as opções do item aplicadas, as taxas que mudam o ritmo ficam com Alex.
-- [ ] `Experience` e `GoldDropMax` removidos dos dados ou usados.
+- [x] `Experience` e `GoldDropMax` removidos dos dados (2026-12-02).
 - [x] Teste de `DropSystem.Roll` com semente fixa (`DropRulesTests`).
 
 ---

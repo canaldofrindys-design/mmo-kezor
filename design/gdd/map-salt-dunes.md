@@ -65,8 +65,8 @@ errado. No leste, as muralhas quebradas do Templo de Sal e, lá dentro, o Tirano
 | **Tirano de Sal Rubro** | 57 | 248 | 490 000 | 660–800 | 235 | 33 976 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - A faixa tem 50 níveis, então os monstros ficam a 12 níveis um do outro (em vez de 10).
-- Experiência pela fórmula `BaseExpFor`, como nos mapas anteriores; o campo `Experience` é só informativo (um teste confere que ele
-  bate com a fórmula em todos os monstros do 120+).
+- Experiência pela fórmula `BaseExpFor`, como nos mapas anteriores. O monstro não guarda número de experiência (o campo
+  `Experience` saiu dos dados em 2026-12-02).
 - O Tirano é como a Rainha: 2,2× de tamanho, ouro, item, **4 runas garantidas** e um drop especial: uma das 7 armas do
   Sal Rubro ou o Amuleto do Coração do Colosso (`items-high-tier.md` §3.1).
 - Drops comuns: regras de `monsters-and-drops.md` §3.1 sem mudança.

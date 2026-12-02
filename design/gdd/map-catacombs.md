@@ -70,7 +70,7 @@ herói veterano prova que passou da Escarpa.
 | **Arquiconde de Ossário** | 55 | 158 | 160 000 | 380–470 | 160 | 13 304 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - A experiência por abate **não é um número do monstro**: vem da fórmula do MU pelo nível (`GameServer.BaseExpFor`, coluna acima),
-  vezes 1,0–1,5 sorteado, o bônus de grupo e a taxa do servidor. O campo `Experience` do monstro é só informativo.
+  vezes 1,0–1,5 sorteado, o bônus de grupo e a taxa do servidor. O monstro não guarda número de experiência.
 - Taxa de ataque e de defesa seguem a Escarpa: ataque `≈ 5 × nível`, defesa `≈ 1,4 × nível` (tabela em Formulas).
 - O chefe é como o Soberano: 2,2× de tamanho, sempre deixa ouro, um item, **4 runas garantidas** e um drop especial: uma das
   7 armas da faixa do Ossário ou o Amuleto do Coração do Colosso (`items-high-tier.md` §3.1).

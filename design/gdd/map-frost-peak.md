@@ -68,7 +68,7 @@ jogo.
 | **Rainha da Geada Eterna** | 56 | 198 | 280 000 | 520–640 | 200 | 21 284 | 300 s | chefe: flutua, aggro 12 m, golpe de 3,2 m |
 
 - A experiência por abate vem da fórmula do MU pelo nível (`GameServer.BaseExpFor`), vezes 1,0–1,5, o bônus de grupo e a taxa do
-  servidor. O campo `Experience` do monstro é só informativo.
+  servidor. O monstro não guarda número de experiência.
 - A Rainha é como o Arquiconde: 2,2× de tamanho, sempre deixa ouro, um item, **4 runas garantidas** e um drop especial: uma das
   7 armas da faixa do Ossário ou o Amuleto do Coração do Colosso (`items-high-tier.md` §3.1).
 - Drops comuns: regras de `monsters-and-drops.md` §3.1 sem mudança.

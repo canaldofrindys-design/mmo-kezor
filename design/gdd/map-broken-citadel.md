@@ -73,7 +73,7 @@ continua sentado no trono, esperando quem chegou ao fim do caminho.
 | **Rei Partido** | 59 | 398 | 1 500 000 | 1 100–1 330 | 370 | 89 184 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - A faixa tem 100 níveis; os monstros ficam a cerca de 20 níveis um do outro.
-- Experiência pela fórmula `BaseExpFor`; o campo `Experience` é só informativo e bate com ela.
+- Experiência pela fórmula `BaseExpFor`; o monstro não guarda número de experiência.
 - O Rei é como os chefes anteriores: 2,3× de tamanho, ouro, item, **4 runas garantidas** e um drop especial: uma das 7 armas da
   Cidadela Partida ou o Selo do Rei Partido (`items-high-tier.md` §3.1).
 - Drops comuns: regras de `monsters-and-drops.md` §3.1 sem mudança.
