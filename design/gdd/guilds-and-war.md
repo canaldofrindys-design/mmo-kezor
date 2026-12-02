@@ -207,7 +207,7 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 - ✅ DECIDIDO: fundar e tamanho seguem o MU (§3.5). Conferido no OpenMU em 2026-12-02: nível 100, sem ouro, nível 6 para entrar.
 - ✅ DECIDIDO: a guerra vira cerco ao castelo em 10 minutos, com a mecânica do MU (§3.5). Falta o mapa do castelo.
 - ⚠️ Falta o brasão da guilda que a art bible pede.
-- ⚠️ O cerco entre guildas está no roteiro (sistema 29) e não existe no código.
+- ✅ O cerco entre guildas (sistema 29) está no código: épico `cerco-ao-castelo`, `castle-siege.md`.
 
 ---
 

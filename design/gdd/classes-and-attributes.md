@@ -212,7 +212,7 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 - ✅ Sete classes com atributos, fórmulas e skills próprias, cobertas por `ClassTests` (12 testes, ex.: `EveryClassDealsDamageAtLevel100`), `CharacterTests` e `MuMechanicsTests`.
 
 **What's Missing**:
-- ❌ Atributo Comando do Comandante (sistema 26 do índice).
+- ✅ Atributo Comando do Comandante (sistema 26 do índice): no código desde 2026-12-02 (§3.4).
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode). Todos com teste em 2026-11-30 (`ClassCriteriaTests`):
 - [x] Guardião no nível 1 com os atributos iniciais (VIT 25, ENE 10): vida máxima 112 e mana máxima 20.

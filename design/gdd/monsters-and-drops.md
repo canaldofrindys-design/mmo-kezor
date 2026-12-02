@@ -202,8 +202,8 @@ Variáveis: NvM = nível do monstro; ‰ = por mil.
 - ✅ IA com A*, coleira e zona segura, coberta por `MonsterAiTests` (3 testes). Experiência e dano de monstro em `MuMechanicsTests`.
 
 **What's Missing**:
-- ❌ Monstros para os níveis 120 a 400.
-- ❌ Testes da tabela de drop e da reserva de itens no chão.
+- ✅ Monstros para os níveis 120 a 400: os mapas do roteiro (`maps-and-events.md` §3.9).
+- ✅ Testes da tabela de drop (`DropRulesTests`, `ItemCriteriaTests`) e da reserva de itens no chão (`GroundItemTests`, 2026-12-02).
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode):
 - [ ] Monstro agressivo pega o herói mais perto a até 6 u; o Lodo Musgoso não ataca quem não bate nele.

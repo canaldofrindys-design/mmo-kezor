@@ -129,7 +129,7 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 - ✅ Requisitos de skill reavaliados após renascimento.
 
 **Unclear**:
-- ⚠️ Ranking: hoje a Ascensão não conta na pontuação. **Decidido: deve contar**, com peso 100 por nível (revisão cruzada de 2026-11-29). Falta implementar.
+- ✅ Ranking: a Ascensão conta com peso 100 por nível (decidido na revisão cruzada de 2026-11-29; no código desde 2026-12-02).
 
 ---
 
