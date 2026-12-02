@@ -41,7 +41,9 @@ o mascote são o toque pessoal da build; a montaria é o conforto de quem já te
 - O conjunto ativo é o da **armadura** (peitoral): conta-se quantas das cinco peças são daquele conjunto e têm durabilidade.
 - Bônus possíveis: defesa fixa, taxa de defesa (%), redução do dano recebido (%), dano (%) e poder mágico (%).
 - O tooltip mostra "Conjunto X (5 peças): ..." e quantas peças estão vestidas.
-- Acima do 65 não há conjunto novo: armadura do 120+ é da fase de arte (`items-high-tier.md` Q1).
+- Acima do 65 não há conjunto novo (os do 120+ são da fase de arte, `items-high-tier.md` Q1). Até lá, o conjunto de nível 65 de cada
+  classe volta em cada faixa do roteiro (140, 210, 260, 310) com defesa escalada e a cor da faixa; é o mesmo conjunto, então misturar
+  faixas também fecha o bônus (`items-high-tier.md` §3.5, desde 2026-12-02).
 
 ### 3.2 Joias
 
