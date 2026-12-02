@@ -129,12 +129,12 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 
 ## Acceptance Criteria
 
-- [ ] O mapa 9 existe com os números da §3.1; todo acampamento se alcança a pé da chegada.
-- [ ] O anel da ilha tem 10 poças, é fechado entre poças vizinhas e livre só no meio das passagens norte e oeste.
-- [ ] O portal atrás do templo das Dunas leva ao Pântano (nível 250+) e o do oeste volta; os dois pontos ficam fora do aggro do
-      Tirano e o portal se alcança a pé. `/warp LUGUBRE` custa 1 400 000.
-- [ ] Os 4 monstros e o Afogador nascem nos lugares certos, com os números da §3.2.
-- [ ] Abates por nível com monstro do mesmo nível: 256 entre 40 e 55; 280 entre 80 e 90; 292 entre 115 e 130 (curva do MU).
+- [x] O mapa 9 existe com os números da §3.1; todo acampamento se alcança a pé da chegada. Teste: `GloomMarshTests.Marsh_HasTheNumbersOfTheDesign_AndEveryCampIsReachable`.
+- [x] O anel da ilha tem 10 poças, é fechado entre poças vizinhas e livre só no meio das passagens norte e oeste. Teste: `GloomMarshTests.IsleRing_IsClosed_ExceptAtTheTwoPassages`.
+- [x] O portal atrás do templo das Dunas leva ao Pântano (nível 250+) e o do oeste volta; os dois pontos ficam fora do aggro do
+      Tirano e o portal se alcança a pé. `/warp LUGUBRE` custa 1 400 000. Teste: `GloomMarshTests.DunesPortal_NeedsLevel250_AndLeadsToTheMarsh_AndBack` e `GloomMarshTests.DunesPortal_StaysOutOfTheTyrantAggro_AndIsReachable`, `GloomMarshTests.WarpLugubre_Costs1400k_AndNeedsLevel250`.
+- [x] Os 4 monstros e o Afogador nascem nos lugares certos, com os números da §3.2. Teste: `GloomMarshTests.Monsters_FollowTheBandsOfTheDesign_AndTheDrownerIsAMapBoss`.
+- [x] Abates por nível com monstro do mesmo nível: 256 entre 40 e 55; 280 entre 80 e 90; 292 entre 115 e 130 (curva do MU). Teste: `GloomMarshTests.HeroOfTheMonsterLevel_KillsPerLevel_FollowTheMuCurve`.
 - [ ] O cliente monta a cena do Pântano Lúgubre e os monstros com a tinta da §3.3 (captura em `production/qa/evidence/`).
 
 ## Open Questions and Follow-Up Work

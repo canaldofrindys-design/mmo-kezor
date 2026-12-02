@@ -134,12 +134,12 @@ Com a fórmula, um herói do mesmo nível do monstro precisa de 45 a 46 abates p
 
 ## Acceptance Criteria
 
-- [ ] O mapa 7 existe com os números da §3.1; todo acampamento se alcança a pé da chegada.
-- [ ] O anel do cume tem 8 rochas e uma passagem livre entre cada par.
-- [ ] O portal do Salão do Trono leva ao Pico (nível 160+) e o portal do oeste do Pico volta; os dois pontos ficam fora do aggro
-      do Arquiconde. `/warp PICO` custa 600 000.
-- [ ] Os 4 monstros e a Rainha nascem nos lugares certos, com os números da §3.2.
-- [ ] Um herói do nível do monstro (164, 184 ou 194) precisa de 40 a 55 abates para subir de nível (sem grupo e taxa 1).
+- [x] O mapa 7 existe com os números da §3.1; todo acampamento se alcança a pé da chegada. Teste: `FrostPeakTests.Peak_HasTheNumbersOfTheDesign_AndEveryCampIsReachable`.
+- [x] O anel do cume tem 8 rochas e uma passagem livre entre cada par. Teste: `FrostPeakTests.SummitRing_HasEightRocks_WithAWalkablePassageBetweenEachPair`.
+- [x] O portal do Salão do Trono leva ao Pico (nível 160+) e o portal do oeste do Pico volta; os dois pontos ficam fora do aggro
+      do Arquiconde. `/warp PICO` custa 600 000. Teste: `FrostPeakTests.CatacombsPortal_NeedsLevel160_AndLeadsToThePeak_AndBack` e `FrostPeakTests.ThronePortal_StaysOutOfTheArchcountAggro`, `FrostPeakTests.WarpPico_Costs600k_AndNeedsLevel160`.
+- [x] Os 4 monstros e a Rainha nascem nos lugares certos, com os números da §3.2. Teste: `FrostPeakTests.Monsters_FollowTheBandsOfTheDesign_AndTheQueenIsAMapBoss`.
+- [x] Um herói do nível do monstro (164, 184 ou 194) precisa de 40 a 55 abates para subir de nível (sem grupo e taxa 1). Teste: `FrostPeakTests.HeroOfTheMonsterLevel_NeedsAbout46KillsPerLevel`.
 - [ ] O cliente monta a cena do Pico e os monstros com a tinta da §3.3 (captura em `production/qa/evidence/`).
 
 ## Open Questions and Follow-Up Work

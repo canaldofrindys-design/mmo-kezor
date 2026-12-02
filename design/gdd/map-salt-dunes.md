@@ -132,12 +132,12 @@ Com a fórmula, um herói do nível do monstro precisa de 44 a 45 abates por ní
 
 ## Acceptance Criteria
 
-- [ ] O mapa 8 existe com os números da §3.1; todo acampamento se alcança a pé da chegada.
-- [ ] O templo tem 8 trechos de muralha, uma passagem livre no meio de cada lado e os cantos fechados.
-- [ ] O portal atrás do cume do Pico leva às Dunas (nível 200+) e o do oeste das Dunas volta; os dois pontos ficam fora do aggro da
-      Rainha e o portal se alcança a pé. `/warp DUNAS` custa 900 000.
-- [ ] Os 4 monstros e o Tirano nascem nos lugares certos, com os números da §3.2.
-- [ ] Um herói do nível do monstro (206, 230 ou 242) precisa de 40 a 55 abates para subir de nível (sem grupo e taxa 1).
+- [x] O mapa 8 existe com os números da §3.1; todo acampamento se alcança a pé da chegada. Teste: `SaltDunesTests.Dunes_HaveTheNumbersOfTheDesign_AndEveryCampIsReachable`.
+- [x] O templo tem 8 trechos de muralha, uma passagem livre no meio de cada lado e os cantos fechados. Teste: `SaltDunesTests.Temple_HasFourWalls_WithAPassageInTheMiddleOfEachSide`.
+- [x] O portal atrás do cume do Pico leva às Dunas (nível 200+) e o do oeste das Dunas volta; os dois pontos ficam fora do aggro da
+      Rainha e o portal se alcança a pé. `/warp DUNAS` custa 900 000. Teste: `SaltDunesTests.PeakPortal_NeedsLevel200_AndLeadsToTheDunes_AndBack` e `SaltDunesTests.PeakPortal_StaysOutOfTheQueenAggro_AndTheArrivalIsFree`, `SaltDunesTests.WarpDunas_Costs900k_AndNeedsLevel200`.
+- [x] Os 4 monstros e o Tirano nascem nos lugares certos, com os números da §3.2. Teste: `SaltDunesTests.Monsters_FollowTheBandsOfTheDesign_AndTheTyrantIsAMapBoss`.
+- [x] Um herói do nível do monstro (206, 230 ou 242) precisa de 40 a 55 abates para subir de nível (sem grupo e taxa 1). Teste: `SaltDunesTests.HeroOfTheMonsterLevel_NeedsAbout45KillsPerLevel`.
 - [ ] O cliente monta a cena das Dunas e os monstros com a tinta da §3.3 (captura em `production/qa/evidence/`).
 
 ## Open Questions and Follow-Up Work

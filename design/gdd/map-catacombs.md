@@ -134,11 +134,11 @@ fica respeitada).
 
 ## Acceptance Criteria
 
-- [ ] O mapa 6 existe com os retângulos da §3.1; um herói só anda dentro deles (colisão do servidor).
-- [ ] Portal leste da Escarpa leva ao átrio (nível 120+); o portal do átrio volta à Escarpa; `/warp CATACUMBAS` custa 400 000.
-- [ ] Os 4 monstros e o chefe nascem nos salões certos, com os números da §3.2.
-- [ ] Um herói de nível 134 precisa de 40 a 55 abates da Mortalha Errante para subir de nível (sem grupo e taxa 1).
-- [ ] O Arquiconde deixa ouro, item, 4 runas e um drop especial e volta em 300 s.
+- [x] O mapa 6 existe com os retângulos da §3.1; um herói só anda dentro deles (colisão do servidor). Teste: `CatacombsTests.Catacombs_AreADungeon_WithEveryHallReachableFromTheAtrium`.
+- [x] Portal leste da Escarpa leva ao átrio (nível 120+); o portal do átrio volta à Escarpa; `/warp CATACUMBAS` custa 400 000. Teste: `CatacombsTests.EscarpaPortal_NeedsLevel120_AndLeadsToTheAtrium_AndBack` e `CatacombsTests.WarpCatacumbas_Costs400k_AndNeedsLevel120`.
+- [x] Os 4 monstros e o chefe nascem nos salões certos, com os números da §3.2. Teste: `CatacombsTests.Monsters_FollowTheBandsOfTheDesign_AndTheBossIsAMapBoss`.
+- [x] Um herói de nível 134 precisa de 40 a 55 abates da Mortalha Errante para subir de nível (sem grupo e taxa 1). Teste: `CatacombsTests.Level134_NeedsAbout47ShroudKillsPerLevel`.
+- [x] O Arquiconde deixa ouro, item, 4 runas e um drop especial e volta em 300 s. Teste: `CatacombsTests.Monsters_FollowTheBandsOfTheDesign_AndTheBossIsAMapBoss` e `DropRulesTests.Boss_AlwaysDropsAnItem_AndItsSpecialDrop`.
 - [ ] O cliente monta a cena das Catacumbas e os monstros com a tinta da §3.3 (captura em `production/qa/evidence/`).
 
 ## Open Questions and Follow-Up Work

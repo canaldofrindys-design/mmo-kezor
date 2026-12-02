@@ -136,12 +136,12 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 
 ## Acceptance Criteria
 
-- [ ] O mapa 10 existe com os retângulos da §3.1; um herói só anda dentro deles e alcança todos os salões a pé.
-- [ ] O portal no nordeste do Pântano Lúgubre leva ao pátio (nível 300+) e o portal do pátio volta; os dois ficam longe da ilha do
-      Afogador e o portal se alcança a pé. `/warp CIDADELA` custa 2 000 000.
-- [ ] Os 5 monstros e o Rei nascem nos salões certos, com os números da §3.2.
-- [ ] Abates por nível com monstro do mesmo nível: 310 entre 180 e 200; 350 entre 360 e 390; 388 entre 545 e 580.
-- [ ] A corrente do roteiro fecha: Escarpa → Catacumbas → Pico → Dunas → Lúgubre → Cidadela, com ida e volta e o nível de cada mapa.
+- [x] O mapa 10 existe com os retângulos da §3.1; um herói só anda dentro deles e alcança todos os salões a pé. Teste: `BrokenCitadelTests.Citadel_IsADungeon_WithEveryHallReachableFromTheCourtyard`.
+- [x] O portal no nordeste do Pântano Lúgubre leva ao pátio (nível 300+) e o portal do pátio volta; os dois ficam longe da ilha do
+      Afogador e o portal se alcança a pé. `/warp CIDADELA` custa 2 000 000. Teste: `BrokenCitadelTests.MarshPortal_NeedsLevel300_AndLeadsToTheCourtyard_AndBack` e `BrokenCitadelTests.MarshPortal_StaysAwayFromTheIsle_AndIsReachable`, `BrokenCitadelTests.WarpCidadela_Costs2M_AndNeedsLevel300`.
+- [x] Os 5 monstros e o Rei nascem nos salões certos, com os números da §3.2. Teste: `BrokenCitadelTests.Monsters_FollowTheBandsOfTheDesign_AndTheKingIsAMapBoss`.
+- [x] Abates por nível com monstro do mesmo nível: 310 entre 180 e 200; 350 entre 360 e 390; 388 entre 545 e 580. Teste: `BrokenCitadelTests.HeroOfTheMonsterLevel_KillsPerLevel_FollowTheMuCurve`.
+- [x] A corrente do roteiro fecha: Escarpa → Catacumbas → Pico → Dunas → Lúgubre → Cidadela, com ida e volta e o nível de cada mapa. Teste: `BrokenCitadelTests.Roadmap_EveryMapLeadsToTheNext_FromTheValeToTheCitadel`.
 - [ ] O cliente monta a cena da Cidadela e os monstros com a tinta da §3.3 (captura em `production/qa/evidence/`).
 
 ## Open Questions and Follow-Up Work
