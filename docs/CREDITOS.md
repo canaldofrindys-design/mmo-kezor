@@ -14,7 +14,7 @@ que também deve aparecer na tela de créditos do jogo.
 | Set Ígneo (Punho de Brasa): elmo, colete, saiote e faixa, faixas de pulso, calções e sandálias | Ancient indian warrior | RustyGREINDER | CC BY 4.0 | https://sketchfab.com/3d-models/dba79e75dd7e4c32aa9867bd231f7914 |
 | Set Couro (todas as classes): gibão, cintos, mangas e luvas, calça e botas; faixa de testa feita com o cinto. As botas do Ecos usam essas botas recoloridas | Witcher Outfit | Blue-Spirit | CC BY 4.0 | https://sketchfab.com/3d-models/ae3d4a2e195b446d879637737ed89f5f |
 | Set Cavaleiro (Guardião Rúnico, tier 1): elmo, peitoral com saia de malha, ombreiras, braçais e manoplas, coxotes e grevas | Knight armor | slagperch3d | CC BY 4.0 | https://sketchfab.com/3d-models/2353f53f8bd04a9ab7b036a007daf7fc |
-| Set Templário (Guardião Rúnico, tier 3): elmo fechado, peitoral e tabardo de escamas, ombreiras, braçais, grevas e sapatos de placa | Medieval Knight Armour | GraphVFX | CC BY 4.0 | https://sketchfab.com/3d-models/5d076bc757674b94b55735791b35a995 |
+| Set Templário (Guardião Rúnico, tier 3): elmo fechado com gorjal, peitoral e saia de escamas, ombreiras, braçais, grevas e sapatos de placa | Medieval Knight Armour | TwinSculptors | CC BY 4.0 | https://sketchfab.com/3d-models/5d076bc757674b94b55735791b35a995 |
 | Set Soberano (Guardião Rúnico, tier 4): armadura negra e dourada com elmo de viseira, peitoral de lamelas, braçais, coxotes e botas | Old king armor | Pebegou | CC BY 4.0 | https://sketchfab.com/3d-models/f5a4479d211e49d49937b55fd9478e85 |
 | Set Aprendiz (Arcanista, tier 1): túnica com cinto e mangas | Robe (Free) | wolfgar74 | CC BY 4.0 | https://sketchfab.com/3d-models/fcc16fda59e84ee29ea7e920d556d166 |
 | Set Aprendiz (Arcanista, tier 1): capuz | Accessory_Hood Cowl 001 | collinsweeney | CC BY 4.0 | https://sketchfab.com/3d-models/9a6d8f8c1113444fb8504d758d032b38 |
@@ -29,7 +29,7 @@ que também deve aparecer na tela de créditos do jogo.
 | Set Batedor (Patrulheiro, tier 3): elmo | Helmet - Archery | Multipainkiller_Studio | CC BY 4.0 | https://sketchfab.com/3d-models/5b082c77519345b2a37d3beaff65418a |
 | Set Sentinela Rubra (Patrulheiro, tier 4): armadura completa com elmo | Elsworn Leather Armor | SethBlaine | CC BY 4.0 | https://sketchfab.com/3d-models/5affa0d955554002b8cd44bc7aca352d |
 | Set Esgrimista (Lâmina, tier 1): armadura leve completa com elmo | Medieval Light Armor | frankestudios71 | CC BY 4.0 | https://sketchfab.com/3d-models/4dfb95c72f814d3fbe32e7ada8435fa9 |
-| Set Duelista (Lâmina, tier 3): placas gravadas completas com elmo | Medieval Knight Armour | GraphVFX | CC BY 4.0 | https://sketchfab.com/3d-models/5d076bc757674b94b55735791b35a995 |
+| Set Duelista (Lâmina, tier 3): placas gravadas completas com elmo | Medieval Knight Armour | TwinSculptors | CC BY 4.0 | https://sketchfab.com/3d-models/5d076bc757674b94b55735791b35a995 |
 | Set Cervo de Prata (Lâmina, tier 4): placas, elmo com galhada, manoplas e botas | Eraden Paladin Armor - Male | EmClear | CC BY 4.0 | https://sketchfab.com/3d-models/3f437cd261b44ddeb0acfc2f58546ed1 |
 | Set Cruzado (Comandante, tier 1): placas completas com elmo | Medieval Knight - rigged for UE4/5 | Andywoodhead | CC BY 4.0 | https://sketchfab.com/3d-models/1c7a83c0832a4ab28d9f1a46d282fcf9 |
 | Set Marechal (Comandante, tier 3): placas com tabardo, elmo, manoplas e botas | Cavalry Armor Set | ulviaktas | CC BY 4.0 | https://sketchfab.com/3d-models/7621117443cc4c21ab90528fc399a944 |
