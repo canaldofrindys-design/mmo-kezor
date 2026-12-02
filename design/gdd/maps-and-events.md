@@ -299,9 +299,9 @@ mapa 11, horas pares às :45) e a Arena do Crepúsculo também (`event-arena.md`
 - [x] Servidor ligado às 14:00:10 não começa a Invasão das 14:00; a próxima é às 15:00.
 - [x] Herói nível 19 ataca uma Cria: dano 0, mensagem de nível mínimo; a Cria não o escolhe como alvo. Herói nível 20 causa dano normal.
 - [x] Invasão com uma Cria viva aos 300 s: os monstros somem e sai "terminou sem vencedor".
-- [ ] Fenda vencida com 6 jogadores no placar e o 2º offline: o 1º recebe 3 M e 3 runas, o 3º e o 4º recebem 1,5 M e 2 runas, o 5º e o 6º recebem 700 000 e 1 runa; o 2º não recebe nada.
-- [ ] Prêmio da Fenda com mochila cheia: fica no chão aos pés do herói, outro jogador recebe "reservado para outro jogador" até 120 s, e o item some aos 300 s.
-- [ ] Fenda sem matar o Colosso em 600 s: os monstros somem e ninguém recebe prêmio.
+- [x] Fenda vencida com 6 jogadores no placar e o 2º offline: o 1º recebe 3 M e 3 runas, o 3º e o 4º recebem 1,5 M e 2 runas, o 5º e o 6º recebem 700 000 e 1 runa; o 2º não recebe nada. Teste: `RiftPrizeTests.SixOnTheBoard_SecondOffline_PrizesFollowTheOrderAndTheSecondGetsNothing`.
+- [x] Prêmio da Fenda com mochila cheia: fica no chão aos pés do herói, outro jogador recebe "reservado para outro jogador" até 120 s, e o item some aos 300 s. Teste: `RiftPrizeTests.FullBag_PrizeStaysOnTheGround_ReservedFor120s_AndGoneAt300s`.
+- [x] Fenda sem matar o Colosso em 600 s: os monstros somem e ninguém recebe prêmio. Teste: `RiftPrizeTests.ColossusAliveAfter600s_MonstersVanish_AndNobodyGetsAPrize`.
 - [x] Herói nível 19 no portal do Pântano (20): recusado com a mensagem; nível 20: atravessa e não volta antes de 2 s.
 - [x] Herói de pé dentro da área segura do Vale anda a no máximo 2,2 m/s; fora dela, na velocidade normal.
 
@@ -320,8 +320,8 @@ mapa 11, horas pares às :45) e a Arena do Crepúsculo também (`event-arena.md`
 - [ ] Autor confirma os horários, o nível 20 da Invasão e as faixas da seção 3.9.
 - [x] Código: agenda de horários fixos no lugar de `EventInterval` e `RiftInterval`, com teste usando relógio falso.
 - [x] Código: nível mínimo da Invasão (dano e aggro), com teste.
-- [ ] `docs/DESIGN.md` atualizado com o tamanho atual do Vale, a Escarpa e a Fenda.
-- [ ] Teste da Fenda com dois jogadores, conferindo a ordem do prêmio.
+- [x] `docs/DESIGN.md` atualizado com o tamanho atual do Vale, a Escarpa e a Fenda. (Vale de 340 m, Escarpa e Fenda na seção de mapas.)
+- [x] Teste da Fenda com dois jogadores, conferindo a ordem do prêmio. Teste: `RiftTests.RiftOpensOnTimerWithWavesThenColossusAndRewardsTopDamage`.
 
 ---
 
