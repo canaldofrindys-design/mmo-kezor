@@ -181,7 +181,7 @@ namespace Kezor.Core.Characters
     /// Progresso de Ascensão de um herói. Libera ao chegar ao nível 400 pela primeira vez e é permanente: renascer não
     /// apaga nível, pontos nem nós (e os bônus continuam valendo). A experiência só entra enquanto o herói está no 400.
     /// </summary>
-    public sealed class AscensionState
+    public sealed partial class AscensionState
     {
         public bool Unlocked;
         public int Level;

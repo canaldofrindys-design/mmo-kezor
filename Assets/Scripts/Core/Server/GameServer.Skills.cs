@@ -33,14 +33,16 @@ namespace Kezor.Core.Server
         private string UseUtilitySkill(Session s, Character c, SkillDefinition sk)
         {
             if (s.SkillReadyAt.TryGetValue(sk.Id, out var ready) && _time < ready) return $"ERR {sk.Name} recarregando ({ready - _time:0.0} s)";
-            if (c.Mp < sk.ManaCost) return "ERR mana insuficiente";
+            if (c.Mp < c.ManaCostOf(sk)) return "ERR mana insuficiente";
             if (c.Vigor < sk.VigorCost) return "ERR vigor insuficiente";
             if (_time - s.LastAttackTime < c.AttackCooldown) { s.PendingUtility = sk.Id; return $"OK {sk.Name} (na fila)"; }
+            int mPct = SkillMastery.BuffPercent(c.Ascension.MasteryRank(sk.Id));   // Maestria: efeito e duração +3% por rank
+            float duration = SkillMastery.Boost(sk.Duration, mPct);
             switch (sk.Kind)
             {
                 case SkillKind.SelfBuff:
                 {
-                    int value = sk.BuffValueFor(c.Stats.Energy);   // buffs do Patrulheiro crescem com a energia (MU)
+                    int value = SkillMastery.Boost(sk.BuffValueFor(c.Stats.Energy), mPct);   // buffs do Patrulheiro crescem com a energia (MU)
                     var who = new List<Character> { c };
                     if (sk.PartyBuff && _partyOf.TryGetValue(c.Id, out var pid))
                         foreach (var o in Online.Select(x => x.Character!))
@@ -48,16 +50,16 @@ namespace Kezor.Core.Server
                                 && MathK.Dist(o.X, o.Z, c.X, c.Z) <= sk.AuraRadius) who.Add(o);
                     foreach (var t in who)
                     {
-                        t.AddBuff(sk.Buff, value, _time + sk.Duration);
-                        if (sk.ExtraDamageBuff > 0) t.AddBuff(BuffKind.Damage, sk.ExtraDamageBuff, _time + sk.Duration);
+                        t.AddBuff(sk.Buff, value, _time + duration);
+                        if (sk.ExtraDamageBuff > 0) t.AddBuff(BuffKind.Damage, SkillMastery.Boost(sk.ExtraDamageBuff, mPct), _time + duration);
                     }
                     break;
                 }
                 case SkillKind.Banner:
                 {
                     foreach (var old in _banners.Values.Where(b => b.OwnerId == c.Id && b.Kind == sk.Buff).ToList()) _banners.Remove(old.Id);
-                    int value = sk.BuffValue + (sk.Buff == BuffKind.Speed ? 0 : c.Stats.Energy / 50);   // a energia fortalece a aura
-                    var b = new Banner { Id = _ids.Next(), OwnerId = c.Id, OwnerName = c.Name, MapId = c.MapId, X = c.X, Z = c.Z, Radius = sk.AuraRadius, Kind = sk.Buff, Value = value, Expires = _time + sk.Duration };
+                    int value = SkillMastery.Boost(sk.BuffValue + (sk.Buff == BuffKind.Speed ? 0 : c.Stats.Energy / 50), mPct);   // a energia fortalece a aura
+                    var b = new Banner { Id = _ids.Next(), OwnerId = c.Id, OwnerName = c.Name, MapId = c.MapId, X = c.X, Z = c.Z, Radius = sk.AuraRadius, Kind = sk.Buff, Value = value, Expires = _time + duration };
                     _banners[b.Id] = b;
                     break;
                 }
@@ -72,7 +74,7 @@ namespace Kezor.Core.Server
                     if (map.IsBlocked(sx, sz)) { sx = c.X; sz = c.Z; }
                     var e = Spawn(def, c.MapId, sx, sz);
                     e.OwnerId = c.Id;
-                    e.ExpiresAt = _time + sk.Duration;
+                    e.ExpiresAt = _time + duration;
                     e.Power = 1f + c.Stats.Energy / 110f + c.Level / 100f;
                     e.Hp = e.MaxHp;
                     e.State = MonsterState.Idle;
@@ -80,7 +82,7 @@ namespace Kezor.Core.Server
                 }
                 default: return "ERR skill precisa de alvo";
             }
-            c.Mp -= sk.ManaCost;
+            c.Mp -= c.ManaCostOf(sk);
             c.SpendVigor(sk.VigorCost);
             s.LastAttackTime = _time;
             if (sk.Cooldown > 0) s.SkillReadyAt[sk.Id] = _time + sk.Cooldown;
@@ -92,12 +94,13 @@ namespace Kezor.Core.Server
         private void ApplyCurses(Character c, Monster m, SkillDefinition sk)
         {
             if (m.IsDead) return;
-            if (sk.SlowPercent > 0) { m.SlowPercent = Math.Max(sk.SlowPercent, _time < m.SlowUntil ? m.SlowPercent : 0); m.SlowUntil = _time + sk.SlowSeconds; }
+            int rank = c.Ascension.MasteryRank(sk.Id);   // Maestria: lentidão mais longa e chaga mais forte
+            if (sk.SlowPercent > 0) { m.SlowPercent = Math.Max(sk.SlowPercent, _time < m.SlowUntil ? m.SlowPercent : 0); m.SlowUntil = _time + SkillMastery.Boost(sk.SlowSeconds, SkillMastery.BuffPercent(rank)); }
             if (sk.DotPercent > 0)
             {
                 var cs = c.GetCombatStats();
                 int basis = sk.Magic ? (cs.MinMagic + cs.MaxMagic) / 2 : (cs.MinDamage + cs.MaxDamage) / 2;
-                m.DotPerSecond = Math.Max(1, basis * sk.DotPercent / 100);
+                m.DotPerSecond = Math.Max(1, SkillMastery.Boost(basis * sk.DotPercent / 100, SkillMastery.DamagePercent(rank)));
                 m.DotOwner = c.Id;
                 m.DotUntil = _time + sk.DotSeconds;
                 m.DotNext = _time + 1;

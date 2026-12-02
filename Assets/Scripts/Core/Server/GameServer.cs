@@ -327,6 +327,7 @@ namespace Kezor.Core.Server
                     case "QUICK": return Quick(c, parts);
                     case "SKILLBAR": return SkillBarCmd(c, parts);
                     case "ASC": return AscensionCmd(s, c, parts);
+                    case "MST": return MasteryCmd(s, c, parts);
                     case "USEQ": return UseQuick(s, c, parts);
                     case "RUNE": return Rune(c, parts);
                     case "FORGEPREVIEW": return ForgePreview(c, parts);
@@ -675,7 +676,7 @@ namespace Kezor.Core.Server
                      : $"ERR você ainda não aprendeu {skill.Name} (use o {SkillCatalog.BookName(skill).Split(':')[0].ToLowerInvariant()} da skill)";
             var missing = skill.MissingRequirement(c.Level, c.Stats);
             if (missing != "") return "ERR " + skill.Name + ": " + missing;
-            if (c.Mp < skill.ManaCost) return "ERR mana insuficiente";
+            if (c.Mp < c.ManaCostOf(skill)) return "ERR mana insuficiente";
             if (c.Vigor < skill.VigorCost) return "ERR vigor insuficiente";
             if (!skill.NeedsTarget) { c.Dismount(); return UseUtilitySkill(s, c, skill); }
             int id = Int(p, 2);
@@ -883,7 +884,7 @@ namespace Kezor.Core.Server
                 if (d > range) { StepChar(s, c, t.X, t.Z, dt, range * 0.9f); return; }
                 if (_time - s.LastAttackTime < c.AttackCooldown) return;
                 if (!c.HasSkill(skill) || skill.MissingRequirement(c.Level, c.Stats) != "") { s.PendingSkill = -1; return; }   // trocou a arma no caminho
-                if (c.Mp < skill.ManaCost) { Sys(s, "Mana insuficiente."); s.PendingSkill = -1; return; }
+                if (c.Mp < c.ManaCostOf(skill)) { Sys(s, "Mana insuficiente."); s.PendingSkill = -1; return; }
                 if (c.Vigor < skill.VigorCost) { Sys(s, "Vigor insuficiente."); s.PendingSkill = -1; return; }
                 if (t is Monster low && c.Level < low.Def.MinAttackerLevel)
                 {   // Invasão: herói abaixo do nível não fere (dano 0) e não gasta nada
@@ -903,7 +904,7 @@ namespace Kezor.Core.Server
         private void DoAttack(Session s, Character c, ICombatant target, SkillDefinition skill)
         {
             s.LastAttackTime = _time;
-            c.Mp -= skill.ManaCost;
+            c.Mp -= c.ManaCostOf(skill);
             c.SpendVigor(skill.VigorCost);
             c.EnterCombat();
             var killed = new List<Monster>();

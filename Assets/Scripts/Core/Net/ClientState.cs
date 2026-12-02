@@ -341,6 +341,9 @@ namespace Kezor.Core.Net
         // ----- Árvore da Ascensão (@ASC liberado;nível;exp;próximo;pontos;nó:rank,...) -----
         public bool AscUnlocked; public int AscLevel, AscPoints; public long AscExp, AscNext;
         public readonly Dictionary<int, int> AscRanks = new Dictionary<int, int>();
+        /// <summary>Maestria de skills (campos 7 e 8 do @ASC): pontos livres e rank por skill.</summary>
+        public int MasteryPoints;
+        public readonly Dictionary<int, int> MasteryRanks = new Dictionary<int, int>();
         public int AscVersion;
 
         private void ParseAscension(string body)
@@ -354,6 +357,14 @@ namespace Kezor.Core.Net
                 {
                     var kv = e.Split(':');
                     if (kv.Length == 2) AscRanks[PI(kv[0])] = PI(kv[1]);
+                }
+            MasteryPoints = f.Length > 6 ? PI(f[6]) : 0;
+            MasteryRanks.Clear();
+            if (f.Length > 7 && f[7].Length > 0)
+                foreach (var e in f[7].Split(','))
+                {
+                    var kv = e.Split(':');
+                    if (kv.Length == 2) MasteryRanks[PI(kv[0])] = PI(kv[1]);
                 }
             AscVersion++;
         }

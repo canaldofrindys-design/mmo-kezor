@@ -249,6 +249,9 @@ namespace Kezor.Core.Characters
             return false;
         }
 
+        /// <summary>Mana que a skill gasta para este herói: a Maestria corta 1% por rank (design/gdd/master-skills.md).</summary>
+        public int ManaCostOf(SkillDefinition s) => s.ManaCost - s.ManaCost * SkillMastery.ManaCutPercent(Ascension.MasteryRank(s.Id)) / 100;
+
         /// <summary>O herói tem a skill agora: da classe, aprendida ou da arma equipada (requisitos à parte).</summary>
         public bool HasSkill(SkillDefinition s)
         {

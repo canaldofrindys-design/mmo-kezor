@@ -369,7 +369,9 @@ namespace Kezor.Core.Combat
             dmg -= d.Defense;
             bool pvp = a.IsPlayer && d.IsPlayer;
             if (!pvp && d.DefenseRate > a.AttackRate) dmg = dmg * 3 / 10;
-            res.Damage = Apply(a, d, defender, dmg, out res.Killed, (isSkill ? a.SkillMultiplier * skill.DamagePercent / 100f : skill.DamagePercent / 100f) * scale, defenseApplied: true);
+            float mult = (isSkill ? a.SkillMultiplier * skill.DamagePercent / 100f : skill.DamagePercent / 100f) * scale;
+            if (isSkill && attacker is Character mc) mult *= 1f + SkillMastery.DamagePercent(mc.Ascension.MasteryRank(skill.Id)) / 100f;   // Maestria: +2% por rank
+            res.Damage = Apply(a, d, defender, dmg, out res.Killed, mult, defenseApplied: true);
             return res;
         }
 

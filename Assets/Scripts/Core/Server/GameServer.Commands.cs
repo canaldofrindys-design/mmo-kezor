@@ -167,13 +167,52 @@ namespace Kezor.Core.Server
             }
         }
 
-        /// <summary>@ASC liberado;nível;exp;próximo;pontos;nó:rank,nó:rank</summary>
+        /// <summary>
+        /// Maestria de skills (design/gdd/master-skills.md): <c>MST INFO</c>, <c>MST LEARN &lt;skill&gt;</c> (um rank) e <c>MST RESET</c>
+        /// (devolve os pontos pelo mesmo preço da Árvore). O estado vai no <c>@ASC</c> (campos 7 e 8).
+        /// </summary>
+        private string MasteryCmd(Session s, Character c, string[] p)
+        {
+            var a = c.Ascension;
+            string sub = p.Length > 1 ? p[1].ToUpperInvariant() : "INFO";
+            switch (sub)
+            {
+                case "INFO":
+                    s.SentAscVersion = int.MinValue;
+                    if (!a.Unlocked) return $"OK a Maestria libera junto com a Ascensão, no nível {AscensionTree.UnlockLevel}";
+                    var known = SkillCatalog.All.Where(k => SkillMastery.Eligible(k, c.Class) && a.MasteryRank(k.Id) > 0)
+                                                .Select(k => $"{k.Name} {a.MasteryRank(k.Id)}/{SkillMastery.MaxRank}");
+                    return $"OK Maestria: {a.MasteryPoints} ponto(s) livre(s)" + (known.Any() ? " · " + string.Join(", ", known) : "");
+                case "LEARN":
+                {
+                    int id = Int(p, 2);
+                    if (!a.LearnMastery(c, id, out var err)) return "ERR " + err;
+                    var k = SkillCatalog.Find(id)!;
+                    int r = a.MasteryRank(id);
+                    return $"OK {k.Name} {r}/{SkillMastery.MaxRank}: {SkillMastery.Describe(k, r)}";
+                }
+                case "RESET":
+                {
+                    int spent = a.MasterySpent;
+                    if (spent == 0) return "ERR nenhum ponto de Maestria gasto";
+                    long cost = AscensionTree.ResetCost(spent);
+                    if (c.Gold < cost) return $"ERR ouro insuficiente ({cost:N0})";
+                    c.Gold -= cost;
+                    a.ResetMastery();
+                    return $"OK pontos de Maestria devolvidos por {cost} ouro";
+                }
+                default: return "ERR MST INFO | LEARN <skill> | RESET";
+            }
+        }
+
+        /// <summary>@ASC liberado;nível;exp;próximo;pontos;nó:rank,nó:rank;pontos de Maestria;skill:rank,skill:rank</summary>
         private void SendAscension(Session s, Character c)
         {
             var a = c.Ascension;
             s.SentAscVersion = a.Version;
             var nodes = string.Join(",", a.Ranks.Where(kv => kv.Value > 0).Select(kv => kv.Key + ":" + kv.Value));
-            s.Outbox.Add($"@ASC {(a.Unlocked ? 1 : 0)};{a.Level};{a.Exp};{AscensionTree.ExpToNext(a.Level)};{a.Points};{nodes}");
+            var mastery = string.Join(",", a.Mastery.Where(kv => kv.Value > 0).Select(kv => kv.Key + ":" + kv.Value));
+            s.Outbox.Add($"@ASC {(a.Unlocked ? 1 : 0)};{a.Level};{a.Exp};{AscensionTree.ExpToNext(a.Level)};{a.Points};{nodes};{a.MasteryPoints};{mastery}");
         }
 
         /// <summary>DROP &lt;slot&gt;: larga o item da mochila no chão, aos pés do herói (fica reservado ao dono por um tempo).</summary>
