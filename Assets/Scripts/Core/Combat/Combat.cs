@@ -57,7 +57,7 @@ namespace Kezor.Core.Combat
     }
 
     /// <summary>Tipo de skill: dano no alvo, buff em si mesmo, estandarte (aura de grupo no chão) ou invocação.</summary>
-    public enum SkillKind { Damage, SelfBuff, Banner, Summon }
+    public enum SkillKind { Damage, SelfBuff, Banner, Summon, Heal }
 
     /// <summary>Efeito de buff/aura: % de dano, defesa (pontos) + taxa de defesa (%), % de velocidade ou dano fixo a mais.
     /// Os novos vão sempre no fim (o número vai no protocolo).</summary>
@@ -216,6 +216,7 @@ namespace Kezor.Core.Combat
             // ---------------------------------------------------------------- Patrulheiro Selvagem (papel da Fairy Elf)
             new SkillDefinition { Id = 5, Name = "Disparo Perfurante", Description = "Flecha pesada que atravessa armaduras.", Classes = ClassMask.Ranger, Source = SkillSource.Innate, ManaCost = 5, FlatDamage = 10, Range = 8.5f },
             new SkillDefinition { Id = 6, Name = "Saraivada", Description = "Três flechas de uma vez numa área (arco com Skill).", Classes = ClassMask.Ranger, Source = SkillSource.Weapon, ManaCost = 5, Range = 8.5f, AreaRadius = 3f },
+            new SkillDefinition { Id = 47, Name = "Cura", Description = "Cura 5 + energia/5 de vida no aliado mais ferido do grupo a até 6 m (ou em você).", Classes = ClassMask.Ranger, ManaCost = 20, Kind = SkillKind.Heal, BuffValue = 5, BuffEnergyDiv = 5, Range = 6f, ReqEnergy = 52, BookDropLevel = 8, BookPrice = 800 },
             new SkillDefinition { Id = 45, Name = "Casca do Bosque", Description = "Você e o grupo por perto ganham 2 + energia/8 de defesa por 60 s.", Classes = ClassMask.Ranger, ManaCost = 30, Kind = SkillKind.SelfBuff, Buff = BuffKind.Defense, BuffValue = 2, BuffEnergyDiv = 8, PartyBuff = true, AuraRadius = 8f, Duration = 60f, ReqEnergy = 72, BookDropLevel = 13, BookPrice = 3_000 },
             new SkillDefinition { Id = 46, Name = "Fúria do Bosque", Description = "Você e o grupo por perto ganham 3 + energia/7 de dano por 60 s.", Classes = ClassMask.Ranger, ManaCost = 40, Kind = SkillKind.SelfBuff, Buff = BuffKind.FlatDamage, BuffValue = 3, BuffEnergyDiv = 7, PartyBuff = true, AuraRadius = 8f, Duration = 60f, ReqEnergy = 92, BookDropLevel = 18, BookPrice = 7_000 },
             new SkillDefinition { Id = 43, Name = "Flecha Trespassante", Description = "Flecha que atravessa a fila de inimigos atrás do alvo.", Classes = ClassMask.Ranger, ManaCost = 7, AgCost = 9, FlatDamage = 70, Range = 8.5f, AreaRadius = 2f, ReqLevel = 130, BookDropLevel = 64, BookPrice = 72_000 },

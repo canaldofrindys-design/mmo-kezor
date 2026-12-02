@@ -197,6 +197,7 @@ Todas as skills (gerado do `SkillCatalog`; "dano 0" = só o dano base × multipl
 | Fornalha do Véu | Arcanista | pergaminho (drop nv 60) | 160 | — | energia 260 | magia dano 120, área 4 | Hellfire |
 | Disparo Perfurante | Patrulheiro | da classe | 5 | — | — | dano 10 | — (inicial do Kezor) |
 | Saraivada | Patrulheiro | arma com Skill | 5 | — | — | dano 0, área 3 | Triple Shot (arco com Skill) |
+| Cura | Patrulheiro | orbe (drop nv 8, loja 800) | 20 | — | energia 52 | vida 5+ENE/5 no aliado mais ferido do grupo a 6 m (ou em si) | Heal |
 | Casca do Bosque | Patrulheiro | orbe (drop nv 13, loja 3,000) | 30 | — | energia 72 | +defesa 2+ENE/8 por 60s (grupo) | Greater Defense |
 | Fúria do Bosque | Patrulheiro | orbe (drop nv 18, loja 7,000) | 40 | — | energia 92 | +dano fixo 3+ENE/7 por 60s (grupo) | Greater Damage |
 | Flecha Trespassante | Patrulheiro | orbe (drop nv 64) | 7 | 9 | nível 130 | dano 70, área 2 | Penetration |

@@ -73,6 +73,10 @@ Skills próprias do Kezor gastam 6 de AG (`KezorAgCost`).
 
 **Fluxo de Brasa** (Punho, nível 10+): 5 acertos no mesmo alvo, no máximo 1,5 s entre eles → golpe extra de (FOR+AGI)×0,8.
 
+**Cura**: Patrulheiro, orbe de drop 8 (loja 800), mana 20, energia 52: cura 5 + ENE/5 de vida (MU, OpenMU `HealEffectInitializer`)
+no aliado do grupo mais ferido (em proporção) a até 6 m, ou no próprio herói. No MU o jogador clica no alvo; no Kezor a skill escolhe
+sozinha, porque o clique num herói é ataque (`SkillKind.Heal`, teste `SkillSystemTests.RangerHeal_...`).
+
 **Buffs e auras**: Casca do Bosque (2 + ENE/8 de defesa, 60 s, grupo em 8 m), Fúria do Bosque (3 + ENE/7 de dano fixo, 60 s, grupo),
 estandartes do Comandante (aura de 6 m, um de cada tipo, não somam), Lâmina Ressonante, Passo da Chama, Postura de Escudo.
 
@@ -155,7 +159,7 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 - ✅ SD só absorve golpe de jogador; monstros batem direto na vida.
 
 **Not Yet Handled**:
-- ⚠️ Cura do Patrulheiro: falta alvo aliado.
+- ✅ Cura do Patrulheiro com alvo aliado (2026-12-02): o mais ferido do grupo a até 6 m.
 - ✅ Atributo Comando: só do Comandante, como no MU (decidido por Alex Lima em 2026-11-29). Implementado em 2026-12-02: Fúria pede comando 300, Cerco de Ferro 70, e os estandartes crescem com o Comando (`classes-and-attributes.md` §3.4).
 
 **Unclear**:
@@ -205,8 +209,8 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 - ✅ Vitais do MU (AG, mana, SD).
 
 **What's Missing**:
-- ❌ Atributo Comando e as skills que dependem dele.
-- ❌ Cura com alvo aliado.
+- ✅ Atributo Comando e as skills que dependem dele (2026-12-02).
+- ✅ Cura com alvo aliado (2026-12-02).
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode). Os 8 de fórmula têm teste desde 2026-11-30 (`CombatCriteriaTests`); os 5 de servidor estão na story combate-e-skills 002:
 - [x] Com TA 1 000 e TD 500, a chance de acerto é 50%; com TA ≤ TD, é 3%.

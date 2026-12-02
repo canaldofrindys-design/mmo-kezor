@@ -80,6 +80,18 @@ namespace Kezor.Core.Server
                     e.State = MonsterState.Idle;
                     break;
                 }
+                case SkillKind.Heal:
+                {   // Cura do MU (5 + ENE/5): no aliado do grupo mais ferido ao alcance, ou no próprio herói
+                    var who = c;
+                    if (_partyOf.TryGetValue(c.Id, out var hp))
+                        foreach (var o in Online.Select(x => x.Character!))
+                            if (!o.IsDead && o.MapId == c.MapId && _partyOf.TryGetValue(o.Id, out var op) && op == hp && MathK.Dist(o.X, o.Z, c.X, c.Z) <= sk.Range
+                                && (long)o.Hp * who.MaxHp < (long)who.Hp * o.MaxHp) who = o;
+                    int amount = SkillMastery.Boost(sk.BuffValueFor(c.Stats.Energy), mPct);
+                    who.Hp = Math.Min(who.MaxHp, who.Hp + amount);
+                    if (who != c) Sys(who, $"{c.Name} curou você em {amount}.");
+                    break;
+                }
                 default: return "ERR skill precisa de alvo";
             }
             c.Mp -= c.ManaCostOf(sk);
