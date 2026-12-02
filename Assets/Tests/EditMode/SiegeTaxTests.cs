@@ -198,6 +198,35 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void SingleServerWithoutRealm_TaxGoesToTheLocalOwnerVault_AfterTheBuyerIsSaved()
+        {
+            // Arrange: o servidor que o cliente sobe no editor (sem Realm, guildas locais); Lobos é a dona com 10%
+            var watched = new WatchedGuilds { Hero = "Bia" };
+            var t0 = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+            var lobos = new Guild { Name = "Lobos", Created = t0 };
+            lobos.AddMember("Ana", GuildRank.Leader, t0);
+            watched.SaveGuild(lobos);
+            var repo = new Repo();
+            repo.State.SaveRealmState(CastleState.Key, MiniJson.Write(new CastleState { Owner = "Lobos", TaxPercent = 10 }.ToJson(), pretty: false));
+            watched.Heroes = repo;
+            var w = new GameServer(new SystemRandom(4), repo,
+                new ServerOptions { AllowGm = true, EventFirstDelay = 99999, AutosaveSeconds = 0, Clock = new FakeClock(Brt(6, 10, 0)) }, null, watched);
+            StringAssert.StartsWith("OK", w.Handle(1, "CREATE Bia GUA"));
+            var bia = w.GetCharacter(1)!;
+            bia.Gold = 1_000_000;
+            watched.Saves.Clear();
+
+            // Act
+            var reply = w.Handle(1, $"BUY {ItemDatabase.HealthPotion.Id} 10");
+            w.Tick(0f);
+
+            // Assert: o imposto entrou no cofre local e o cofre só foi gravado depois da Bia sem os 440
+            Assert.AreEqual("OK comprou Poção Rubra x10 por 440 ouro (imposto 40)", reply);
+            Assert.AreEqual(40, watched.LoadAllGuilds().Single(g => g.Name == "Lobos").VaultGold);
+            Assert.AreEqual(1_000_000 - 440, watched.Saves.Single(x => x.Vault == 40).HeroGoldOnDisk);
+        }
+
+        [Test]
         public void DuringTheBattle_ThereIsNoTax()
         {
             var (t, _, bia) = Owner(10, Brt(12, 21, 5));
