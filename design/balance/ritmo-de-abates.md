@@ -67,6 +67,26 @@ Lamentadora tira ~400 por golpe (depois da redução de 26%) de um herói com 2 
 4. A causa é a escala do monstro (vida e defesa), não a curva de experiência. A Escarpa (98) já existia antes do roteiro, então o
    desvio começa no fim do jogo original e os mapas 6 a 10 o seguem.
 
+## Horas por faixa com o ritmo medido
+
+A mesma conta de `horas-por-faixa.md` (abates por faixa, taxa 1×), trocando os 4 por minuto pelo ritmo do Guardião +7 da tabela acima:
+
+| Faixa | Abates/min (Guardião +7) | Horas com 4/min | Horas com o ritmo medido |
+|---|---|---|---|
+| 1–20 | 18,0 | 1,6 | 0,4 |
+| 20–45 | 7,1 | 4,3 | 2,4 |
+| 45–80 | 4,3 | 8,0 | 7,4 |
+| 80–120 | 2,4 | 8,5 | 14 |
+| 120–160 | 1,0 | 7,8 | 31 |
+| 160–200 | 1,0 | 7,6 | 30 |
+| 200–250 | 1,2 | 9,4 | 31 |
+| 250–300 | 0,2 | 16,7 | 335 |
+| 300–400 | 0,6 | 161 | 1 074 |
+| **Ciclo** | | **225** | **≈ 1 530** |
+
+Até o 80 a conta original vale; do 120 em diante as faixas ficam 4 vezes mais longas, e o 250–300 (Pântano Lúgubre, onde o herói
+morre sem parar) vira o gargalo do jogo, à frente até do 300–400.
+
 ## Recomendação
 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são
