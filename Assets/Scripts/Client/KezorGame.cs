@@ -430,6 +430,7 @@ namespace Kezor.Client
                 float m = d.magnitude;
                 if (m > 4f) { _steps[v.Id] = (p, 0f); continue; }       // teleporte ou troca de mapa
                 st.dist += m; st.last = p;
+                if (v.Airborne) { st.dist = 0f; _steps[v.Id] = st; continue; }   // voando com asas: sem passo no chão
                 if (st.dist >= StepStride) { st.dist -= StepStride; _sfx.Step(p, v.Id == State.MyId ? 0.85f : 0.5f); }
                 _steps[v.Id] = st;
             }

@@ -539,10 +539,46 @@ namespace Kezor.Core.Server
             foreach (var mid in party.Members) { var m = CharById(mid); if (m != null) Push(m, $"@EV PARTY;{party.Id};{party.LeaderId};{names}"); }
         }
 
+        /// <summary>
+        /// GM KIT [refino]: monta um herói "da faixa" para o playtest do ritmo de abates (design/balance/ritmo-de-abates.md),
+        /// com as mesmas regras do <c>Build/Ritmo</c>: pontos livres por classe (física 55% FOR e 25% AGI; arqueiro 55% AGI e
+        /// 25% FOR; Lâmina 40% FOR e 35% ENE; mágica até 30 de FOR, 55% ENE e 20% AGI; o resto em VIT) e, em cada slot, o
+        /// melhor item que a classe aceita entre os que caem até o nível + 10, com o refino pedido (asas e joias sem refino).
+        /// O que estava equipado vai para a mochila; se não couber, o slot fica como estava. Ex.: <c>GM KIT</c> (+7), <c>GM KIT 0</c>.
+        /// </summary>
+        private string GmKit(Character c, int refine)
+        {
+            int fp = c.FreePoints;
+            bool magic = c.Class == CharacterClass.Arcanist || c.Class == CharacterClass.Invoker;
+            if (magic) { c.AddPoints(StatType.Strength, Math.Min(30, fp / 10), out _); fp = c.FreePoints; c.AddPoints(StatType.Energy, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 20 / 100, out _); }
+            else if (c.Class == CharacterClass.Bladeweaver) { c.AddPoints(StatType.Strength, fp * 40 / 100, out _); c.AddPoints(StatType.Energy, fp * 35 / 100, out _); }
+            else if (c.Class == CharacterClass.Ranger) { c.AddPoints(StatType.Agility, fp * 55 / 100, out _); c.AddPoints(StatType.Strength, fp * 25 / 100, out _); }
+            else { c.AddPoints(StatType.Strength, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 25 / 100, out _); }
+            if (c.FreePoints > 0) c.AddPoints(StatType.Vitality, c.FreePoints, out _);
+
+            var done = new HashSet<EquipSlot>();
+            int equipped = 0;
+            foreach (var def in ItemDatabase.All.Where(d => d.Slot != EquipSlot.None && d.Slot != EquipSlot.Mount && d.Slot != EquipSlot.Pet && d.DropLevel <= c.Level + 10)
+                         .OrderBy(d => d.Slot == EquipSlot.RightHand ? 0 : 1).ThenByDescending(d => d.DropLevel).ThenByDescending(d => d.MaxDamage + d.MagicPowerPercent + d.Defense + d.ReqLevel))
+            {
+                var slot = def.Slot == EquipSlot.Ring1 && done.Contains(EquipSlot.Ring1) ? EquipSlot.Ring2 : def.Slot;
+                if (done.Contains(slot)) continue;
+                bool noRefine = def.Slot is EquipSlot.Wings or EquipSlot.Amulet or EquipSlot.Ring1 or EquipSlot.Ring2;
+                var it = new Item(def, noRefine ? 0 : refine);
+                if (!c.CanEquip(it, out _)) continue;
+                if (c.Equipment.ContainsKey(slot) && !c.Unequip(slot, out _)) { done.Add(slot); continue; }   // mochila cheia: fica como está
+                if (!c.Inventory.TryAdd(it, out var inv)) { done.Add(slot); continue; }
+                if (!c.Equip(inv, out _)) { c.Inventory.Remove(inv); continue; }   // o segundo anel vai para o slot livre
+                done.Add(slot); equipped++;
+            }
+            c.Hp = c.MaxHp; c.Mp = c.MaxMp;
+            return $"OK kit do nível {c.Level}: {equipped} itens +{refine}, pontos distribuídos (vida {c.MaxHp})";
+        }
+
         // ------------------------------------------------------------ GM (testes)
         private string Gm(Session s, Character c, string[] p)
         {
-            if (p.Length < 2) return "ERR use GM <comando> (KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|HEAL|ITEM|TP|ASC)";
+            if (p.Length < 2) return "ERR use GM <comando> (KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|KIT|EVENT|RIFT|VIGIL|ARENA|HEAL|ITEM|TP|ASC)";
             string? mod;
             _gmIssuer = s;   // a moderação pelo Realm responde para esta sessão
             try { mod = GmModeration(s, c, p); }
@@ -570,6 +606,7 @@ namespace Kezor.Core.Server
                 case "VIGIL": if (_vigilActive) return "ERR a vigília já começou"; if (!HasVigil) return "ERR mundo sem Santuário"; StartVigil(); return "OK vigília iniciada";
                 case "RIFT": if (_riftActive) return "ERR a fenda já está aberta"; StartRift(); return "OK fenda aberta na Escarpa";
                 case "HEAL": c.Hp = c.MaxHp; c.Mp = c.MaxMp; return "OK";
+                case "KIT": return GmKit(c, p.Length > 2 ? Math.Clamp(Int(p, 2), 0, Item.MaxLevel) : 7);
                 case "SKILLS":
                     foreach (var sk in SkillCatalog.ForClass(c.Class)) if (sk.Source == SkillSource.Book) c.LearnSkill(sk.Id);
                     return "OK todas as skills da classe aprendidas";
@@ -597,7 +634,7 @@ namespace Kezor.Core.Server
                     if (def.MaxStack > 1) it.Quantity = def.MaxStack;
                     return c.Inventory.TryAdd(it, out _) ? $"OK {it.DisplayName}" : "ERR inventário cheio";
                 }
-                default: return "ERR GM KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|HEAL|ITEM|TP|ASC";
+                default: return "ERR GM KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|KIT|EVENT|RIFT|VIGIL|ARENA|HEAL|ITEM|TP|ASC";
             }
         }
 
