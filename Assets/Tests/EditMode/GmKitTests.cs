@@ -48,6 +48,7 @@ namespace Kezor.Tests
             {
                 var best = ItemDatabase.All.Where(d => d.Kind == ItemKind.Potion && d.Potion == t && d.ShopPrice > 0 && d.DropLevel <= Level + 10).OrderByDescending(d => d.PotionAmount).First();
                 Assert.Greater(c.Inventory.Items().Where(e => e.item.Def == best).Sum(e => e.item.Quantity), 0, $"leva {best.Name}");
+                Assert.AreEqual(best.Id, c.QuickSlots[t == PotionType.Health ? 0 : 1], $"{best.Name} no atalho");
             }
         }
 

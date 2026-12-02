@@ -544,7 +544,7 @@ namespace Kezor.Core.Server
         /// com as mesmas regras do <c>Build/Ritmo</c>: pontos livres por classe (física 55% FOR e 25% AGI; arqueiro 55% AGI e
         /// 25% FOR; Lâmina 40% FOR e 35% ENE; mágica até 30 de FOR, 55% ENE e 20% AGI; o resto em VIT) e, em cada slot, o
         /// melhor item que a classe aceita entre os que caem até o nível + 10, com o refino pedido (asas e joias sem refino).
-        /// Põe também 2 pilhas da melhor poção de vida e de mana da loja. O que estava equipado vai para a mochila; se não couber, o slot fica como estava. Ex.: <c>GM KIT</c> (+7), <c>GM KIT 0</c>.
+        /// Põe também 2 pilhas da melhor poção de vida e de mana da loja, nos atalhos Q e W. O que estava equipado vai para a mochila; se não couber, o slot fica como estava. Ex.: <c>GM KIT</c> (+7), <c>GM KIT 0</c>.
         /// </summary>
         private const int KitPotionStacks = 2;   // pilhas de cada poção no GM KIT
 
@@ -580,6 +580,9 @@ namespace Kezor.Core.Server
                 var best = ItemDatabase.All.Where(d => d.Kind == ItemKind.Potion && d.Potion == type && d.ShopPrice > 0 && d.DropLevel <= c.Level + 10)
                     .OrderByDescending(d => d.PotionAmount).FirstOrDefault();
                 if (best == null) continue;
+                int q = type == PotionType.Health ? 0 : 1;   // Q = vida, W = mana
+                for (int i = 0; i < Character.QuickSlotCount; i++) if (c.QuickSlots[i] == best.Id) c.QuickSlots[i] = 0;
+                c.QuickSlots[q] = best.Id;
                 for (int i = 0; i < KitPotionStacks; i++)
                 {
                     var stack = new Item(best) { Quantity = best.MaxStack };
