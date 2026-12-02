@@ -57,7 +57,8 @@ Lamentadora tira ~400 por golpe (depois da redução de 26%) de um herói com 2 
 ## Leitura
 
 1. **Até o nível 60 a suposição de 4 por minuto vale** (ou sobra) para as classes de corpo a corpo. Arcanista e Patrulheiro ficam
-   abaixo porque o simulador não recua; isso é limitação da medição, não do jogo.
+   abaixo porque o simulador não recua; isso é limitação da medição, não do jogo. Um recuo simples (afastar 7 m quando o monstro
+   chega a 3 m) foi testado e ficou pior: o monstro alcança e o herói passa o tempo andando. Medir essas classes no playtest.
 2. **Do 100 em diante o ritmo cai para 1 a 2 por minuto** com equipamento +7 da faixa, e **do 180 em diante o herói morre** com
    frequência no monstro do próprio nível. Com isso, as horas de `horas-por-faixa.md` do 100 ao 400 ficam de 2 a 4 vezes maiores.
 3. **Entre as classes de corpo a corpo, o Punho de Brasa faz de 2 a 3 vezes o Guardião** do 35 ao 140 (7 pontos por nível e o ataque
