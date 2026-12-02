@@ -33,7 +33,7 @@ namespace Kezor.Core.Characters
             new GuideStep { Signal = GuideSignal.PotionUsed, Text = "Quando a vida baixar, aperte Q para beber uma poção.", Gold = 1_500 },
             new GuideStep { Signal = GuideSignal.Equipped, Text = "Pegue os itens que os monstros deixam (clique neles). Aperte I e clique duas vezes num item para equipar.", Gold = 2_000 },
             new GuideStep { Signal = GuideSignal.Level, Count = 6, Text = "Continue caçando até o nível 6. Os Lobos Cinzentos, ao norte, dão mais experiência que os lodos.", Gold = 3_000, ItemId = HealthPotionId, ItemQty = 20 },
-            new GuideStep { Signal = GuideSignal.Bought, Text = "Volte à vila e compre algo com a Mercadora Tália, no largo do mercado (clique nela).", Gold = 3_000 },
+            new GuideStep { Signal = GuideSignal.Bought, Text = "Volte à vila e compre com a Mercadora Tália, no largo do mercado: ela vende poções e os pergaminhos de skill da sua classe.", Gold = 3_000 },
             new GuideStep { Signal = GuideSignal.Level, Count = 12, Text = "Chegue ao nível 12. As Aranhas Tecelãs ficam a noroeste e a sudeste, mais longe da vila; vá com cuidado.", Gold = 6_000 },
             new GuideStep { Signal = GuideSignal.Level, Count = 20, Text = "Chegue ao nível 20. Toda hora cheia começa a Invasão das Cinzas na vila: vale entrar.", Gold = 15_000, ItemId = HealthPotionId, ItemQty = 30 },
         };

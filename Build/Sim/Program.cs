@@ -90,9 +90,9 @@ if (mode == "novato")
     // de caminhada não entra, então o resultado é o tempo mínimo.
     double limit = double.Parse(Arg("--minutes", "90")) * 60;
     float rate = float.Parse(Arg("--exp", "1"), System.Globalization.CultureInfo.InvariantCulture);
-    bool pack = Array.IndexOf(args, "--pack") >= 0;
+    bool pack = Array.IndexOf(args, "--pack") >= 0, noBooks = Array.IndexOf(args, "--no-books") >= 0;   // --no-books: não compra livros
     Console.WriteLine($"Primeira hora, taxa {rate}×{(pack ? ", no meio do grupo" : ", puxando um por vez")}:");
-    foreach (var code in new[] { "GUA", "ARC", "PAT", "LAM", "COM", "INV", "PUN" })
+    foreach (var code in Arg("--classes", "GUA,ARC,PAT,LAM,COM,INV,PUN").Split(','))
     {
         var gs = new GameServer(new SystemRandom(7), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999, ExperienceRate = rate });
         gs.Handle(1, $"CREATE Novo {code}");
@@ -121,11 +121,29 @@ if (mode == "novato")
                 if (gs.Handle(1, $"EQUIP {slot}").StartsWith("OK")) equipped++;
             }
         }
+        int books = 0; double nextSummon = 0;
+        void Books()
+        {   // compra e lê os livros de skill da classe que a loja vende, quando cumpre os requisitos e o livro custa até metade do ouro
+            float hx = c.X, hz = c.Z; var town = gs.Maps[1]; c.X = town.RespawnX; c.Z = town.RespawnZ;
+            if (c.Inventory.FreeSlots < 8)   // mochila quase cheia: vende o equipamento que não usa, como um jogador
+                foreach (var (slot, it) in c.Inventory.Items().Where(x => x.item.Def.Slot != EquipSlot.None).ToList())
+                    gs.Handle(1, $"SELL {slot} SIM");
+            foreach (var d in ItemDatabase.All.Where(d => d.IsSkillBook && d.ShopPrice > 0 && (d.AllowedClasses & ClassDefinition.MaskOf(c.Class)) != 0))
+            {
+                var sk = Kezor.Core.Combat.SkillCatalog.Find(d.TeachesSkill);
+                if (sk == null || c.HasSkill(sk) || c.CanLearn(sk) != "" || d.ShopPrice * 2 > c.Gold) continue;
+                var br = gs.Handle(1, $"BUY {d.Id} 1"); if (!br.StartsWith("OK")) { if (Environment.GetEnvironmentVariable("DBG") == "1") Console.WriteLine($"  {d.Name}: {br}"); continue; }
+                var slot = c.Inventory.Items().FirstOrDefault(x => x.item.Def == d).slot;
+                if (gs.Handle(1, $"USE {slot}").StartsWith("OK")) { books++; t += 30; }   // ida e volta à vila
+            }
+            c.X = hx; c.Z = hz;
+        }
         Spend();
+        if (!noBooks) Books();
         while (t < limit && c.Level < 20)
         {
             if (c.IsDead || c.MapId != 1) { deaths++; gs.Handle(1, "RESPAWN"); for (int i = 0; i < 300; i++) Step(gs); t += 10; target = 0; continue; }
-            if (c.Level != lastLevel) { lastLevel = c.Level; Spend(); marks[c.Level] = t; }
+            if (c.Level != lastLevel) { lastLevel = c.Level; Spend(); marks[c.Level] = t; if (!noBooks) Books(); if (Environment.GetEnvironmentVariable("DBG") == "1") Console.WriteLine($"  {code} {c.Level}: ENE {c.Stats.Energy} ouro {c.Gold} livros {books}"); }
             var skill = Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
                 .Where(k => k.NeedsTarget && c.HasSkill(k) && k.MissingRequirement(c.Level, c.Stats) == "" && k.ManaCost <= c.Mp)
                 .OrderByDescending(k => k.DamagePercent + k.FlatDamage).FirstOrDefault();
@@ -164,6 +182,12 @@ if (mode == "novato")
                     continue;
                 }
             }
+            // Invocadora: mantém os ecos (a invocação mais forte que já tem), como no Ritmo
+            var summon = Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
+                .Where(k => k.Kind == Kezor.Core.Combat.SkillKind.Summon && c.HasSkill(k) && k.MissingRequirement(c.Level, c.Stats) == "" && k.ManaCost <= c.Mp)
+                .OrderByDescending(k => k.ReqEnergy).FirstOrDefault();
+            if (summon != null && target != 0 && t >= nextSummon && gs.Monsters.Values.Count(m => m.OwnerId == c.Id && !m.IsDead) < summon.MaxSummons
+                && gs.Handle(1, $"SKILL {summon.Id} {target}").StartsWith("OK")) nextSummon = t + summon.Cooldown;
             if (skill != null && target != 0) gs.Handle(1, $"SKILL {skill.Id} {target}");
             for (int i = 0; i < 3; i++) Step(gs);
             t += 3 * Dt;
@@ -171,7 +195,7 @@ if (mode == "novato")
         if (c.Level != lastLevel) marks[c.Level] = t;
         string Mark(int lv) => marks.TryGetValue(lv, out var m) ? $"{m / 60:0} min" : "—";
         Console.WriteLine($"{code}: nível {c.Level} em {t / 60:0} min (nível 6: {Mark(6)}, 12: {Mark(12)}, 20: {Mark(20)}); passo do guia {c.Guide.Number}/10, " +
-                          $"{kills} abates ({kills / Math.Max(1, (t - idle) / 60):0.0}/min caçando), {deaths} mortes, {potions} poções ({bought} compradas), {equipped} itens vestidos, {idle / 60:0.0} min esperando a vida, ouro {c.Gold:N0}");
+                          $"{books} livros, {kills} abates ({kills / Math.Max(1, (t - idle) / 60):0.0}/min caçando), {deaths} mortes, {potions} poções ({bought} compradas), {equipped} itens vestidos, {idle / 60:0.0} min esperando a vida, ouro {c.Gold:N0}");
     }
     return;
 }

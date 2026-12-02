@@ -198,7 +198,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var inv = Hero(gs, 1, CharacterClass.Invoker);
-            inv.Stats.Energy = 200;                                      // Eco Sombrio pede energia 90
+            inv.Stats.Energy = 200;                                      // Eco Sombrio pede energia 45
             inv.X = MapDefinition.ValeCenter - 60; inv.Z = MapDefinition.ValeCenter - 6;                    // fora da vila, perto dos lodos do oeste
             StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 23 0"));
             gs.Handle(1, "SKILL 23 0");

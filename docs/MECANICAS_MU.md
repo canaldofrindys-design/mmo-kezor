@@ -215,7 +215,7 @@ Todas as skills (gerado do `SkillCatalog`; "dano 0" = só o dano base × multipl
 | Estandarte do Vento | Comandante | pergaminho (drop nv 40) | 25 | 6 | nível 40 | estandarte | — (Kezor) |
 | Ordem: Cerco de Ferro | Comandante | pergaminho (drop nv 102) | 45 | 10 | energia 150 | dano 130, área 4, lentidão 25% | Fire Scream (sem Comando) |
 | Sussurro do Eco | Invocadora | da classe | 4 | — | — | magia dano 8 | — (inicial do Kezor) |
-| Eco Sombrio | Invocadora | pergaminho (drop nv 3, loja 150) | 40 | — | energia 90 | invocação | Summon (orbe do Elf) |
+| Eco Sombrio | Invocadora | pergaminho (drop nv 3, loja 150) | 40 | — | energia 45 (era 90 até 2026-12-02: só no nível ~19) | invocação | Summon (orbe do Elf) |
 | Maldição do Peso | Invocadora | pergaminho (drop nv 25) | 38 | — | energia 120 | magia dano 10, lentidão 40% | Ice |
 | Chaga Ecoante | Invocadora | pergaminho (drop nv 35) | 50 | — | energia 150 | magia dano 35, chaga 30%/s | Drain Life |
 | Eco Luminoso | Invocadora | pergaminho (drop nv 30) | 70 | — | energia 170 | invocação | Summon (2º eco) |

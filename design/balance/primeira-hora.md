@@ -68,6 +68,34 @@ O herói desperta na Fonte, ao sul da praça, e o portão mais perto é o sul (4
 portão mais perto é o Lodo, que não ataca primeiro; os Lobos ficam ao norte e no nordeste. O guia (passos 1, 2, 7 e 9) e as falas das
 sentinelas apontam os lugares certos. Teste: `ValeFirstContactTests`.
 
+### Terceira medição: pergaminhos de skill
+
+Desde esta medição o simulador também faz o que um jogador de MU faz na vila: vende o equipamento que não usa quando a mochila
+enche, compra os pergaminhos de skill da classe que a Mercadora vende (quando cumpre os requisitos e o pergaminho custa até metade
+do ouro) e mantém os ecos da Invocadora. Antes ele lutava a primeira hora inteira só com a skill inicial (`--no-books` repete isso).
+
+| Classe | 10×, sem pergaminhos | 10×, com pergaminhos | Poções/h |
+|---|---|---|---|
+| Arcanista | nível 18 em 60 min | **nível 20 em 29 min** (Centelha Rubra e Onda do Véu) | 343 → 104 |
+| Invocadora | nível 20 em 59 min (o Eco pedia energia 90) | **nível 20 em 23 min** (Eco Sombrio com energia 45) | 318 → 92 |
+| Guardião | nível 20 em 49 min | igual | 304 |
+| Patrulheiro | nível 20 em 43 min | igual | 235 |
+| Comandante | nível 20 em 51 min | igual | 447 |
+| Lâmina | nível 20 em 5 min | igual | 19 |
+| Punho de Brasa | nível 20 em 11 min | igual | 68 |
+
+**Decisões (Claude, 2026-12-02):**
+
+1. **O passo 8 do guia aponta os pergaminhos**: "Volte à vila e compre com a Mercadora Tália, no largo do mercado: ela vende poções
+   e os pergaminhos de skill da sua classe." Para a Arcanista, o pergaminho da Centelha Rubra (300 ouro, energia 40) corta pela
+   metade o tempo até o nível 20; sem o guia, um jogador novo pode não saber que a loja vende skills.
+2. **O Eco Sombrio pede energia 45 (era 90).** O pergaminho cai do nível 3 e custa 150 na loja, mas com energia 90 a Invocadora só
+   o lia por volta do nível 19, e lutava a primeira hora com o Sussurro do Eco (dano 8). Com 45, quem põe metade dos pontos em
+   energia lê no nível 10. O eco continua escalando com a energia e o nível (`combat-and-skills.md`), então o eco do nível 10 é
+   fraco perto do eco do 100. Testes: `FirstBooksTests`.
+
+A 1× nada muda na primeira hora (nível 8 a 10 em 60 min; a energia ainda não chega aos requisitos).
+
 ## Leitura (primeira medição, no meio do grupo)
 
 1. **A 10×, a taxa recomendada para o lançamento** (`horas-por-faixa.md`), o guia cabe na primeira hora para as classes de corpo a
