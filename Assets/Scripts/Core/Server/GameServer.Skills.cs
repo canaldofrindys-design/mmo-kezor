@@ -116,7 +116,7 @@ namespace Kezor.Core.Server
             if (m.Hp > 0) return false;
             var owner = CharById(m.DotOwner);
             if (owner != null) OnMonsterKilled(m, owner);
-            else { BroadcastNear(m.MapId, m.X, m.Z, $"@EV DIE;{m.Id}"); if (m.Temporary) _monsters.Remove(m.Id); else m.RespawnTimer = m.Def.RespawnSeconds; }
+            else { BroadcastNear(m.MapId, m.X, m.Z, $"@EV DIE;{m.Id}"); CountVigilKill(m); if (m.Temporary) _monsters.Remove(m.Id); else m.RespawnTimer = m.Def.RespawnSeconds; }
             return true;
         }
 

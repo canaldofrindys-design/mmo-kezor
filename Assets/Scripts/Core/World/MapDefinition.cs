@@ -102,6 +102,8 @@ namespace Kezor.Core.World
         public int LayoutVersion = 1;
         public long WarpCost;
         public string WarpCode = "";
+        /// <summary>Mapa de evento (Vigília): o /warp só entra enquanto o evento está aberto; fora dele, quem entra no jogo lá vai à vila.</summary>
+        public bool EventOnly;
         /// <summary>Qual cena o cliente monta: o mapa de batalha 105 usa a arte do 5 (ADR-0015 Decisão 1). 0 = o próprio <see cref="Id"/>.</summary>
         public int ArtMapId;
         /// <summary>Id da arte (cena) do mapa: <see cref="ArtMapId"/> ou, sem ele, o <see cref="Id"/>.</summary>
@@ -599,7 +601,7 @@ namespace Kezor.Core.World
             return m;
         }
 
-        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8, GloomMarshId = 9, BrokenCitadelId = 10;
+        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8, GloomMarshId = 9, BrokenCitadelId = 10, VigilId = 11;
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
@@ -701,6 +703,7 @@ namespace Kezor.Core.World
             { SaltDunesId, SaltDunes() },
             { GloomMarshId, GloomMarsh() },
             { BrokenCitadelId, BrokenCitadel() },
+            { VigilId, VigilSanctum() },
         };
 
         /// <summary>
@@ -893,6 +896,26 @@ namespace Kezor.Core.World
                                                          (140, 62), (152, 62), (140, 108), (152, 108), (166, 74), (172, 74), (166, 96), (172, 96) })
                 m.Obstacles.Add(new Obstacle(x, z, 1.2f));
             m.Portals.Add(new Portal { X = 11, Z = 85, TargetMap = GloomMarshId, TargetX = 146, TargetZ = 152, Label = "Pântano Lúgubre" });
+            return m;
+        }
+
+        /// <summary>Pira da Vigília: o centro do Santuário, que os monstros do evento atacam.</summary>
+        public const float PyreX = 40f, PyreZ = 40f, PyreRadius = 2.5f;
+        /// <summary>Portões do Santuário (norte, leste e sul), de onde saem as ondas. A chegada dos heróis é no oeste.</summary>
+        public static readonly (float x, float z)[] VigilGates = { (40, 72), (72, 40), (40, 8) };
+
+        /// <summary>
+        /// Santuário da Vigília (evento Vigília da Chama, nível 150+; design/gdd/event-vigil.md): pátio redondo de pedra queimada com a
+        /// Pira no centro e três portões. Só abre na hora do evento (/warp VIGILIA, sem custo); o portal do oeste volta ao Vale.
+        /// </summary>
+        public static MapDefinition VigilSanctum()
+        {
+            var m = new MapDefinition { Id = VigilId, Name = "Santuário da Vigília", Size = 80, SafeRadius = -1, RespawnX = 14, RespawnZ = 40,
+                                        MinLevel = 150, WarpCost = 0, WarpCode = "VIGILIA", EventOnly = true };
+            m.Obstacles.Add(new Obstacle(PyreX, PyreZ, PyreRadius));
+            foreach (var (x, z) in new (float, float)[] { (28, 28), (52, 28), (28, 52), (52, 52) })
+                m.Obstacles.Add(new Obstacle(x, z, 1f));   // braseiros
+            m.Portals.Add(new Portal { X = 6, Z = 40, TargetMap = ValeId, TargetX = ValeCenter + 4, TargetZ = ValeCenter - 9, Label = "Vale de Brasalume" });
             return m;
         }
 

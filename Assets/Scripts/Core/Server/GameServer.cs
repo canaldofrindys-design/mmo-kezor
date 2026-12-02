@@ -607,6 +607,7 @@ namespace Kezor.Core.Server
         private void EnterWorld(Session s, Character c, bool keepPosition = false)
         {
             FixFortressLogin(c);
+            FixVigilLogin(c);
             s.Character = c;
             s.ClearIntent();
             var map = MapOf(c.MapId);
@@ -761,6 +762,7 @@ namespace Kezor.Core.Server
             if (_opt.World.Events) TickSchedule();   // World sem eventos (batalha do cerco) não segue a agenda
             TickEvent(dt);
             TickRift(dt);
+            TickVigil(dt);
 
             if (_opt.AutosaveSeconds > 0)
             {
@@ -831,6 +833,7 @@ namespace Kezor.Core.Server
                 if (dest.Id == MapDefinition.FortressId && WorldId != SiegeWorldId && _realm != null && SiegePhaseNow == SiegePhase.Battle)
                 { EnterSiegeFromPortal(s, c); return; }   // na batalha o portal leva à instância (ADR-0015 Decisão 5.1)
                 if (dest.Id == MapDefinition.FortressId && FortressRefusal(c) is string no) { Sys(s, no.Substring(4)); return; }
+                if (dest.EventOnly && !VigilOpenForEntry) { Sys(s, $"{dest.Name} só abre na hora da {VigilName}."); return; }
                 Transfer(s, c, dest, p.TargetX, p.TargetZ);
                 return;
             }
@@ -1042,6 +1045,7 @@ namespace Kezor.Core.Server
             }
 
             CountRiftKill(m, owner);
+            CountVigilKill(m);
             if (m.Def.Boss) OnBossKilled(m, owner);
             if (m.Temporary) _monsters.Remove(m.Id);
             else m.RespawnTimer = m.Def.RespawnSeconds;
@@ -1140,6 +1144,7 @@ namespace Kezor.Core.Server
                         break;
                     }
                     case MonsterState.Return:
+                        if (m.Marching) { m.State = MonsterState.Idle; m.TargetId = 0; m.Path = null; break; }   // em marcha: perdeu o alvo, volta a marchar
                         if (StepMonster(m, map, m.SpawnX, m.SpawnZ, m.Def.MoveSpeed * 1.4f * slow, dt, 0.3f))
                         { m.State = MonsterState.Idle; m.Hp = m.MaxHp; m.DamageBy.Clear(); m.StateTimer = _rng.Range(1, 3); m.Path = null; }
                         else if (MathK.Dist(px, pz, m.X, m.Z) < 0.0005f)
@@ -1147,11 +1152,18 @@ namespace Kezor.Core.Server
                         break;
                     case MonsterState.Wander:
                         if (TryAggro(m)) break;
+                        if (m.Marching) { m.State = MonsterState.Idle; break; }
                         if (m.StepTowards(m.WanderX, m.WanderZ, m.Def.MoveSpeed * 0.45f * slow, dt))
                         { m.State = MonsterState.Idle; m.StateTimer = _rng.Range(2, 6); }
                         break;
                     default:
                         if (TryAggro(m)) break;
+                        if (m.Marching)
+                        {   // Vigília: anda até o alvo da marcha e bate nele
+                            if (StepMonster(m, map, m.MarchX, m.MarchZ, m.Def.MoveSpeed * slow, dt, m.MarchStop) && m.AttackTimer <= 0)
+                            { m.AttackTimer = m.Def.AttackInterval; OnMarchHit(m); }
+                            break;
+                        }
                         m.StateTimer -= dt;
                         if (m.StateTimer <= 0)
                         {

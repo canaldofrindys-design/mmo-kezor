@@ -109,6 +109,13 @@ namespace Kezor.Core.World
         public static readonly MonsterDefinition BrokenKing = new MonsterDefinition { Id = 59, Name = "Rei Partido", Level = 398, Hp = 1_500_000, MinDamage = 1100, MaxDamage = 1330, Defense = 370, AttackRate = 1980, DefenseRate = 537, Experience = 89184, RespawnSeconds = 300, GoldDropMax = 1_200_000, MoveSpeed = 2.6f, AggroRange = 12f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.3f, Boss = true, GuaranteedRunes = 4,
             SpecialDrops = new[] { 70, 71, 72, 73, 74, 75, 76, 607 } };
 
+        // Vigília da Chama (evento, nível 150+; design/gdd/event-vigil.md §3.3). Não renascem; a exp vem de BaseExpFor
+        public static readonly MonsterDefinition HungrySpark = new MonsterDefinition { Id = 38, Name = "Faísca Faminta", Level = 160, Hp = 13700, MinDamage = 387, MaxDamage = 465, Defense = 149, AttackRate = 790, DefenseRate = 216, Experience = 13707, RespawnSeconds = -1, GoldDropMax = 20000, MoveSpeed = 4.2f, Hover = true, AggroRange = 7f };
+        public static readonly MonsterDefinition HollowCollier = new MonsterDefinition { Id = 39, Name = "Carvoeiro Oco", Level = 180, Hp = 16100, MinDamage = 447, MaxDamage = 536, Defense = 167, AttackRate = 890, DefenseRate = 243, Experience = 17520, RespawnSeconds = -1, GoldDropMax = 24000, MoveSpeed = 3.6f, AggroRange = 7f };
+        public static readonly MonsterDefinition AshStoker = new MonsterDefinition { Id = 40, Name = "Atiçador de Cinzas", Level = 200, Hp = 18500, MinDamage = 507, MaxDamage = 608, Defense = 186, AttackRate = 990, DefenseRate = 270, Experience = 21800, RespawnSeconds = -1, GoldDropMax = 28000, MoveSpeed = 3.4f, AttackRange = 2.4f, AggroRange = 7f };
+        public static readonly MonsterDefinition SlagBrute = new MonsterDefinition { Id = 41, Name = "Bruto de Escória", Level = 220, Hp = 24000, MinDamage = 567, MaxDamage = 680, Defense = 205, AttackRate = 1090, DefenseRate = 297, Experience = 26547, RespawnSeconds = -1, GoldDropMax = 32000, MoveSpeed = 2.6f, AttackInterval = 2.0f, AttackRange = 2.6f, Scale = 1.5f, AggroRange = 7f };
+        public static readonly MonsterDefinition EmberDevourer = new MonsterDefinition { Id = 62, Name = "Devorador de Brasas", Level = 240, Hp = 240000, MinDamage = 630, MaxDamage = 760, Defense = 223, AttackRate = 1190, DefenseRate = 324, Experience = 31760, RespawnSeconds = -1, GoldDropMax = 400000, MoveSpeed = 2.6f, AggroRange = 9f, AttackRange = 3.2f, AttackInterval = 1.9f, Scale = 2.2f, Boss = true, GuaranteedRunes = 3 };
+
         // Ecos da Invocadora (aliados, temporários). Os números são a base; a força escala com a energia de quem invocou.
         public static readonly MonsterDefinition ShadowEcho = new MonsterDefinition { Id = 60, Name = "Eco Sombrio", Level = 1, Hp = 300, MinDamage = 10, MaxDamage = 16, Defense = 8, AttackRate = 60, DefenseRate = 15, RespawnSeconds = -1, MoveSpeed = 5.5f, AttackInterval = 1.2f, AttackRange = 2f, Hover = true, Aggressive = false };
         public static readonly MonsterDefinition LuminousEcho = new MonsterDefinition { Id = 61, Name = "Eco Luminoso", Level = 1, Hp = 700, MinDamage = 8, MaxDamage = 13, Defense = 20, AttackRate = 60, DefenseRate = 25, RespawnSeconds = -1, MoveSpeed = 5f, AttackInterval = 1.4f, AttackRange = 2.2f, Hover = true, Aggressive = false, Scale = 1.15f };
@@ -120,7 +127,8 @@ namespace Kezor.Core.World
             BlizzardHarpy, PeakBrute, FrostHermit, HibernalKnight, EternalFrostQueen,
             SaltScorpion, SaltGiant, ParchedNomad, SandSeer, CrimsonSaltTyrant,
             GloomLeech, MireOgre, Lamenter, DrownedWarden, AncientDrowner,
-            BrokenSentinel, BlackEmberHound, CrackedColossus, FacelessJudge, RuptureHerald, BrokenKing };
+            BrokenSentinel, BlackEmberHound, CrackedColossus, FacelessJudge, RuptureHerald, BrokenKing,
+            HungrySpark, HollowCollier, AshStoker, SlagBrute, EmberDevourer };
         public static MonsterDefinition? Get(int id) => Array.Find(All, m => m.Id == id);
     }
 
@@ -160,6 +168,12 @@ namespace Kezor.Core.World
         /// <summary>Quantas vezes renasceu: renascer com o mesmo id muda a ficha do snapshot (ADR-0014 Decisão 5).</summary>
         public int Lives;
         public bool IsSummon => OwnerId != 0;
+        /// <summary>
+        /// Marcha de evento (Vigília da Chama): sem alvo, o monstro anda até (MarchX, MarchZ) em vez de vagar, e ao chegar a MarchStop
+        /// metros ataca o ponto (o servidor decide o efeito). Perder o alvo volta à marcha, sem voltar ao ponto de origem nem curar.
+        /// </summary>
+        public bool Marching;
+        public float MarchX, MarchZ, MarchStop;
         /// <summary>Maldições: lentidão até SlowUntil e dano por segundo até DotUntil (crédito para DotOwner).</summary>
         public int SlowPercent; public double SlowUntil;
         public int DotPerSecond, DotOwner; public double DotUntil, DotNext;
