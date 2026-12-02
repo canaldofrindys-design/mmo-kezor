@@ -96,6 +96,30 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void ColossusFallsToTheCurseOfAHeroWhoLeft_TheRiftStillEndsInVictoryAndPaysTheBoard()
+        {
+            // Arrange: o 1º derrubou as ondas (está no placar); no Colosso só o 2º feriu, com a chaga, e saiu do jogo
+            var gs = NewServer();
+            var first = StrongHeroAtEscarp(gs, 1, "Primeiro");
+            gs.Handle(2, "CREATE Maldito GUA");
+            var cursed = gs.GetCharacter(2)!;
+            var colossus = OpenRiftUpToTheColossus(gs, 1);
+            colossus.DamageBy.Clear();
+            colossus.Hp = 5;
+            colossus.DotPerSecond = 100; colossus.DotOwner = cursed.Id; colossus.DotNext = 0; colossus.DotUntil = double.MaxValue;
+            gs.Disconnect(2);
+            int firstRunes = Runes(first);
+            first.X += 40;   // longe do Colosso: quem derruba é a chaga
+
+            // Act
+            for (int i = 0; i < 15 && gs.RiftActive; i++) gs.Tick(0.1f);
+
+            // Assert: a fenda fecha em vitória e o placar recebe
+            Assert.IsFalse(gs.RiftActive, "o Colosso caiu: a fenda fecha agora, não no fim do tempo");
+            Assert.AreEqual(3, Runes(first) - firstRunes, "o 1º do placar leva as 3 runas");
+        }
+
+        [Test]
         public void FullBag_PrizeStaysOnTheGround_ReservedFor120s_AndGoneAt300s()
         {
             // Arrange: o vencedor de mochila cheia e outro herói ao lado dele

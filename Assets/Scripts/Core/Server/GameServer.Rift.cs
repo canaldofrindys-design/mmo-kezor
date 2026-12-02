@@ -78,13 +78,16 @@ namespace Kezor.Core.Server
             if (wave > 1) SysAll($"[Evento] Segunda onda de Estilhaços saindo da {RiftName}!");
         }
 
-        /// <summary>Chamado quando um monstro morre: soma o dano de cada jogador nos monstros da fenda.</summary>
-        private void CountRiftKill(Monster m, Character owner)
+        /// <summary>
+        /// Chamado quando um monstro morre: soma o dano de cada jogador nos monstros da fenda. <paramref name="owner"/> é nulo quando
+        /// a chaga de um herói que já saiu do jogo dá o golpe final: o Colosso caiu do mesmo jeito.
+        /// </summary>
+        private void CountRiftKill(Monster m, Character? owner)
         {
             if (!_riftActive || !_riftMonsters.Remove(m.Id)) return;
             foreach (var kv in m.DamageBy)
                 _riftDamage[kv.Key] = (_riftDamage.TryGetValue(kv.Key, out var d) ? d : 0) + kv.Value;
-            if (m.Def == MonsterCatalog.CrimsonFrostColossus) EndRift(owner);
+            if (m.Def == MonsterCatalog.CrimsonFrostColossus) EndRift(owner, colossusDown: true);
         }
 
         /// <summary>
@@ -110,20 +113,21 @@ namespace Kezor.Core.Server
         /// <summary>Quanto cada jogador já contribuiu no evento atual (dano em monstros da fenda).</summary>
         public long RiftContribution(int characterId) => _riftDamage.TryGetValue(characterId, out var d) ? d : 0;
 
-        private void EndRift(Character? killer)
+        private void EndRift(Character? killer, bool colossusDown = false)
         {
             foreach (var id in _riftMonsters) _monsters.Remove(id);
             _riftMonsters.Clear();
             _riftActive = false; _riftWave = 0;
             Broadcast("@EV EVENT;0;" + RiftName);
             foreach (var s in _sessions.Values) if (s.Character != null && s.Character.MapId == MapDefinition.EscarpId) Push(s, "@EV RIFT;0;0;0;0;0");
-            if (killer == null)
+            if (!colossusDown)
             {
                 SysAll($"[Evento] A {RiftName} se fechou sozinha... ninguém derrotou o Colosso desta vez.");
                 _riftDamage.Clear();
                 return;
             }
-            SysRealm($"[Evento] {killer.Name} derrubou o Colosso da Geada Rubra! A fenda se fechou.");
+            SysRealm(killer != null ? $"[Evento] {killer.Name} derrubou o Colosso da Geada Rubra! A fenda se fechou."
+                : "[Evento] O Colosso da Geada Rubra caiu! A fenda se fechou.");
             int place = 0;
             foreach (var kv in _riftDamage.OrderByDescending(kv => kv.Value))
             {

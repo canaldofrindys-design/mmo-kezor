@@ -129,9 +129,12 @@ namespace Kezor.Core.Server
             m.DamageBy[m.DotOwner] = (m.DamageBy.TryGetValue(m.DotOwner, out var d) ? d : 0) + dmg;
             BroadcastNear(m.MapId, m.X, m.Z, $"@EV HIT;{m.DotOwner};{m.Id};{(int)HitType.Dot};{dmg};25");
             if (m.Hp > 0) return false;
-            var owner = CharById(m.DotOwner);
-            if (owner != null) OnMonsterKilled(m, owner);
-            else { BroadcastNear(m.MapId, m.X, m.Z, $"@EV DIE;{m.Id}"); CountVigilKill(m); if (m.Temporary) _monsters.Remove(m.Id); else m.RespawnTimer = m.Def.RespawnSeconds; }
+            // dono da chaga fora do jogo: a morte vale para quem mais feriu e ainda está no jogo, como num golpe normal
+            var owner = CharById(m.DotOwner) ?? CharById(m.TopDamager());
+            if (owner != null) { OnMonsterKilled(m, owner); return true; }
+            BroadcastNear(m.MapId, m.X, m.Z, $"@EV DIE;{m.Id}");
+            CountRiftKill(m, null); CountVigilKill(m);   // eventos: o chefe caiu, o prêmio vai ao placar
+            if (m.Temporary) _monsters.Remove(m.Id); else m.RespawnTimer = m.Def.RespawnSeconds;
             return true;
         }
 

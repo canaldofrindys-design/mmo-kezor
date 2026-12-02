@@ -254,6 +254,28 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void CurseOfAHeroWhoLeft_Kills_AndTheKillGoesToTheTopDamagerStillInTheGame()
+        {
+            // Arrange: o lobo tem a chaga de quem saiu do jogo; quem mais o feriu continua no jogo
+            var gs = NewServer();
+            var gua = Hero(gs, 1, CharacterClass.Warden);
+            var inv = Hero(gs, 2, CharacterClass.Invoker);
+            var wolf = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.AshWolf && !m.IsDead);
+            gua.X = wolf.X + 30; gua.Z = wolf.Z;   // longe: quem derruba é a chaga
+            wolf.DamageBy[gua.Id] = 500;
+            wolf.Hp = 5; wolf.DotPerSecond = 50; wolf.DotOwner = inv.Id; wolf.DotNext = 0; wolf.DotUntil = double.MaxValue;
+            gs.Disconnect(2);
+            long exp = gua.Experience;
+
+            // Act
+            for (int i = 0; i < 15 && !wolf.IsDead; i++) gs.Tick(0.1f);
+
+            // Assert: morreu e a experiência foi para quem mais feriu
+            Assert.IsTrue(wolf.IsDead);
+            Assert.Greater(gua.Experience, exp, "o abate vale para quem mais feriu e ainda está no jogo");
+        }
+
+        [Test]
         public void EmberFlowTriggersEveryFifthHitAndFistsAreFaster()
         {
             var flow = new EmberFlow();
