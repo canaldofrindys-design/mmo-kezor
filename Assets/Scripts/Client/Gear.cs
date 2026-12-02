@@ -195,6 +195,9 @@ namespace Kezor.Client
                     try { HideCovered(rig, baseFilters, BaseModel(cls), hide); }
                     catch (System.Exception e) { Debug.LogWarning("[Kezor] esconder o corpo sob a armadura falhou: " + e); }
                 }
+                // proporção do guia de arte (depois de esconder a pele: as listas usam as posições do Blender)
+                try { HeroShape.Apply(rig); }
+                catch (System.Exception e) { Debug.LogWarning("[Kezor] proporção do herói falhou: " + e); }
                 int armorLevel = a.MaxArmorLevel;
                 if (armorLevel >= 11) { fx.BodySparks(RuneTier(armorLevel)); fx.GroundAura(RuneTier(armorLevel), armorLevel); }
                 if (FullSetOf(a) is string full && SetColors.TryGetValue(full, out var setColor)) fx.SetAura(setColor);

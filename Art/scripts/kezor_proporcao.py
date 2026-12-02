@@ -1,5 +1,8 @@
 # Kezor — passe de proporção dos heróis DENTRO do esqueleto atual (kezor_anim.BONES; guia de arte, seções 3 e 5).
-# Roda depois de gerar corpos e sets, antes de exportar. Mexe só na malha (os ossos e as animações não mudam):
+# NO JOGO a proporção já é aplicada ao montar o herói (Kezor.Core.Visual.HeroProportion + Client/HeroShape.cs), em todos os
+# sets exportados. Este script é a MESMA conta para PRÉVIA no Blender: não salve o .blend nem reexporte com ela aplicada, senão
+# o jogo aplica duas vezes e as listas de pele escondida (Resources/Equip/Hide) deixam de casar. Use desfazer_todos() depois.
+# Mexe só na malha (os ossos e as animações não mudam):
 #  1. cabeça e elmo menores em volta do pescoço (o herói lê mais perto de 7 cabeças);
 #  2. braços e pernas afinando do ombro ao pulso e do quadril ao tornozelo (sai o "cano" reto);
 #  3. ombreiras da armadura mais largas e mais altas (a silhueta larga no topo, seção 3).
