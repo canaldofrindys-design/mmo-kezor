@@ -38,7 +38,7 @@ só apresenta o estado.
 | 11 | Drops e ouro | Economy | MVP | Implemented · Approved | [monsters-and-drops.md](monsters-and-drops.md) | 5, 12 |
 | 12 | Monstros e IA (A*) | Gameplay | MVP | Implemented · Approved | [monsters-and-drops.md](monsters-and-drops.md) | 2, 13 |
 | 13 | Mapas e portais (Vale, Pântano, Cripta, Escarpa) | Core | MVP | Implemented · Approved | [maps-and-events.md](maps-and-events.md) | 1 |
-| 14 | Eventos (Invasão das Cinzas, Fenda da Geada Rubra) (inferred: Fenda não está no DESIGN.md) | Gameplay | Vertical Slice | Implemented | [maps-and-events.md](maps-and-events.md) | 12, 13 |
+| 14 | Eventos (Invasão das Cinzas, Fenda da Geada Rubra) | Gameplay | Vertical Slice | Implemented | [maps-and-events.md](maps-and-events.md) | 12, 13 |
 | 15 | Grupo (party) e divisão de experiência | Progression | Vertical Slice | Implemented | [party-and-pk.md](party-and-pk.md) | 1, 4, 12, 13 |
 | 16 | PK e infâmia | Gameplay | Alpha | Implemented | [party-and-pk.md](party-and-pk.md) | 13, 18 |
 | 17 | Troca, loja pessoal e lojas de NPC | Economy | Alpha | Implemented | [social-economy.md](social-economy.md) | 5, 10, 13, 29 |
