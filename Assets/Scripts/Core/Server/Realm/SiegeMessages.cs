@@ -25,4 +25,13 @@ namespace Kezor.Core.Server.Realm
 
     /// <summary>SIEGE LIST / SIEGE SEALER (Op = SHOW, ADD, REMOVE ou SEALER). Resposta: <see cref="GuildReply"/>.</summary>
     public sealed record SiegeListRequest(int WorldId, int SessionId, string Op, string? Hero) : RealmRequest(WorldId, SessionId);
+
+    /// <summary>SIEGE TAX n (o canal já conferiu o Capitão). Resposta: <see cref="GuildReply"/>; a taxa nova chega a todos em <see cref="CastleUpdate"/>.</summary>
+    public sealed record SiegeTaxRequest(int WorldId, int SessionId, int Rate) : RealmRequest(WorldId, SessionId);
+
+    /// <summary>
+    /// Imposto cobrado num canal (soma de um tick). Sempre aceito (ADR-0016 Decisão 6): sem dona, dona sumida ou na batalha, o ouro
+    /// vira dreno no log e nunca volta.
+    /// </summary>
+    public sealed record TaxCreditRequest(int WorldId, long Gold) : RealmRequest(WorldId, 0);
 }

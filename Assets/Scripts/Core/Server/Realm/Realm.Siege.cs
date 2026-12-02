@@ -131,6 +131,22 @@ namespace Kezor.Core.Server.Realm
         private bool HandleSiege(RealmRequest r)
         {
             if (r is SiegeListRequest lq) { SiegeList(lq); return true; }
+            if (r is TaxCreditRequest tc) { TaxCredit(tc); return true; }
+            if (r is SiegeTaxRequest tq)
+            {
+                var who = HeroOf(tq);
+                string tt;
+                if (_guildSvc == null || _siegeCal == null) tt = "ERR o cerco está indisponível";
+                else if (who == null) tt = "ERR faça LOGIN ou CREATE primeiro";
+                else
+                {
+                    tt = SiegeTax.Set(_guildSvc, _castle, who, tq.Rate, SiegeTax.CanChange(_siegeCal, _siegeSeen));
+                    if (!tt.StartsWith("ERR")) CastleChanged();
+                }
+                FlushGuild();
+                Reply(new GuildReply(tq.WorldId, tq.SessionId, tt));
+                return true;
+            }
             if (r is not SiegeRegisterRequest q) return false;
             var hero = HeroOf(q);
             string text;
@@ -162,6 +178,24 @@ namespace Kezor.Core.Server.Realm
                 if (changed) SaveWeek();
             }
             Reply(new GuildReply(q.WorldId, q.SessionId, text));
+        }
+
+        /// <summary>Ouro de imposto ganho pela dona (soma no cofre e grava); sem dona ou na batalha, vira dreno no log.</summary>
+        public long TaxDrained { get; private set; }
+
+        private void TaxCredit(TaxCreditRequest t)
+        {
+            if (t.Gold <= 0) return;
+            Guild? g = null;
+            if (_castle.Owner != null && _siegePhase != SiegePhase.Battle) _guildSvc?.Guilds.TryGetValue(_castle.Owner, out g);
+            if (g == null)
+            {
+                TaxDrained += t.Gold;
+                Console.Error.WriteLine($"[Kezor] imposto de {t.Gold:N0} do canal {t.WorldId} sem dona para receber: dreno");
+                return;
+            }
+            g.VaultGold += t.Gold;
+            SaveGold(g, null);
         }
 
         /// <summary>Confere a fase (o laço do Realm chama pelo <see cref="AdvanceGuildTime"/>).</summary>

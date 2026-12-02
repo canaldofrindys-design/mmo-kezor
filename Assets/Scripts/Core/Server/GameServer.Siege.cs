@@ -69,7 +69,8 @@ namespace Kezor.Core.Server
                 }
                 case "SEALER": return SiegeListCmd(s, c, "SEALER", p.Length > 2 ? p[2] : null);
                 case "UPGRADE": return SiegeUpgrade(s, c, p.Length > 2 ? p[2] : null, p.Length > 3 ? p[3] : null);
-                default: return "ERR use SIEGE INFO | SIEGE REGISTER | SIEGE INSIGNIA <quantidade> | SIEGE LIST [ADD|REMOVE <herói>] | SIEGE SEALER <herói> | SIEGE UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>";
+                case "TAX": return SiegeTaxCmd(s, c, p.Length > 2 ? p[2] : null);
+                default: return "ERR use SIEGE INFO | SIEGE REGISTER | SIEGE INSIGNIA <quantidade> | SIEGE LIST [ADD|REMOVE <herói>] | SIEGE SEALER <herói> | SIEGE UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA> | SIEGE TAX <0-10>";
             }
         }
 
@@ -167,6 +168,49 @@ namespace Kezor.Core.Server
             var snap = GoldStore.SnapshotHero(c);
             _goldOps[op.Id] = op;
             return BeginGuild(s, new GuildGoldRequest(WorldId, s.Id, op.Id, GoldKind.Upgrade, need, snap, SiegeUpgrades.Key(st, at)));
+        }
+
+        // ------------------------------------------------------------ imposto (cerco story 009)
+
+        private long _taxOwed;
+        /// <summary>Imposto cobrado neste canal desde que ligou (testes e status).</summary>
+        public long TaxCollected { get; private set; }
+
+        /// <summary>Taxa cobrada agora: a da dona, 0 sem dona e 0 na batalha.</summary>
+        public int TaxRateNow => SiegePhaseNow == SiegePhase.Battle || Castle.Owner == null ? 0 : Castle.TaxPercent;
+
+        /// <summary>Soma o imposto de uma compra; vai ao dono das guildas no fim do tick (<see cref="FlushTax"/>).</summary>
+        private void ChargeTax(long tax)
+        {
+            if (tax <= 0) return;
+            TaxCollected += tax;
+            _taxOwed += tax;
+        }
+
+        /// <summary>Manda o imposto do tick: ao Realm (sempre aceito) ou, sem Realm, direto ao cofre da dona.</summary>
+        private void FlushTax()
+        {
+            if (_taxOwed <= 0) return;
+            long gold = _taxOwed;
+            _taxOwed = 0;
+            if (_realm != null) { _realm.Post(new TaxCreditRequest(WorldId, gold)); return; }
+            var owner = Castle.Owner;
+            if (_localGuilds != null && owner != null && _localGuilds.Guilds.TryGetValue(owner, out var g))
+            {
+                g.VaultGold += gold;
+                try { _guildRepo.SaveGuild(g); } catch (Exception e) { LogLine("imposto: " + e.Message); }
+            }
+            else LogLine($"imposto de {gold:N0} sem dona para receber: dreno");
+        }
+
+        /// <summary>SIEGE TAX n: o líder da dona escolhe a taxa com o Capitão.</summary>
+        private string SiegeTaxCmd(Session s, Character c, string? arg)
+        {
+            var near = NearCaptain(c); if (near != "") return near;
+            if (arg == null || !int.TryParse(arg, NumberStyles.None, CultureInfo.InvariantCulture, out var rate) || rate > SiegeTax.MaxPercent)
+                return $"ERR use SIEGE TAX <0 a {SiegeTax.MaxPercent}>";
+            if (_realm == null) return "ERR o imposto pede o servidor com Realm";
+            return BeginGuild(s, new SiegeTaxRequest(WorldId, s.Id, rate));
         }
 
         private static int CountInsignias(Character c) =>
