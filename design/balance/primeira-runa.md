@@ -11,7 +11,7 @@
 | Chance de runa por abate de monstro comum | 25 por mil (2,5%), vezes `RuneDropRate` (1 no jogo normal, 5 na fatia) | `DropSystem.RuneChancePerMil` |
 | Qual runa | sorteio entre 5 casas: Cristal do Vórtice (2 casas), Runa Vital, Runa do Eclipse, Runa da Aurora | `DropSystem.RunePool` |
 | Chance de Runa do Eclipse por abate | 2,5% × 1/5 = **0,5%** | — |
-| Ritmo de abates | 4 por minuto, sozinho (suposição de `horas-por-faixa.md`, ainda sem medição) | — |
+| Ritmo de abates | 4 por minuto, sozinho (suposição de `horas-por-faixa.md`; o simulador confirma até o nível 60 e dá 1 a 2 do 100 em diante, ver `ritmo-de-abates.md`) | — |
 
 A chance não depende do nível do monstro, então vale do Vale ao fim do roteiro.
 

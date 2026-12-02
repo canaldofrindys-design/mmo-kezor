@@ -12,7 +12,7 @@ comuns de todos os mapas (sem chefes nem eventos). Script: `Tools/balance/horas-
 | Suposição | Valor | Por quê |
 |---|---|---|
 | Monstro caçado | o comum de nível mais alto que não passe do nível do herói + 5 | é o que rende mais sem perder o bônus |
-| Ritmo | 4 abates por minuto, sozinho | 15 s por monstro do próprio nível com equipamento da faixa; sem medição ainda |
+| Ritmo | 4 abates por minuto, sozinho | 15 s por monstro do próprio nível com equipamento da faixa. **Medido em 2026-12-02** (`ritmo-de-abates.md`): vale até o 60; do 100 em diante o simulador dá 1 a 2 por minuto |
 | Grupo e taxa | sem grupo, taxa 1× (`--exp 1`) | o MU oficial |
 
 Com 8 abates por minuto (área, grupo bom) as horas caem pela metade. A taxa do servidor (`--exp` ou `KEZOR_EXP`) divide todas.
@@ -53,6 +53,9 @@ A taxa de lançamento é decisão de Alex (operação do servidor, não regra do
 `kezor.env` do VPS (`KEZOR_EXP=10`); nada muda no código.
 
 ## Para medir no playtest
+
+- Primeira medição no servidor (simulador, sem playtest): `ritmo-de-abates.md`. Do 100 ao 400 as horas desta tabela ficam de 2 a 4
+  vezes maiores enquanto a vida e a defesa dos monstros não forem revistas (recomendação lá).
 
 - Abates por minuto reais em cada faixa (o `/soak` e o log do servidor já contam abates por herói).
 - Se o ritmo real for muito acima de 4/min, a faixa 1–120 vai sentir rápida demais; o ajuste fica na taxa, não na curva.
