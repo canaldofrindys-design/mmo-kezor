@@ -26,15 +26,15 @@ namespace Kezor.Core.Characters
 
         public static readonly GuideStep[] Steps =
         {
-            new GuideStep { Signal = GuideSignal.LeftTown, Text = "Clique no chão para andar. Saia da vila por um dos quatro portões.", Gold = 500 },
-            new GuideStep { Signal = GuideSignal.Kill, Count = 3, Text = "Clique num monstro para atacar. Derrote 3 monstros perto da vila.", Gold = 1_000, ItemId = HealthPotionId, ItemQty = 10 },
+            new GuideStep { Signal = GuideSignal.LeftTown, Text = "Clique no chão para andar. Saia da vila pelo portão sul, em frente à Fonte.", Gold = 500 },
+            new GuideStep { Signal = GuideSignal.Kill, Count = 3, Text = "Clique num monstro para atacar. Derrote 3 Lodos, fora do portão sul (eles não atacam primeiro).", Gold = 1_000, ItemId = HealthPotionId, ItemQty = 10 },
             new GuideStep { Signal = GuideSignal.PointsSpent, Text = "Você tem pontos para distribuir: aperte C e clique no + de um atributo.", Gold = 1_000 },
             new GuideStep { Signal = GuideSignal.SkillUsed, Text = "Use a sua skill: aperte 1 com um monstro na mira (ou clique com o botão direito).", Gold = 1_500, ItemId = ManaPotionId, ItemQty = 10 },
             new GuideStep { Signal = GuideSignal.PotionUsed, Text = "Quando a vida baixar, aperte Q para beber uma poção.", Gold = 1_500 },
             new GuideStep { Signal = GuideSignal.Equipped, Text = "Pegue os itens que os monstros deixam (clique neles). Aperte I e clique duas vezes num item para equipar.", Gold = 2_000 },
-            new GuideStep { Signal = GuideSignal.Level, Count = 6, Text = "Continue caçando até o nível 6. Lobos Cinzentos dão mais experiência que os lodos.", Gold = 3_000, ItemId = HealthPotionId, ItemQty = 20 },
+            new GuideStep { Signal = GuideSignal.Level, Count = 6, Text = "Continue caçando até o nível 6. Os Lobos Cinzentos, ao norte, dão mais experiência que os lodos.", Gold = 3_000, ItemId = HealthPotionId, ItemQty = 20 },
             new GuideStep { Signal = GuideSignal.Bought, Text = "Volte à vila e compre algo com a Mercadora Tália, no largo do mercado (clique nela).", Gold = 3_000 },
-            new GuideStep { Signal = GuideSignal.Level, Count = 12, Text = "Chegue ao nível 12. As Aranhas Tecelãs ficam a oeste da vila; vá com cuidado.", Gold = 6_000 },
+            new GuideStep { Signal = GuideSignal.Level, Count = 12, Text = "Chegue ao nível 12. As Aranhas Tecelãs ficam a noroeste e a sudeste, mais longe da vila; vá com cuidado.", Gold = 6_000 },
             new GuideStep { Signal = GuideSignal.Level, Count = 20, Text = "Chegue ao nível 20. Toda hora cheia começa a Invasão das Cinzas na vila: vale entrar.", Gold = 15_000, ItemId = HealthPotionId, ItemQty = 30 },
         };
 

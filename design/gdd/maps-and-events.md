@@ -136,6 +136,9 @@ Vale para portal, `/warp` e morte. O herói:
 - Volta com vida e mana cheias.
 - A morte comum não custa nada (decidido). O PK pode perder um item, que cai onde ele morreu (`party-and-pk.md` §3.7).
 - Combo e fluxo do Punho de Brasa são zerados.
+- **Primeiro contato (2026-12-02):** o portão sul é o mais perto da Fonte, então fora dele ficam os Lodos (passivos); os Lobos
+  ficam no portão norte e no nordeste. Antes era o contrário, e um herói de nível 1 de qualquer classe morria para um Lobo sozinho
+  (20 de 20 tentativas, `design/balance/primeira-hora.md`). Teste: `ValeFirstContactTests`.
 - **Aviso (2026-12-02):** quem cai para um monstro recebe "Você caiu para <monstro> (nível N) e despertou na vila." Se o monstro
   estava 5 ou mais níveis acima, o aviso soma "Ele estava X níveis acima de você: cace monstros perto do seu nível por enquanto."
   Outras mortes (PvP, evento) mantêm a mensagem de sempre. `Core/Server/DeathNote.cs`, testes em `DeathNoteTests`.

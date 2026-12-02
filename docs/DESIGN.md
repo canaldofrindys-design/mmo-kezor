@@ -139,8 +139,8 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, to
 
 | Monstro | Nv | HP | Onde | Comportamento |
 |---|---|---|---|---|
-| Lodo Musgoso | 2 | 60 | portões N/L/O | passivo |
-| Lobo Cinzento | 8 | 180 | portão S, nordeste | agressivo, rápido |
+| Lodo Musgoso | 2 | 60 | portões S/L/O (o sul é o mais perto da Fonte) | passivo |
+| Lobo Cinzento | 8 | 180 | portão N, nordeste | agressivo, rápido |
 | Aranha Tecelã | 14 | 330 | noroeste, sudeste | agressiva |
 | Ossada Errante | 22 | 620 | sudoeste, nordeste | agressiva |
 | Golem de Basalto | 35 | 1500 | cantos queimados | agressivo, lento, forte |

@@ -47,6 +47,23 @@ em uma hora). **Decisão (Claude, 2026-12-02):** não mexer no balanço do come�
 subirem de faixa mais cedo e pegarem o monstro mais forte antes; o ritmo das outras cabe na primeira hora. O número que decide é o do
 playtest real (ver Próximo passo).
 
+### Herói de nível 1 contra um monstro sozinho
+
+20 tentativas por classe, herói recém-criado com o kit inicial, atacando um monstro sozinho de longe (magos) ou de perto:
+
+| Classe | Lodo Musgoso (2) | Lobo Cinzento (8) |
+|---|---|---|
+| Guardião, Patrulheiro, Comandante | 20 de 20, 3,7 s por abate | 0 de 20, morre todas |
+| Arcanista | 20 de 20, 7,6 s | 0 de 20 |
+| Lâmina | 20 de 20, 3,2 s | 0 de 20 |
+| Invocadora | 20 de 20, 4,0 s | 0 de 20 |
+| Punho de Brasa | 20 de 20, 3,8 s | 1 de 20 |
+
+O herói desperta na Fonte, ao sul da praça, e o portão mais perto é o sul (45 m). **Fora dele ficavam os Lobos**, agressivos, a uns
+40 m do portão. **Decisão (Claude, 2026-12-02):** os grupos do portão norte e do sul trocaram de lugar. Agora o primeiro monstro fora do
+portão mais perto é o Lodo, que não ataca primeiro; os Lobos ficam ao norte e no nordeste. O guia (passos 1, 2, 7 e 9) e as falas das
+sentinelas apontam os lugares certos. Teste: `ValeFirstContactTests`.
+
 ## Leitura (primeira medição, no meio do grupo)
 
 1. **A 10×, a taxa recomendada para o lançamento** (`horas-por-faixa.md`), o guia cabe na primeira hora para as classes de corpo a
