@@ -92,10 +92,15 @@ Números sempre em **cultura invariante** (ponto decimal), testado com `pt-BR`. 
 - `Ranking`: tabela em memória por nome de personagem, salva em `IRankingRepository` (`ranking.json`) junto com o autosave.
 - `GuildWar`: placar por guerra; `OnPlayerKilled` chama `CountWarKill` (ponto em vez de infâmia); `TickWars` encerra e grava o resultado.
 
-## Próximos passos (para sair do vertical slice)
-1. **Persistência**: feita em JSON com contas PBKDF2; falta trocar por banco (PostgreSQL/SQLite) para muitos jogadores e pôr TLS na conexão.
-2. **Protocolo binário** com opcodes e delta de snapshots; *client-side prediction* do próprio movimento.
-3. **Vários mapas**: feito num processo só; para escalar, um processo por mapa atrás de um gateway.
-4. Guildas, troca, loja pessoal, ranking e guerra de guildas: feitos. Falta cerco de castelo/territórios.
-5. Inventário em grade W×H, conjuntos de itens, mais classes e skills, mais eventos.
-6. Trocar os modelos procedurais por modelos feitos no Blender (via MCP quando disponível), mantendo os `Rig`.
+## Próximos passos (atualizado em 2026-12-02)
+Feitos desde o vertical slice: persistência em SQLite ou MySQL com gravação em lote (ADR-0011), login seguro e TLS com pin (ADR-0012),
+Realm com canais e guildas compartilhadas (ADR-0010 e ADR-0016), relógio e agenda dos eventos (ADR-0013), cerco ao castelo numa
+instância própria (ADR-0015), inventário em grade, conjuntos, as sete classes, os mapas 6 a 10, a Vigília, a Arena e a Maestria.
+O que falta:
+1. **Medir no hardware de verdade**: soak de 2 canais × 100 bots no VPS de referência (épico `soak-100-bots`, story 003) e o TLS no
+   player Mono e IL2CPP (`seguranca-login-tls`, story 003).
+2. **Protocolo binário** com opcodes e delta de snapshots e *client-side prediction* do próprio movimento: só se o soak mostrar que o
+   texto (ADR-0004) estoura o orçamento de banda do ADR-0014.
+3. **Um processo por mapa atrás de um gateway**: só se um canal não couber num processo; hoje o canal é a unidade de escala (ADR-0010).
+4. Trocar os modelos procedurais por modelos feitos no Blender (via MCP quando disponível), mantendo os `Rig`: monstros das faixas
+   120–400 (hoje com tinta sobre modelos antigos), armaduras do 120+ e as estruturas do cerco.
