@@ -96,6 +96,31 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void CastleState_IsSavedAndReadThroughTheWriter()
+        {
+            // Arrange: cerco story 001 (realm:cerco pelo gravador, ADR-0011)
+            var db = new ThreadRecordingSet();
+            var writer = new PersistenceWriter(db, new NullSink());
+            writer.Start(idleMs: 1);
+            var repo = new WriterRepository(writer);
+            try
+            {
+                // Act: duas gravações e a leitura logo em seguida
+                repo.SaveRealmState(CastleState.Key, MiniJson.Write(new CastleState { Owner = "Lobos", GateHp = 3 }.ToJson(), pretty: false));
+                repo.SaveRealmState(CastleState.Key, MiniJson.Write(new CastleState { Owner = "Corvos", GateHp = 3 }.ToJson(), pretty: false));
+                var json = repo.LoadRealmState(CastleState.Key);
+
+                // Assert: a última vence, e fica no banco depois de esvaziar a fila
+                var c = CastleState.FromJson((IDictionary<string, object?>)MiniJson.Read(json!)!);
+                Assert.AreEqual("Corvos", c.Owner);
+                Assert.AreEqual(3, c.GateHp);
+                Assert.IsTrue(writer.DrainAndStop(TimeSpan.FromSeconds(5)));
+                StringAssert.Contains("Corvos", db.Inner.LoadRealmState("cerco"));
+            }
+            finally { writer.DrainAndStop(TimeSpan.FromSeconds(1)); }
+        }
+
+        [Test]
         public void RegisterCreatePlaySaveAndDelete_TouchTheDatabaseOnlyFromTheWriterThread()
         {
             // Arrange: gravador na thread própria, como no servidor dedicado

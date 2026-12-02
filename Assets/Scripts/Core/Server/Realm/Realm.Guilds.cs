@@ -52,6 +52,7 @@ namespace Kezor.Core.Server.Realm
         public void AdvanceGuildTime(double dt)
         {
             AdvanceRankingTime(dt);
+            AdvanceSiege();
             if (_guildSvc == null) return;
             _guildSvc.Tick(dt);
             FlushGuild();
@@ -212,6 +213,7 @@ namespace Kezor.Core.Server.Realm
             {
                 _r._guildCopies.Add(new GuildRemoved(name));
                 try { _r._guildRepo?.DeleteGuild(name); } catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao apagar guilda {name}: {e.Message}"); }
+                _r.CastleGuildRemoved(name);   // dona dissolvida perde o castelo (cerco story 001)
             }
             public void WarChanged(GuildWar w) => _r._guildCopies.Add(new WarUpdate(w.A, w.B, w.ScoreA, w.ScoreB, w.Active));
         }

@@ -24,7 +24,7 @@ namespace Kezor.Core.Server.Persistence
     /// var game = new GameServer(repo: repo, options: options);
     /// </code></example>
     /// </summary>
-    public sealed class WriterRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository, IAtomicSaver, IGuildGoldStore
+    public sealed class WriterRepository : ICharacterRepository, IAccountRepository, IGuildRepository, IRankingRepository, IAtomicSaver, IGuildGoldStore, IRealmStateRepository
     {
         private readonly PersistenceWriter _writer;
         private readonly SnapshotFactory _snaps;
@@ -163,6 +163,17 @@ namespace Kezor.Core.Server.Persistence
             long v;
             lock (_gate) v = _snaps.Next("ranking");
             Send("ranking", new RankingItem(json, v));
+        }
+
+        // ------------------------------------------------------------ estado do Realm (castelo, semana do cerco)
+        public string? LoadRealmState(string key) => Read("realm:" + key.ToLowerInvariant());
+
+        public void SaveRealmState(string key, string json)
+        {
+            var k = key.ToLowerInvariant();
+            long v;
+            lock (_gate) v = _snaps.Next("realm:" + k);
+            Send("realm:" + k, new RealmStateItem(k, json, v));
         }
 
         /// <summary>Pede uma cópia do banco depois de tudo o que já está na fila (ADR-0011, Decisão 9).</summary>

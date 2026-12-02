@@ -65,6 +65,7 @@ namespace Kezor.Core.Server
             _realm = realm ?? throw new ArgumentNullException(nameof(realm));
             GuildsToRealm();
             if (realm is Realm.Realm owner) owner.AttachGuilds(this, _guildRepo, _rankRepo, GoldStore);   // o Realm passa a ser o dono das guildas (ADR-0016)
+            if (realm is Realm.Realm r2) r2.AttachSiege(this, _schedule.Siege, _repo as IRealmStateRepository ?? _guildRepo as IRealmStateRepository);   // e do castelo (ADR-0015)
         }
 
         /// <summary>Chamado da thread do Realm: só enfileira. O World trata em <see cref="PumpRealmReplies"/>, na própria thread.</summary>
@@ -99,6 +100,8 @@ namespace Kezor.Core.Server
                     case SessionLines sl: DeliverSessionLines(sl); break;
                     case GuildReply gr2: FinishGuild(gr2); break;
                     case GoldReply gold: FinishGold(gold); break;
+                    case SiegePhaseChanged sp: _siegeCopy = sp; break;
+                    case CastleUpdate cu: _castleCopy = cu; break;
                 }
             }
             return n;

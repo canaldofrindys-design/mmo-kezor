@@ -29,6 +29,9 @@ namespace Kezor.Core.Time
         private readonly TimeZoneInfo _zone;
         private readonly SiegeCalendar _siege;
 
+        /// <summary>Calendário do cerco usado por esta agenda (o mesmo para o Realm, ADR-0013 Decisão 4).</summary>
+        public SiegeCalendar Siege => _siege;
+
         public EventSchedule(IReadOnlyList<ScheduledEvent> events, TimeZoneInfo zone, SiegeCalendar siege)
         {
             _events = events; _zone = zone; _siege = siege;
@@ -135,6 +138,16 @@ namespace Kezor.Core.Time
         private readonly TimeZoneInfo _zone;
 
         public SiegeCalendar(TimeZoneInfo zone) { _zone = zone; }
+
+        /// <summary>Fuso do calendário (Brasília).</summary>
+        public TimeZoneInfo Zone => _zone;
+
+        /// <summary>Nome da fase para o jogador.</summary>
+        public static string PhaseName(SiegePhase p) => p switch
+        {
+            SiegePhase.Registration => "Inscrição", SiegePhase.Insignias => "Insígnias", SiegePhase.Preparation => "Preparação",
+            SiegePhase.Battle => "Batalha", SiegePhase.Aftermath => "Fim da batalha", _ => "Fechado",
+        };
 
         // minutos desde domingo 00:00 local
         private const int Day = 24 * 60;
