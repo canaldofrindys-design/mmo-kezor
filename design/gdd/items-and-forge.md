@@ -241,7 +241,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 1. ~~`ResetToZero`~~: **decidido**, fica só como opção; o padrão é destruir.
 2. **Ouro por monstro**: a chance de 50% é a do MU? (marcado "a confirmar" em MECANICAS_MU §6)
 
-- [ ] Atualizar `docs/DESIGN.md` (runas, Sorte na Forja, chance de Ascendente).
+- [x] Atualizar `docs/DESIGN.md` (runas, Sorte na Forja, chance de Ascendente): seção "Itens".
 - [ ] `/balance-check` no custo esperado de refino.
 
 ## Version History

@@ -236,9 +236,9 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 2. ~~Skills de mestre~~: **decidido**, entram no futuro, além da Ascensão (decidido por Alex Lima em 2026-11-29). Falta definir: como convivem com a Ascensão.
 
 ### Flagged Follow-Up Work
-- [ ] Atualizar `docs/DESIGN.md` (custo de vigor, fórmula do combo).
+- [x] Atualizar `docs/DESIGN.md` (custo de vigor, fórmula do combo): seções "HUD v4" e "Combate".
 - [ ] Conferir intervalo de golpe e intervalo de 3 s do AG.
-- [ ] Criar ADR: "Kezor.Core sem UnityEngine e servidor autoritativo".
+- [x] Criar ADR: "Kezor.Core sem UnityEngine e servidor autoritativo" (ADR-0001 e ADR-0002).
 
 ---
 

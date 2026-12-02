@@ -56,6 +56,10 @@ Dano = base × %skill + fixo − defesa − redução%; piso = max(1, nível/10)
   (+10% Golpe Ascendente, dano + nível/20, HP ao abater, +10% taxa de defesa, −4% dano recebido, +4% HP).
 - Requisito de FOR/AGI cresce 3% por nível. Durabilidade < 20% = status pela metade; 0 = item não conta.
 - Conjuntos: Couro (todas), Escamas (Guardião/Patrulheiro), Véu (Arcanista), Placas Rúnicas (Guardião).
+- **Itens do roteiro (120–400)**: três faixas de armas, uma por classe (Ossário, nível de drop 140; Sal Rubro, 210; Cidadela Partida,
+  310), escaladas das armas da Geada Rubra por `(nível de drop + 40) / 118`; um escudo do Guardião por faixa; Anel do Ossário,
+  Amuleto da Miragem de Sal e o Selo do Rei Partido (só do Rei). Cada chefe do roteiro sempre deixa uma arma da sua faixa.
+  Detalhes em `design/gdd/items-high-tier.md`.
 
 ### Runas
 | Runa | Uso | Sucesso | Falha |
@@ -156,7 +160,8 @@ Grupo: até 5 no raio de 25 u; bônus do MU de 160/180/200/220% (2 a 5 membros) 
 - **Arena do Crepúsculo**: a cada 2 h às :15 das horas ímpares (01:15, ..., 23:15), **nível 100+**, `/warp ARENA` de graça nos 60 s
   antes do início. Três rodadas de todos contra todos (grupo e guilda não protegem, sem PK): o crepúsculo fecha o fosso de 20 m a
   4 m e queima 8% da vida por segundo de quem fica fora. Abate +2, último de pé +3. Com 4 heróis ou mais, o pódio leva runas e
-  ouro (2,5 M / 1,2 M / 600 k). Detalhes em `design/gdd/event-arena.md`.
+  ouro (2,5 M / 1,2 M / 600 k). Quem chega depois do início assiste da arquibancada; os pontos das Arenas com prêmio somam no
+  ranking da semana (`RANKING ARENA`, semana a partir de segunda 00:00). Detalhes em `design/gdd/event-arena.md`.
 - Se o servidor ligar no meio de um horário, o evento daquele horário não acontece. Para testar: `GM EVENT`, `GM RIFT`, `GM VIGIL`, `GM ARENA` (abre a entrada; de novo, começa).
 (Detalhes em `design/gdd/maps-and-events.md` §3.7–3.9.)
 
