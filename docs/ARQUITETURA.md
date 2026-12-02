@@ -70,6 +70,16 @@ Números sempre em **cultura invariante** (ponto decimal), testado com `pt-BR`. 
   em memória (local/testes) ou `JsonFileRepository` (pastas `accounts/` e `characters/`, escrita atômica via `.tmp`). JSON próprio
   (`MiniJson`), porque o Core não usa pacotes. Salva ao desconectar, a cada `AutosaveSeconds` e em `SaveAll()` no desligamento.
 
+## Batalha do cerco (World 0)
+- O servidor dedicado sobe, além dos canais, o `World` 0 da batalha (só o mapa 105, sem porta). Sábado 21:00 o Realm monta os lados e
+  manda o `SiegeSetup`; a Fortaleza comum (mapa 5) de cada canal esvazia para a Fonte de Brasas até 21:10.
+- Portal do Vale na batalha: o canal grava o herói na chegada do portal, tira do mundo e pede `SiegeEnterRequest`. O Realm aceita
+  (lista de 25 por aliança, até 100) e manda o `HeroTicket` ao `World` 0, ou devolve ao canal com o motivo.
+- A conexão nunca sai do canal: `SessionRouter` (filas concorrentes) leva as linhas ao `World` 0 e traz as respostas. O convidado lá
+  tem o id `canal × 1 000 000 + sessão`. Cada `World` só lê a própria caixa no próprio tick.
+- O `World` 0 grava sempre na Fonte de Brasas. Quem cai pode voltar até 21:10 (o `PLAY` vira `Rejoin`); às 21:10 todos voltam ao canal
+  da conexão: aliança da dona na Fortaleza comum, os outros na Fonte. Reinício com a batalha em andamento a cancela (a dona fica).
+
 ## Troca e guildas
 - Troca: estado por par de sessões (`Trade`), oferta guarda a referência do item e o espaço; antes de trocar, `ReferenceEquals` em cada
   espaço garante que ninguém duplica itens movendo-os no meio. `TickTrades` destrava quando um item oferecido muda e cancela por distância.

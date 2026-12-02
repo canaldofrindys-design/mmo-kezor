@@ -18,6 +18,7 @@ using Kezor.Server.Data;
 //                 .json da pasta data são copiados para o banco automaticamente (nada é apagado).
 //   --gen-cert    <arquivo.pfx> [--force]: gera o certificado do TLS e imprime o pin SPKI (ADR-0012), depois sai.
 //   --channels    55901,55902: um canal por porta no mesmo processo (experimental; padrão: só a porta).
+//   --siege-world off: não sobe o World da batalha do cerco (canal 0, sem porta; padrão: ligado).
 //   --max-per-ip  conexões do mesmo IP (padrão 10; 0 = sem limite). Para o soak de bots.
 //   --cert        <arquivo.pfx>: liga o TLS (ou KEZOR_CERT). --allow-plaintext: texto puro só para teste local.
 //   --gm-account  conta com comandos GM (pode repetir). --gm libera GM para todo mundo (só para teste).
@@ -154,8 +155,9 @@ if (!Arg("--writer", Env("KEZOR_WRITER", "on")).Equals("off", StringComparison.O
     Log("Gravador do banco ligado (as gravações saem da thread do jogo).");
 }
 else if (writer == null) Log("AVISO: gravador desligado (--writer off): os canais gravam direto no banco.");
-// sem o gravador e com vários canais: o repositório atende um de cada vez
-ICharacterRepository sharedRepo = writerRepo != null ? writerRepo : ports.Count > 1 ? new SynchronizedRepository(repo) : repo;
+bool siegeWorld = !Arg("--siege-world", Env("KEZOR_SIEGE_WORLD", "on")).Equals("off", StringComparison.OrdinalIgnoreCase);
+// sem o gravador e com vários canais (o World do cerco conta): o repositório atende um de cada vez
+ICharacterRepository sharedRepo = writerRepo != null ? writerRepo : ports.Count > 1 || siegeWorld ? new SynchronizedRepository(repo) : repo;
 ServerOptions OptionsFor(int ch)
 {
     var o = new ServerOptions { AllowGm = options.AllowGm, RequireAccounts = true, ServerName = name, Channel = ch, MaxPlayers = max, Log = ports.Count > 1 ? (t => Log($"[canal {ch}] {t}")) : Log,
@@ -265,6 +267,15 @@ int ConnectionsAll() { int n = 0; foreach (var h in nets) n += h.ConnectionCount
 // Hash de senha em threads próprias (ADR-0012, Login seguro 005): o tick não para quando muita gente entra junto.
 var channelList = new System.Collections.Generic.List<Kezor.Core.Server.Realm.RealmChannel>();
 for (int i = 0; i < games.Count; i++) channelList.Add(new Kezor.Core.Server.Realm.RealmChannel(games[i], nets[i]) { OnTick = i == 0 ? OnTick : null });
+// World da batalha do cerco (ADR-0015, cerco story 007): canal 0, só o mapa 105, sem porta. Os heróis chegam pelo portal do Vale
+// de qualquer canal e a conexão continua lá; sábado 21:00 o Realm manda os lados. --siege-world off desliga (sem batalha).
+if (siegeWorld)
+{
+    var so = OptionsFor(GameServer.SiegeWorldId);
+    so.Log = t => Log($"[cerco] {t}");
+    so.World = new WorldOptions { MapIds = new[] { Kezor.Core.World.MapDefinition.FortressBattleId }, Events = false };
+    channelList.Add(new Kezor.Core.Server.Realm.RealmChannel(new GameServer(repo: sharedRepo, options: so)));
+}
 var realmHost = new Kezor.Core.Server.Realm.RealmHost(channelList, new Kezor.Core.Server.Security.PasswordWorker(options.PasswordIterations)) { Log = Log };
 int exitCode = 0;
 realmHost.RealmCrashed = e => { exitCode = 1; RequestStop("erro no Realm"); };   // ADR-0010: sem o Realm ninguém entra; desliga salvando

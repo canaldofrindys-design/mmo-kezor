@@ -51,4 +51,27 @@ namespace Kezor.Core.Server.Realm
 
     /// <summary>Resultado da batalha (World da batalha → Realm): a guilda com o selo (ou a dona antiga) e o registro.</summary>
     public sealed record SiegeResult(int WorldId, string? Owner, string? SealedBy, string Log) : RealmRequest(WorldId, 0);
+
+    /// <summary>Onde o herói aparece ao chegar (ADR-0015, revisão do ADR-0010): o Realm nunca edita o JSON do herói, só diz o lugar.</summary>
+    public enum SiegeSpawn { Keep, PortalArrival, SideRespawn, FortressCommon, EmberFont }
+    public enum SiegeEnterKind { Enter, Rejoin }
+    public enum SiegeLeaveReason { Disconnect, BattleEnd }
+
+    /// <summary>
+    /// Canal → Realm: herói quer entrar na batalha (portal do Vale) ou voltar a ela (login de quem caiu). O canal já gravou o herói
+    /// (<paramref name="HeroJson"/>) e parou de escrever na sessão. <paramref name="OriginChannel"/> = canal para onde ele volta no fim.
+    /// </summary>
+    public sealed record SiegeEnterRequest(int WorldId, int SessionId, string Account, string Hero, string HeroJson, SiegeEnterKind Kind, int OriginChannel)
+        : RealmRequest(WorldId, SessionId);
+
+    /// <summary>
+    /// Realm → World: o herói entra neste World (a batalha, ou de volta ao canal). <paramref name="OriginWorld"/> e <paramref name="OriginSession"/>
+    /// = a conexão de verdade (no canal de origem); <paramref name="Notice"/> = aviso ao jogador (recusa, volta).
+    /// </summary>
+    public sealed record HeroTicket(int WorldId, int SessionId, int OriginWorld, int OriginSession, string Account, string HeroJson, SiegeSpawn Spawn, string? Notice)
+        : RealmReply(WorldId, SessionId);
+
+    /// <summary>Batalha → Realm: o herói saiu (queda ou fim). O World da batalha já gravou o herói na Fonte de Brasas.</summary>
+    public sealed record SiegeLeaveRequest(int WorldId, int SessionId, int OriginWorld, int OriginSession, string Account, string Hero, string HeroJson, SiegeLeaveReason Reason)
+        : RealmRequest(WorldId, SessionId);
 }

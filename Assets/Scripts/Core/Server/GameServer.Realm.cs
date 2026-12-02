@@ -65,6 +65,7 @@ namespace Kezor.Core.Server
             _realm = realm ?? throw new ArgumentNullException(nameof(realm));
             GuildsToRealm();
             if (realm is Realm.Realm owner) owner.AttachGuilds(this, _guildRepo, _rankRepo, GoldStore);   // o Realm passa a ser o dono das guildas (ADR-0016)
+            if (realm is Realm.Realm r3) _router = r3.Router;   // conexões ligadas à batalha do cerco (ADR-0015 Decisão 5)
             if (realm is Realm.Realm r2) r2.AttachSiege(this, _schedule.Siege, _repo as IRealmStateRepository ?? _guildRepo as IRealmStateRepository);   // e do castelo (ADR-0015)
         }
 
@@ -81,6 +82,7 @@ namespace Kezor.Core.Server
         public int PumpRealmReplies()
         {
             int n = 0;
+            PumpRouterOut();   // o que a batalha mandou para as conexões deste canal, antes de qualquer ficha de volta
             while (_realmInbox.TryDequeue(out var r))
             {
                 n++;
@@ -104,8 +106,10 @@ namespace Kezor.Core.Server
                     case CastleUpdate cu: _castleCopy = cu; break;
                     case SiegeAttackersUpdate sa: _attackersCopy = sa; break;
                     case SiegeSetup setup: StartSiegeBattle(setup); break;
+                    case HeroTicket ticket: AdmitTicket(ticket); break;
                 }
             }
+            PumpRouterIn();    // linhas dos convidados (só no World da batalha)
             return n;
         }
 

@@ -71,6 +71,7 @@ namespace Kezor.Core.Server.Realm
                 _siegeSeen = _clock.UtcNow;
                 _siegePhase = calendar.PhaseAt(_siegeSeen);
                 LoadWeek();
+                CancelInterruptedBattle();
                 FixCastleOwner();
                 TryAnnounce();   // ligou depois de quinta 12:00 sem o anúncio gravado: anuncia agora (ADR-0013)
                 FlushGuild();
@@ -93,6 +94,7 @@ namespace Kezor.Core.Server.Realm
                     _attackers = SiegeRegistry.AttackersFromJson(o);
                     _locked = new HashSet<string>(SiegeRegistry.LockedFromJson(o), StringComparer.OrdinalIgnoreCase);
                     _lists = SiegeLists.FromJson(o.TryGetValue("lists", out var l) ? l as IDictionary<string, object?> : null);
+                    _battleState = o.TryGetValue("battle", out var b) && b is string bs ? bs : "";
                 }
             }
             catch (Exception e) { Console.Error.WriteLine("[Kezor] cerco: semana " + week + ": " + e.Message); }
@@ -124,6 +126,7 @@ namespace Kezor.Core.Server.Realm
             var week = _announcedWeek;
             var json = SiegeRegistry.WeekToJson(week, _attackers, new List<string>(_locked));
             json["lists"] = _lists.ToJson();
+            if (_battleState != "") json["battle"] = _battleState;
             try { _realmState?.SaveRealmState(SiegeRegistry.WeekStateKey(week), MiniJson.Write(json, pretty: false)); }
             catch (Exception e) { Console.Error.WriteLine("[Kezor] cerco: falha ao gravar a semana: " + e.Message); }
         }
@@ -132,7 +135,9 @@ namespace Kezor.Core.Server.Realm
         {
             if (r is SiegeListRequest lq) { SiegeList(lq); return true; }
             if (r is TaxCreditRequest tc) { TaxCredit(tc); return true; }
-            if (r is SiegeResult sr) { SiegeResultIn(sr); return true; }
+            if (r is SiegeResult sr) { SiegeResultIn(sr); BattleFinished(); return true; }
+            if (r is SiegeEnterRequest se) { SiegeEnter(se); return true; }
+            if (r is SiegeLeaveRequest sl) { SiegeLeave(sl); return true; }
             if (r is SiegeTaxRequest tq)
             {
                 var who = HeroOf(tq);
@@ -211,6 +216,7 @@ namespace Kezor.Core.Server.Realm
             var msg = PhaseMessage();
             foreach (var w in _worlds.Values) w.Deliver(msg);
             TryAnnounce();
+            if (p == SiegePhase.Battle) StartBattle();
             FlushGuild();
         }
 

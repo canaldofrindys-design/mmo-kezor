@@ -148,6 +148,12 @@ namespace Kezor.Core.Server
             public int PendingInviteFrom;
             /// <summary>A conexão caiu com operação de cofre aberta: sai do mundo quando o Realm responder (ADR-0016, Decisão 6).</summary>
             public bool CloseAfterGold;
+            /// <summary>Canal de origem: conexão ligada a outro World (a batalha); as linhas vão para lá (-1 = não).</summary>
+            public int RoutedTo = -1;
+            /// <summary>Canal de origem: herói a caminho (gravado e fora do mundo); linhas da conexão são descartadas.</summary>
+            public bool InTransit;
+            /// <summary>World da batalha: sessão convidada; a conexão de verdade é esta, no canal de origem (-1 = sessão comum).</summary>
+            public int OriginWorld = -1, OriginSession;
             public double PendingInviteAt;
             /// <summary>Conta autenticada nesta conexão (null = convidado).</summary>
             public Account? Account;
@@ -232,6 +238,7 @@ namespace Kezor.Core.Server
         public void Disconnect(int sessionId)
         {
             if (!_sessions.TryGetValue(sessionId, out var s)) return;
+            if (DisconnectRouted(s)) return;   // a batalha (ou o trânsito) grava e solta a conta
             if (s.Character != null && HasGoldOp(s.Character)) { s.CloseAfterGold = true; return; }   // grava e solta a conta depois da resposta
             LeaveWorld(s);
             TokenAfterDisconnect(s);
@@ -274,6 +281,7 @@ namespace Kezor.Core.Server
         public string Handle(int sessionId, string line)
         {
             if (!_sessions.TryGetValue(sessionId, out var s)) s = Connect(sessionId);
+            if (RouteLine(s, line)) return Deferred;   // conexão ligada à batalha do cerco, ou herói em trânsito (ADR-0015 Decisão 5)
             if (HoldWhileWaiting(s, line)) return Deferred;   // login esperando o Realm: responde depois, na ordem (ADR-0016 Decisão 17)
             var parts = line.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) return "ERR comando vazio";
@@ -513,6 +521,12 @@ namespace Kezor.Core.Server
             c.Id = _ids.Next();
             c.AccountName = s.Account.Name;
             c.Vault = s.Account.Vault;          // baú da conta, o mesmo para todos os personagens
+            if (_realm != null && WorldId != SiegeWorldId && SiegePhaseNow == SiegePhase.Battle)
+            {   // na batalha, quem caiu de dentro dela volta para lá; os outros entram aqui quando o Realm responder
+                s.InTransit = true;
+                _realm.Post(new Realm.SiegeEnterRequest(WorldId, s.Id, s.Account.Name, c.Name, HeroJson(c), Realm.SiegeEnterKind.Rejoin, WorldId));
+                return $"OK bem-vindo, {c.Name}";
+            }
             EnterWorld(s, c, keepPosition: true);
             if (_opt.SliceStart) s.Outbox.Add(SliceObjectiveNotice);   // VERTICAL SLICE - NOT FOR PRODUCTION
             LogLine($"entrou: {c.Name} nv {c.Level} (conta {s.Account.Name}) · {OnlineCount} online");
@@ -534,6 +548,7 @@ namespace Kezor.Core.Server
             foreach (var s in b == null ? new[] { a } : new[] { a, b })
             {
                 if (s.Character == null || HasGoldOp(s.Character)) continue;   // herói com cofre pendente só grava pelo Realm
+                if (s.OriginWorld >= 0) continue;   // convidado da batalha do cerco: só grava ao sair, na Fonte de Brasas
                 RankUpdate(s.Character);
                 chars.Add(s.Character);
                 if (s.Account != null && !accounts.Contains(s.Account)) accounts.Add(s.Account);
@@ -591,6 +606,7 @@ namespace Kezor.Core.Server
 
         private void EnterWorld(Session s, Character c, bool keepPosition = false)
         {
+            FixFortressLogin(c);
             s.Character = c;
             s.ClearIntent();
             var map = MapOf(c.MapId);
@@ -733,6 +749,7 @@ namespace Kezor.Core.Server
                 if (s.Character == c && !c.IsDead) CheckPortals(s, c);
             }
             TickMonsters(dt);
+            EvacuateFortressIfBattle();
             TickSiegeField(dt);
             TickSiegeBattle(dt);
             TickPets(dt);
@@ -754,6 +771,7 @@ namespace Kezor.Core.Server
             TickVaultLeases(dt);
 
             if (_tickCount++ % Math.Max(1, _opt.SnapshotEveryTicks) == 0) SendSnapshots();   // por contador, não por soma de dt
+            FlushGuests();   // convidados da batalha: a saída volta à conexão no canal de origem
         }
 
         /// <summary>
@@ -810,6 +828,8 @@ namespace Kezor.Core.Server
                 var dest = MapOf(p.TargetMap);
                 s.PortalReadyAt = _time + PortalCooldown;
                 if (c.Level < dest.MinLevel) { Sys(s, $"{dest.Name} exige nível {dest.MinLevel}."); return; }
+                if (dest.Id == MapDefinition.FortressId && WorldId != SiegeWorldId && _realm != null && SiegePhaseNow == SiegePhase.Battle)
+                { EnterSiegeFromPortal(s, c); return; }   // na batalha o portal leva à instância (ADR-0015 Decisão 5.1)
                 if (dest.Id == MapDefinition.FortressId && FortressRefusal(c) is string no) { Sys(s, no.Substring(4)); return; }
                 Transfer(s, c, dest, p.TargetX, p.TargetZ);
                 return;

@@ -85,6 +85,7 @@ namespace Kezor.Core.Server
                 _siegeResultSent = true;
                 LogLine("cerco: " + b.Outcome.Log.Replace("\n", " | "));
                 _realm?.Post(new SiegeResult(WorldId, b.Outcome.Owner, b.Outcome.SealedBy, b.Outcome.Log));
+                ReleaseGuests();   // depois do resultado: o Realm já sabe a dona nova quando decide para onde cada um volta
             }
         }
 
