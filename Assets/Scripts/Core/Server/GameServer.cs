@@ -565,12 +565,25 @@ namespace Kezor.Core.Server
             catch (Exception e) { Console.Error.WriteLine($"[Kezor] falha ao salvar {string.Join(", ", chars.Select(c => c.Name))}: {e.Message}"); }
         }
 
+        /// <summary>
+        /// Ouro em circulação entre os heróis online (mochila; o baú da conta fica no <see cref="EconomyAudit"/>). Vai para o log a
+        /// cada ciclo de autosave, para medir a inflação no playtest (social-economy.md §3.5).
+        /// </summary>
+        public (int Heroes, long Gold) GoldOnline()
+        {
+            int n = 0; long g = 0;
+            foreach (var s in Online) { n++; g += s.Character!.Gold; }
+            return (n, g);
+        }
+
         /// <summary>Começa um ciclo de autosave: enfileira quem está online; <see cref="AutosaveStep"/> grava uma fatia por tick.</summary>
         private void StartAutosave()
         {
             // ciclo anterior não terminou (intervalo menor que o espalhamento): grava o resto agora, para ninguém ficar sem salvar
             while (_autosaveQueue.Count > 0) if (_sessions.TryGetValue(_autosaveQueue.Dequeue(), out var late)) SaveCharacter(late);
             foreach (var s in _sessions.Values) if (s.Character != null) _autosaveQueue.Enqueue(s.Id);
+            var (heroes, gold) = GoldOnline();
+            if (heroes > 0) LogLine($"economia: {heroes} heróis online com {gold:N0} de ouro (média {gold / heroes:N0})");   // social-economy.md §3.5
             int spread = Math.Max(1, _opt.AutosaveSpreadTicks);
             _autosavePerTick = (_autosaveQueue.Count + spread - 1) / spread;
             SaveRanking();

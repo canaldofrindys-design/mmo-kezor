@@ -50,5 +50,47 @@ namespace Kezor.Tests
             Assert.IsTrue(excellent.Where(i => i.Def.WeaponSkill != 0).All(i => i.Skill), "excelente sem a skill da arma");
             Assert.IsTrue(items.Any(i => i.Ascended == AscendedOption.None && i.Level > 0), "os comuns continuam caindo com refino");
         }
+    
+        [Test]
+        public void Roll_WithFixedSeed_OnlyDropsItemsUpToMonsterLevelPlus5_AndRefineUpToLevelOver10()
+        {
+            // Arrange: o Golem de Basalto, 5 000 sorteios com semente fixa
+            var m = MonsterCatalog.BasaltGolem;
+            var rng = new SystemRandom(2026);
+            int items = 0;
+            // Act / Assert
+            for (int i = 0; i < 5000; i++)
+                foreach (var it in DropSystem.Roll(m, rng))
+                {
+                    if (!it.Def.IsUpgradable || it.Def.IsWings || it.Def.Epic) continue;
+                    items++;
+                    Assert.LessOrEqual(it.Def.DropLevel, m.Level + 5, it.Def.Name);
+                    Assert.LessOrEqual(it.Level, System.Math.Min(m.Level / 10, 6), it.Def.Name);
+                }
+            Assert.Greater(items, 300, "12% de 5 000 abates");
+        }
+
+        [Test]
+        public void Boss_AlwaysDropsAnItem_AndItsSpecialDrop()
+        {
+            var boss = MonsterCatalog.BlackGlassSovereign;
+            var rng = new SystemRandom(7);
+            for (int i = 0; i < 50; i++)
+            {
+                var drops = DropSystem.Roll(boss, rng);
+                Assert.IsTrue(drops.Any(d => d.Def.IsUpgradable && !boss.SpecialDrops.Contains(d.Def.Id)) || drops.Count(d => boss.SpecialDrops.Contains(d.Def.Id)) >= 2,
+                              "chefe: item garantido (ItemChance 100%)");
+                Assert.IsTrue(drops.Any(d => boss.SpecialDrops.Contains(d.Def.Id)), "e o drop especial");
+            }
+        }
+
+        [Test]
+        public void KillBelongsToTheTopDamager_NotTheLastHit()
+        {
+            var m = new Monster(1, MonsterCatalog.BasaltGolem, 0, 0);
+            m.DamageBy[10] = 900;   // quem bateu mais
+            m.DamageBy[20] = 50;    // o último golpe
+            Assert.AreEqual(10, m.TopDamager());
+        }
     }
 }

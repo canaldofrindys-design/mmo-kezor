@@ -72,6 +72,35 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void Rebirth_IsRefusedBelow400_At50_OrWithoutGold_AndNothingChanges()
+        {
+            var c = new Character(1, "Recusa", CharacterClass.Warden);
+            c.RestoreProgress(399, 0, 0, 0); c.Gold = Character.RebirthGoldCost(0);
+            Assert.IsFalse(c.TryRebirth(out _));
+            Assert.AreEqual(399, c.Level);
+            c.RestoreProgress(400, 0, 0, 0); c.Gold = Character.RebirthGoldCost(0) - 1;
+            Assert.IsFalse(c.TryRebirth(out _));
+            Assert.AreEqual(400, c.Level); Assert.AreEqual(Character.RebirthGoldCost(0) - 1, c.Gold);
+            c.RestoreProgress(400, 0, Character.MaxRebirths, 0); c.Gold = long.MaxValue / 2;
+            Assert.IsFalse(c.TryRebirth(out _));
+            Assert.AreEqual(Character.MaxRebirths, c.Rebirths); Assert.AreEqual(400, c.Level);
+        }
+
+        [Test]
+        public void Rebirth_KeepsAscensionLevelPointsAndNodes()
+        {
+            var c = new Character(1, "Guarda", CharacterClass.Warden);
+            c.RestoreProgress(400, 0, 10, 0);
+            c.Ascension.Unlocked = true; c.Ascension.Level = 3;
+            c.Gold = Character.RebirthGoldCost(10);
+            Assert.IsTrue(c.TryRebirth(out var why), why);
+            Assert.AreEqual(1, c.Level);
+            Assert.IsTrue(c.Ascension.Unlocked);
+            Assert.AreEqual(3, c.Ascension.Level);
+            Assert.AreEqual(3, c.Ascension.Points);
+        }
+
+        [Test]
         public void HeroWhoAscendedUnderTheOldRule_KeepsIt_ButOnlyGainsAgainAt50Rebirths()
         {
             var c = new Character(1, "Antigo", CharacterClass.Warden);

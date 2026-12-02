@@ -206,15 +206,15 @@ também confere. Isso evita a trapaça de trocar o item anunciado no meio de uma
 - ✅ DECIDIDO e aplicado: venda de item +7 ou Ascendente ao NPC pede confirmação.
 - ✅ DECIDIDO e aplicado: loja aberta não troca.
 - ✅ DECIDIDO e implementado (2026-12-02): a loja pessoal aceita runas como preço (§3.6).
-- ⚠️ Não há medição da economia (ouro total, inflação). Com o prêmio da Fenda de 7,4 M e montarias de 6 M, vale medir no playtest.
+- ✅ A economia é medida: o log tem o ouro dos heróis online a cada autosave e o `EconomyAudit` soma o banco inteiro (ouro total, inflação). Com o prêmio da Fenda de 7,4 M e montarias de 6 M, vale medir no playtest.
 
 ---
 
 **Definition of Done**:
 - [x] Autor decide as perguntas abaixo.
-- [ ] Código: preço em runas na loja pessoal (servidor, protocolo e janela), com teste.
-- [ ] Teste da troca com mochila cheia (1 por 1).
-- [ ] Relatório de ouro em circulação no log do servidor.
+- [x] Código: preço em runas na loja pessoal (servidor, protocolo e janela), com teste (2026-12-02).
+- [x] Teste da troca com mochila cheia: `TradeTests.FullInventoryCancelsWithoutChanges`.
+- [x] Relatório de ouro em circulação no log do servidor: linha "economia:" a cada ciclo de autosave (`GameServer.GoldOnline`, 2026-12-02); o baú entra no `EconomyAudit`.
 
 ---
 

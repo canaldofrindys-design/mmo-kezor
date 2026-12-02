@@ -168,20 +168,20 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 - ✅ Nível de Ascensão na pontuação do ranking (`RankingEntry.Score`, 2026-12-02).
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode):
-- [ ] Experiência total do nível 2 = 10·10·1 = 100; do nível 300 inclui a parcela `1000·(N−247)·(N−256)²`.
-- [ ] Monstro nível 10 dá `(35·10)/3` = 116 de base; com o herói nível 30 (passa em mais de 10), × 20/30.
-- [ ] O sorteio final fica entre 100% e 150% da base, × a taxa do servidor.
-- [ ] Grupo de 3 com classes comuns aplica 180%; grupo de 3 com 3 classes diferentes aplica 230%.
-- [ ] Renascer no 400 com R = 0 custa 1 000 000 e deixa o herói no nível 1 com os atributos base e 500 × R pontos livres (R já somado).
-- [ ] Renascer é recusado abaixo do 400, com R = 50 ou sem ouro, e nada muda.
+- [x] Experiência total do nível 2 = 10·10·1 = 100; do nível 300 inclui a parcela `1000·(N−247)·(N−256)²`.
+- [x] Monstro nível 10 dá `(35·10)/3` = 116 de base; com o herói nível 30 (passa em mais de 10), × 20/30.
+- [x] O sorteio final fica entre 100% e 150% da base, × a taxa do servidor (`MuMechanicsTests.MonsterExperienceUsesTheMuFormula`, `ServerExperienceRateMultiplies`).
+- [x] Grupo de 3 com classes comuns aplica 180%; grupo de 3 com 3 classes diferentes aplica 230%.
+- [x] Renascer no 400 com R = 0 custa 1 000 000 e deixa o herói no nível 1 com os atributos base e 500 × R pontos livres (R já somado).
+- [x] Renascer é recusado abaixo do 400, com R = 50 ou sem ouro, e nada muda (`AscensionTests.Rebirth_IsRefused...`).
 - [x] No 400 com R < 50, abates não dão experiência nem Ascensão (`AscensionTests.At400BeforeTheLastRebirth_...`).
 - [x] No 400 com R = 50, a experiência de abates vai para a Ascensão; o próximo nível custa 50 M + 5 M × nível (`AscensionTests.UnlocksAtLevel400WithTheLastRebirth_...`).
-- [ ] Renascer não muda o nível, os pontos nem os nós da Ascensão.
+- [x] Renascer não muda o nível, os pontos nem os nós da Ascensão (`AscensionTests.Rebirth_KeepsAscension...`).
 - [x] A pontuação do ranking é `400 × R + nível + 100 × nível de Ascensão`.
 
 **Definition of Done**:
-- [ ] Bônus de grupo conferido com o OpenMU.
-- [ ] `docs/DESIGN.md` atualizado (grupo).
+- [x] Bônus de grupo conferido com o OpenMU (2026-12-02: o OpenMU usa `1,05^(n−1)` configurável; fica a tabela clássica, ver Tuning).
+- [x] `docs/DESIGN.md` atualizado (grupo).
 
 ---
 

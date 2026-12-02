@@ -98,6 +98,16 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void GoldOnline_SumsTheGoldOfEveryHeroOnline()
+        {
+            var (gs, s, b, _) = Market();
+            s.Gold = 1_500; b.Gold = 2_500;
+            var (heroes, gold) = gs.GoldOnline();
+            Assert.AreEqual(2, heroes);
+            Assert.AreEqual(4_000, gold);
+        }
+
+        [Test]
         public void ListedItemThatChangesIsUnlisted()
         {
             var (gs, s, b, sword) = Market();   // espada +7
