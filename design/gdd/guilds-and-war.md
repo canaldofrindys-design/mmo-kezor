@@ -216,10 +216,10 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 
 **Definition of Done**:
 - [x] Autor decide as três perguntas abaixo.
-- [ ] Regras de guilda do MU conferidas no OpenMU e aplicadas.
+- [x] Regras de guilda do MU conferidas no OpenMU e aplicadas (2026-12-02: fundar sem ouro, nível 6 para entrar; `GuildTests.JoinBelowLevelSix_IsRefused_AsInMu`, `GuildTests.CreateNeedsNpcAndLevel_AndIsFreeAsInMu`).
 - [x] GDD do Cerco ao castelo: `castle-siege.md`.
 - [x] Código: aliança, cofre e limite de membros pelo nível do líder (2026-12-02, stories guildas-compartilhadas 003 a 005).
-- [ ] Teste da guerra: dois abates, fim do tempo e resultado salvo.
+- [x] Teste da guerra: dois abates, fim do tempo e resultado salvo: `RankingWarTests.WarCountsKillsWithoutInfamyAndRecordsTheWinner` (lê a vitória e a derrota do JSON salvo; falha se o fim da guerra não grava a guilda).
 
 ---
 
