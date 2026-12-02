@@ -31,6 +31,8 @@ namespace Kezor.Core.Net
         public int OwnerId;
         /// <summary>Lado na batalha do cerco (heróis e estruturas; −1 = fora dela). As cores chegam em <c>@SIEGE SIDES</c>.</summary>
         public int Side = -1;
+        /// <summary>Player: líder da guilda principal do lado (coroa na cor do lado).</summary>
+        public bool SideLeader;
         public float Radius;
         public Appearance Appearance = new Appearance();
         public int ItemLevel; public ItemRarity Rarity;
@@ -171,6 +173,7 @@ namespace Kezor.Core.Net
                 {
                     var w = body.Split(' ');
                     MyId = PI(w[0]);
+                    WelcomeCount++; TransitPending = false;
                     int map = w.Length > 1 ? PI(w[1]) : 1;
                     // só o "!" do @S apaga entidades (ADR-0014 Decisão 7); aqui o mapa novo só sobe a versão
                     if (map != MapId) { MapId = map; VaultOpen = false; MapVersion++; }
@@ -265,6 +268,7 @@ namespace Kezor.Core.Net
                     if (f[9] != e.Look) { e.Look = f[9]; e.Appearance = Appearance.Parse(f[9]); }
                     e.Guild = f[10]; e.Shop = f[11]; e.Rebirths = f.Length > 12 ? PI(f[12]) : 0;
                     e.Side = f.Length > 13 ? PI(f[13]) : -1;   // lado na batalha do cerco (−1 = fora dela)
+                    e.SideLeader = f.Length > 14 && f[14] == "1";   // líder do lado (coroa)
                     break;
                 case "M":   // +;M;id;def;dono
                 {
@@ -419,6 +423,16 @@ namespace Kezor.Core.Net
         }
 
         /// <summary>Lados da batalha do cerco: id → (cor, guilda principal). Vazio fora da batalha.</summary>
+        /// <summary>
+        /// <c>@EV TRANSIT;cerco|volta</c>: o herói saiu do mapa e está indo para (ou voltando da) batalha do cerco. O cliente mostra a
+        /// tela de carregamento e não manda comandos de mundo até o próximo <c>@WELCOME</c> (ADR-0015 Decisão 13).
+        /// </summary>
+        public bool TransitPending;
+        /// <summary>"cerco" (indo) ou "volta".</summary>
+        public string TransitKind = "";
+        /// <summary>Quantos <c>@WELCOME</c> chegaram (a tela de trânsito fecha no próximo, mesmo sem trocar de mapa).</summary>
+        public int WelcomeCount;
+
         public readonly Dictionary<int, (int Color, string Guild)> SiegeSides = new Dictionary<int, (int, string)>();
         /// <summary>Estado da batalha (<c>@SIEGE STATE</c>): lado defensor, escudo, selo, tempo e placar.</summary>
         public int SiegeDefender = -1, SiegeSealSide = -1, SiegeSealSeconds, SiegeSecondsLeft;
@@ -510,6 +524,7 @@ namespace Kezor.Core.Net
             switch (type)
             {
                 case "SYS": AddLog("sys", rest); break;
+                case "TRANSIT": TransitPending = true; TransitKind = f[0]; break;   // tela de carregamento até o próximo @WELCOME
                 case "CHAT": AddLog(f[0], $"{f[1]}: {(f.Length > 2 ? f[2] : "")}"); break;
                 case "INVITE": PendingInvite = f[0]; AddLog("sys", $"{f[0]} convidou você para um grupo (tecla P para aceitar)."); break;
                 case "PARTY":

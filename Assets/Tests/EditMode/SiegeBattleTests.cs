@@ -276,7 +276,8 @@ namespace Kezor.Tests
             var f = new Field();
             f.Tick(1.0);
             var ana = f.H["Ana"];
-            StringAssert.EndsWith(";1", f.W.SnapEntry(ana.Id)!.Plus);
+            StringAssert.EndsWith(";1;1", f.W.SnapEntry(ana.Id)!.Plus, "lado 1 e líder da guilda principal (coroa)");
+            StringAssert.EndsWith(";1;0", f.W.SnapEntry(f.H["Gil"].Id)!.Plus, "membro: sem coroa");
             var gate = f.F.All.First(s => s.Kind == StructureKind.Gate);
             Assert.AreEqual($"+;S;{gate.Body.Id};0;0;0", f.W.SnapEntry(gate.Body.Id)!.Plus);
             var lines = f.W.DrainOutbox(3)!;
@@ -289,6 +290,24 @@ namespace Kezor.Tests
             Assert.AreEqual((1, "Lobos"), cs.SiegeSides[1]);
             Assert.AreEqual(1, cs.SiegeDefender); Assert.IsFalse(cs.SiegeShield); Assert.AreEqual(2, cs.SiegeSealSide);
             Assert.AreEqual(12, cs.SiegeSealSeconds); Assert.AreEqual(300, cs.SiegeSecondsLeft); Assert.AreEqual(5, cs.SiegeKills[1]);
+            cs.Process("@S 1|!|" + f.W.SnapEntry(ana.Id)!.Plus);
+            var e = cs.Entities[ana.Id];
+            Assert.AreEqual(1, e.Side); Assert.IsTrue(e.SideLeader);
+        }
+
+        [Test]
+        public void TransitEvent_HoldsUntilTheNextWelcome()
+        {
+            var cs = new Kezor.Core.Net.ClientState();
+            cs.Process("@WELCOME 5 1");
+            cs.Process("@EV TRANSIT;cerco");
+            Assert.IsTrue(cs.TransitPending); Assert.AreEqual("cerco", cs.TransitKind);
+
+            cs.Process("@WELCOME 9 105");
+
+            Assert.IsFalse(cs.TransitPending);
+            Assert.AreEqual(105, cs.MapId);
+            Assert.AreEqual(2, cs.WelcomeCount);
         }
 
         [Test]

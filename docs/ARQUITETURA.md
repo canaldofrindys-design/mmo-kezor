@@ -39,7 +39,7 @@ Servidor → cliente:
 | `OK …` / `ERR …` / `FAIL …` | resposta a cada comando, na mesma ordem (o cliente casa com uma fila de callbacks) |
 | `@TRADE parceiro\|ouro\|travas\|…\|M;…\|T;…` / `@TRADE CLOSE` | estado da troca (os dois lados) |
 | `@GUILD nome\|cargo\|membro;cargo;online;canal…` / `@GUILD NONE` | guilda do personagem (canal 0 = fora do jogo; ADR-0016) |
-| `@SIEGE SIDES id:cor:principal\|…` / `@SIEGE STATE defensor;escudo;ladoDoSelo;sSelo;sFaltam;lado:abates,…` | batalha do cerco: cores dos lados (ao começar) e estado a cada segundo, só no mapa 105; o lado de cada herói vai no fim da ficha `P` |
+| `@SIEGE SIDES id:cor:principal\|…` / `@SIEGE STATE defensor;escudo;ladoDoSelo;sSelo;sFaltam;lado:abates,…` | batalha do cerco: cores dos lados (ao começar) e estado a cada segundo, só no mapa 105; o lado de cada herói e se ele é o líder do lado (coroa) vão no fim da ficha `P` (`;lado;líder`). `@EV TRANSIT;cerco\|volta` = tela de trânsito até o próximo `@WELCOME` |
 | `@ALLY principal\|g1,g2,g3` / `@ALLY NONE` | aliança da guilda, logo depois do `@GUILD` (ADR-0016, Decisão 18) |
 | `@PSHOP dono\|título\|aberta\|slot;preço;item…` | vitrine de uma loja pessoal |
 | `@RANK tipo\|pos;nome;…` | top 10 do ranking pedido |

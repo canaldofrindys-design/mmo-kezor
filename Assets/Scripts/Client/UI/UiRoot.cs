@@ -29,6 +29,8 @@ namespace Kezor.Client.UI
         public EntryScreen Entry { get; private set; } = null!;
         public LoginScreen Login { get; private set; } = null!;
         public LoadingScreen Loading { get; private set; } = null!;
+        /// <summary>Placar da batalha do cerco (só no mapa 105).</summary>
+        public SiegeHud SiegeHud { get; private set; } = null!;
         public SelectScreen Select { get; private set; } = null!;
         private bool _wasInWorld;
         private VisualElement _itemTip = null!;
@@ -97,6 +99,7 @@ namespace Kezor.Client.UI
             Root.RegisterCallback<ClickEvent>(e => { if (e.target is VisualElement ve && (ve is Button || ve.GetFirstAncestorOfType<Button>() != null)) CombatAudio.Ensure().Ui("ui_click", 0.9f); }, TrickleDown.TrickleDown);
             Root.RegisterCallback<PointerUpEvent>(e => { if (e.target is VisualElement ve && ve != Root) LastUiPointerFrame = Time.frameCount; }, TrickleDown.TrickleDown);          // antes da HUD: os atalhos Q W E R recebem itens arrastados
             Hud = new HudView(this);
+            SiegeHud = new SiegeHud(this);
             Prompts = new PromptsView(this);
             _itemTip = Kz.El("hud-tip hud-tip--item", OverlayLayer);
             _itemTipText = Kz.Text("", "kz-text", _itemTip);
@@ -156,6 +159,7 @@ namespace Kezor.Client.UI
             Loading.Tick();
             if (!inWorld) return;
             Hud.Tick();
+            SiegeHud.Tick();
             Drag.Tick();
             Labels.Tick();
             Prompts.Tick();
@@ -163,6 +167,8 @@ namespace Kezor.Client.UI
         }
 
         public void ShowLoading(Kezor.Core.World.MapDefinition map) => Loading.Show(map);
+        /// <summary>Tela de trânsito da batalha do cerco (ida ou volta).</summary>
+        public void ShowTransit(Kezor.Core.World.MapDefinition map, bool back) => Loading.ShowTransit(map, back);
         public void LoadingDone() => Loading.Done();
 
         /// <summary>Tooltip rico de item perto do ponteiro (fica dentro da tela).</summary>

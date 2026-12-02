@@ -159,6 +159,13 @@ namespace Kezor.Core.Server
             if (_seal != null && _seal.Sealer == c) FailSeal("o selador saiu da batalha");
         }
 
+        /// <summary>Líder da guilda principal do lado: leva a coroa na cor do lado (castle-siege.md §3.4).</summary>
+        public bool IsSideLeader(Character c)
+        {
+            var info = SideInfo(SideOf(c));
+            return info != null && string.Equals(_host.GuildNameOf(c), info.MainGuild, StringComparison.OrdinalIgnoreCase) && _host.RankOf(c) == GuildRank.Leader;
+        }
+
         // ------------------------------------------------------------ selo
         /// <summary>Pode selar: está numa lista de seladores do lado (sem seladores na lista, o líder da guilda principal).</summary>
         private bool IsSealer(Character c, SiegeSide side)

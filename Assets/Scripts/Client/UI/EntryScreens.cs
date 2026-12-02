@@ -201,6 +201,16 @@ namespace Kezor.Client.UI
             _bar.Set(0.1f);
         }
 
+        /// <summary>Trânsito da batalha do cerco: a mesma tela, com o texto da ida ou da volta (ADR-0015 Decisão 13).</summary>
+        public void ShowTransit(MapDefinition map, bool back)
+        {
+            Show(map);
+            _name.Set(back ? "Fim da batalha" : "Fortaleza de Cinzarrubra");
+            _sub.Set(back ? "Voltando ao seu canal" : "Entrando na batalha do cerco");
+            _tip.Set(back ? "Dica: a aliança que segura a Fortaleza volta na Fortaleza comum; os outros, na Fonte de Brasas."
+                          : "Dica: o selo leva 30 s parado no pedestal central, com os dois pedestais laterais ocupados pelo seu lado.");
+        }
+
         public void Done() { if (_active) _doneAt = Time.unscaledTime; }
 
         public void Tick()

@@ -73,6 +73,7 @@ namespace Kezor.Client.UI
             Add(new PartyWindow(ui));
             Add(new GuildWindow(ui));
             Add(new RankingWindow(ui));
+            Add(new SiegeWindow(ui));
             Add(new MyShopWindow(ui));
             Add(new ShopViewWindow(ui));
             Add(new MapWindow(ui));

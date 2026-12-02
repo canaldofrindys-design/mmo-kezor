@@ -16,7 +16,7 @@ namespace Kezor.Client.UI
     {
         private sealed class Plate
         {
-            public VisualElement Root = null!; public Label Name = null!, Sub = null!, Shop = null!; public VisualElement ShopBox = null!; public KzBar Bar = null!;
+            public VisualElement Root = null!; public Label Name = null!, Sub = null!, Shop = null!; public VisualElement ShopBox = null!, Side = null!; public KzBar Bar = null!;
             public bool Used;
         }
 
@@ -37,6 +37,8 @@ namespace Kezor.Client.UI
             p.Root = Kz.El("wl-plate", _ui.WorldLayer);
             p.ShopBox = Kz.El("kz-panel-dark wl-shop", p.Root);
             p.Shop = Kz.Text("", "kz-gold kz-num", p.ShopBox);
+            p.Side = Kz.El("wl-side", p.Root);   // ícone do lado na batalha do cerco
+            p.Side.style.width = 20; p.Side.style.height = 20; p.Side.style.alignSelf = Align.Center;
             p.Sub = Kz.Text("", "wl-sub", p.Root);
             p.Name = Kz.Text("", "wl-name", p.Root);
             p.Bar = p.Root.Put(new KzBar("kz-bar--hp"));
@@ -55,7 +57,7 @@ namespace Kezor.Client.UI
                 var pos = _ui.WorldToPanel(v.transform.position + Vector3.up * (v.Height + 0.35f));
                 if (pos == null) continue;
                 bool hover = kv.Key == G.HoverId || kv.Key == G.SelectedTarget;
-                bool show = true; string name = "", sub = "", shop = ""; Color nameColor = new Color(0.94f, 0.9f, 0.82f);
+                bool show = true; string name = "", sub = "", shop = ""; Texture2D? sideIcon = null; Color nameColor = new Color(0.94f, 0.9f, 0.82f);
                 float bar = -1; string barMod = "kz-bar--hp";
                 switch (e.Kind)
                 {
@@ -71,6 +73,12 @@ namespace Kezor.Client.UI
                         name = $"Estandarte da {(e.TypeId == 1 ? "Fúria" : e.TypeId == 2 ? "Muralha" : "Vento")}";
                         sub = $"de {e.Name}";
                         pos = pos.Value + new Vector2(0, -(e.TypeId - 1) * 16);
+                        break;
+                    case EntityKind.Structure:
+                        nameColor = e.Side >= 0 ? Color.Lerp(SiegeIcons.ColorFor(S, e.Side), Color.white, 0.3f) : KezorLook.Hex("#e0d2b4");
+                        name = e.Name; sub = e.Level > 0 ? $"Nv {e.Level}" : "";
+                        bar = e.Hp / (float)Mathf.Max(1, e.MaxHp);
+                        if (e.Side >= 0) sideIcon = SiegeIcons.For(S, e.Side, false);
                         break;
                     case EntityKind.Monster when e.OwnerId != 0:
                         nameColor = e.OwnerId == S.MyId ? KezorLook.Hex("#b8f0ff") : KezorLook.Hex("#8fe08f");
@@ -94,6 +102,11 @@ namespace Kezor.Client.UI
                         name = $"{e.Name}  <size=10><color=#b9ad97>Nv {e.Level}</color></size>";
                         if (e.Guild != "") sub = $"<color={(e.Guild == G.WarEnemyGuild ? "#ff6a5a" : "#8fd0ff")}>‹{e.Guild}›</color>";
                         shop = e.Shop;
+                        if (e.Side >= 0)
+                        {   // batalha do cerco: ícone do lado e o nome na cor dele (castle-siege.md §3.4)
+                            sideIcon = SiegeIcons.For(S, e.Side, e.SideLeader);
+                            if (!mine && !party) nameColor = Color.Lerp(SiegeIcons.ColorFor(S, e.Side), Color.white, 0.25f);
+                        }
                         if (!mine) { bar = e.Hp / (float)Mathf.Max(1, e.MaxHp); barMod = party ? "kz-bar--ally" : "kz-bar--hp"; }
                         break;
                     }
@@ -104,6 +117,8 @@ namespace Kezor.Client.UI
                 p.Root.style.left = pos.Value.x; p.Root.style.top = pos.Value.y - 52;
                 p.Name.Set(name); p.Name.style.color = nameColor;
                 p.Sub.Set(sub); p.Sub.Show(sub != "");
+                p.Side.Show(sideIcon != null);
+                if (sideIcon != null) p.Side.style.backgroundImage = new StyleBackground(sideIcon);
                 p.ShopBox.Show(shop != ""); if (shop != "") p.Shop.Set(shop);
                 p.Bar.Show(bar >= 0);
                 if (bar >= 0)

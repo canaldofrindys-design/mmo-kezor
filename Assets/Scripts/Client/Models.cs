@@ -226,9 +226,11 @@ namespace Kezor.Client
             {
                 "shop" => new Outfit { Main = KezorLook.Hex("#8c5a2b"), Accent = KezorLook.Hex("#e0c070"), Pants = KezorLook.Hex("#4a3424"), Head = KezorLook.Hex("#6b3a5a"), Hood = true, Weapon = ItemKind.Potion },
                 "forge" => new Outfit { Main = KezorLook.Hex("#5a4a3a"), Accent = KezorLook.Hex("#2a2a2a"), Pants = KezorLook.Hex("#3a3028"), Head = Skin, Weapon = ItemKind.Axe },
+                // Capitão Varek, da Fortaleza: aço escurecido, tabardo carmim de Cinzarrubra e friso de brasa (castle-siege.md §3.1)
+                "siege" => new Outfit { Main = KezorLook.Hex("#6e2a26"), Accent = KezorLook.Hex("#e08a3a"), Pants = KezorLook.Hex("#2a2628"), Head = Steel, Helmet = true, Shield = true, Weapon = ItemKind.Sword },
                 _ => new Outfit { Main = KezorLook.Hex("#6b6b70"), Accent = KezorLook.Hex("#ffae42"), Pants = KezorLook.Hex("#2b2f3a"), Head = Steel, Helmet = true, Shield = true, Weapon = ItemKind.Sword },
             };
-            return Humanoid(name, o, role == "forge" ? 1.1f : 1f);
+            return Humanoid(name, o, role == "forge" ? 1.1f : role == "siege" ? 1.08f : 1f);
         }
 
         // ------------------------------------------------------------------ estandarte do Comandante
@@ -269,7 +271,7 @@ namespace Kezor.Client
         /// </summary>
         public static Rig Structure(int kind)
         {
-            var rig = NewRig(kind == 0 ? "Portão" : kind == 1 ? "Estátua" : "Torre", out var body);
+            var rig = NewRig(kind == 0 ? "Portão" : kind == 1 ? "Estátua" : kind == 3 ? "Pedra da Vida" : "Torre", out var body);
             var stone = KezorLook.Hex("#6b6a70"); var dark = KezorLook.Hex("#47464c"); var iron = KezorLook.Hex("#3a3330");
             switch (kind)
             {
@@ -288,6 +290,16 @@ namespace Kezor.Client
                         b.Box(new Vector3(0, 0.4f, 0), new Vector3(2.2f, 0.8f, 2.2f), dark);
                         b.Box(new Vector3(0, 2.1f, 0), new Vector3(1.1f, 2.6f, 0.8f), stone);
                         b.Box(new Vector3(0, 3.7f, 0), new Vector3(0.7f, 0.7f, 0.7f), stone);
+                    });
+                    break;
+                case 3:   // Pedra da Vida: menir baixo com veios de brasa que curam o lado dela
+                    rig.Height = 2.2f;
+                    Part(rig, "Pedra", body, Vector3.zero, b =>
+                    {
+                        b.Box(new Vector3(0, 0.15f, 0), new Vector3(1.6f, 0.3f, 1.6f), dark);
+                        b.Box(new Vector3(0, 1.0f, 0), new Vector3(0.8f, 1.5f, 0.6f), stone);
+                        b.Gem(new Vector3(0, 1.95f, 0), 0.18f, 0.35f, KezorLook.Glow(KezorLook.Hex("#7aff9e")));
+                        b.Box(new Vector3(0, 1.0f, -0.31f), new Vector3(0.12f, 1.2f, 0.02f), KezorLook.Glow(KezorLook.Hex("#7aff9e")));
                     });
                     break;
                 default:

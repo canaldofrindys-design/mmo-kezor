@@ -266,6 +266,7 @@ namespace Kezor.Client
             }
             if (InWorld && State.Entities.TryGetValue(State.MyId, out var meNow) && meNow.Name != "") _resumeHero = meNow.Name;
 
+            TickTransit();
             if (State.MapId != _builtMapId)
             {   // troca de mapa: mostra a tela de carregamento num quadro e monta o mapa no seguinte
                 var ui = UI.UiRoot.Instance;
@@ -277,7 +278,7 @@ namespace Kezor.Client
                 ProcessEvents();
                 SyncViews();
                 Footsteps();
-                HandleInput();
+                if (!InTransit) HandleInput();
             }
             else
             {
@@ -780,9 +781,9 @@ namespace Kezor.Client
                 case "forge": _showForge = true; _showInv = true; _forgeSel.Clear(); _forgePreview = "Selecione os itens no inventário."; break;
                 case "vault": _showInv = true; Send("VAULT"); break;
                 case "guild": _showGuild = true; Send("GUILD INFO"); break;
-                case "siege":   // Capitão da Fortaleza: fala do cerco e mostra a fase (SIEGE REGISTER e SIEGE INSIGNIA pelo chat, castle-siege.md §3.1)
-                    State.AddLog("say", $"{n.Name}: A Fortaleza de Cinzarrubra cai para quem tiver coragem. Líderes de aliança se inscrevem comigo (/siege register); na terça, tragam as Insígnias (/siege insignia <n>).");
-                    Send("SIEGE INFO");
+                case "siege":   // Capitão da Fortaleza: fala do cerco e abre a janela (castle-siege.md §3.1)
+                    State.AddLog("say", $"{n.Name}: A Fortaleza de Cinzarrubra cai para quem tiver coragem. Líderes de aliança se inscrevem comigo; na terça, tragam as Insígnias.");
+                    OpenSiege();
                     break;
                 default: State.AddLog("say", $"{n.Name}: {(n.Greeting != "" ? n.Greeting : "As cinzas rondam o portão sul. Fique atento aos avisos de invasão!")}"); break;
             }
@@ -790,7 +791,7 @@ namespace Kezor.Client
 
         internal void CloseAll()
         {
-            _showChar = _showInv = _showShop = _showForge = _showParty = _showHelp = _showGuild = _showMyShop = _showRanking = _showWorldMap = _showOptions = _showAscension = false;
+            _showChar = _showInv = _showShop = _showForge = _showParty = _showHelp = _showGuild = _showMyShop = _showRanking = _showWorldMap = _showOptions = _showAscension = _showSiege = false;
             if (State.TradeOpen) Send("TRADE CANCEL");
             State.ShopVisible = false;
             if (State.VaultOpen) { Send("VCLOSE"); State.VaultOpen = false; }
