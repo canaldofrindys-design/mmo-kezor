@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Kezor.Core.Characters;
 using Kezor.Core.Combat;
+using Kezor.Core.Visual;
 
 namespace Kezor.Client
 {
@@ -32,9 +33,9 @@ namespace Kezor.Client
             if (s.Kind == SkillKind.Banner) return Models.BannerColor((int)s.Buff);
             if (s.Kind == SkillKind.Summon) return KezorLook.Hex("#c9a8ff");
             if (s.SlowPercent > 0 || s.DotPercent > 0) return KezorLook.Hex("#b0ff8a");
-            if (s.Hybrid) return KezorLook.Hex("#8fe8ff");
+            if (s.Hybrid) return KezorLook.Hex(KezorPalette.Efeitos.Gelo[1]);
             if (s.Magic) return KezorLook.Hex("#ffb36a");
-            if (s.Classes == ClassMask.EmberFist) return KezorLook.Hex("#ff8a3a");
+            if (s.Classes == ClassMask.EmberFist) return KezorLook.Hex(KezorPalette.Efeitos.Fogo[1]);
             return KezorLook.Hex("#f0eadc");
         }
 

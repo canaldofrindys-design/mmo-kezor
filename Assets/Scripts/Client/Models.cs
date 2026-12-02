@@ -141,7 +141,7 @@ namespace Kezor.Client
                         break;
                     case ItemKind.Staff:
                         b.Box(new Vector3(0, -0.4f, 0.08f), new Vector3(0.06f, 1.6f, 0.06f), Wood);
-                        b.Gem(new Vector3(0, 0.5f, 0.08f), 0.12f, 0.16f, KezorLook.Glow(KezorLook.Hex("#9f7bff")));
+                        b.Gem(new Vector3(0, 0.5f, 0.08f), 0.12f, 0.16f, KezorLook.Glow(KezorLook.Hex(KezorPalette.Efeitos.Raio[1])));
                         break;
                 }
             });
@@ -276,7 +276,7 @@ namespace Kezor.Client
         {
             1 => KezorLook.Hex("#ff5a3a"),   // fúria (dano)
             2 => KezorLook.Hex("#6ab0ff"),   // muralha (defesa)
-            _ => KezorLook.Hex("#7aff9e"),   // vento (velocidade)
+            _ => KezorLook.Hex(KezorPalette.Efeitos.Vida[1]),   // vento (velocidade)
         };
 
         /// <summary>Mastro com bandeira da cor da aura e um anel brilhante no chão marcando o raio.</summary>
@@ -453,12 +453,12 @@ namespace Kezor.Client
         {
             var rig = NewRig("Aranha Tecelã", out var body);
             rig.Height = 1.2f;
-            var shell = KezorLook.Hex("#2e2433"); var mark = KezorLook.Hex("#7a3b8f");
+            var shell = KezorLook.Hex(KezorPalette.Monstro.Quitina[1]); var mark = KezorLook.Hex(KezorPalette.Monstro.BrasaMonstro[0]);   // marca e olhos em brasa (guia de arte §5)
             Part(rig, "Corpo", body, Vector3.zero, b =>
             {
                 b.Ico(new Vector3(0, 0.75f, -0.45f), new Vector3(0.55f, 0.45f, 0.65f), shell, 0.1f, 9, mark);
                 b.Ico(new Vector3(0, 0.6f, 0.25f), new Vector3(0.32f, 0.25f, 0.35f), shell, 0.1f, 11);
-                for (int i = 0; i < 4; i++) b.Box(new Vector3(-0.09f + (i % 2) * 0.18f, 0.7f + (i / 2) * 0.08f, 0.56f), new Vector3(0.06f, 0.06f, 0.04f), KezorLook.Glow(KezorLook.Hex("#8dff6a")));
+                for (int i = 0; i < 4; i++) b.Box(new Vector3(-0.09f + (i % 2) * 0.18f, 0.7f + (i / 2) * 0.08f, 0.56f), new Vector3(0.06f, 0.06f, 0.04f), KezorLook.Glow(KezorLook.Hex(KezorPalette.Monstro.BrasaMonstro[1])));
             });
             for (int i = 0; i < 8; i++)
             {

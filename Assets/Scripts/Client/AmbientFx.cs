@@ -11,12 +11,16 @@ namespace Kezor.Client
     public sealed class AmbientFx : MonoBehaviour
     {
         private ParticleSystem? _follow;
+        private ParticleSystem? _ash;
+        private bool _ashOn;
+        private static AmbientFx? _current;
 
         public static AmbientFx Build(Transform parent, MapDefinition map)
         {
             var go = new GameObject("Ambiente (partículas)");
             go.transform.SetParent(parent, false);
             var fx = go.AddComponent<AmbientFx>();
+            _current = fx;
             switch (map.Id)
             {
                 case MapDefinition.SwampId:
@@ -49,13 +53,54 @@ namespace Kezor.Client
                     fx._follow = Cloud(go.transform, "Poeira", KezorLook.Hex(KezorPalette.CatacumbasOssario.Brilho), 36, new Vector3(34, 4, 34), 0.05f, 0.22f, false);
                     break;
                 case MapDefinition.CryptId:
-                    fx._follow = Cloud(go.transform, "Poeira", KezorLook.Hex("#a8a0ff"), 40, new Vector3(34, 4, 34), 0.05f, 0.25f, false);
+                    fx._follow = Cloud(go.transform, "Poeira", KezorLook.Hex(KezorPalette.CriptaVidroNegro.Brilho), 40, new Vector3(34, 4, 34), 0.05f, 0.25f, false);
                     break;
                 default:
                     fx._follow = Cloud(go.transform, "Vagalumes", KezorLook.Hex("#e8f07a"), 55, new Vector3(52, 2.6f, 52), 0.08f, 0.55f, true);
                     break;
             }
             return fx;
+        }
+
+        /// <summary>
+        /// Chuva de cinza e brasas caindo em volta da câmera durante a Invasão das Cinzas (guia de arte §2: "a brasa solta
+        /// significa ameaça"). Liga e desliga sem recriar nada; o mapa novo começa desligado.
+        /// </summary>
+        public static void Ashfall(bool on)
+        {
+            var fx = _current;
+            if (fx == null || fx._ashOn == on) return;
+            fx._ashOn = on;
+            if (on && fx._ash == null) fx._ash = AshCloud(fx.transform);
+            if (fx._ash == null) return;
+            if (on) fx._ash.Play(true); else fx._ash.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        private static ParticleSystem AshCloud(Transform parent)
+        {
+            // cinza fosca (alfa 1: material aceso pela luz) caindo devagar, com algumas brasas acesas no meio
+            var ps = MakePs(parent, "Chuva de cinza", Vector3.zero);
+            var main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(4f, 6f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.09f);
+            var ash = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Cinza);
+            var ember = KezorLook.Hex(KezorPalette.LuzEFogo.Brasa); ember.a = 0f;   // alfa < 0,5 = emissivo
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(ash, 0f), new GradientColorKey(ash, 0.85f), new GradientColorKey(ember, 0.86f), new GradientColorKey(ember, 1f) },
+                         new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.85f), new GradientAlphaKey(0f, 0.86f), new GradientAlphaKey(0f, 1f) });
+            main.startColor = new ParticleSystem.MinMaxGradient(grad) { mode = ParticleSystemGradientMode.RandomColor };
+            main.gravityModifier = 0.035f;
+            main.maxParticles = 420;
+            var em = ps.emission; em.rateOverTime = 60f;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(44f, 1f, 44f);
+            shape.position = new Vector3(0f, 9f, 0f);
+            var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(0.3f, 0.7f); vel.y = new ParticleSystem.MinMaxCurve(-0.6f, -0.3f); vel.z = new ParticleSystem.MinMaxCurve(-0.2f, 0.2f);
+            var noise = ps.noise; noise.enabled = true; noise.strength = 0.4f; noise.frequency = 0.3f; noise.scrollSpeed = 0.15f;
+            var sol = ps.sizeOverLifetime; sol.enabled = true;
+            sol.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0, 0), new Keyframe(0.1f, 1), new Keyframe(0.85f, 1), new Keyframe(1, 0)));
+            return ps;
         }
 
         /// <summary>Brasas subindo de um fogo (braseiro, forja, fonte).</summary>
@@ -178,14 +223,15 @@ namespace Kezor.Client
 
         private void LateUpdate()
         {
-            if (_follow == null) return;
+            if (_follow == null && _ash == null) return;
             var cam = Camera.main;
             if (cam == null) return;
             var ray = new Ray(cam.transform.position, cam.transform.forward);
             if (Mathf.Abs(ray.direction.y) < 0.05f) return;
             var focus = ray.origin + ray.direction * (-(ray.origin.y) / ray.direction.y);
             focus.y = WorldBuilder.Height(focus.x, focus.z);
-            _follow.transform.position = focus;   // espaço do mundo: as que já nasceram ficam onde estão
+            if (_follow != null) _follow.transform.position = focus;   // espaço do mundo: as que já nasceram ficam onde estão
+            if (_ash != null) _ash.transform.position = focus;
         }
     }
 }

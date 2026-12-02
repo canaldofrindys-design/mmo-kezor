@@ -700,6 +700,7 @@ namespace Kezor.Core.Server
                 foreach (var id in _eventMonsters) _monsters.Remove(id);
                 _eventMonsters.Clear(); _eventActive = false;
                 SysAll("As cinzas se dispersaram... a Invasão terminou sem vencedor.");
+                Broadcast("@EV EVENT;0;Invasão das Cinzas");   // o cliente desliga a faixa do evento e o céu de cinza
             }
         }
 

@@ -10,6 +10,7 @@ namespace UnityEngine.Rendering
     public sealed class ClampedFloatParameter : VolumeParameter<float> { }
     public sealed class MinFloatParameter : VolumeParameter<float> { }
     public sealed class ColorParameter : VolumeParameter<Color> { }
+    public sealed class FloatParameter : VolumeParameter<float> { }
     public abstract class VolumeComponent : ScriptableObject { public bool active; }
     public sealed class VolumeProfile : ScriptableObject { public T Add<T>(bool overrides = false) where T : VolumeComponent => CreateInstance<T>(); }
     public sealed class Volume : MonoBehaviour { public bool isGlobal; public float priority; public VolumeProfile? sharedProfile; }
@@ -27,6 +28,12 @@ namespace UnityEngine.Rendering.Universal
     {
         public ClampedFloatParameter intensity = new ClampedFloatParameter(), smoothness = new ClampedFloatParameter();
         public ColorParameter color = new ColorParameter();
+    }
+    public sealed class ColorAdjustments : VolumeComponent
+    {
+        public FloatParameter postExposure = new FloatParameter();
+        public ClampedFloatParameter contrast = new ClampedFloatParameter(), saturation = new ClampedFloatParameter(), hueShift = new ClampedFloatParameter();
+        public ColorParameter colorFilter = new ColorParameter();
     }
     public enum AntialiasingMode { None, FastApproximateAntialiasing, SubpixelMorphologicalAntiAliasing, TemporalAntiAliasing }
     public enum AntialiasingQuality { Low, Medium, High }

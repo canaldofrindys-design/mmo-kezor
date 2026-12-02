@@ -9,6 +9,7 @@ using Kezor.Core.Items;
 using Kezor.Core.Net;
 using Kezor.Core.Server;
 using Kezor.Core.World;
+using Kezor.Core.Visual;
 
 namespace Kezor.Client
 {
@@ -103,6 +104,7 @@ namespace Kezor.Client
             _vfx = _fx.gameObject.AddComponent<SkillVfx>();
             _sfx = CombatAudio.Ensure();
             UI.UiRoot.Create(this);
+            gameObject.AddComponent<KezorMood>();   // clima da tela: morte, Invasão, masmorra, Forja (guia de arte §2)
             LoadMap(MapDefinition.ValeId);
         }
 
@@ -212,6 +214,7 @@ namespace Kezor.Client
         public void Send(string cmd, Action<string>? onReply = null)
         {
             if (_conn == null) return;
+            if (cmd.StartsWith("FORGE ", StringComparison.Ordinal) || cmd.StartsWith("RUNE ", StringComparison.Ordinal)) onReply = KezorMood.Watch(onReply);
             _replyHandlers.Enqueue(onReply);
             _conn.Send(cmd);
         }
@@ -485,14 +488,14 @@ namespace Kezor.Client
                                 if (a.Kind == EntityKind.Player && State.Entities.TryGetValue(a.Id, out var ae))
                                 {
                                     var cls = (CharacterClass)ae.TypeId;
-                                    if (type == HitType.Combo) { _vfx.Combo(t); _fx.Text(TopOf(t) + Vector3.up * 0.4f, "FLUXO!", KezorLook.Hex("#ff8a3a"), 1.3f); }
+                                    if (type == HitType.Combo) { _vfx.Combo(t); _fx.Text(TopOf(t) + Vector3.up * 0.4f, "FLUXO!", KezorLook.Hex(KezorPalette.Efeitos.Fogo[1]), 1.3f); }
                                     else if (hsk != null && hsk.AreaRadius > 0) _vfx.AreaVictim(skillId, t);   // o efeito grande vem no FX
                                     else if (hsk == null || !_vfx.Hit(skillId, a, t, type, NextHitSeq(a.Id, skillId)))
                                     {   // ataque básico: flecha, orbe ou dardo
                                         var from = a.transform.position; var to = t.transform.position + Vector3.up * t.Height * 0.6f;
                                         if (cls == CharacterClass.Ranger) _fx.Projectile(from + Vector3.up * 1.3f, to, true, KezorLook.Hex("#e8d9a8"));
-                                        if (cls == CharacterClass.Invoker) _fx.Projectile(from + Vector3.up * 1.4f, to, false, KezorLook.Hex("#8fe8ff"));
-                                        if (cls == CharacterClass.Arcanist) _fx.Projectile(from + Vector3.up * 1.6f, to, false, KezorLook.Hex("#a98bff"));
+                                        if (cls == CharacterClass.Invoker) _fx.Projectile(from + Vector3.up * 1.4f, to, false, KezorLook.Hex(KezorPalette.Efeitos.Gelo[1]));
+                                        if (cls == CharacterClass.Arcanist) _fx.Projectile(from + Vector3.up * 1.6f, to, false, KezorLook.Hex(KezorPalette.Efeitos.Raio[1]));
                                     }
                                 }
                             }
@@ -528,7 +531,7 @@ namespace Kezor.Client
                             Color col = sk.Kind switch
                             {
                                 SkillKind.Banner => Models.BannerColor((int)sk.Buff),
-                                SkillKind.Summon => KezorLook.Hex("#b98bff"),
+                                SkillKind.Summon => KezorLook.Hex(KezorPalette.Efeitos.Sombra[2]),
                                 _ => sk.Classes == ClassMask.EmberFist ? KezorLook.Hex("#ff6a1a") : KezorLook.Hex("#8fd0ff"),
                             };
                             if (!_vfx.Cast(sk, v, pos)) _fx.AreaRing(pos, sk.Kind == SkillKind.Banner ? sk.AuraRadius : 1.6f, col);

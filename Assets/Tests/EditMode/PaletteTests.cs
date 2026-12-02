@@ -108,5 +108,44 @@ namespace Kezor.Tests
             }
             CollectionAssert.IsEmpty(bad, "cor de runa no cenário ou num efeito (guia de arte, Princípio 2): use KezorPalette");
         }
+    
+
+        /// <summary>CIE Lab (D65) de "#rrggbb", como no Tools/auditar-cores.py.</summary>
+        private static (double l, double a, double b) Lab(string hex)
+        {
+            double Lin(int i) { double c = Convert.ToInt32(hex.Substring(i, 2), 16) / 255.0; return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
+            double r = Lin(1), g = Lin(3), bl = Lin(5);
+            double x = (0.4124 * r + 0.3576 * g + 0.1805 * bl) / 0.95047, y = 0.2126 * r + 0.7152 * g + 0.0722 * bl, z = (0.0193 * r + 0.1192 * g + 0.9505 * bl) / 1.08883;
+            double F(double t) => t > 0.008856 ? Math.Pow(t, 1.0 / 3) : 7.787 * t + 16.0 / 116;
+            return (116 * F(y) - 16, 500 * (F(x) - F(y)), 200 * (F(y) - F(z)));
+        }
+
+        private static double DeltaE(string a, string b)
+        {
+            var (l1, a1, b1) = Lab(a); var (l2, a2, b2) = Lab(b);
+            return Math.Sqrt((l1 - l2) * (l1 - l2) + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2));
+        }
+
+        [Test]
+        public void ClientSceneryEffectsAndMonsters_DoNotUseColorsThatReadAsRunes()
+        {
+            // Arrange: cenário, efeitos, projéteis do jogo e ícones de skill; cor a ΔE até 6 de uma cor de runa lê como runa
+            var root = RepoRoot();
+            if (root == null) Assert.Ignore("repositório não encontrado a partir da pasta do teste");
+            var client = Path.Combine(root!, "Assets", "Scripts", "Client");
+            var files = Directory.GetFiles(client, "WorldBuilder*.cs")
+                .Concat(new[] { "AmbientFx.cs", "GroundScatter.cs", "Effects.cs", "SkillVfx.cs", "SkillVfx.Recipes.cs", "KezorGame.cs", "SkillIcons.cs", "KezorMood.cs" }
+                .Select(f => Path.Combine(client, f)));
+
+            // Act
+            var bad = new List<string>();
+            foreach (var f in files.Where(File.Exists))
+                foreach (Match m in HexRx.Matches(File.ReadAllText(f)))
+                    foreach (var r in Reserved)
+                        if (DeltaE(m.Value, r) <= 6.0) bad.Add($"{Path.GetFileName(f)}: {m.Value} parece {r}");
+
+            // Assert
+            CollectionAssert.IsEmpty(bad, "cor que se confunde com runa fora do item (Princípio 2): use KezorPalette");
+        }
     }
 }

@@ -86,7 +86,7 @@ namespace Kezor.Client
                     float a = k * 2.1f + (float)rnd.NextDouble();
                     var tilt = Quaternion.Euler((float)rnd.NextDouble() * 18f - 9f, a * Mathf.Rad2Deg, (float)rnd.NextDouble() * 18f - 9f);
                     b.SetTRS(new Vector3(o.X + Mathf.Cos(a) * 0.35f, y, o.Z + Mathf.Sin(a) * 0.35f), tilt, Vector3.one);
-                    b.Cylinder(Vector3.zero, 0.55f - k * 0.1f, 0, 3.6f + k * 1.1f + (float)rnd.NextDouble(), 5, k == 0 ? KezorLook.Hex("#bfe3f5") : KezorLook.Hex("#9cc7e2"));
+                    b.Cylinder(Vector3.zero, 0.55f - k * 0.1f, 0, 3.6f + k * 1.1f + (float)rnd.NextDouble(), 5, k == 0 ? KezorLook.Hex(KezorPalette.Mundo.Gelo[2]) : KezorLook.Hex(KezorPalette.Efeitos.Gelo[1]));
                 }
                 b.ResetMatrix();
             }
