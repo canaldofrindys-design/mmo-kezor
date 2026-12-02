@@ -159,6 +159,7 @@ também confere. Isso evita a trapaça de trocar o item anunciado no meio de uma
 - **Loja e troca ao mesmo tempo:** não dá para abrir a loja durante uma troca nem trocar com a loja aberta (desde 2026-11-29).
 - **Item anunciado e trocado:** se o dono troca o item anunciado, o anúncio some no próximo tick.
 - **Item anunciado que muda no mesmo espaço** (runa que falha, forja): desde 2026-11-29 o anúncio guarda como o item estava e sai se ele mudar. A compra também confere. Teste: `ShopTests.ListedItemThatChangesIsUnlisted`.
+- **Item oferecido na troca que muda no mesmo lote da confirmação** (bebeu da pilha, guardou parte no baú e mandou `TRADE CONFIRM` antes do próximo Tick): desde 2026-12-02 a confirmação final confere os itens; se algum mudou, destrava os dois lados e mostra de novo (a regra 6 valia só no Tick). Teste: `TradeTests.OfferedStackShrinksInTheSameBatchAsTheConfirm_TradeUnlocks_AndTheOtherSideKeepsItsGold`.
 - **Preço mudado na última hora:** a compra falha, e o comprador precisa reabrir a vitrine. Isso evita golpe de preço.
 - **Mochila cheia na troca:** o servidor conta os espaços que cada um libera, então trocar 1 por 1 com a mochila cheia funciona.
 - **Ranking por nome:** se um nome apagado for criado de novo, o novo herói começa do zero no ranking.
