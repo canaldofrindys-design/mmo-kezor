@@ -1,6 +1,6 @@
 # Cerco ao castelo — Design Document
 
-> **Design novo** (não existe no código). Regras adaptadas do Castle Siege do MU Online, conforme o guia oficial da Webzen,
+> **Implementado** (épico `cerco-ao-castelo`, stories 001 a 011, 2026-11-30 a 2026-12-02). Regras adaptadas do Castle Siege do MU Online, conforme o guia oficial da Webzen,
 > por decisão de Alex Lima em 2026-11-29 ("crie a mesma mecânica do castelo do MU", com batalha de 10 minutos).
 > Nomes, mapa e itens são originais do Kezor. Os números do MU servem de partida e estão marcados como `MU` em Tuning Knobs.
 

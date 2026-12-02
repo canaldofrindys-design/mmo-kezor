@@ -227,7 +227,7 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 - [x] Morto, o SD fica em 0 e não recarrega.
 
 **Definition of Done**:
-- [x] Atributo Comando implementado para o Comandante (atributo, pontos, save e janela; os efeitos ainda não).
+- [x] Atributo Comando implementado para o Comandante (atributo, pontos, save e janela; os efeitos entraram depois, story combate-e-skills 003).
 - [x] `docs/MECANICAS_MU.md` §1–3 atualizado (nota de estado em 2026-12-02; as colunas "hoje" ficam como o antes do PR).
 - [x] Intervalo de 3 s da recuperação conferido com o OpenMU (2026-12-02). Diferença que fica: no MU o herói **sentado** recupera vida (3% a cada 5 s) e mais mana; o Kezor não tem a ação de sentar, então a vida só volta por poção, opção ou bônus.
 
