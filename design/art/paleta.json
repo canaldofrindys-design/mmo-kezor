@@ -353,7 +353,7 @@
     ]
   },
   "interface": {
-    "_regra": "Igual ao docs/UI_GUIDE.md: carvão, ferro e bronze com um acento (brasa/âmbar).",
+    "_regra": "Igual ao docs/UI_GUIDE.md: carvão, ferro e bronze com um acento (brasa/âmbar). Brasão da guilda (art bible §4, cores sociais): campo em seis cores fechadas e a figura em ouro, prata ou carvão; nada das cores do refino.",
     "carvao": [
       "#0d0b0c",
       "#16120f",
@@ -394,7 +394,20 @@
     "grupo": "#8fd0ff",
     "pk": "#ff6a5a",
     "pk_alto": "#c8261c",
-    "comum": "#e8e2d0"
+    "comum": "#e8e2d0",
+    "brasao_campo": [
+      "#7a1e1a",
+      "#1e3a6e",
+      "#24502e",
+      "#2a2420",
+      "#6e4a1e",
+      "#4e5560"
+    ],
+    "brasao_carga": [
+      "#e8c27a",
+      "#d8d0c0",
+      "#0d0b0c"
+    ]
   },
   "reservado_itens": {
     "_regra": "Só no item e no corpo do herói pelo nível do item (guia de arte, Princípio 2). Nunca em cenário, monstro, skill ou interface fora do item.",

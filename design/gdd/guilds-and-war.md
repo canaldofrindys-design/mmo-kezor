@@ -159,7 +159,10 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 - **Vitória por 0 x 0:** empate. Uma guerra sem ninguém lutando ainda soma um empate no histórico.
 - **Fim do tempo com servidor desligado:** a guerra fica só na memória. Se o servidor reinicia, ela some sem resultado.
 - **Ranking inflado por vitórias combinadas:** duas guildas podem combinar guerras para somar 1 000 por vitória. Não há limite de guerras por dia.
-- **Brasão:** a art bible pede o brasão ao lado do nome, mas o código não tem brasão. Só o nome vai no snapshot.
+- **Brasão:** sai do nome da guilda (`GuildEmblem.Of`, sem campo novo no snapshot nem no banco): escudo com campo de uma de seis
+  cores, partição opcional (partido, cortado ou asna) e uma figura (estrela, torre, chama, coroa, cruz ou lua) em ouro, prata ou
+  carvão. Cores no grupo `interface` da paleta (`brasao_campo`, `brasao_carga`). Vai ao lado do nome do herói; na batalha do cerco o
+  ícone do lado toma o lugar dele. Teste: `GuildEmblemTests`.
 
 ## Dependencies
 
@@ -205,8 +208,8 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 **Unclear**:
 - ✅ DECIDIDO e aplicado: sem fogo amigo na guilda.
 - ✅ DECIDIDO: fundar e tamanho seguem o MU (§3.5). Conferido no OpenMU em 2026-12-02: nível 100, sem ouro, nível 6 para entrar.
-- ✅ DECIDIDO: a guerra vira cerco ao castelo em 10 minutos, com a mecânica do MU (§3.5). Falta o mapa do castelo.
-- ⚠️ Falta o brasão da guilda que a art bible pede.
+- ✅ DECIDIDO: a guerra vira cerco ao castelo em 10 minutos, com a mecânica do MU (§3.5). O mapa do castelo é a Fortaleza de Cinzarrubra (mapas 5 e 105).
+- ✅ Brasão da guilda ao lado do nome (2026-12-02). Falta a captura no Unity.
 - ✅ O cerco entre guildas (sistema 29) está no código: épico `cerco-ao-castelo`, `castle-siege.md`.
 
 ---
@@ -224,11 +227,11 @@ Para o cerco, o nível 200 do líder é conferido só na inscrição.
 
 Respondidas por Alex Lima em 2026-11-29:
 1. ~~Fogo amigo?~~ Desligado. Aplicado.
-2. ~~Fundar e tamanho?~~ Igual ao MU. Conferir no OpenMU.
+2. ~~Fundar e tamanho?~~ Igual ao MU, conferido no OpenMU (2026-12-02).
 3. ~~Fim da guerra?~~ 10 minutos, com o objetivo de dominar o castelo, mecânica do MU.
 
 5. ~~A guerra por abates continua depois do Cerco?~~ Sim, como modo separado (igual ao MU).
-4. Brasão da guilda: entra no GDD de HUD e na art bible, seção de interface. Não precisa de decisão agora.
+4. ~~Brasão da guilda?~~ Feito: sai do nome da guilda (Edge Cases, "Brasão"; 2026-12-02).
 
 ## Version History
 

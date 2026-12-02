@@ -100,7 +100,7 @@ namespace Kezor.Client.UI
                         bool party = me.PartyId != 0 && e.PartyId == me.PartyId;
                         nameColor = mine ? KezorLook.Hex("#f2e6c8") : party ? KezorLook.Hex("#8fe08f") : e.Infamy >= 2 ? KezorLook.Hex("#ff5a5a") : e.Infamy == 1 ? KezorLook.Hex("#ff9a3c") : KezorLook.Hex("#9fc6ff");   // PK: aviso laranja, assassino vermelho
                         name = $"{e.Name}  <size=10><color=#b9ad97>Nv {e.Level}</color></size>";
-                        if (e.Guild != "") sub = $"<color={(e.Guild == G.WarEnemyGuild ? "#ff6a5a" : "#8fd0ff")}>‹{e.Guild}›</color>";
+                        if (e.Guild != "") { sub = $"<color={(e.Guild == G.WarEnemyGuild ? "#ff6a5a" : "#8fd0ff")}>‹{e.Guild}›</color>"; sideIcon = GuildEmblems.For(e.Guild); }   // brasão (art bible §4)
                         shop = e.Shop;
                         if (e.Side >= 0)
                         {   // batalha do cerco: ícone do lado e o nome na cor dele (castle-siege.md §3.4)

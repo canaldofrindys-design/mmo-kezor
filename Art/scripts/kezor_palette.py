@@ -148,6 +148,8 @@ P = {
         'pk': '#ff6a5a',
         'pk_alto': '#c8261c',
         'comum': '#e8e2d0',
+        'brasao_campo': ['#7a1e1a', '#1e3a6e', '#24502e', '#2a2420', '#6e4a1e', '#4e5560'],
+        'brasao_carga': ['#e8c27a', '#d8d0c0', '#0d0b0c'],
     },
     'reservado_itens': {
         'runa_7': '#bfe3ff',

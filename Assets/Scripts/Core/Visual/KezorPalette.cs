@@ -206,6 +206,8 @@ namespace Kezor.Core.Visual
             public const string Pk = "#ff6a5a";
             public const string PkAlto = "#c8261c";
             public const string Comum = "#e8e2d0";
+            public static readonly string[] BrasaoCampo = { "#7a1e1a", "#1e3a6e", "#24502e", "#2a2420", "#6e4a1e", "#4e5560" };
+            public static readonly string[] BrasaoCarga = { "#e8c27a", "#d8d0c0", "#0d0b0c" };
         }
 
         /// <summary>Grupo "reservado_itens".</summary>
@@ -276,8 +278,9 @@ namespace Kezor.Core.Visual
             "#16120f", "#241c16", "#33281f", "#2b241f", "#4a3f36", "#6e6052", "#4e3b24", "#8a6a3e",
             "#c49a5a", "#ff6a1a", "#ffb347", "#e8c27a", "#efe6d4", "#b9ad97", "#7d7366", "#55504a",
             "#c8261c", "#ff5a3a", "#2457c8", "#6ab0ff", "#d4a94a", "#8fe08f", "#ff6a5a", "#8fd0ff",
-            "#8fd0ff", "#ff6a5a", "#c8261c", "#e8e2d0", "#bfe3ff", "#ffd36a", "#ff8a2a", "#a77bff",
-            "#7af0ff", "#6dff9e", "#ff8a3a",
+            "#8fd0ff", "#ff6a5a", "#c8261c", "#e8e2d0", "#7a1e1a", "#1e3a6e", "#24502e", "#2a2420",
+            "#6e4a1e", "#4e5560", "#e8c27a", "#d8d0c0", "#0d0b0c", "#bfe3ff", "#ffd36a", "#ff8a2a",
+            "#a77bff", "#7af0ff", "#6dff9e", "#ff8a3a",
         };
     }
 }
