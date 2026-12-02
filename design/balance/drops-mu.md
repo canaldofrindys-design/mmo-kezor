@@ -16,7 +16,7 @@
 | Skill | 50% (`SkillDropChancePercent`), só item que tem skill | 30% | **50%** |
 | Opção adicional | 25%, nível 1 a 3 (`MaximumItemOptionLevelDrop` 3) | 25%, nível 1 a 2 | **25%, nível 1 a 3** (+4 a +12) |
 | Excelente | grupo de 0,01% por morte; item sem refino e sempre com skill | 0,1% dos itens (≈ 0,012% por morte), com o refino e a skill do sorteio | **0,1% dos itens, +0 e com a skill da arma** |
-| Opções do excelente | 1 garantida, as outras com chance | 1, e 20% de chance de 2 | igual |
+| Opções do excelente | 1 garantida, 2ª a 0,1% (`AddChance` 0,001, máx. 2) | igual (era 20%, corrigido) | igual |
 | Refino do item que cai | `(nível do monstro − nível de drop) / 3`, com a janela de 12 níveis isso dá +0 a +3 | +0 a +min(nível/10, 6), sorteado | igual (ver abaixo) |
 | Itens que podem cair | nível de drop entre o do monstro − 11 e o do monstro | qualquer um com nível de drop até o do monstro + 5 | igual (ver abaixo) |
 | Joias (runas) | grupo de 0,1% por morte | 2,5% por morte | igual (ver abaixo) |

@@ -136,6 +136,7 @@ namespace Kezor.Tests
                     if (bits == 2) doubles++;
                 }
             Assert.Greater(doubles, 0, "a 2ª opção aparece");
+            Assert.Less(doubles, 60, "a 2ª opção é rara: 0,1% como no MU (esperado ~20 em 20 000)");
         }
             [Test]
         public void VitalFailureClearsTheOption()

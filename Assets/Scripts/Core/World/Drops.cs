@@ -30,8 +30,11 @@ namespace Kezor.Core.World
         public const int LuckChancePercent = 25, SkillChancePercent = 50, OptionChancePercent = 25, MaxDroppedOption = 3;
         /// <summary>Item excelente (Ascendente): 0,1% dos itens que caem (MU), chefe 20%.</summary>
         public const int AscendedChancePerMil = 1;
-        /// <summary>Chance de o item excelente vir com uma 2ª opção.</summary>
-        public const int SecondExcellentPercent = 20;
+        /// <summary>
+        /// Chance, em "por mil", de o item excelente vir com uma 2ª opção: 0,1% e no máximo 2 opções, como no MU (OpenMU,
+        /// <c>ExcellentOptions</c>: <c>AddChance = 0.001</c>, <c>MaximumOptionsPerItem = 2</c>; a 1ª opção sai sempre).
+        /// </summary>
+        public const int SecondExcellentPerMil = 1;
         /// <summary>Ouro (zen) cai em metade das mortes: experiência ganha + 7 (MU).</summary>
         public const int ZenChancePercent = 50, ZenBase = 7;
 
@@ -41,7 +44,7 @@ namespace Kezor.Core.World
             var pool = def.IsWeapon ? Item.WeaponExcellent : Item.ArmorExcellent;
             var first = pool[rng.Next(0, pool.Length)];
             var opts = first;
-            if (rng.Roll(SecondExcellentPercent))
+            if (rng.RollPerMil(SecondExcellentPerMil))
             {
                 var second = pool[rng.Next(0, pool.Length)];
                 if (second == first) second = pool[(Array.IndexOf(pool, first) + 1) % pool.Length];

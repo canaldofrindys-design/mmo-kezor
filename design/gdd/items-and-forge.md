@@ -50,7 +50,7 @@ Aplica-se a dano mín/máx da arma e à defesa. Poder mágico % ganha +3 por ní
 
 **Opção adicional** (Runa Vital): cada ponto soma +4 (dano ou defesa), máx. 7 pontos (+28).
 
-**Ascendente** (opção excelente do MU): +25% do status base e 1 opção especial; 20% de chance de uma 2ª opção diferente.
+**Ascendente** (opção excelente do MU): +25% do status base e 1 opção especial; 0,1% de chance de uma 2ª opção diferente (máximo 2, como no MU).
 - Armas: Golpe Ascendente +10%, dano + nível/20, vida ao matar (vida/8), dano +2%, velocidade de ataque +7, mana ao matar (mana/8).
 - Armaduras: +4% de vida, +4% de mana, −4% de dano recebido, reflete 5%, +10% de taxa de defesa, +40% de ouro dos monstros.
 
@@ -196,7 +196,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 |-----------|--------------|-----------|---------------|
 | `ItemChancePerMil` | 120 | dono: `monsters-and-drops.md` | ⚠️ conferir com o MU |
 | `AscendedChancePerMil` | 1 (0,1%) | MU | ❌ |
-| `SecondExcellentPercent` | 20 | | ⚠️ a confirmar |
+| `SecondExcellentPerMil` | 1 (0,1%) | | ✅ MU (OpenMU `ExcellentOptions`, `AddChance` 0,001) |
 | `RuneChancePerMil` | 25 | dono: `monsters-and-drops.md` | ⚠️ conferir com o MU |
 | `EclipseBaseRate` / `EclipseLuckBonus` | 50 / 25 | MU | ❌ |
 | `VitalRate` | 50 | MU | ❌ |

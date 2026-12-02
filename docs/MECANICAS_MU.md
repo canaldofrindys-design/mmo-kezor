@@ -120,7 +120,7 @@ grupo de classes todas diferentes (3+) = 230/270/300% da experiência de um mons
 | Bônus por nível | +3 até +9, depois +4,+5…+9 ✅ | igual |
 | Opções excelentes (armas) | 3 de 6 | + dano 2%, + velocidade de ataque 7, mana ao matar (mana/8) ✏️ |
 | Opções excelentes (armaduras) | 3 de 6 | + mana máx 4%, reflete 5% do dano, +40% de zen ✏️ |
-| Opções por item excelente | sempre 1 | 1, às vezes 2 *(chance da 2ª: a confirmar)* ✏️ |
+| Opções por item excelente | 1 garantida, 2ª a 0,1% (máx. 2) | igual ✅ |
 | Chance de item excelente | 1% | 0,1% ✏️ |
 | Opções do item que cai | Sorte 10%, Skill 30%, opção +1 a +2 | Sorte 25%, Skill 50%, opção +1 a +3; excelente cai +0 e com skill ✅ (aplicado em 2026-12-02, `design/balance/drops-mu.md`) |
 | Asas nível 1/2/3 (dano / absorção) | 12/20/32% e 10/18/26% | 12/32/39% e 12/25/39% ✏️ *(por nível: dano +2% e Crepúsculo +1%, como no MU ✅; absorção +0,5% contra +2% do MU, porque aqui soma na redução de 80%)* |
