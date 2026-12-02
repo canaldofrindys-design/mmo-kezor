@@ -1,0 +1,71 @@
+=== (1) git status -sb (40 linhas) ===
+## HEAD (no branch)
+ M .gitignore
+A  Art/anim_antiga/Heroi_procedural.txt
+A  Art/equip_antigo/Bastiao/Bastiao_Armadura.fbx
+A  Art/equip_antigo/Bastiao/Bastiao_BotaL.fbx
+A  Art/equip_antigo/Bastiao/Bastiao_BotaR.fbx
+A  Art/equip_antigo/Bastiao/Bastiao_CalcaL.fbx
+A  Art/equip_antigo/Bastiao/Bastiao_CalcaR.fbx
+A  Art/equip_antigo/Bastiao/Bastiao_Elmo.fbx
+A  Art/equip_antigo/Bastiao/Bastiao_LuvaL.fbx
+A  Art/equip_antigo/Bastiao/Bastiao_LuvaR.fbx
+A  Art/equip_antigo/Couro/Couro_Armadura.fbx
+A  Art/equip_antigo/Couro/Couro_BotaL.fbx
+A  Art/equip_antigo/Couro/Couro_BotaR.fbx
+A  Art/equip_antigo/Couro/Couro_CalcaL.fbx
+A  Art/equip_antigo/Couro/Couro_CalcaR.fbx
+A  Art/equip_antigo/Couro/Couro_Elmo.fbx
+A  Art/equip_antigo/Couro/Couro_LuvaL.fbx
+A  Art/equip_antigo/Couro/Couro_LuvaR.fbx
+A  Art/equip_antigo/Ecos/Ecos_Armadura.fbx
+A  Art/equip_antigo/Ecos/Ecos_Armadura.fbx.meta
+A  Art/equip_antigo/Ecos/Ecos_BotaL.fbx
+A  Art/equip_antigo/Ecos/Ecos_BotaL.fbx.meta
+A  Art/equip_antigo/Ecos/Ecos_BotaR.fbx
+A  Art/equip_antigo/Ecos/Ecos_BotaR.fbx.meta
+A  Art/equip_antigo/Ecos/Ecos_CalcaL.fbx
+A  Art/equip_antigo/Ecos/Ecos_CalcaL.fbx.meta
+A  Art/equip_antigo/Ecos/Ecos_CalcaR.fbx
+A  Art/equip_antigo/Ecos/Ecos_CalcaR.fbx.meta
+A  Art/equip_antigo/Ecos/Ecos_Elmo.fbx
+A  Art/equip_antigo/Ecos/Ecos_Elmo.fbx.meta
+A  Art/equip_antigo/Ecos/Ecos_LuvaL.fbx
+A  Art/equip_antigo/Ecos/Ecos_LuvaL.fbx.meta
+A  Art/equip_antigo/Ecos/Ecos_LuvaR.fbx
+A  Art/equip_antigo/Ecos/Ecos_LuvaR.fbx.meta
+A  Art/equip_antigo/Escamas/Escamas_Armadura.fbx
+A  Art/equip_antigo/Escamas/Escamas_Armadura.fbx.meta
+A  Art/equip_antigo/Escamas/Escamas_BotaL.fbx
+A  Art/equip_antigo/Escamas/Escamas_BotaL.fbx.meta
+A  Art/equip_antigo/Escamas/Escamas_BotaR.fbx
+
+=== (2) git branch -vv ===
+* (no branch, rebasing main)      bafd252 Merge pull request #17 from canaldofrindys-design/claude/project-thread-jqvfsl
+  backup/antes-do-main-2026-11-29 f869ed9 Arquivos locais antes de atualizar
+  main                            a62b7a0 [origin/main: ahead 4] Kezor: atualizacao 2026-11-30 23:26
+
+=== (3) git remote -v ===
+origin	https://github.com/canaldofrindys-design/mmo-kezor.git (fetch)
+origin	https://github.com/canaldofrindys-design/mmo-kezor.git (push)
+
+=== (4) .git/MERGE_HEAD ===
+nao existe
+
+=== (5) conflitos ===
+docs/CREDITOS.md
+
+=== (6) git log --oneline -5 ===
+bafd252 Merge pull request #17 from canaldofrindys-design/claude/project-thread-jqvfsl
+5ca314c Merge pull request #16 from canaldofrindys-design/claude/project-thread-0l2si6
+7462f9f Configura a engine: CLAUDE.md com Unity 6000.6.7f1, URP, assemblies e comandos
+02dd980 Efeitos épicos das skills: motor de VFX em código e uma receita para cada skill
+0c49f66 Skills como no MU: orbes e pergaminhos, skill de arma, mana e AG por skill e atalhos 1–0
+
+=== (7) git stash list ===
+stash@{0}: autostash
+
+=== (8) Tools/Enviar-GitHub.bat ===
+@echo off
+rem Duplo clique: envia C:\MuProtoUnity para o GitHub mmo-kezor.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Enviar-GitHub.ps1"

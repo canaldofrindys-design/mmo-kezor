@@ -1,0 +1,221 @@
+ Assets/Resources/Models/Classes/ArcanistaDoVeu.fbx | Bin 48620 -> 201596 bytes
+ .../Models/Classes/ArcanistaDoVeu.fbx.meta         |   2 +-
+ .../Models/Classes/ArcanistaDoVeuBase.fbx          | Bin 234204 -> 7296380 bytes
+ .../Models/Classes/ArcanistaDoVeuBase.fbx.meta     |   2 +-
+ .../Models/Classes/ComandanteEstandarteBase.fbx    | Bin 243340 -> 6548332 bytes
+ .../Classes/ComandanteEstandarteBase.fbx.meta      |   2 +-
+ Assets/Resources/Models/Classes/GuardiaoRunico.fbx | Bin 47676 -> 228956 bytes
+ .../Models/Classes/GuardiaoRunico.fbx.meta         |   2 +-
+ .../Models/Classes/GuardiaoRunicoBase.fbx          | Bin 237196 -> 6518668 bytes
+ .../Models/Classes/GuardiaoRunicoBase.fbx.meta     |   2 +-
+ .../Models/Classes/InvocadoraEcosBase.fbx          | Bin 242028 -> 6627084 bytes
+ .../Models/Classes/InvocadoraEcosBase.fbx.meta     |   2 +-
+ .../Resources/Models/Classes/LaminaArcanaBase.fbx  | Bin 236604 -> 6420332 bytes
+ .../Models/Classes/LaminaArcanaBase.fbx.meta       |   2 +-
+ .../Models/Classes/PatrulheiroSelvagem.fbx         | Bin 50556 -> 280204 bytes
+ .../Models/Classes/PatrulheiroSelvagem.fbx.meta    |   2 +-
+ .../Models/Classes/PatrulheiroSelvagemBase.fbx     | Bin 234188 -> 6478028 bytes
+ .../Classes/PatrulheiroSelvagemBase.fbx.meta       |   2 +-
+ Assets/Resources/Models/Classes/PunhoBrasaBase.fbx | Bin 250092 -> 5730460 bytes
+ .../Models/Classes/PunhoBrasaBase.fbx.meta         |   2 +-
+ .../Models/Equip/Arma_AlabardaBastiao.fbx.meta     |   2 +-
+ .../Resources/Models/Equip/Arma_ArcoCaca.fbx.meta  |   2 +-
+ .../Models/Equip/Arma_ArcoComposto.fbx.meta        |   2 +-
+ .../Models/Equip/Arma_ArcoSussurroBrasa.fbx.meta   |   2 +-
+ .../Models/Equip/Arma_ArcoVentoNorte.fbx.meta      |   2 +-
+ .../Models/Equip/Arma_CajadoAprendiz.fbx.meta      |   2 +-
+ .../Models/Equip/Arma_CajadoOraculo.fbx.meta       |   2 +-
+ .../Models/Equip/Arma_CetroAuroraVelada.fbx.meta   |   2 +-
+ .../Equip/Arma_EspadaMarePrismatica.fbx.meta       |   2 +-
+ .../Models/Equip/Arma_FendenteRubro.fbx.meta       |   2 +-
+ .../Models/Equip/Arma_GrimorioMilEcos.fbx.meta     |   2 +-
+ .../Models/Equip/Arma_HasteJuramentoSolar.fbx.meta |   2 +-
+ .../Models/Equip/Arma_LaminaAstralPartida.fbx.meta |   2 +-
+ .../Models/Equip/Arma_LaminaFerro.fbx.meta         |   2 +-
+ .../Models/Equip/Arma_LaminaRunicaCurta.fbx.meta   |   2 +-
+ .../Models/Equip/Arma_LaminaVortice.fbx.meta       |   2 +-
+ .../Models/Equip/Arma_LancaRecruta.fbx.meta        |   2 +-
+ .../Models/Equip/Arma_LancaVanguarda.fbx.meta      |   2 +-
+ .../Models/Equip/Arma_MachadoGuerra.fbx.meta       |   2 +-
+ .../Models/Equip/Arma_ManoplasCouroCru.fbx.meta    |   2 +-
+ .../Models/Equip/Arma_ManoplasCouroCru_L.fbx.meta  |   2 +-
+ .../Equip/Arma_ManoplasFerroFundido.fbx.meta       |   2 +-
+ .../Equip/Arma_ManoplasFerroFundido_L.fbx.meta     |   2 +-
+ .../Models/Equip/Arma_MontanteTempestade.fbx.meta  |   2 +-
+ .../Models/Equip/Arma_NucleoBrasaViva.fbx.meta     |   2 +-
+ .../Models/Equip/Arma_NucleoBrasaViva_L.fbx.meta   |   2 +-
+ .../Models/Equip/Arma_PunhosMagma.fbx.meta         |   2 +-
+ .../Models/Equip/Arma_PunhosMagma_L.fbx.meta       |   2 +-
+ .../Models/Equip/Arma_SabreCrepusculo.fbx.meta     |   2 +-
+ .../Models/Equip/Arma_SinoPrataVelada.fbx.meta     |   2 +-
+ .../Models/Equip/Arma_SinoSilencioEterno.fbx.meta  |   2 +-
+ .../Models/Equip/Arma_TomoEcoMenor.fbx.meta        |   2 +-
+ .../Models/Equip/Arma_VarinhaAmbar.fbx.meta        |   2 +-
+ Assets/Resources/Models/Equip/Bastiao_Armadura.fbx | Bin 166364 -> 1452140 bytes
+ .../Models/Equip/Bastiao_Armadura.fbx.meta         |   2 +-
+ Assets/Resources/Models/Equip/Bastiao_BotaL.fbx    | Bin 68508 -> 193996 bytes
+ .../Resources/Models/Equip/Bastiao_BotaL.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Bastiao_BotaR.fbx    | Bin 68508 -> 193308 bytes
+ .../Resources/Models/Equip/Bastiao_BotaR.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Bastiao_CalcaL.fbx   | Bin 69436 -> 150972 bytes
+ .../Resources/Models/Equip/Bastiao_CalcaL.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Bastiao_CalcaR.fbx   | Bin 69372 -> 150860 bytes
+ .../Resources/Models/Equip/Bastiao_CalcaR.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Bastiao_Elmo.fbx     | Bin 70572 -> 238220 bytes
+ .../Resources/Models/Equip/Bastiao_Elmo.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Bastiao_LuvaL.fbx    | Bin 61788 -> 243276 bytes
+ .../Resources/Models/Equip/Bastiao_LuvaL.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Bastiao_LuvaR.fbx    | Bin 61852 -> 244460 bytes
+ .../Resources/Models/Equip/Bastiao_LuvaR.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Couro_Armadura.fbx   | Bin 295340 -> 663276 bytes
+ .../Resources/Models/Equip/Couro_Armadura.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Couro_BotaL.fbx      | Bin 65548 -> 116076 bytes
+ Assets/Resources/Models/Equip/Couro_BotaL.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Couro_BotaR.fbx      | Bin 65516 -> 114076 bytes
+ Assets/Resources/Models/Equip/Couro_BotaR.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Couro_CalcaL.fbx     | Bin 62236 -> 71324 bytes
+ .../Resources/Models/Equip/Couro_CalcaL.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Couro_CalcaR.fbx     | Bin 62204 -> 71468 bytes
+ .../Resources/Models/Equip/Couro_CalcaR.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Couro_Elmo.fbx       | Bin 62812 -> 119868 bytes
+ Assets/Resources/Models/Equip/Couro_Elmo.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Couro_LuvaL.fbx      | Bin 53916 -> 97996 bytes
+ Assets/Resources/Models/Equip/Couro_LuvaL.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Couro_LuvaR.fbx      | Bin 54012 -> 98764 bytes
+ Assets/Resources/Models/Equip/Couro_LuvaR.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Ecos_Armadura.fbx    | Bin 208348 -> 751932 bytes
+ .../Resources/Models/Equip/Ecos_Armadura.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Ecos_BotaL.fbx       | Bin 65932 -> 139020 bytes
+ Assets/Resources/Models/Equip/Ecos_BotaL.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Ecos_BotaR.fbx       | Bin 66012 -> 136860 bytes
+ Assets/Resources/Models/Equip/Ecos_BotaR.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Ecos_CalcaL.fbx      | Bin 67836 -> 94892 bytes
+ Assets/Resources/Models/Equip/Ecos_CalcaL.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Ecos_CalcaR.fbx      | Bin 67788 -> 94524 bytes
+ Assets/Resources/Models/Equip/Ecos_CalcaR.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Ecos_Elmo.fbx        | Bin 59804 -> 139452 bytes
+ Assets/Resources/Models/Equip/Ecos_Elmo.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Ecos_LuvaL.fbx       | Bin 58940 -> 125420 bytes
+ Assets/Resources/Models/Equip/Ecos_LuvaL.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Ecos_LuvaR.fbx       | Bin 59020 -> 125516 bytes
+ Assets/Resources/Models/Equip/Ecos_LuvaR.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Escamas_Armadura.fbx | Bin 352268 -> 1740316 bytes
+ .../Models/Equip/Escamas_Armadura.fbx.meta         |   2 +-
+ Assets/Resources/Models/Equip/Escamas_BotaL.fbx    | Bin 65868 -> 187756 bytes
+ .../Resources/Models/Equip/Escamas_BotaL.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Escamas_BotaR.fbx    | Bin 65836 -> 186764 bytes
+ .../Resources/Models/Equip/Escamas_BotaR.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Escamas_CalcaL.fbx   | Bin 62700 -> 219516 bytes
+ .../Resources/Models/Equip/Escamas_CalcaL.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Escamas_CalcaR.fbx   | Bin 62652 -> 219596 bytes
+ .../Resources/Models/Equip/Escamas_CalcaR.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Escamas_Elmo.fbx     | Bin 82540 -> 275084 bytes
+ .../Resources/Models/Equip/Escamas_Elmo.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Escamas_LuvaL.fbx    | Bin 56668 -> 295804 bytes
+ .../Resources/Models/Equip/Escamas_LuvaL.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Escamas_LuvaR.fbx    | Bin 56716 -> 297100 bytes
+ .../Resources/Models/Equip/Escamas_LuvaR.fbx.meta  |   2 +-
+ .../Resources/Models/Equip/Escudo_Bronze.fbx.meta  |   2 +-
+ .../Models/Equip/Escudo_PavesJuramento.fbx.meta    |   2 +-
+ Assets/Resources/Models/Equip/Igneo_Armadura.fbx   | Bin 294092 -> 589708 bytes
+ .../Resources/Models/Equip/Igneo_Armadura.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Igneo_BotaL.fbx      | Bin 65484 -> 129468 bytes
+ Assets/Resources/Models/Equip/Igneo_BotaL.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Igneo_BotaR.fbx      | Bin 65452 -> 126636 bytes
+ Assets/Resources/Models/Equip/Igneo_BotaR.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Igneo_CalcaL.fbx     | Bin 62348 -> 63804 bytes
+ .../Resources/Models/Equip/Igneo_CalcaL.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Igneo_CalcaR.fbx     | Bin 62300 -> 63276 bytes
+ .../Resources/Models/Equip/Igneo_CalcaR.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Igneo_Elmo.fbx       | Bin 62908 -> 69228 bytes
+ Assets/Resources/Models/Equip/Igneo_Elmo.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Igneo_LuvaL.fbx      | Bin 53852 -> 138652 bytes
+ Assets/Resources/Models/Equip/Igneo_LuvaL.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Igneo_LuvaR.fbx      | Bin 53948 -> 139292 bytes
+ Assets/Resources/Models/Equip/Igneo_LuvaR.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Runica_Armadura.fbx  | Bin 166380 -> 731644 bytes
+ .../Models/Equip/Runica_Armadura.fbx.meta          |   2 +-
+ Assets/Resources/Models/Equip/Runica_BotaL.fbx     | Bin 68620 -> 912988 bytes
+ .../Resources/Models/Equip/Runica_BotaL.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Runica_BotaR.fbx     | Bin 68620 -> 881324 bytes
+ .../Resources/Models/Equip/Runica_BotaR.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Runica_CalcaL.fbx    | Bin 69356 -> 89452 bytes
+ .../Resources/Models/Equip/Runica_CalcaL.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Runica_CalcaR.fbx    | Bin 69292 -> 89420 bytes
+ .../Resources/Models/Equip/Runica_CalcaR.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Runica_Elmo.fbx      | Bin 70636 -> 242508 bytes
+ Assets/Resources/Models/Equip/Runica_Elmo.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Runica_LuvaL.fbx     | Bin 61724 -> 1508492 bytes
+ .../Resources/Models/Equip/Runica_LuvaL.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Runica_LuvaR.fbx     | Bin 61804 -> 1502188 bytes
+ .../Resources/Models/Equip/Runica_LuvaR.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Trama_Armadura.fbx   | Bin 352284 -> 1001084 bytes
+ .../Resources/Models/Equip/Trama_Armadura.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Trama_BotaL.fbx      | Bin 65852 -> 183580 bytes
+ Assets/Resources/Models/Equip/Trama_BotaL.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Trama_BotaR.fbx      | Bin 65820 -> 182412 bytes
+ Assets/Resources/Models/Equip/Trama_BotaR.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Trama_CalcaL.fbx     | Bin 62684 -> 145868 bytes
+ .../Resources/Models/Equip/Trama_CalcaL.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Trama_CalcaR.fbx     | Bin 62652 -> 137628 bytes
+ .../Resources/Models/Equip/Trama_CalcaR.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Trama_Elmo.fbx       | Bin 82556 -> 68908 bytes
+ Assets/Resources/Models/Equip/Trama_Elmo.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Trama_LuvaL.fbx      | Bin 56812 -> 187516 bytes
+ Assets/Resources/Models/Equip/Trama_LuvaL.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Trama_LuvaR.fbx      | Bin 56860 -> 188236 bytes
+ Assets/Resources/Models/Equip/Trama_LuvaR.fbx.meta |   2 +-
+ Assets/Resources/Models/Equip/Veu_Armadura.fbx     | Bin 208076 -> 714428 bytes
+ .../Resources/Models/Equip/Veu_Armadura.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Veu_BotaL.fbx        | Bin 65852 -> 91644 bytes
+ Assets/Resources/Models/Equip/Veu_BotaL.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Veu_BotaR.fbx        | Bin 65932 -> 91164 bytes
+ Assets/Resources/Models/Equip/Veu_BotaR.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Veu_CalcaL.fbx       | Bin 68316 -> 99516 bytes
+ Assets/Resources/Models/Equip/Veu_CalcaL.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Veu_CalcaR.fbx       | Bin 68236 -> 97964 bytes
+ Assets/Resources/Models/Equip/Veu_CalcaR.fbx.meta  |   2 +-
+ Assets/Resources/Models/Equip/Veu_Elmo.fbx         | Bin 59868 -> 123356 bytes
+ Assets/Resources/Models/Equip/Veu_Elmo.fbx.meta    |   2 +-
+ Assets/Resources/Models/Equip/Veu_LuvaL.fbx        | Bin 58860 -> 123484 bytes
+ Assets/Resources/Models/Equip/Veu_LuvaL.fbx.meta   |   2 +-
+ Assets/Resources/Models/Equip/Veu_LuvaR.fbx        | Bin 58956 -> 123516 bytes
+ Assets/Resources/Models/Equip/Veu_LuvaR.fbx.meta   |   2 +-
+ .../Resources/Models/Monsters/AranhaObsidiana.fbx  | Bin 45132 -> 332172 bytes
+ Assets/Resources/Models/Monsters/AranhaTecela.fbx  | Bin 50412 -> 536956 bytes
+ .../Resources/Models/Monsters/ArautoDasCinzas.fbx  | Bin 50684 -> 631980 bytes
+ Assets/Resources/Models/Monsters/BruxaJunco.fbx    | Bin 40508 -> 460860 bytes
+ .../Resources/Models/Monsters/CarnicalAfogado.fbx  | Bin 39484 -> 312540 bytes
+ Assets/Resources/Models/Monsters/CriaDasCinzas.fbx | Bin 41212 -> 411116 bytes
+ Assets/Resources/Models/Monsters/EcoLuminoso.fbx   | Bin 33596 -> 116476 bytes
+ Assets/Resources/Models/Monsters/EcoSombrio.fbx    | Bin 33532 -> 113804 bytes
+ .../Resources/Models/Monsters/EspectroVitreo.fbx   | Bin 36412 -> 134636 bytes
+ .../Resources/Models/Monsters/GolemDeBasalto.fbx   | Bin 46348 -> 429260 bytes
+ Assets/Resources/Models/Monsters/LoboCinzento.fbx  | Bin 39644 -> 456332 bytes
+ Assets/Resources/Models/Monsters/LodoMusgoso.fbx   | Bin 28492 -> 94940 bytes
+ Assets/Resources/Models/Monsters/MariposaFatua.fbx | Bin 34092 -> 80284 bytes
+ Assets/Resources/Models/Monsters/OssadaErrante.fbx | Bin 43580 -> 584796 bytes
+ .../Resources/Models/Monsters/RastejanteTurfa.fbx  | Bin 44092 -> 207340 bytes
+ .../Resources/Models/Monsters/SentinelaVidro.fbx   | Bin 35340 -> 277916 bytes
+ .../Models/Monsters/SoberanoVidroNegro.fbx         | Bin 39692 -> 460540 bytes
+ Assets/Resources/Models/Npcs/FerreiroBram.fbx      | Bin 46220 -> 219852 bytes
+ Assets/Resources/Models/Npcs/FerreiroBram.fbx.meta |   2 +-
+ Assets/Resources/Models/Npcs/HadrikGuildas.fbx     | Bin 44492 -> 224620 bytes
+ .../Resources/Models/Npcs/HadrikGuildas.fbx.meta   |   2 +-
+ Assets/Resources/Models/Npcs/IlsaGuardia.fbx       | Bin 45196 -> 222924 bytes
+ Assets/Resources/Models/Npcs/IlsaGuardia.fbx.meta  |   2 +-
+ Assets/Resources/Models/Npcs/MercadoraTalia.fbx    | Bin 46908 -> 228556 bytes
+ .../Resources/Models/Npcs/MercadoraTalia.fbx.meta  |   2 +-
+ Assets/Resources/Models/Npcs/SentinelaOrvo.fbx     | Bin 49084 -> 222012 bytes
+ .../Resources/Models/Npcs/SentinelaOrvo.fbx.meta   |   2 +-
+ Assets/Resources/UI/Icons/items.png                | Bin 919514 -> 1630246 bytes
+ Assets/Resources/UI/Icons/items_map.txt            | 195 +++++++++++----------
+ Assets/Scripts/Client/EntityView.cs                | 131 +++++++++++++-
+ Assets/Scripts/Client/Gear.cs                      |  40 ++++-
+ Assets/Scripts/Client/Models.cs                    |   8 +
+ Assets/Scripts/Core/Server/GameServer.cs           |   7 +-
+ Assets/Scripts/Editor/ModelImportPostprocessor.cs  |  24 ++-
+ Assets/Shaders/KezorCommon.hlsl                    |  27 +++
+ Assets/Shaders/KezorLowPoly.shader                 |  32 +++-
+ Assets/Tests/EditMode/ServerTests.cs               |   6 +-
+ 220 files changed, 478 insertions(+), 220 deletions(-)

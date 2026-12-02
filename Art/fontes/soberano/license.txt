@@ -1,0 +1,11 @@
+Model Information:
+* title:	Old king armor
+* source:	https://sketchfab.com/3d-models/old-king-armor-f5a4479d211e49d49937b55fd9478e85
+* author:	Pedro B. Goulart (https://sketchfab.com/Pebegou)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Old king armor" (https://sketchfab.com/3d-models/old-king-armor-f5a4479d211e49d49937b55fd9478e85) by Pedro B. Goulart (https://sketchfab.com/Pebegou) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

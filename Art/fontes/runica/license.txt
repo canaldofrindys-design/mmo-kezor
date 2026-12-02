@@ -1,0 +1,11 @@
+Model Information:
+* title:	Modular Medieval Armor
+* source:	https://sketchfab.com/3d-models/modular-medieval-armor-f4156f249ea34c19afb57519f6b032af
+* author:	Jhon Panesso (https://sketchfab.com/jhonjpanesso)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Modular Medieval Armor" (https://sketchfab.com/3d-models/modular-medieval-armor-f4156f249ea34c19afb57519f6b032af) by Jhon Panesso (https://sketchfab.com/jhonjpanesso) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

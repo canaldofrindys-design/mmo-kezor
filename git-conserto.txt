@@ -1,0 +1,2736 @@
+interactive rebase in progress; onto bafd252
+Last command done (1 command done):
+   pick f869ed9 # Arquivos locais antes de atualizar
+Next command to do (1 remaining command):
+   pick a62b7a0 # Kezor: atualizacao 2026-11-30 23:26
+  (use "git rebase --edit-todo" to view and edit)
+You are currently rebasing branch 'main' on 'bafd252'.
+  (all conflicts fixed: run "git rebase --continue")
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	new file:   Art/anim_antiga/Heroi_procedural.txt
+	new file:   Art/equip_antigo/Bastiao/Bastiao_Armadura.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_BotaL.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_BotaR.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_CalcaL.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_CalcaR.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_Elmo.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_LuvaL.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_LuvaR.fbx
+	new file:   Art/equip_antigo/Couro/Couro_Armadura.fbx
+	new file:   Art/equip_antigo/Couro/Couro_BotaL.fbx
+	new file:   Art/equip_antigo/Couro/Couro_BotaR.fbx
+	new file:   Art/equip_antigo/Couro/Couro_CalcaL.fbx
+	new file:   Art/equip_antigo/Couro/Couro_CalcaR.fbx
+	new file:   Art/equip_antigo/Couro/Couro_Elmo.fbx
+	new file:   Art/equip_antigo/Couro/Couro_LuvaL.fbx
+	new file:   Art/equip_antigo/Couro/Couro_LuvaR.fbx
+	new file:   Art/equip_antigo/Ecos/Ecos_Armadura.fbx
+	new file:   Art/equip_antigo/Ecos/Ecos_Armadura.fbx.meta
+	new file:   Art/equip_antigo/Ecos/Ecos_BotaL.fbx
+	new file:   Art/equip_antigo/Ecos/Ecos_BotaL.fbx.meta
+	new file:   Art/equip_antigo/Ecos/Ecos_BotaR.fbx
+	new file:   Art/equip_antigo/Ecos/Ecos_BotaR.fbx.meta
+	new file:   Art/equip_antigo/Ecos/Ecos_CalcaL.fbx
+	new file:   Art/equip_antigo/Ecos/Ecos_CalcaL.fbx.meta
+	new file:   Art/equip_antigo/Ecos/Ecos_CalcaR.fbx
+	new file:   Art/equip_antigo/Ecos/Ecos_CalcaR.fbx.meta
+	new file:   Art/equip_antigo/Ecos/Ecos_Elmo.fbx
+	new file:   Art/equip_antigo/Ecos/Ecos_Elmo.fbx.meta
+	new file:   Art/equip_antigo/Ecos/Ecos_LuvaL.fbx
+	new file:   Art/equip_antigo/Ecos/Ecos_LuvaL.fbx.meta
+	new file:   Art/equip_antigo/Ecos/Ecos_LuvaR.fbx
+	new file:   Art/equip_antigo/Ecos/Ecos_LuvaR.fbx.meta
+	new file:   Art/equip_antigo/Escamas/Escamas_Armadura.fbx
+	new file:   Art/equip_antigo/Escamas/Escamas_Armadura.fbx.meta
+	new file:   Art/equip_antigo/Escamas/Escamas_BotaL.fbx
+	new file:   Art/equip_antigo/Escamas/Escamas_BotaL.fbx.meta
+	new file:   Art/equip_antigo/Escamas/Escamas_BotaR.fbx
+	new file:   Art/equip_antigo/Escamas/Escamas_BotaR.fbx.meta
+	new file:   Art/equip_antigo/Escamas/Escamas_CalcaL.fbx
+	new file:   Art/equip_antigo/Escamas/Escamas_CalcaL.fbx.meta
+	new file:   Art/equip_antigo/Escamas/Escamas_CalcaR.fbx
+	new file:   Art/equip_antigo/Escamas/Escamas_CalcaR.fbx.meta
+	new file:   Art/equip_antigo/Escamas/Escamas_Elmo.fbx
+	new file:   Art/equip_antigo/Escamas/Escamas_Elmo.fbx.meta
+	new file:   Art/equip_antigo/Escamas/Escamas_LuvaL.fbx
+	new file:   Art/equip_antigo/Escamas/Escamas_LuvaL.fbx.meta
+	new file:   Art/equip_antigo/Escamas/Escamas_LuvaR.fbx
+	new file:   Art/equip_antigo/Escamas/Escamas_LuvaR.fbx.meta
+	new file:   Art/equip_antigo/Igneo/Igneo_Armadura.fbx
+	new file:   Art/equip_antigo/Igneo/Igneo_BotaL.fbx
+	new file:   Art/equip_antigo/Igneo/Igneo_BotaR.fbx
+	new file:   Art/equip_antigo/Igneo/Igneo_CalcaL.fbx
+	new file:   Art/equip_antigo/Igneo/Igneo_CalcaR.fbx
+	new file:   Art/equip_antigo/Igneo/Igneo_Elmo.fbx
+	new file:   Art/equip_antigo/Igneo/Igneo_LuvaL.fbx
+	new file:   Art/equip_antigo/Igneo/Igneo_LuvaR.fbx
+	new file:   Art/equip_antigo/Trama/Trama_Armadura.fbx
+	new file:   Art/equip_antigo/Trama/Trama_BotaL.fbx
+	new file:   Art/equip_antigo/Trama/Trama_BotaR.fbx
+	new file:   Art/equip_antigo/Trama/Trama_CalcaL.fbx
+	new file:   Art/equip_antigo/Trama/Trama_CalcaR.fbx
+	new file:   Art/equip_antigo/Trama/Trama_Elmo.fbx
+	new file:   Art/equip_antigo/Trama/Trama_LuvaL.fbx
+	new file:   Art/equip_antigo/Trama/Trama_LuvaR.fbx
+	new file:   Art/equip_antigo/Veu/Veu_Armadura.fbx
+	new file:   Art/equip_antigo/Veu/Veu_BotaL.fbx
+	new file:   Art/equip_antigo/Veu/Veu_BotaR.fbx
+	new file:   Art/equip_antigo/Veu/Veu_CalcaL.fbx
+	new file:   Art/equip_antigo/Veu/Veu_CalcaR.fbx
+	new file:   Art/equip_antigo/Veu/Veu_Elmo.fbx
+	new file:   Art/equip_antigo/Veu/Veu_LuvaL.fbx
+	new file:   Art/equip_antigo/Veu/Veu_LuvaR.fbx
+	new file:   Art/kezor_guardiao_sets.blend
+	new file:   Art/texturas_antigas/Runica_Armadura_Base.png
+	new file:   Art/texturas_antigas/Runica_Armadura_Base.png.meta
+	new file:   Art/texturas_antigas/Runica_Armadura_Mask.png
+	new file:   Art/texturas_antigas/Runica_Armadura_Mask.png.meta
+	new file:   Art/texturas_antigas/Runica_Armadura_Normal.png
+	new file:   Art/texturas_antigas/Runica_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Anim.meta
+	new file:   Assets/Resources/Anim/Heroi.txt
+	new file:   Assets/Resources/Anim/Heroi.txt.meta
+	new file:   Assets/Resources/Equip.meta
+	new file:   Assets/Resources/Equip/Hide.meta
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_Armadura_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_Armadura_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_BotaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_BotaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_BotaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_BotaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_CalcaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_CalcaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_CalcaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_CalcaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_Elmo_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_Elmo_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_LuvaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_LuvaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_LuvaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Aprendiz_LuvaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_Armadura_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_Armadura_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_BotaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_BotaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_BotaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_BotaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_CalcaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_CalcaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_CalcaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_CalcaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_Elmo_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_Elmo_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_LuvaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_LuvaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_LuvaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arqueiro_LuvaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arquimago_Armadura_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arquimago_Armadura_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arquimago_BotaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arquimago_BotaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arquimago_BotaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arquimago_BotaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arquimago_CalcaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arquimago_CalcaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arquimago_CalcaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arquimago_CalcaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arquimago_Elmo_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arquimago_Elmo_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arquimago_LuvaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arquimago_LuvaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Arquimago_LuvaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Arquimago_LuvaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Astral_Armadura_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Astral_Armadura_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Astral_BotaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Astral_BotaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Astral_BotaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Astral_BotaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Astral_CalcaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Astral_CalcaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Astral_CalcaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Astral_CalcaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Astral_Elmo_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Astral_Elmo_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Astral_LuvaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Astral_LuvaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Astral_LuvaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Astral_LuvaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Bastiao_Armadura_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Bastiao_Armadura_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Bastiao_BotaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Bastiao_BotaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Bastiao_BotaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Bastiao_BotaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Bastiao_CalcaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Bastiao_CalcaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Bastiao_CalcaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Bastiao_CalcaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Bastiao_Elmo_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Bastiao_Elmo_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Bastiao_LuvaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Bastiao_LuvaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Bastiao_LuvaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Bastiao_LuvaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Batedor_Armadura_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Batedor_Armadura_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Batedor_BotaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Batedor_BotaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Batedor_BotaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Batedor_BotaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Batedor_CalcaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Batedor_CalcaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Batedor_CalcaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Batedor_CalcaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Batedor_Elmo_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Batedor_Elmo_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Batedor_LuvaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Batedor_LuvaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Batedor_LuvaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Batedor_LuvaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Brigantina_Armadura_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Brigantina_Armadura_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Brigantina_BotaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Brigantina_BotaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Brigantina_BotaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Brigantina_BotaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Brigantina_CalcaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Brigantina_CalcaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Brigantina_CalcaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Brigantina_CalcaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Brigantina_Elmo_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Brigantina_Elmo_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Brigantina_LuvaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Brigantina_LuvaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Brigantina_LuvaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Brigantina_LuvaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_Armadura_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_Armadura_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_BotaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_BotaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_BotaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_BotaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_CalcaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_CalcaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_CalcaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_CalcaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_Elmo_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_Elmo_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_LuvaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_LuvaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_LuvaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cavaleiro_LuvaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Armadura_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_BotaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_CalcaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_Elmo_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Couro_LuvaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cruzado_Armadura_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cruzado_Armadura_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cruzado_BotaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cruzado_BotaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cruzado_BotaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cruzado_BotaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cruzado_CalcaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cruzado_CalcaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cruzado_CalcaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cruzado_CalcaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cruzado_Elmo_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cruzado_Elmo_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cruzado_LuvaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cruzado_LuvaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Cruzado_LuvaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Cruzado_LuvaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Discipulo_Armadura_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Discipulo_Armadura_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Discipulo_BotaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Discipulo_BotaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Discipulo_BotaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Discipulo_BotaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Discipulo_CalcaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Discipulo_CalcaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Discipulo_CalcaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Discipulo_CalcaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Discipulo_Elmo_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Discipulo_Elmo_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Discipulo_LuvaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Discipulo_LuvaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Discipulo_LuvaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Discipulo_LuvaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Duelista_Armadura_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Duelista_Armadura_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Duelista_BotaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Duelista_BotaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Duelista_BotaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Duelista_BotaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Duelista_CalcaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Duelista_CalcaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Duelista_CalcaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Duelista_CalcaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Duelista_Elmo_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Duelista_Elmo_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Duelista_LuvaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Duelista_LuvaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Duelista_LuvaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Duelista_LuvaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Ecos_Armadura_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Ecos_Armadura_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Ecos_BotaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Ecos_BotaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Ecos_BotaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Ecos_BotaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Ecos_CalcaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Ecos_CalcaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Ecos_CalcaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Ecos_CalcaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Ecos_Elmo_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Ecos_Elmo_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Ecos_LuvaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Ecos_LuvaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Ecos_LuvaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Ecos_LuvaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Escamas_Armadura_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Escamas_Armadura_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Escamas_BotaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Escamas_BotaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Escamas_BotaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Escamas_BotaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Escamas_CalcaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Escamas_CalcaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Escamas_CalcaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Escamas_CalcaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Escamas_Elmo_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Escamas_Elmo_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Escamas_LuvaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Escamas_LuvaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Escamas_LuvaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Escamas_LuvaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_Armadura_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_Armadura_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_BotaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_BotaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_BotaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_BotaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_CalcaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_CalcaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_CalcaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_CalcaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_Elmo_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_Elmo_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_LuvaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_LuvaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_LuvaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Esgrimista_LuvaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Estandarte_Armadura_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Estandarte_Armadura_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Estandarte_BotaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Estandarte_BotaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Estandarte_BotaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Estandarte_BotaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Estandarte_CalcaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Estandarte_CalcaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Estandarte_CalcaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Estandarte_CalcaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Estandarte_Elmo_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Estandarte_Elmo_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Estandarte_LuvaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Estandarte_LuvaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Estandarte_LuvaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Estandarte_LuvaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Igneo_Armadura_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Igneo_Armadura_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Igneo_BotaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Igneo_BotaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Igneo_BotaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Igneo_BotaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Igneo_CalcaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Igneo_CalcaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Igneo_CalcaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Igneo_CalcaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Igneo_Elmo_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Igneo_Elmo_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Igneo_LuvaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Igneo_LuvaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Igneo_LuvaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Igneo_LuvaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Marechal_Armadura_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Marechal_Armadura_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Marechal_BotaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Marechal_BotaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Marechal_BotaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Marechal_BotaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Marechal_CalcaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Marechal_CalcaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Marechal_CalcaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Marechal_CalcaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Marechal_Elmo_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Marechal_Elmo_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Marechal_LuvaL_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Marechal_LuvaL_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Marechal_LuvaR_ComandanteEstandarteBase.txt
+	new file:   Assets/Resources/Equip/Hide/Marechal_LuvaR_ComandanteEstandarteBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Mistica_Armadura_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Mistica_Armadura_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Mistica_BotaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Mistica_BotaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Mistica_BotaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Mistica_BotaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Mistica_CalcaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Mistica_CalcaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Mistica_CalcaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Mistica_CalcaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Mistica_Elmo_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Mistica_Elmo_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Mistica_LuvaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Mistica_LuvaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Mistica_LuvaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Mistica_LuvaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Profetisa_Armadura_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Profetisa_Armadura_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Profetisa_BotaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Profetisa_BotaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Profetisa_BotaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Profetisa_BotaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Profetisa_CalcaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Profetisa_CalcaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Profetisa_CalcaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Profetisa_CalcaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Profetisa_Elmo_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Profetisa_Elmo_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Profetisa_LuvaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Profetisa_LuvaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Profetisa_LuvaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Profetisa_LuvaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Rainha_Armadura_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Rainha_Armadura_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Rainha_BotaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Rainha_BotaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Rainha_BotaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Rainha_BotaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Rainha_CalcaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Rainha_CalcaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Rainha_CalcaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Rainha_CalcaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Rainha_Elmo_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Rainha_Elmo_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Rainha_LuvaL_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Rainha_LuvaL_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Rainha_LuvaR_InvocadoraEcosBase.txt
+	new file:   Assets/Resources/Equip/Hide/Rainha_LuvaR_InvocadoraEcosBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Runica_Armadura_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Runica_Armadura_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Runica_BotaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Runica_BotaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Runica_BotaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Runica_BotaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Runica_CalcaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Runica_CalcaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Runica_CalcaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Runica_CalcaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Runica_Elmo_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Runica_Elmo_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Runica_LuvaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Runica_LuvaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Runica_LuvaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Runica_LuvaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sabio_Armadura_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sabio_Armadura_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sabio_BotaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sabio_BotaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sabio_BotaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sabio_BotaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sabio_CalcaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sabio_CalcaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sabio_CalcaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sabio_CalcaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sabio_Elmo_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sabio_Elmo_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sabio_LuvaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sabio_LuvaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sabio_LuvaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sabio_LuvaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Samurai_Armadura_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Samurai_Armadura_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Samurai_BotaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Samurai_BotaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Samurai_BotaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Samurai_BotaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Samurai_CalcaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Samurai_CalcaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Samurai_CalcaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Samurai_CalcaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Samurai_Elmo_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Samurai_Elmo_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Samurai_LuvaL_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Samurai_LuvaL_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Samurai_LuvaR_PunhoBrasaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Samurai_LuvaR_PunhoBrasaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sentinela_Armadura_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sentinela_Armadura_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sentinela_BotaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sentinela_BotaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sentinela_BotaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sentinela_BotaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sentinela_CalcaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sentinela_CalcaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sentinela_CalcaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sentinela_CalcaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sentinela_Elmo_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sentinela_Elmo_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sentinela_LuvaL_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sentinela_LuvaL_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Sentinela_LuvaR_PatrulheiroSelvagemBase.txt
+	new file:   Assets/Resources/Equip/Hide/Sentinela_LuvaR_PatrulheiroSelvagemBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Soberano_Armadura_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Soberano_Armadura_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Soberano_BotaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Soberano_BotaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Soberano_BotaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Soberano_BotaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Soberano_CalcaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Soberano_CalcaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Soberano_CalcaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Soberano_CalcaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Soberano_Elmo_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Soberano_Elmo_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Soberano_LuvaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Soberano_LuvaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Soberano_LuvaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Soberano_LuvaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Templario_Armadura_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Templario_Armadura_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Templario_BotaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Templario_BotaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Templario_BotaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Templario_BotaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Templario_CalcaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Templario_CalcaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Templario_CalcaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Templario_CalcaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Templario_Elmo_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Templario_Elmo_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Templario_LuvaL_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Templario_LuvaL_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Templario_LuvaR_GuardiaoRunicoBase.txt
+	new file:   Assets/Resources/Equip/Hide/Templario_LuvaR_GuardiaoRunicoBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Trama_Armadura_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Trama_Armadura_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Trama_BotaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Trama_BotaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Trama_BotaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Trama_BotaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Trama_CalcaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Trama_CalcaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Trama_CalcaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Trama_CalcaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Trama_Elmo_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Trama_Elmo_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Trama_LuvaL_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Trama_LuvaL_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Trama_LuvaR_LaminaArcanaBase.txt
+	new file:   Assets/Resources/Equip/Hide/Trama_LuvaR_LaminaArcanaBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Veu_Armadura_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Veu_Armadura_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Veu_BotaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Veu_BotaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Veu_BotaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Veu_BotaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Veu_CalcaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Veu_CalcaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Veu_CalcaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Veu_CalcaR_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Veu_Elmo_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Veu_Elmo_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Veu_LuvaL_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Veu_LuvaL_ArcanistaDoVeuBase.txt.meta
+	new file:   Assets/Resources/Equip/Hide/Veu_LuvaR_ArcanistaDoVeuBase.txt
+	new file:   Assets/Resources/Equip/Hide/Veu_LuvaR_ArcanistaDoVeuBase.txt.meta
+	modified:   Assets/Resources/Models/Classes/ArcanistaDoVeu.fbx
+	modified:   Assets/Resources/Models/Classes/ArcanistaDoVeu.fbx.meta
+	modified:   Assets/Resources/Models/Classes/ArcanistaDoVeuBase.fbx
+	modified:   Assets/Resources/Models/Classes/ArcanistaDoVeuBase.fbx.meta
+	modified:   Assets/Resources/Models/Classes/ComandanteEstandarteBase.fbx
+	modified:   Assets/Resources/Models/Classes/ComandanteEstandarteBase.fbx.meta
+	modified:   Assets/Resources/Models/Classes/GuardiaoRunico.fbx
+	modified:   Assets/Resources/Models/Classes/GuardiaoRunico.fbx.meta
+	modified:   Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx
+	modified:   Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx.meta
+	modified:   Assets/Resources/Models/Classes/InvocadoraEcosBase.fbx
+	modified:   Assets/Resources/Models/Classes/InvocadoraEcosBase.fbx.meta
+	modified:   Assets/Resources/Models/Classes/LaminaArcanaBase.fbx
+	modified:   Assets/Resources/Models/Classes/LaminaArcanaBase.fbx.meta
+	modified:   Assets/Resources/Models/Classes/PatrulheiroSelvagem.fbx
+	modified:   Assets/Resources/Models/Classes/PatrulheiroSelvagem.fbx.meta
+	modified:   Assets/Resources/Models/Classes/PatrulheiroSelvagemBase.fbx
+	modified:   Assets/Resources/Models/Classes/PatrulheiroSelvagemBase.fbx.meta
+	modified:   Assets/Resources/Models/Classes/PunhoBrasaBase.fbx
+	modified:   Assets/Resources/Models/Classes/PunhoBrasaBase.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Arbusto.fbx
+	new file:   Assets/Resources/Models/Environment/Arbusto.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Banco4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Barraca4B.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Barraca4R.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Barraca4Y.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Barris4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Bigorna.fbx
+	new file:   Assets/Resources/Models/Environment/Bigorna.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Braseiro4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/CaixotePilha.fbx
+	new file:   Assets/Resources/Models/Environment/CaixotePilha.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Caixotes4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Canteiro.fbx
+	new file:   Assets/Resources/Models/Environment/Canteiro.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Canteiro4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Capela4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Casa3A.fbx
+	new file:   Assets/Resources/Models/Environment/Casa3A.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Casa3B.fbx
+	new file:   Assets/Resources/Models/Environment/Casa3B.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Casa3C.fbx
+	new file:   Assets/Resources/Models/Environment/Casa3C.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Casa4A.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Casa4B.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Casa4C.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Casa4D.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Casarao3.fbx
+	new file:   Assets/Resources/Models/Environment/Casarao3.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Estabulo4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Estandarte4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Feno.fbx
+	new file:   Assets/Resources/Models/Environment/Feno.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Ferraria4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Fonte4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Guilda4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Lenha.fbx
+	new file:   Assets/Resources/Models/Environment/Lenha.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Loja4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/MesaTaverna.fbx
+	new file:   Assets/Resources/Models/Environment/MesaTaverna.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Muralha4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Muralha4Hera.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Obelisco4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Placa.fbx
+	new file:   Assets/Resources/Models/Environment/Placa.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Poco4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Portao4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Poste4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Praca4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Taverna3.fbx
+	new file:   Assets/Resources/Models/Environment/Taverna3.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Taverna4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Torre4.fbx.meta
+	new file:   Assets/Resources/Models/Environment/Varal.fbx
+	new file:   Assets/Resources/Models/Environment/Varal.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Aprendiz_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Aprendiz_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Aprendiz_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Aprendiz_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Aprendiz_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Aprendiz_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Aprendiz_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Aprendiz_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_AlabardaBastiao.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_ArcoCaca.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_ArcoComposto.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_ArcoSussurroBrasa.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_ArcoVentoNorte.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_CajadoAprendiz.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_CajadoOraculo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_CetroAuroraVelada.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_EspadaMarePrismatica.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_FendenteRubro.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_GrimorioMilEcos.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_HasteJuramentoSolar.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_LaminaAstralPartida.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_LaminaFerro.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_LaminaRunicaCurta.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_LaminaVortice.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_LancaRecruta.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_LancaVanguarda.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_MachadoGuerra.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_ManoplasCouroCru.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_ManoplasCouroCru_L.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_ManoplasFerroFundido.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_ManoplasFerroFundido_L.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_MontanteTempestade.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_NucleoBrasaViva.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_NucleoBrasaViva_L.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_PunhosMagma.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_PunhosMagma_L.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_SabreCrepusculo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_SinoPrataVelada.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_SinoSilencioEterno.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_TomoEcoMenor.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Arma_VarinhaAmbar.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arqueiro_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arqueiro_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arqueiro_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arqueiro_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arqueiro_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arqueiro_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arqueiro_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arqueiro_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arquimago_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arquimago_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arquimago_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arquimago_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arquimago_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arquimago_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arquimago_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Arquimago_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Astral_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Astral_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Astral_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Astral_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Astral_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Astral_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Astral_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Astral_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Bastiao_Armadura.fbx
+	modified:   Assets/Resources/Models/Equip/Bastiao_Armadura.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Bastiao_BotaL.fbx
+	modified:   Assets/Resources/Models/Equip/Bastiao_BotaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Bastiao_BotaR.fbx
+	modified:   Assets/Resources/Models/Equip/Bastiao_BotaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Bastiao_CalcaL.fbx
+	modified:   Assets/Resources/Models/Equip/Bastiao_CalcaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Bastiao_CalcaR.fbx
+	modified:   Assets/Resources/Models/Equip/Bastiao_CalcaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Bastiao_Elmo.fbx
+	modified:   Assets/Resources/Models/Equip/Bastiao_Elmo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Bastiao_LuvaL.fbx
+	modified:   Assets/Resources/Models/Equip/Bastiao_LuvaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Bastiao_LuvaR.fbx
+	modified:   Assets/Resources/Models/Equip/Bastiao_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Batedor_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Batedor_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Batedor_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Batedor_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Batedor_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Batedor_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Batedor_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Batedor_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Brigantina_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Brigantina_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Brigantina_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Brigantina_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Brigantina_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Brigantina_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Brigantina_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Brigantina_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cavaleiro_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cavaleiro_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cavaleiro_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cavaleiro_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cavaleiro_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cavaleiro_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cavaleiro_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cavaleiro_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Couro_Armadura.fbx
+	modified:   Assets/Resources/Models/Equip/Couro_Armadura.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Couro_BotaL.fbx
+	modified:   Assets/Resources/Models/Equip/Couro_BotaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Couro_BotaR.fbx
+	modified:   Assets/Resources/Models/Equip/Couro_BotaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Couro_CalcaL.fbx
+	modified:   Assets/Resources/Models/Equip/Couro_CalcaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Couro_CalcaR.fbx
+	modified:   Assets/Resources/Models/Equip/Couro_CalcaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Couro_Elmo.fbx
+	modified:   Assets/Resources/Models/Equip/Couro_Elmo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Couro_LuvaL.fbx
+	modified:   Assets/Resources/Models/Equip/Couro_LuvaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Couro_LuvaR.fbx
+	modified:   Assets/Resources/Models/Equip/Couro_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cruzado_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cruzado_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cruzado_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cruzado_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cruzado_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cruzado_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cruzado_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Cruzado_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Discipulo_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Discipulo_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Discipulo_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Discipulo_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Discipulo_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Discipulo_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Discipulo_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Discipulo_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Duelista_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Duelista_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Duelista_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Duelista_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Duelista_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Duelista_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Duelista_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Duelista_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Ecos_Armadura.fbx
+	modified:   Assets/Resources/Models/Equip/Ecos_Armadura.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Ecos_BotaL.fbx
+	modified:   Assets/Resources/Models/Equip/Ecos_BotaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Ecos_BotaR.fbx
+	modified:   Assets/Resources/Models/Equip/Ecos_BotaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Ecos_CalcaL.fbx
+	modified:   Assets/Resources/Models/Equip/Ecos_CalcaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Ecos_CalcaR.fbx
+	modified:   Assets/Resources/Models/Equip/Ecos_CalcaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Ecos_Elmo.fbx
+	modified:   Assets/Resources/Models/Equip/Ecos_Elmo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Ecos_LuvaL.fbx
+	modified:   Assets/Resources/Models/Equip/Ecos_LuvaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Ecos_LuvaR.fbx
+	modified:   Assets/Resources/Models/Equip/Ecos_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escamas_Armadura.fbx
+	modified:   Assets/Resources/Models/Equip/Escamas_Armadura.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escamas_BotaL.fbx
+	modified:   Assets/Resources/Models/Equip/Escamas_BotaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escamas_BotaR.fbx
+	modified:   Assets/Resources/Models/Equip/Escamas_BotaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escamas_CalcaL.fbx
+	modified:   Assets/Resources/Models/Equip/Escamas_CalcaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escamas_CalcaR.fbx
+	modified:   Assets/Resources/Models/Equip/Escamas_CalcaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escamas_Elmo.fbx
+	modified:   Assets/Resources/Models/Equip/Escamas_Elmo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escamas_LuvaL.fbx
+	modified:   Assets/Resources/Models/Equip/Escamas_LuvaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escamas_LuvaR.fbx
+	modified:   Assets/Resources/Models/Equip/Escamas_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escudo_Bronze.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Escudo_PavesJuramento.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Esgrimista_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Esgrimista_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Esgrimista_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Esgrimista_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Esgrimista_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Esgrimista_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Esgrimista_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Esgrimista_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Estandarte_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Estandarte_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Estandarte_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Estandarte_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Estandarte_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Estandarte_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Estandarte_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Estandarte_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Igneo_Armadura.fbx
+	modified:   Assets/Resources/Models/Equip/Igneo_Armadura.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Igneo_BotaL.fbx
+	modified:   Assets/Resources/Models/Equip/Igneo_BotaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Igneo_BotaR.fbx
+	modified:   Assets/Resources/Models/Equip/Igneo_BotaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Igneo_CalcaL.fbx
+	modified:   Assets/Resources/Models/Equip/Igneo_CalcaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Igneo_CalcaR.fbx
+	modified:   Assets/Resources/Models/Equip/Igneo_CalcaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Igneo_Elmo.fbx
+	modified:   Assets/Resources/Models/Equip/Igneo_Elmo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Igneo_LuvaL.fbx
+	modified:   Assets/Resources/Models/Equip/Igneo_LuvaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Igneo_LuvaR.fbx
+	modified:   Assets/Resources/Models/Equip/Igneo_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Marechal_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Marechal_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Marechal_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Marechal_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Marechal_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Marechal_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Marechal_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Marechal_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Mistica_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Mistica_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Mistica_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Mistica_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Mistica_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Mistica_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Mistica_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Mistica_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Profetisa_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Profetisa_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Profetisa_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Profetisa_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Profetisa_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Profetisa_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Profetisa_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Profetisa_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Rainha_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Rainha_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Rainha_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Rainha_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Rainha_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Rainha_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Rainha_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Rainha_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Runica_Armadura.fbx
+	modified:   Assets/Resources/Models/Equip/Runica_Armadura.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Runica_BotaL.fbx
+	modified:   Assets/Resources/Models/Equip/Runica_BotaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Runica_BotaR.fbx
+	modified:   Assets/Resources/Models/Equip/Runica_BotaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Runica_CalcaL.fbx
+	modified:   Assets/Resources/Models/Equip/Runica_CalcaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Runica_CalcaR.fbx
+	modified:   Assets/Resources/Models/Equip/Runica_CalcaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Runica_Elmo.fbx
+	modified:   Assets/Resources/Models/Equip/Runica_Elmo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Runica_LuvaL.fbx
+	modified:   Assets/Resources/Models/Equip/Runica_LuvaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Runica_LuvaR.fbx
+	modified:   Assets/Resources/Models/Equip/Runica_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sabio_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sabio_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sabio_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sabio_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sabio_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sabio_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sabio_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sabio_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Samurai_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Samurai_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Samurai_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Samurai_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Samurai_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Samurai_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Samurai_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Samurai_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sentinela_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sentinela_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sentinela_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sentinela_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sentinela_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sentinela_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sentinela_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Sentinela_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Soberano_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Soberano_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Soberano_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Soberano_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Soberano_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Soberano_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Soberano_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Soberano_LuvaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Templario_Armadura.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Templario_BotaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Templario_BotaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Templario_CalcaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Templario_CalcaR.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Templario_Elmo.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Templario_LuvaL.fbx.meta
+	new file:   Assets/Resources/Models/Equip/Templario_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Trama_Armadura.fbx
+	modified:   Assets/Resources/Models/Equip/Trama_Armadura.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Trama_BotaL.fbx
+	modified:   Assets/Resources/Models/Equip/Trama_BotaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Trama_BotaR.fbx
+	modified:   Assets/Resources/Models/Equip/Trama_BotaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Trama_CalcaL.fbx
+	modified:   Assets/Resources/Models/Equip/Trama_CalcaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Trama_CalcaR.fbx
+	modified:   Assets/Resources/Models/Equip/Trama_CalcaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Trama_Elmo.fbx
+	modified:   Assets/Resources/Models/Equip/Trama_Elmo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Trama_LuvaL.fbx
+	modified:   Assets/Resources/Models/Equip/Trama_LuvaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Trama_LuvaR.fbx
+	modified:   Assets/Resources/Models/Equip/Trama_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Veu_Armadura.fbx
+	modified:   Assets/Resources/Models/Equip/Veu_Armadura.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Veu_BotaL.fbx
+	modified:   Assets/Resources/Models/Equip/Veu_BotaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Veu_BotaR.fbx
+	modified:   Assets/Resources/Models/Equip/Veu_BotaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Veu_CalcaL.fbx
+	modified:   Assets/Resources/Models/Equip/Veu_CalcaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Veu_CalcaR.fbx
+	modified:   Assets/Resources/Models/Equip/Veu_CalcaR.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Veu_Elmo.fbx
+	modified:   Assets/Resources/Models/Equip/Veu_Elmo.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Veu_LuvaL.fbx
+	modified:   Assets/Resources/Models/Equip/Veu_LuvaL.fbx.meta
+	modified:   Assets/Resources/Models/Equip/Veu_LuvaR.fbx
+	modified:   Assets/Resources/Models/Equip/Veu_LuvaR.fbx.meta
+	modified:   Assets/Resources/Models/Monsters/AranhaObsidiana.fbx
+	modified:   Assets/Resources/Models/Monsters/AranhaTecela.fbx
+	modified:   Assets/Resources/Models/Monsters/ArautoDasCinzas.fbx
+	modified:   Assets/Resources/Models/Monsters/BruxaJunco.fbx
+	modified:   Assets/Resources/Models/Monsters/CarnicalAfogado.fbx
+	modified:   Assets/Resources/Models/Monsters/CriaDasCinzas.fbx
+	modified:   Assets/Resources/Models/Monsters/EcoLuminoso.fbx
+	modified:   Assets/Resources/Models/Monsters/EcoSombrio.fbx
+	modified:   Assets/Resources/Models/Monsters/EspectroVitreo.fbx
+	modified:   Assets/Resources/Models/Monsters/GolemDeBasalto.fbx
+	modified:   Assets/Resources/Models/Monsters/LoboCinzento.fbx
+	modified:   Assets/Resources/Models/Monsters/LodoMusgoso.fbx
+	modified:   Assets/Resources/Models/Monsters/MariposaFatua.fbx
+	modified:   Assets/Resources/Models/Monsters/OssadaErrante.fbx
+	modified:   Assets/Resources/Models/Monsters/RastejanteTurfa.fbx
+	modified:   Assets/Resources/Models/Monsters/SentinelaVidro.fbx
+	modified:   Assets/Resources/Models/Monsters/SoberanoVidroNegro.fbx
+	modified:   Assets/Resources/Models/Npcs/FerreiroBram.fbx
+	modified:   Assets/Resources/Models/Npcs/FerreiroBram.fbx.meta
+	modified:   Assets/Resources/Models/Npcs/HadrikGuildas.fbx
+	modified:   Assets/Resources/Models/Npcs/HadrikGuildas.fbx.meta
+	modified:   Assets/Resources/Models/Npcs/IlsaGuardia.fbx
+	modified:   Assets/Resources/Models/Npcs/IlsaGuardia.fbx.meta
+	modified:   Assets/Resources/Models/Npcs/MercadoraTalia.fbx
+	modified:   Assets/Resources/Models/Npcs/MercadoraTalia.fbx.meta
+	modified:   Assets/Resources/Models/Npcs/SentinelaOrvo.fbx
+	modified:   Assets/Resources/Models/Npcs/SentinelaOrvo.fbx.meta
+	new file:   Assets/Resources/Textures.meta
+	new file:   Assets/Resources/Textures/Equip.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Aprendiz_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arqueiro_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Arquimago_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Astral_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Astral_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Bastiao_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Batedor_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Batedor_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Brigantina_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cavaleiro_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Couro_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Couro_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Cruzado_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Discipulo_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Duelista_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Duelista_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Ecos_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Ecos_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Escamas_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Escamas_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Esgrimista_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Estandarte_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Igneo_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Igneo_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Marechal_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Marechal_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Mistica_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Mistica_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Profetisa_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Rainha_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Rainha_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Pernas_Base.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Pernas_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Pernas_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Pernas_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Runica_Pernas_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Runica_Pernas_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sabio_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sabio_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Samurai_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Samurai_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Sentinela_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Soberano_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Soberano_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Templario_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Templario_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Trama_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Trama_Luva_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Armadura_Base.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Armadura_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Armadura_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Armadura_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Armadura_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Armadura_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Bota_Base.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Bota_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Bota_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Bota_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Bota_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Bota_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Calca_Base.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Calca_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Calca_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Calca_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Calca_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Calca_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Elmo_Base.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Elmo_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Elmo_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Elmo_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Elmo_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Elmo_Normal.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Luva_Base.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Luva_Base.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Luva_Mask.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Luva_Mask.png.meta
+	new file:   Assets/Resources/Textures/Equip/Veu_Luva_Normal.png
+	new file:   Assets/Resources/Textures/Equip/Veu_Luva_Normal.png.meta
+	modified:   Assets/Resources/UI/Icons/items.png
+	modified:   Assets/Resources/UI/Icons/items_map.txt
+	new file:   Assets/Scripts/Client/CombatAudio.cs.meta
+	new file:   Assets/Scripts/Client/KezorAnim.cs.meta
+	new file:   Assets/Scripts/Client/KezorUrp.cs.meta
+	new file:   Assets/Scripts/Client/SkinRig.cs.meta
+	new file:   Assets/Scripts/Client/TownAmbience.cs.meta
+	modified:   Assets/Settings/Kezor_URP_Alto.asset
+	modified:   Assets/Settings/Kezor_URP_Baixo.asset
+	modified:   Assets/Settings/Kezor_URP_Medio.asset
+	new file:   Assets/Tests/EditMode/CombatSoundEventTests.cs.meta
+	modified:   Assets/UniversalRenderPipelineGlobalSettings.asset
+	new file:   Atualizar-GitHub.bat
+	new file:   Atualizar-GitHub.ps1
+	modified:   Build/MuProtoUnity_Data/Managed/Kezor.Client.dll
+	modified:   Build/MuProtoUnity_Data/Managed/Kezor.Core.dll
+	modified:   Build/MuProtoUnity_Data/ScriptingAssemblies.json
+	modified:   Build/MuProtoUnity_Data/StreamingAssets/servers.json
+	modified:   Build/MuProtoUnity_Data/boot.config
+	modified:   Build/MuProtoUnity_Data/globalgamemanagers
+	modified:   Build/MuProtoUnity_Data/globalgamemanagers.assets
+	modified:   Build/MuProtoUnity_Data/globalgamemanagers.assets.resS
+	modified:   Build/MuProtoUnity_Data/level0
+	modified:   Build/MuProtoUnity_Data/resources.assets
+	modified:   Build/MuProtoUnity_Data/resources.assets.resS
+	modified:   Build/MuProtoUnity_Data/sharedassets0.assets
+	new file:   Tripo3d_Blender_Bridge/__init__.py
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/JetBrainsMono-400.ttf
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/JetBrainsMono-OFL.txt
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/NOTICE.txt
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/PlusJakartaSans-400.ttf
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/PlusJakartaSans-700.ttf
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/PlusJakartaSans-OFL.txt
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/brand-symbol.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/brand-wordmark.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-box.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-brush.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-check.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-chevron-down.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-chevron-right.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-circle-arrow-up.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-circle-question-mark.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-credit-card.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-download.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-external-link.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-file-up.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-folder.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-globe-check.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-layers.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-layout-grid.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-list.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-log-in.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-refresh.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-search.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-settings.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-sparkles.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-square-pen.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-terminal.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-trash.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-upload.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-user.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/icon-x.png
+	new file:   Tripo3d_Blender_Bridge/assets/bridge_ui/lucide-LICENSE.txt
+	new file:   Tripo3d_Blender_Bridge/assets/logo.png
+	new file:   Tripo3d_Blender_Bridge/core/__init__.py
+	new file:   Tripo3d_Blender_Bridge/core/auto_update.py
+	new file:   Tripo3d_Blender_Bridge/core/bind_errors.py
+	new file:   Tripo3d_Blender_Bridge/core/file_transfer.py
+	new file:   Tripo3d_Blender_Bridge/core/import_tasks.py
+	new file:   Tripo3d_Blender_Bridge/core/logger.py
+	new file:   Tripo3d_Blender_Bridge/core/material_processing.py
+	new file:   Tripo3d_Blender_Bridge/core/model_cache.py
+	new file:   Tripo3d_Blender_Bridge/core/model_loader.py
+	new file:   Tripo3d_Blender_Bridge/core/status_manager.py
+	new file:   Tripo3d_Blender_Bridge/core/task.py
+	new file:   Tripo3d_Blender_Bridge/core/ws_server.py
+	new file:   Tripo3d_Blender_Bridge/i18n/__init__.py
+	new file:   Tripo3d_Blender_Bridge/i18n/dictionary.py
+	new file:   Tripo3d_Blender_Bridge/lib/__init__.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/__init__.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/__main__.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/asyncio/__init__.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/asyncio/async_timeout.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/asyncio/client.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/asyncio/compatibility.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/asyncio/connection.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/asyncio/messages.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/asyncio/router.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/asyncio/server.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/auth.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/cli.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/client.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/connection.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/datastructures.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/exceptions.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/extensions/__init__.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/extensions/base.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/extensions/permessage_deflate.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/frames.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/headers.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/http.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/http11.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/imports.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/legacy/__init__.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/legacy/auth.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/legacy/client.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/legacy/exceptions.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/legacy/framing.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/legacy/handshake.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/legacy/http.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/legacy/protocol.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/legacy/server.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/protocol.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/proxy.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/py.typed
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/server.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/speedups.c
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/speedups.pyi
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/streams.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/sync/__init__.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/sync/client.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/sync/connection.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/sync/messages.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/sync/router.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/sync/server.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/sync/utils.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/trio/__init__.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/trio/connection.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/trio/messages.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/trio/utils.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/typing.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/uri.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/utils.py
+	new file:   Tripo3d_Blender_Bridge/lib/websockets/version.py
+	new file:   Tripo3d_Blender_Bridge/ui/__init__.py
+	new file:   Tripo3d_Blender_Bridge/ui/bridge_panel.py
+	new file:   Tripo3d_Blender_Bridge/ui/log_text.py
+	new file:   Tripo3d_Blender_Bridge/ui/panel_events.py
+	new file:   Tripo3d_Blender_Bridge/ui/panel_geometry.py
+	new file:   Tripo3d_Blender_Bridge/ui/panel_layout.py
+	new file:   Tripo3d_Blender_Bridge/ui/panel_painter.py
+	new file:   Tripo3d_Blender_Bridge/ui/panel_progress.py
+	new file:   Tripo3d_Blender_Bridge/ui/panel_resources.py
+	new file:   Tripo3d_Blender_Bridge/ui/sidebar_panel.py
+	new file:   Tripo3d_Blender_Bridge/utils/__init__.py
+	new file:   Tripo3d_Blender_Bridge/utils/logger.py
+	new file:   Tripo3d_Blender_Bridge/utils/text_wrap.py
+	new file:   Tripo3d_Blender_Bridge/utils/update_check.py
+	new file:   Tripo3d_Unity_Bridge/Editor.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/FileTransferManager.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/FileTransferManager.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/Localization.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/Localization.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/LogHelper.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/LogHelper.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/MessageTypes.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/MessageTypes.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/ModelImporter.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/ModelImporter.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/Plugins.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/Plugins/websocket-sharp.dll
+	new file:   Tripo3d_Unity_Bridge/Editor/Plugins/websocket-sharp.dll.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/ProtocolConstants.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/ProtocolConstants.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/Resources.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/Resources/TripoLogo.png
+	new file:   Tripo3d_Unity_Bridge/Editor/Resources/TripoLogo.png.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/StartupCleanup.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/StartupCleanup.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/TripoWebSocketWindow.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/TripoWebSocketWindow.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/UnityCompat.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/UnityCompat.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/WebSocketSharpServer.cs
+	new file:   Tripo3d_Unity_Bridge/Editor/WebSocketSharpServer.cs.meta
+	new file:   Tripo3d_Unity_Bridge/Editor/com.tripo3d.unitybridge.editor.asmdef
+	new file:   Tripo3d_Unity_Bridge/Editor/com.tripo3d.unitybridge.editor.asmdef.meta
+	new file:   Tripo3d_Unity_Bridge/README.md
+	new file:   Tripo3d_Unity_Bridge/package.json
+	new file:   Tripo3d_Unity_Bridge/package.json.meta
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   .gitignore
+	modified:   Assets/Scripts/Client/KezorGame.Dev.cs
+	modified:   Assets/Scripts/Client/KezorGame.Host.cs
+	modified:   Assets/Scripts/Client/KezorGame.Hud.cs
+	modified:   Assets/Scripts/Client/KezorGame.cs
+	modified:   Assets/Scripts/Client/ServerBootstrap.cs
+	modified:   Assets/Scripts/Client/UI/EntryScreens.cs
+	modified:   Assets/Scripts/Client/UI/InventoryWindow.cs
+	modified:   Assets/Scripts/Client/UI/Items.cs
+	modified:   Assets/Scripts/Client/UI/LoginScreen.cs
+	modified:   Assets/Scripts/Client/UI/Windows.cs
+	modified:   Assets/Scripts/Core/Characters/Character.cs
+	modified:   Assets/Scripts/Core/Characters/CharacterClass.cs
+	modified:   Assets/Scripts/Core/Items/ArcaneForge.cs
+	modified:   Assets/Scripts/Core/Items/Inventory.cs
+	modified:   Assets/Scripts/Core/Items/Vault.cs
+	modified:   Assets/Scripts/Core/Net/ClientState.cs
+	modified:   Assets/Scripts/Core/Net/Connections.cs
+	modified:   Assets/Scripts/Core/Net/ServerList.cs
+	modified:   Assets/Scripts/Core/Server/Accounts.cs
+	modified:   Assets/Scripts/Core/Server/FileRepository.cs
+	modified:   Assets/Scripts/Core/Server/GameServer.Admin.cs
+	modified:   Assets/Scripts/Core/Server/GameServer.Commands.cs
+	modified:   Assets/Scripts/Core/Server/GameServer.Guild.cs
+	modified:   Assets/Scripts/Core/Server/GameServer.Rift.cs
+	modified:   Assets/Scripts/Core/Server/GameServer.Session.cs
+	modified:   Assets/Scripts/Core/Server/GameServer.Shop.cs
+	modified:   Assets/Scripts/Core/Server/GameServer.Skills.cs
+	modified:   Assets/Scripts/Core/Server/GameServer.Trade.cs
+	modified:   Assets/Scripts/Core/Server/GameServer.cs
+	modified:   Assets/Scripts/Core/Server/Guilds.cs
+	modified:   Assets/Scripts/Core/Server/Protocol.cs
+	modified:   Assets/Scripts/Core/Server/Ranking.cs
+	modified:   Assets/Scripts/Core/Server/TcpServerHost.cs
+	modified:   Assets/Scripts/Core/World/Drops.cs
+	modified:   Assets/Scripts/Core/World/Monster.cs
+	modified:   Assets/Tests/EditMode/CharacterSelectTests.cs
+	modified:   Assets/Tests/EditMode/ClassTests.cs
+	modified:   Assets/Tests/EditMode/GuildTests.cs
+	modified:   Assets/Tests/EditMode/ItemTests.cs
+	modified:   Assets/Tests/EditMode/RiftTests.cs
+	modified:   Assets/Tests/EditMode/ServerTests.cs
+	modified:   Assets/Tests/EditMode/ShopTests.cs
+	modified:   Build/Headless/Data/SqlRepository.cs
+	modified:   Build/Headless/Kezor.Server.csproj
+	modified:   Build/Headless/Program.cs
+	modified:   Build/MuProtoUnity_Data/Managed/Kezor.Client.dll
+	modified:   Build/MuProtoUnity_Data/Managed/Kezor.Core.dll
+	modified:   Build/MuProtoUnity_Data/StreamingAssets/servers.json
+	modified:   Build/MuProtoUnity_Data/boot.config
+	modified:   Build/MuProtoUnity_Data/globalgamemanagers
+	modified:   Build/MuProtoUnity_Data/globalgamemanagers.assets
+	modified:   Build/MuProtoUnity_Data/level0
+	modified:   Build/MuProtoUnity_Data/resources.assets
+	modified:   Build/MuProtoUnity_Data/sharedassets0.assets
+	modified:   Build/Tests/Kezor.Tests.csproj
+	modified:   CLAUDE.md
+	modified:   ProjectSettings/ProjectSettings.asset
+	modified:   docs/ARQUITETURA.md
+	modified:   docs/DESIGN.md
+	modified:   docs/SERVIDOR-ONLINE.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.claude/
+	.github/workflows/.probe
+	.github/workflows/tests.yml
+	Assets/Resources/Audio.meta
+	Assets/Resources/Audio/Ambiente.meta
+	Assets/Resources/Audio/Ambiente/dia.ogg.meta
+	Assets/Resources/Audio/Ambiente/fonte.ogg.meta
+	Assets/Resources/Audio/Ambiente/forja.ogg.meta
+	Assets/Resources/Audio/Ambiente/mercado.ogg.meta
+	Assets/Resources/Audio/Ambiente/noite.ogg.meta
+	Assets/Resources/Audio/Ambiente/poco.ogg.meta
+	Assets/Resources/Audio/Sfx.meta
+	Assets/Resources/Audio/Sfx/area_0.ogg.meta
+	Assets/Resources/Audio/Sfx/area_1.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_aggro_0.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_aggro_1.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_aggro_2.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_attack_0.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_attack_1.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_attack_2.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_death_0.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_death_1.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_hurt_0.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_hurt_1.ogg.meta
+	Assets/Resources/Audio/Sfx/beast_hurt_2.ogg.meta
+	Assets/Resources/Audio/Sfx/bow_0.ogg.meta
+	Assets/Resources/Audio/Sfx/bow_1.ogg.meta
+	Assets/Resources/Audio/Sfx/bow_2.ogg.meta
+	Assets/Resources/Audio/Sfx/bow_3.ogg.meta
+	Assets/Resources/Audio/Sfx/bow_4.ogg.meta
+	Assets/Resources/Audio/Sfx/cast_banner_0.ogg.meta
+	Assets/Resources/Audio/Sfx/cast_banner_1.ogg.meta
+	Assets/Resources/Audio/Sfx/cast_buff_0.ogg.meta
+	Assets/Resources/Audio/Sfx/cast_buff_1.ogg.meta
+	Assets/Resources/Audio/Sfx/cast_buff_2.ogg.meta
+	Assets/Resources/Audio/Sfx/coin_0.ogg.meta
+	Assets/Resources/Audio/Sfx/coin_1.ogg.meta
+	Assets/Resources/Audio/Sfx/coin_2.ogg.meta
+	Assets/Resources/Audio/Sfx/crystal_aggro_0.ogg.meta
+	Assets/Resources/Audio/Sfx/crystal_attack_0.ogg.meta
+	Assets/Resources/Audio/Sfx/crystal_attack_1.ogg.meta
+	Assets/Resources/Audio/Sfx/crystal_death_0.ogg.meta
+	Assets/Resources/Audio/Sfx/crystal_death_1.ogg.meta
+	Assets/Resources/Audio/Sfx/crystal_hurt_0.ogg.meta
+	Assets/Resources/Audio/Sfx/crystal_hurt_1.ogg.meta
+	Assets/Resources/Audio/Sfx/death_female_0.ogg.meta
+	Assets/Resources/Audio/Sfx/death_female_1.ogg.meta
+	Assets/Resources/Audio/Sfx/death_female_2.ogg.meta
+	Assets/Resources/Audio/Sfx/death_male_0.ogg.meta
+	Assets/Resources/Audio/Sfx/death_male_1.ogg.meta
+	Assets/Resources/Audio/Sfx/death_male_2.ogg.meta
+	Assets/Resources/Audio/Sfx/death_me_0.ogg.meta
+	Assets/Resources/Audio/Sfx/death_me_1.ogg.meta
+	Assets/Resources/Audio/Sfx/fire_aggro_0.ogg.meta
+	Assets/Resources/Audio/Sfx/fire_aggro_1.ogg.meta
+	Assets/Resources/Audio/Sfx/fire_attack_0.ogg.meta
+	Assets/Resources/Audio/Sfx/fire_death_0.ogg.meta
+	Assets/Resources/Audio/Sfx/fire_hurt_0.ogg.meta
+	Assets/Resources/Audio/Sfx/fire_hurt_1.ogg.meta
+	Assets/Resources/Audio/Sfx/fire_hurt_2.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_arrow_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_arrow_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_arrow_2.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_crit_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_crit_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_crit_2.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_fire_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_fire_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_flesh_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_flesh_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_flesh_2.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_flesh_3.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_glass_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_glass_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_glass_2.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_magic_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_magic_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_magic_2.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_stone_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_stone_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hit_stone_2.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_female_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_female_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_female_2.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_female_3.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_female_4.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_female_5.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_male_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_male_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_male_2.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_male_3.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_male_4.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_male_5.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_me_0.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_me_1.ogg.meta
+	Assets/Resources/Audio/Sfx/hurt_me_2.ogg.meta
+	Assets/Resources/Audio/Sfx/insect_aggro_0.ogg.meta
+	Assets/Resources/Audio/Sfx/insect_aggro_1.ogg.meta
+	Assets/Resources/Audio/Sfx/insect_attack_0.ogg.meta
+	Assets/Resources/Audio/Sfx/insect_attack_1.ogg.meta
+	Assets/Resources/Audio/Sfx/insect_death_0.ogg.meta
+	Assets/Resources/Audio/Sfx/insect_death_1.ogg.meta
+	Assets/Resources/Audio/Sfx/insect_hurt_0.ogg.meta
+	Assets/Resources/Audio/Sfx/insect_hurt_1.ogg.meta
+	Assets/Resources/Audio/Sfx/levelup_0.ogg.meta
+	Assets/Resources/Audio/Sfx/levelup_1.ogg.meta
+	Assets/Resources/Audio/Sfx/miss_0.ogg.meta
+	Assets/Resources/Audio/Sfx/miss_1.ogg.meta
+	Assets/Resources/Audio/Sfx/miss_2.ogg.meta
+	Assets/Resources/Audio/Sfx/passaro_0.ogg.meta
+	Assets/Resources/Audio/Sfx/passaro_1.ogg.meta
+	Assets/Resources/Audio/Sfx/passaro_2.ogg.meta
+	Assets/Resources/Audio/Sfx/punch_0.ogg.meta
+	Assets/Resources/Audio/Sfx/punch_1.ogg.meta
+	Assets/Resources/Audio/Sfx/punch_2.ogg.meta
+	Assets/Resources/Audio/Sfx/slime_aggro_0.ogg.meta
+	Assets/Resources/Audio/Sfx/slime_aggro_1.ogg.meta
+	Assets/Resources/Audio/Sfx/slime_attack_0.ogg.meta
+	Assets/Resources/Audio/Sfx/slime_attack_1.ogg.meta
+	Assets/Resources/Audio/Sfx/slime_death_0.ogg.meta
+	Assets/Resources/Audio/Sfx/slime_death_1.ogg.meta
+	Assets/Resources/Audio/Sfx/slime_hurt_0.ogg.meta
+	Assets/Resources/Audio/Sfx/slime_hurt_1.ogg.meta
+	Assets/Resources/Audio/Sfx/spell_arcane_0.ogg.meta
+	Assets/Resources/Audio/Sfx/spell_arcane_1.ogg.meta
+	Assets/Resources/Audio/Sfx/spell_arcane_2.ogg.meta
+	Assets/Resources/Audio/Sfx/spell_fire_0.ogg.meta
+	Assets/Resources/Audio/Sfx/spell_fire_1.ogg.meta
+	Assets/Resources/Audio/Sfx/spell_fire_2.ogg.meta
+	Assets/Resources/Audio/Sfx/spell_summon_0.ogg.meta
+	Assets/Resources/Audio/Sfx/spell_summon_1.ogg.meta
+	Assets/Resources/Audio/Sfx/spirit_aggro_0.ogg.meta
+	Assets/Resources/Audio/Sfx/spirit_aggro_1.ogg.meta
+	Assets/Resources/Audio/Sfx/spirit_attack_0.ogg.meta
+	Assets/Resources/Audio/Sfx/spirit_attack_1.ogg.meta
+	Assets/Resources/Audio/Sfx/spirit_death_0.ogg.meta
+	Assets/Resources/Audio/Sfx/spirit_hurt_0.ogg.meta
+	Assets/Resources/Audio/Sfx/spirit_hurt_1.ogg.meta
+	Assets/Resources/Audio/Sfx/step_0.ogg.meta
+	Assets/Resources/Audio/Sfx/step_1.ogg.meta
+	Assets/Resources/Audio/Sfx/step_2.ogg.meta
+	Assets/Resources/Audio/Sfx/step_3.ogg.meta
+	Assets/Resources/Audio/Sfx/step_4.ogg.meta
+	Assets/Resources/Audio/Sfx/step_5.ogg.meta
+	Assets/Resources/Audio/Sfx/step_6.ogg.meta
+	Assets/Resources/Audio/Sfx/step_7.ogg.meta
+	Assets/Resources/Audio/Sfx/step_8.ogg.meta
+	Assets/Resources/Audio/Sfx/step_9.ogg.meta
+	Assets/Resources/Audio/Sfx/stone_aggro_0.ogg.meta
+	Assets/Resources/Audio/Sfx/stone_attack_0.ogg.meta
+	Assets/Resources/Audio/Sfx/stone_attack_1.ogg.meta
+	Assets/Resources/Audio/Sfx/stone_death_0.ogg.meta
+	Assets/Resources/Audio/Sfx/stone_hurt_0.ogg.meta
+	Assets/Resources/Audio/Sfx/stone_hurt_1.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_heavy_0.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_heavy_1.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_heavy_2.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_light2_0.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_light2_1.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_light2_2.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_light_0.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_light_1.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_light_2.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_spear_0.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_spear_1.ogg.meta
+	Assets/Resources/Audio/Sfx/swing_spear_2.ogg.meta
+	Assets/Resources/Audio/Sfx/ui_click_0.ogg.meta
+	Assets/Resources/Audio/Sfx/ui_click_1.ogg.meta
+	Assets/Resources/Audio/Sfx/ui_close_0.ogg.meta
+	Assets/Resources/Audio/Sfx/ui_close_1.ogg.meta
+	Assets/Resources/Audio/Sfx/ui_open_0.ogg.meta
+	Assets/Resources/Audio/Sfx/ui_open_1.ogg.meta
+	Assets/Resources/Audio/Sfx/undead_aggro_0.ogg.meta
+	Assets/Resources/Audio/Sfx/undead_aggro_1.ogg.meta
+	Assets/Resources/Audio/Sfx/undead_attack_0.ogg.meta
+	Assets/Resources/Audio/Sfx/undead_attack_1.ogg.meta
+	Assets/Resources/Audio/Sfx/undead_death_0.ogg.meta
+	Assets/Resources/Audio/Sfx/undead_death_1.ogg.meta
+	Assets/Resources/Audio/Sfx/undead_hurt_0.ogg.meta
+	Assets/Resources/Audio/Sfx/undead_hurt_1.ogg.meta
+	Assets/Resources/Audio/Sfx/undead_hurt_2.ogg.meta
+	Assets/Resources/Models/Wings/Asas_Demoniacas.fbx.meta
+	Assets/Resources/Models/Wings/Asas_Fada.fbx.meta
+	Assets/Resources/Models/Wings/Asas_Grifo.fbx.meta
+	Assets/Resources/Textures/Equip/Asas_Demoniacas_Base.png.meta
+	Assets/Resources/Textures/Equip/Asas_Demoniacas_Mask.png.meta
+	Assets/Resources/Textures/Equip/Asas_Demoniacas_Normal.png.meta
+	Assets/Resources/Textures/Equip/Asas_Fada_Base.png.meta
+	Assets/Resources/Textures/Equip/Asas_Fada_Mask.png.meta
+	Assets/Resources/Textures/Equip/Asas_Grifo_Base.png.meta
+	Assets/Resources/Textures/Equip/Asas_Grifo_Mask.png.meta
+	Assets/Resources/Textures/Equip/Asas_Grifo_Normal.png.meta
+	Assets/Scripts/Client/KezorAudio.cs.meta
+	Assets/Scripts/Core/Common/IsExternalInit.cs
+	Assets/Scripts/Core/Common/IsExternalInit.cs.meta
+	Assets/Scripts/Core/Items/DropIntent.cs
+	Assets/Scripts/Core/Items/DropIntent.cs.meta
+	Assets/Scripts/Core/Items/ItemRules.cs
+	Assets/Scripts/Core/Items/ItemRules.cs.meta
+	Assets/Scripts/Core/Net/ClientTls.cs
+	Assets/Scripts/Core/Net/ClientTls.cs.meta
+	Assets/Scripts/Core/Server/EntityIds.cs
+	Assets/Scripts/Core/Server/EntityIds.cs.meta
+	Assets/Scripts/Core/Server/EntitySig.cs
+	Assets/Scripts/Core/Server/EntitySig.cs.meta
+	Assets/Scripts/Core/Server/GameServer.Slice.cs
+	Assets/Scripts/Core/Server/GameServer.Slice.cs.meta
+	Assets/Scripts/Core/Server/IStreamWrapper.cs
+	Assets/Scripts/Core/Server/IStreamWrapper.cs.meta
+	Assets/Scripts/Core/Server/Persistence.meta
+	Assets/Scripts/Core/Server/Persistence/
+	Assets/Scripts/Core/Server/Realm.meta
+	Assets/Scripts/Core/Server/Realm/
+	Assets/Scripts/Core/Server/Security.meta
+	Assets/Scripts/Core/Server/Security/
+	Assets/Scripts/Core/Server/TickLoop.cs
+	Assets/Scripts/Core/Server/TickLoop.cs.meta
+	Assets/Scripts/Core/Server/TrafficStats.cs
+	Assets/Scripts/Core/Server/TrafficStats.cs.meta
+	Assets/Scripts/Core/Time.meta
+	Assets/Scripts/Core/Time/
+	Assets/Scripts/Editor/AudioImportPostprocessor.cs.meta
+	Assets/Scripts/Editor/SliceModeMenu.cs
+	Assets/Scripts/Editor/SliceModeMenu.cs.meta
+	Assets/Tests/EditMode/BoundItemTests.cs
+	Assets/Tests/EditMode/BoundItemTests.cs.meta
+	Assets/Tests/EditMode/ClassCriteriaTests.cs
+	Assets/Tests/EditMode/ClassCriteriaTests.cs.meta
+	Assets/Tests/EditMode/ClientTlsTests.cs
+	Assets/Tests/EditMode/ClientTlsTests.cs.meta
+	Assets/Tests/EditMode/ClockSweepTests.cs
+	Assets/Tests/EditMode/ClockSweepTests.cs.meta
+	Assets/Tests/EditMode/CombatCriteriaTests.cs
+	Assets/Tests/EditMode/CombatCriteriaTests.cs.meta
+	Assets/Tests/EditMode/CombatServerCriteriaTests.cs
+	Assets/Tests/EditMode/CombatServerCriteriaTests.cs.meta
+	Assets/Tests/EditMode/CommandStatTests.cs
+	Assets/Tests/EditMode/CommandStatTests.cs.meta
+	Assets/Tests/EditMode/DropIntentTests.cs
+	Assets/Tests/EditMode/DropIntentTests.cs.meta
+	Assets/Tests/EditMode/DurabilitySyncTests.cs
+	Assets/Tests/EditMode/DurabilitySyncTests.cs.meta
+	Assets/Tests/EditMode/EntityIdTests.cs
+	Assets/Tests/EditMode/EntityIdTests.cs.meta
+	Assets/Tests/EditMode/EntitySigTests.cs
+	Assets/Tests/EditMode/EntitySigTests.cs.meta
+	Assets/Tests/EditMode/EventScheduleTests.cs
+	Assets/Tests/EditMode/EventScheduleTests.cs.meta
+	Assets/Tests/EditMode/ForgeCostTests.cs
+	Assets/Tests/EditMode/ForgeCostTests.cs.meta
+	Assets/Tests/EditMode/InventoryCriteriaTests.cs
+	Assets/Tests/EditMode/InventoryCriteriaTests.cs.meta
+	Assets/Tests/EditMode/ItemCriteriaTests.cs
+	Assets/Tests/EditMode/ItemCriteriaTests.cs.meta
+	Assets/Tests/EditMode/JsonRepositoryTests.cs
+	Assets/Tests/EditMode/JsonRepositoryTests.cs.meta
+	Assets/Tests/EditMode/LoginThrottleTests.cs
+	Assets/Tests/EditMode/LoginThrottleTests.cs.meta
+	Assets/Tests/EditMode/MapCriteriaTests.cs
+	Assets/Tests/EditMode/MapCriteriaTests.cs.meta
+	Assets/Tests/EditMode/PasswordWorkerTests.cs
+	Assets/Tests/EditMode/PasswordWorkerTests.cs.meta
+	Assets/Tests/EditMode/PersistenceFailureTests.cs
+	Assets/Tests/EditMode/PersistenceFailureTests.cs.meta
+	Assets/Tests/EditMode/PersistenceWriterTests.cs
+	Assets/Tests/EditMode/PersistenceWriterTests.cs.meta
+	Assets/Tests/EditMode/ProtocolContractTests.cs
+	Assets/Tests/EditMode/ProtocolContractTests.cs.meta
+	Assets/Tests/EditMode/RealmFieldRuleTests.cs
+	Assets/Tests/EditMode/RealmFieldRuleTests.cs.meta
+	Assets/Tests/EditMode/RealmTests.cs
+	Assets/Tests/EditMode/RealmTests.cs.meta
+	Assets/Tests/EditMode/SnapshotCadenceTests.cs
+	Assets/Tests/EditMode/SnapshotCadenceTests.cs.meta
+	Assets/Tests/EditMode/SnapshotDeltaTests.cs
+	Assets/Tests/EditMode/SnapshotDeltaTests.cs.meta
+	Assets/Tests/EditMode/SpkiPinTests.cs
+	Assets/Tests/EditMode/SpkiPinTests.cs.meta
+	Assets/Tests/EditMode/TcpLineLimitTests.cs
+	Assets/Tests/EditMode/TcpLineLimitTests.cs.meta
+	Assets/Tests/EditMode/TickLoopTests.cs
+	Assets/Tests/EditMode/TickLoopTests.cs.meta
+	Assets/Tests/EditMode/TrafficStatsTests.cs
+	Assets/Tests/EditMode/TrafficStatsTests.cs.meta
+	Assets/Tests/EditMode/VerticalSliceTests.cs
+	Assets/Tests/EditMode/VerticalSliceTests.cs.meta
+	Assets/Tests/PlayMode.meta
+	Assets/Tests/PlayMode/
+	Build/Bots/
+	Build/Headless/Data/SqlRepository.Persistence.cs
+	Build/Headless/Security/
+	Build/Headless/WinTimer.cs
+	Build/MuProtoUnity_Data/resources.resource
+	Build/Tests/ServerData/CertToolTests.cs
+	Build/Tests/ServerData/ImportJsonTests.cs
+	Build/Tests/ServerData/SqlTransactionTests.cs
+	Build/Tests/ServerData/TlsClientTests.cs
+	Build/Tests/ServerData/TlsHostTests.cs
+	Tools/Iniciar-Servidor-Fatia.bat
+	Tools/corrigir-login-claude.bat
+	Tools/corrigir-login-claude.ps1
+	design/
+	docs/architecture/
+	docs/engine-reference/
+	git-autostash.txt
+	git-conserto.txt
+	git-diagnostico.txt
+	production/
+	project.yaml
+	prototypes/
+	tests/
+
+=== ls-files -u
+=== diff U
+=== msgnum/end
+1
+2
+=== stopped-sha
+f869ed96799877d9b84f27d39ba0b750e8bf828b
+=== cached stat
+ Tripo3d_Unity_Bridge/package.json                  |    26 +
+ Tripo3d_Unity_Bridge/package.json.meta             |     7 +
+ 2125 files changed, 880810 insertions(+), 232 deletions(-)
+=== status head
+interactive rebase in progress; onto bafd252
+Last command done (1 command done):
+   pick f869ed9 # Arquivos locais antes de atualizar
+Next command to do (1 remaining command):
+   pick a62b7a0 # Kezor: atualizacao 2026-11-30 23:26
+  (use "git rebase --edit-todo" to view and edit)
+You are currently rebasing branch 'main' on 'bafd252'.
+  (all conflicts fixed: run "git rebase --continue")
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	new file:   Art/anim_antiga/Heroi_procedural.txt
+	new file:   Art/equip_antigo/Bastiao/Bastiao_Armadura.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_BotaL.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_BotaR.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_CalcaL.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_CalcaR.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_Elmo.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_LuvaL.fbx
+	new file:   Art/equip_antigo/Bastiao/Bastiao_LuvaR.fbx
+=== Tue Dec  1 04:59:59 UTC 2026 diagnóstico após rebase --continue falhar ===
+--- ls-files -u
+--- rebase-merge
+total 26
+drwxr-xr-x 1 BigBoss 197121    0 Dec  1 01:31 .
+drwxr-xr-x 1 BigBoss 197121    0 Dec  1 01:59 ..
+-rw-r--r-- 1 BigBoss 197121  120 Dec  1 01:30 author-script
+-rw-r--r-- 1 BigBoss 197121   83 Dec  1 01:30 done
+-rw-r--r-- 1 BigBoss 197121    0 Dec  1 01:30 drop_redundant_commits
+-rw-r--r-- 1 BigBoss 197121    2 Dec  1 01:30 end
+-rw-r--r-- 1 BigBoss 197121   84 Dec  1 01:30 git-rebase-todo
+-rw-r--r-- 1 BigBoss 197121 1648 Dec  1 01:30 git-rebase-todo.backup
+-rw-r--r-- 1 BigBoss 197121   16 Dec  1 01:30 head-name
+-rw-r--r-- 1 BigBoss 197121    0 Dec  1 01:30 interactive
+-rw-r--r-- 1 BigBoss 197121   68 Dec  1 01:31 message
+-rw-r--r-- 1 BigBoss 197121    2 Dec  1 01:30 msgnum
+-rw-r--r-- 1 BigBoss 197121    0 Dec  1 01:30 no-reschedule-failed-exec
+-rw-r--r-- 1 BigBoss 197121   41 Dec  1 01:30 onto
+-rw-r--r-- 1 BigBoss 197121   41 Dec  1 01:30 orig-head
+-rw-r--r-- 1 BigBoss 197121 1653 Dec  1 01:31 patch
+-rw-r--r-- 1 BigBoss 197121   41 Dec  1 01:31 stopped-sha
+--- done
+pick f869ed96799877d9b84f27d39ba0b750e8bf828b # Arquivos locais antes de atualizar
+--- todo
+pick a62b7a051d0fc7500162644da7008ea85f8b34c9 # Kezor: atualizacao 2026-11-30 23:26
+--- log
+0c91f0b Arquivos locais antes de atualizar
+bafd252 Merge pull request #17 from canaldofrindys-design/claude/project-thread-jqvfsl
+5ca314c Merge pull request #16 from canaldofrindys-design/claude/project-thread-0l2si6
+--- status
+## HEAD (no branch)
+ls: cannot access '.git/MERGE_MSG': No such file or directory
+ls: cannot access '.git/CHERRY_PICK_HEAD': No such file or directory
+ls: cannot access '.git/MERGE_HEAD': No such file or directory
+stash@{0}: autostash
+
+=== passo 3: cherry-pick a62b7a0 (Tue Dec  1 02:14:41     2026) ===
+error: Your local changes to the following files would be overwritten by merge:
+	.gitignore
+	Assets/Scripts/Client/KezorGame.Dev.cs
+	Assets/Scripts/Client/KezorGame.Host.cs
+	Assets/Scripts/Client/KezorGame.Hud.cs
+	Assets/Scripts/Client/KezorGame.cs
+	Assets/Scripts/Client/ServerBootstrap.cs
+	Assets/Scripts/Client/UI/EntryScreens.cs
+	Assets/Scripts/Client/UI/InventoryWindow.cs
+	Assets/Scripts/Client/UI/Items.cs
+	Assets/Scripts/Client/UI/LoginScreen.cs
+	Assets/Scripts/Client/UI/Windows.cs
+	Assets/Scripts/Core/Characters/Character.cs
+	Assets/Scripts/Core/Characters/CharacterClass.cs
+	Assets/Scripts/Core/Items/ArcaneForge.cs
+	Assets/Scripts/Core/Items/Inventory.cs
+	Assets/Scripts/Core/Items/Vault.cs
+	Assets/Scripts/Core/Net/ClientState.cs
+	Assets/Scripts/Core/Net/Connections.cs
+	Assets/Scripts/Core/Net/ServerList.cs
+	Assets/Scripts/Core/Server/Accounts.cs
+	Assets/Scripts/Core/Server/FileRepository.cs
+	Assets/Scripts/Core/Server/GameServer.Admin.cs
+	Assets/Scripts/Core/Server/GameServer.Commands.cs
+	Assets/Scripts/Core/Server/GameServer.Guild.cs
+	Assets/Scripts/Core/Server/GameServer.Rift.cs
+	Assets/Scripts/Core/Server/GameServer.Session.cs
+	Assets/Scripts/Core/Server/GameServer.Shop.cs
+	Assets/Scripts/Core/Server/GameServer.Skills.cs
+	Assets/Scripts/Core/Server/GameServer.Trade.cs
+	Assets/Scripts/Core/Server/GameServer.cs
+	Assets/Scripts/Core/Server/Guilds.cs
+	Assets/Scripts/Core/Server/Protocol.cs
+	Assets/Scripts/Core/Server/Ranking.cs
+	Assets/Scripts/Core/Server/TcpServerHost.cs
+	Assets/Scripts/Core/World/Drops.cs
+	Assets/Scripts/Core/World/Monster.cs
+	Assets/Tests/EditMode/CharacterSelectTests.cs
+	Assets/Tests/EditMode/ClassTests.cs
+	Assets/Tests/EditMode/GuildTests.cs
+	Assets/Tests/EditMode/ItemTests.cs
+	Assets/Tests/EditMode/RiftTests.cs
+	Assets/Tests/EditMode/ServerTests.cs
+	Assets/Tests/EditMode/ShopTests.cs
+	Build/Headless/Data/SqlRepository.cs
+	Build/Headless/Kezor.Server.csproj
+	Build/Headless/Program.cs
+	Build/MuProtoUnity_Data/Managed/Kezor.Client.dll
+	Build/MuProtoUnity_Data/Managed/Kezor.Core.dll
+	Build/MuProtoUnity_Data/StreamingAssets/servers.json
+	Build/MuProtoUnity_Data/boot.config
+	Build/MuProtoUnity_Data/globalgamemanagers
+	Build/MuProtoUnity_Data/globalgamemanagers.assets
+	Build/MuProtoUnity_Data/level0
+	Build/MuProtoUnity_Data/resources.assets
+	Build/MuProtoUnity_Data/sharedassets0.assets
+	Build/Tests/Kezor.Tests.csproj
+	CLAUDE.md
+	ProjectSettings/ProjectSettings.asset
+	docs/ARQUITETURA.md
+	docs/DESIGN.md
+	docs/SERVIDOR-ONLINE.md
+Please commit your changes or stash them before you merge.
+error: The following untracked working tree files would be overwritten by merge:
+	.claude/docs/hooks-reference/post-sprint-retrospective.md
+	.claude/docs/hooks-reference/pre-commit-code-quality.md
+	.claude/docs/hooks-reference/pre-commit-design-check.md
+	.claude/docs/hooks-reference/pre-push-test-gate.md
+	.claude/docs/model-tiers.md
+	.claude/docs/quick-start.md
+	.claude/docs/rules-reference.md
+	.claude/docs/run-and-observe.md
+	.claude/docs/settings-guidance.md
+	.claude/docs/settings-local-template.md
+	.claude/docs/setup-requirements.md
+	.claude/docs/share-link.md
+	.claude/docs/skills-reference.md
+	.claude/docs/technical-preferences.md
+	.claude/docs/templates/SKILL-CONTRACT-TEMPLATE.md
+	.claude/docs/templates/accessibility-requirements.md
+	.claude/docs/templates/adoption-plan.md
+	.claude/docs/templates/adoption-summary.md
+	.claude/docs/templates/architecture-decision-record.md
+	.claude/docs/templates/architecture-doc-from-code.md
+	.claude/docs/templates/architecture-traceability.md
+	.claude/docs/templates/art-bible.md
+	.claude/docs/templates/bug-closure-record.md
+	.claude/docs/templates/bug-report.md
+	.claude/docs/templates/certification-console.md
+	.claude/docs/templates/certification-itch.md
+	.claude/docs/templates/certification-none.md
+	.claude/docs/templates/certification-steam.md
+	.claude/docs/templates/certification-unknown.md
+	.claude/docs/templates/changelog-internal.md
+	.claude/docs/templates/changelog-template.md
+	.claude/docs/templates/concept-doc-from-prototype.md
+	.claude/docs/templates/design-doc-from-implementation.md
+	.claude/docs/templates/difficulty-curve.md
+	.claude/docs/templates/economy-model.md
+	.claude/docs/templates/faction-design.md
+	.claude/docs/templates/game-brief.md
+	.claude/docs/templates/game-concept.md
+	.claude/docs/templates/game-design-document.md
+	.claude/docs/templates/game-pillars.md
+	.claude/docs/templates/guidance/accessibility-requirements-guide.md
+	.claude/docs/templates/guidance/game-design-document-guide.md
+	.claude/docs/templates/guidance/hud-design-guide.md
+	.claude/docs/templates/guidance/interaction-pattern-library-guide-game-specific.md
+	.claude/docs/templates/guidance/interaction-pattern-library-guide-navigation-feedback.md
+	.claude/docs/templates/guidance/interaction-pattern-library-guide-standard-controls.md
+	.claude/docs/templates/guidance/interaction-pattern-library-guide.md
+	.claude/docs/templates/guidance/ux-spec-guide.md
+	.claude/docs/templates/help-escalation.md
+	.claude/docs/templates/help-where-you-are-minimal.md
+	.claude/docs/templates/help-where-you-are.md
+	.claude/docs/templates/hud-design.md
+	.claude/docs/templates/incident-response.md
+	.claude/docs/templates/interaction-pattern-library.md
+	.claude/docs/templates/launch-checklist.md
+	.claude/docs/templates/level-design-document.md
+	.claude/docs/templates/milestone-definition.md
+	.claude/docs/templates/narrative-character-sheet.md
+	.claude/docs/templates/one-shot-lean/config.js
+	.claude/docs/templates/one-shot-lean/index.html
+	.claude/docs/templates/one-shot-lean/tune.js
+	.claude/docs/templates/patch-notes-brief.md
+	.claude/docs/templates/patch-notes-commentary.md
+	.claude/docs/templates/pitch-document.md
+	.claude/docs/templates/player-journey.md
+	.claude/docs/templates/post-mortem.md
+	.claude/docs/templates/project-stage-report.md
+	.claude/docs/templates/prototype-report.md
+	.claude/docs/templates/quick-design-change.md
+	.claude/docs/templates/quick-design-new-system.md
+	.claude/docs/templates/quick-design-tuning.md
+	.claude/docs/templates/release-checklist-template.md
+	.claude/docs/templates/release-notes.md
+	.claude/docs/templates/release-platform-requirements.md
+	.claude/docs/templates/risk-register-entry.md
+	.claude/docs/templates/session-state.md
+	.claude/docs/templates/soak-test-protocol.md
+	.claude/docs/templates/sound-bible.md
+	.claude/docs/templates/sprint-plan.md
+	.claude/docs/templates/sprint-status.yaml
+	.claude/docs/templates/start-paths.md
+	.claude/docs/templates/story.md
+	.claude/docs/templates/systems-index.md
+	.claude/docs/templates/technical-design-document.md
+	.claude/docs/templates/test-ev
+Aborting
+fatal: cherry-pick failed
