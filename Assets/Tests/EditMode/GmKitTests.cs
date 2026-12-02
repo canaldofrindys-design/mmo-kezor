@@ -43,6 +43,12 @@ namespace Kezor.Tests
             Assert.AreEqual(DefaultRefine, weapon.Level, "refino padrão");
             Assert.Greater(c.MaxHp, hpBefore * 2, "vida de herói da faixa");
             Assert.AreEqual(c.MaxHp, c.Hp, "sai de vida cheia");
+            // leva a melhor poção de vida e de mana da loja que a faixa alcança (o kit inicial só tem as fracas)
+            foreach (var t in new[] { PotionType.Health, PotionType.Mana })
+            {
+                var best = ItemDatabase.All.Where(d => d.Kind == ItemKind.Potion && d.Potion == t && d.ShopPrice > 0 && d.DropLevel <= Level + 10).OrderByDescending(d => d.PotionAmount).First();
+                Assert.Greater(c.Inventory.Items().Where(e => e.item.Def == best).Sum(e => e.item.Quantity), 0, $"leva {best.Name}");
+            }
         }
 
         [Test]

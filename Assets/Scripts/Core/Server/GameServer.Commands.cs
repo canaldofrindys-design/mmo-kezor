@@ -544,8 +544,10 @@ namespace Kezor.Core.Server
         /// com as mesmas regras do <c>Build/Ritmo</c>: pontos livres por classe (física 55% FOR e 25% AGI; arqueiro 55% AGI e
         /// 25% FOR; Lâmina 40% FOR e 35% ENE; mágica até 30 de FOR, 55% ENE e 20% AGI; o resto em VIT) e, em cada slot, o
         /// melhor item que a classe aceita entre os que caem até o nível + 10, com o refino pedido (asas e joias sem refino).
-        /// O que estava equipado vai para a mochila; se não couber, o slot fica como estava. Ex.: <c>GM KIT</c> (+7), <c>GM KIT 0</c>.
+        /// Põe também 2 pilhas da melhor poção de vida e de mana da loja. O que estava equipado vai para a mochila; se não couber, o slot fica como estava. Ex.: <c>GM KIT</c> (+7), <c>GM KIT 0</c>.
         /// </summary>
+        private const int KitPotionStacks = 2;   // pilhas de cada poção no GM KIT
+
         private string GmKit(Character c, int refine)
         {
             int fp = c.FreePoints;
@@ -571,8 +573,22 @@ namespace Kezor.Core.Server
                 if (!c.Equip(inv, out _)) { c.Inventory.Remove(inv); continue; }   // o segundo anel vai para o slot livre
                 done.Add(slot); equipped++;
             }
-            c.Hp = c.MaxHp; c.Mp = c.MaxMp;
-            return $"OK kit do nível {c.Level}: {equipped} itens +{refine}, pontos distribuídos (vida {c.MaxHp})";
+            // poções: a medição cura sem limite; no jogo o herói caça com a mochila cheia delas (a melhor de vida e de mana da faixa)
+            int potions = 0;
+            foreach (var type in new[] { PotionType.Health, PotionType.Mana })
+            {
+                var best = ItemDatabase.All.Where(d => d.Kind == ItemKind.Potion && d.Potion == type && d.ShopPrice > 0 && d.DropLevel <= c.Level + 10)
+                    .OrderByDescending(d => d.PotionAmount).FirstOrDefault();
+                if (best == null) continue;
+                for (int i = 0; i < KitPotionStacks; i++)
+                {
+                    var stack = new Item(best) { Quantity = best.MaxStack };
+                    if (!c.Inventory.TryAdd(stack, out _)) break;
+                    potions += best.MaxStack;
+                }
+            }
+            c.Hp = c.MaxHp; c.Mp = c.MaxMp; c.Vigor = c.MaxVigor;
+            return $"OK kit do nível {c.Level}: {equipped} itens +{refine}, {potions} poções, pontos distribuídos (vida {c.MaxHp})";
         }
 
         // ------------------------------------------------------------ GM (testes)
