@@ -1,13 +1,28 @@
 # Envia o projeto Kezor (C:\MuProtoUnity) para o GitHub privado mmo-kezor.
 # Uso: duplo clique em Enviar-GitHub.bat. Pode rodar de novo quando quiser
 # para enviar as alteracoes mais recentes.
+#
+# Nunca para com "conflito": sobra de atualizacao antiga e desfeita, e quando o mesmo trecho mudou aqui e no GitHub
+# fica a versao deste PC. Antes de trocar qualquer coisa, os arquivos envolvidos sao copiados para
+# C:\MuProtoUnity-copias\<data e hora>, com as mesmas pastas.
 
 $ErrorActionPreference = 'Continue'
 $Projeto = 'C:\MuProtoUnity'
 $Remoto  = 'https://github.com/canaldofrindys-design/mmo-kezor.git'
 $LimiteMB = 95   # GitHub recusa arquivos acima de 100 MB
+$Stamp   = Get-Date -Format 'yyyy-MM-dd_HHmm'
+$Copias  = "C:\MuProtoUnity-copias\$Stamp"
+$script:copiados = 0
 
 function Passo($t) { Write-Host ""; Write-Host "==> $t" -ForegroundColor Cyan }
+function Copiar($rel) {
+    $origem = Join-Path $Projeto $rel
+    if (-not (Test-Path -LiteralPath $origem -PathType Leaf)) { return }
+    $destino = Join-Path $Copias $rel
+    New-Item -ItemType Directory -Force (Split-Path $destino) | Out-Null
+    Copy-Item -LiteralPath $origem -Destination $destino -Force
+    $script:copiados++
+}
 function Falha($t) { Write-Host ""; Write-Host "ERRO: $t" -ForegroundColor Red; Read-Host "Aperte Enter para fechar"; exit 1 }
 
 # 1. Git instalado?
@@ -92,6 +107,26 @@ if ($grandes) {
     }
 } else { Write-Host "  nenhum" }
 
+# 4b. Sobra de atualizacao antiga que parou no meio
+Passo "Limpando atualizacao antiga que parou no meio (se houver)"
+$trava = Join-Path $Projeto '.git\index.lock'
+if ((Test-Path -LiteralPath $trava) -and -not (Get-Process -Name 'git' -ErrorAction SilentlyContinue)) {
+    Remove-Item -LiteralPath $trava -Force -ErrorAction SilentlyContinue
+}
+git rebase --abort 2>$null | Out-Null
+git merge --abort 2>$null | Out-Null
+git cherry-pick --abort 2>$null | Out-Null
+git am --abort 2>$null | Out-Null
+# arquivo ainda em conflito: guarda uma copia e volta para a versao do ultimo commit
+$emConflito = @(git -c core.quotepath=false diff --name-only --diff-filter=U 2>$null)
+foreach ($f in $emConflito) {
+    if (-not $f) { continue }
+    Copiar $f
+    git checkout HEAD -- "$f" 2>$null
+    if ($LASTEXITCODE -ne 0) { git rm -q --cached -- "$f" 2>$null | Out-Null }
+    Write-Host "  conflito antigo desfeito: $f (copia em $Copias)" -ForegroundColor Yellow
+}
+
 # 5. Commit
 Passo "Criando o commit"
 git add -A
@@ -102,8 +137,31 @@ if ($LASTEXITCODE -ne 0) {
 
 # 6. Junta com o que o Claude enviou pela nuvem antes de mandar
 Passo "Baixando as alteracoes do Claude"
-git pull --rebase --autostash origin main 2>$null
-if ($LASTEXITCODE -ne 0) { git rebase --abort 2>$null; Falha "Conflito ao juntar com o GitHub. Tire um print desta janela e mande para o Claude." }
+git fetch origin main
+if ($LASTEXITCODE -ne 0) { Falha "Nao consegui falar com o GitHub. Confira a internet (ou o login do GitHub) e rode de novo." }
+$temHead = git rev-parse --verify -q HEAD 2>$null
+if ($temHead) {
+    # copia de tudo o que este PC mudou, antes de juntar
+    git -c core.quotepath=false diff --name-only origin/main...HEAD 2>$null | ForEach-Object { Copiar $_ }
+    git branch -f "copia-local-$Stamp" HEAD | Out-Null
+    # onde o mesmo trecho mudou dos dois lados, fica a versao deste PC (-X ours)
+    git merge --no-edit -X ours origin/main
+    if ($LASTEXITCODE -ne 0) {
+        # sobrou algo que o git nao junta sozinho (ex.: apagado de um lado, editado do outro)
+        git merge --abort 2>$null | Out-Null
+        git checkout -f -B main origin/main | Out-Null
+        git reset --hard origin/main | Out-Null
+        Write-Host ""
+        Write-Host "Nao deu para juntar sozinho. A pasta ficou igual ao GitHub e nada se perdeu:" -ForegroundColor Yellow
+        Write-Host "  copia dos seus arquivos: $Copias" -ForegroundColor Yellow
+        Write-Host "  seus commits: branch copia-local-$Stamp" -ForegroundColor Yellow
+        Write-Host "Mande um print desta janela para o Claude, ele envia esses arquivos." -ForegroundColor Yellow
+        Read-Host "Aperte Enter para fechar"
+        exit 1
+    }
+} else {
+    git checkout -f -B main origin/main | Out-Null
+}
 
 # 7. Envio (na primeira vez abre o navegador para entrar no GitHub)
 Passo "Enviando para o GitHub (na primeira vez abre o login no navegador)"
@@ -113,4 +171,5 @@ if ($LASTEXITCODE -ne 0) { Falha "O envio falhou. Tire um print desta janela e m
 Write-Host ""
 Write-Host "PRONTO! Projeto enviado para github.com/canaldofrindys-design/mmo-kezor" -ForegroundColor Green
 Write-Host "Avise o Claude: 'enviado'."
+if ($script:copiados -gt 0) { Write-Host "Copia de seguranca dos arquivos mexidos: $Copias" -ForegroundColor Yellow }
 Read-Host "Aperte Enter para fechar"
