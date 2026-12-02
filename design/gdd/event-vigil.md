@@ -177,7 +177,9 @@ no topo da faixa. Só com golpe básico, 12 heróis nível 170 perdem por tempo;
 
 1. **Lugar**: Alex pediu "defender a Fonte". Se preferir mesmo a Fonte do Vale, é preciso uma regra de área segura que desliga no
    evento; o resto do servidor (ondas, marcha, prêmio) serve igual.
-2. **Prêmio próprio** (cosmético ou título da Vigília) no lugar de runas.
+2. **Prêmio próprio** (cosmético ou título da Vigília) no lugar de runas. **Recomendação aplicada (Claude, 2026-12-02):** ficam as
+   runas por enquanto, como os eventos do MU. Um título da Vigília seria o segundo título do jogo (o primeiro é o Campeão da Arena,
+   `event-arena.md` §3.8); ele entra junto com um sistema geral de títulos, se Alex quiser.
 3. **Modelos próprios** dos 5 monstros (Blender), no lugar das tintas.
 
 ## Version History

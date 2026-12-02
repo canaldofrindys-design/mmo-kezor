@@ -19,7 +19,7 @@ namespace Kezor.Tests
             "MOVE", "ONLINE", "PARTY", "PICK", "QUICK", "RANKING", "REBIRTH", "REPAIR", "RUNE", "SAY", "SELL", "SHOP", "SKILL",
             "SKILLBAR", "STATS", "STOP", "TRADE", "UNEQUIP", "USE", "USEQ", "VAULT", "VCLOSE", "VGOLDIN", "VGOLDOUT", "VMOVE", "VPUT",
             "VTAKE", "W", "WARP", "WHISPER", "CHARS", "REFRESH", "HELP", "STATUS", "SELECT", "PLAY", "CREATE", "DELCHAR", "PASS", "RESUME",
-            "ASAY", "MST", "SIEGE", "PING",
+            "ASAY", "MST", "SIEGE", "PING", "EVENTOS", "AGENDA",
         };
         private static readonly string[] Args =
         {
