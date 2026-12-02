@@ -314,7 +314,8 @@ namespace Kezor.Core.Server
             if (dest == null) return "ERR destino desconhecido (WARP para listar)";
             if (c.IsDead) return "ERR você está caído";
             if (c.Level < dest.MinLevel) return $"ERR {dest.Name} exige nível {dest.MinLevel}";
-            if (dest.EventOnly && !VigilOpenForEntry) return $"ERR {dest.Name} só abre na hora da {VigilName} (horas pares, :45)";
+            if (!EventMapOpen(dest)) return dest.Id == MapDefinition.ArenaId ? $"ERR {dest.Name} só abre na hora da {ArenaName} (horas ímpares, :15; a entrada fecha quando a 1ª rodada começa)"
+                                                                         : $"ERR {dest.Name} só abre na hora da {VigilName} (horas pares, :45)";
             if (c.Gold < dest.WarpCost) return $"ERR ouro insuficiente ({dest.WarpCost})";
             if (_time - s.LastAttackTime < 5) return "ERR espere 5 s depois de lutar";
             c.Gold -= dest.WarpCost;
@@ -499,7 +500,7 @@ namespace Kezor.Core.Server
         // ------------------------------------------------------------ GM (testes)
         private string Gm(Session s, Character c, string[] p)
         {
-            if (p.Length < 2) return "ERR use GM <comando> (KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|VIGIL|HEAL|ITEM|TP|ASC)";
+            if (p.Length < 2) return "ERR use GM <comando> (KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|HEAL|ITEM|TP|ASC)";
             string? mod;
             _gmIssuer = s;   // a moderação pelo Realm responde para esta sessão
             try { mod = GmModeration(s, c, p); }
@@ -519,6 +520,11 @@ namespace Kezor.Core.Server
                         c.Inventory.TryAdd(new Item(d), out _);
                     return "OK runas adicionadas";
                 case "EVENT": return "OK " + StartInvasionNow();
+                case "ARENA":
+                    if (!HasArena) return "ERR mundo sem Arena";
+                    if (ArenaActive) return "ERR a arena já está em andamento";
+                    if (!ArenaOpenForEntry) { WarnArena(ArenaEntrySeconds); return $"OK entrada da arena aberta por {ArenaEntrySeconds} s (GM ARENA de novo começa já)"; }
+                    _arenaPhase = ArenaPhase.Closed; StartArena(); return ArenaActive ? "OK arena começou" : "ERR arena cancelada (heróis insuficientes)";
                 case "VIGIL": if (_vigilActive) return "ERR a vigília já começou"; if (!HasVigil) return "ERR mundo sem Santuário"; StartVigil(); return "OK vigília iniciada";
                 case "RIFT": if (_riftActive) return "ERR a fenda já está aberta"; StartRift(); return "OK fenda aberta na Escarpa";
                 case "HEAL": c.Hp = c.MaxHp; c.Mp = c.MaxMp; return "OK";
@@ -549,7 +555,7 @@ namespace Kezor.Core.Server
                     if (def.MaxStack > 1) it.Quantity = def.MaxStack;
                     return c.Inventory.TryAdd(it, out _) ? $"OK {it.DisplayName}" : "ERR inventário cheio";
                 }
-                default: return "ERR GM KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|VIGIL|HEAL|ITEM|TP|ASC";
+                default: return "ERR GM KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|HEAL|ITEM|TP|ASC";
             }
         }
 
@@ -583,6 +589,12 @@ namespace Kezor.Core.Server
                     if (_riftActive || !_maps.ContainsKey(MapDefinition.EscarpId)) { if (!o.IsWarning) LogLine("agenda: Fenda já aberta, horário pulado"); continue; }
                     if (o.IsWarning) SysAll($"[Evento] O gelo racha na Escarpa... a {RiftName} se abre em 30 segundos! (nível 80+, /warp ESCARPA)");
                     else StartRift();
+                }
+                else if (o.EventId == EventSchedule.Arena)
+                {
+                    if (ArenaActive || !HasArena) { if (!o.IsWarning) LogLine("agenda: Arena já em andamento, horário pulado"); continue; }
+                    if (o.IsWarning) WarnArena(Math.Max(1, (o.StartUtc - _opt.Clock.UtcNow).TotalSeconds));
+                    else if (ArenaOpenForEntry) { _arenaPhase = ArenaPhase.Closed; StartArena(); }
                 }
                 else if (o.EventId == EventSchedule.Vigil)
                 {

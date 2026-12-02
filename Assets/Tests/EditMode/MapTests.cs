@@ -25,7 +25,7 @@ namespace Kezor.Tests
         public void MapsAreConsistent()
         {
             var maps = MapDefinition.CreateAll();
-            Assert.AreEqual(12, maps.Count);   // Vale, Pântano, Cripta, Escarpa, Catacumbas (6), Pico (7), Dunas (8), Lúgubre (9), Cidadela (10), Santuário da Vigília (11) e a Fortaleza comum (5) e de batalha (105)
+            Assert.AreEqual(13, maps.Count);   // Vale, Pântano, Cripta, Escarpa, Catacumbas (6), Pico (7), Dunas (8), Lúgubre (9), Cidadela (10), Santuário da Vigília (11), Arena do Crepúsculo (12) e a Fortaleza comum (5) e de batalha (105)
             Assert.AreEqual(80, maps[MapDefinition.EscarpId].MinLevel);
             Assert.AreEqual(20, maps[MapDefinition.SwampId].MinLevel);
             Assert.AreEqual(45, maps[MapDefinition.CryptId].MinLevel);

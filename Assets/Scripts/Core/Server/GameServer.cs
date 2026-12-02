@@ -608,6 +608,7 @@ namespace Kezor.Core.Server
         {
             FixFortressLogin(c);
             FixVigilLogin(c);
+            FixArenaLogin(c);
             s.Character = c;
             s.ClearIntent();
             var map = MapOf(c.MapId);
@@ -643,7 +644,7 @@ namespace Kezor.Core.Server
             return t != null;
         }
 
-        private string CanAttackPlayer(Character a, Character b) => _pvp.CanAttack(a, b);
+        private string CanAttackPlayer(Character a, Character b) => a.MapId == MapDefinition.ArenaId && HasArena ? ArenaCanAttack(a, b) : _pvp.CanAttack(a, b);
 
         /// <summary>"" = pode bater no alvo: herói pelas regras de PvP, estrutura do cerco pela regra de estrutura, monstro sempre.</summary>
         private string CanAttackTarget(Character a, ICombatant t) => t switch
@@ -763,6 +764,7 @@ namespace Kezor.Core.Server
             TickEvent(dt);
             TickRift(dt);
             TickVigil(dt);
+            TickArena(dt);
 
             if (_opt.AutosaveSeconds > 0)
             {
@@ -833,7 +835,7 @@ namespace Kezor.Core.Server
                 if (dest.Id == MapDefinition.FortressId && WorldId != SiegeWorldId && _realm != null && SiegePhaseNow == SiegePhase.Battle)
                 { EnterSiegeFromPortal(s, c); return; }   // na batalha o portal leva à instância (ADR-0015 Decisão 5.1)
                 if (dest.Id == MapDefinition.FortressId && FortressRefusal(c) is string no) { Sys(s, no.Substring(4)); return; }
-                if (dest.EventOnly && !VigilOpenForEntry) { Sys(s, $"{dest.Name} só abre na hora da {VigilName}."); return; }
+                if (!EventMapOpen(dest)) { Sys(s, $"{dest.Name} só abre na hora do evento."); return; }
                 Transfer(s, c, dest, p.TargetX, p.TargetZ);
                 return;
             }
@@ -1053,6 +1055,7 @@ namespace Kezor.Core.Server
 
         private void OnPlayerKilled(Character victim, Character? killer)
         {
+            if (victim.MapId == MapDefinition.ArenaId && HasArena) { OnArenaDeath(victim, killer); return; }   // Arena: sem PK, desperta na arquibancada
             BroadcastNear(victim.MapId, victim.X, victim.Z, $"@EV DIE;{victim.Id}");
             if (victim.MapId == MapDefinition.FortressBattleId) _siegeBattle?.OnPlayerKilled(victim, killer);
             if (killer != null)

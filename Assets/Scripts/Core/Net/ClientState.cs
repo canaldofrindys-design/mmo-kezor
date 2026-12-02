@@ -130,6 +130,8 @@ namespace Kezor.Core.Net
         public bool EventRunning; public string EventName = "";
         /// <summary>Vigília da Chama (<c>@EV VIGIL;chama;máx;onda;ondas;ativo</c>): estado da Pira para a barra do HUD no Santuário.</summary>
         public int VigilFlame, VigilFlameMax, VigilWave, VigilWaves; public bool VigilActive;
+        /// <summary>Arena do Crepúsculo (<c>@EV ARENA;rodada;rodadas;vivos;lutadores;raio;segundos;meus pontos;ativa</c>).</summary>
+        public int ArenaRound, ArenaRounds, ArenaAlive, ArenaFighters, ArenaSecondsLeft, ArenaPoints; public float ArenaRadius; public bool ArenaActive;
 
         public void AddLog(string channel, string text)
         {
@@ -540,6 +542,11 @@ namespace Kezor.Core.Net
                         }
                     break;
                 case "EVENT": EventRunning = f[0] == "1"; EventName = f.Length > 1 ? f[1] : ""; break;
+                case "ARENA":
+                    if (f.Length < 8) break;
+                    ArenaRound = PI(f[0]); ArenaRounds = PI(f[1]); ArenaAlive = PI(f[2]); ArenaFighters = PI(f[3]); ArenaRadius = PF(f[4]);
+                    ArenaSecondsLeft = PI(f[5]); ArenaPoints = PI(f[6]); ArenaActive = f[7] == "1";
+                    break;
                 case "VIGIL":
                     if (f.Length < 5) break;
                     VigilFlame = PI(f[0]); VigilFlameMax = PI(f[1]); VigilWave = PI(f[2]); VigilWaves = PI(f[3]); VigilActive = f[4] == "1";

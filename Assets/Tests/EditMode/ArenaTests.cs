@@ -1,0 +1,246 @@
+using System.Linq;
+using Kezor.Core;
+using Kezor.Core.Characters;
+using Kezor.Core.Server;
+using Kezor.Core.Time;
+using Kezor.Core.World;
+using NUnit.Framework;
+
+namespace Kezor.Tests
+{
+    /// <summary>Arena do Crepúsculo (design/gdd/event-arena.md): entrada no horário, rodadas, pontos, crepúsculo e prêmio.</summary>
+    public class ArenaTests
+    {
+        private static GameServer NewServer(FakeClock? clock = null) =>
+            new GameServer(new SystemRandom(7), options: clock == null ? new ServerOptions { AllowGm = true, EventFirstDelay = 99999 }
+                                                                       : new ServerOptions { AllowGm = true, Clock = clock });
+
+        /// <summary>Cria <paramref name="n"/> heróis nível 150 (sessões 1..n), abre a entrada pelo GM e leva todos à Arena.</summary>
+        private static Character[] Fighters(GameServer gs, int n)
+        {
+            var cs = new Character[n];
+            for (int i = 0; i < n; i++)
+            {
+                gs.Handle(i + 1, $"CREATE Lutador{(char)('A' + i)} GUA");
+                gs.Handle(i + 1, "GM LEVEL 150");
+                cs[i] = gs.GetCharacter(i + 1)!;
+            }
+            StringAssert.StartsWith("OK", gs.Handle(1, "GM ARENA"));
+            for (int i = 0; i < n; i++) StringAssert.StartsWith("OK", gs.Handle(i + 1, "WARP ARENA"));
+            return cs;
+        }
+
+        /// <summary>Deixa o golpe de <paramref name="a"/> matar <paramref name="b"/> (vida baixa, encostado) e roda até cair.</summary>
+        private static void Kill(GameServer gs, int sa, Character a, Character b)
+        {
+            for (int i = 0; i < 200 && gs.ArenaScore(b.Id)!.Alive; i++)
+            {
+                a.Hp = a.MaxHp; b.Hp = System.Math.Min(b.Hp, 5);
+                a.X = b.X + 1; a.Z = b.Z;
+                gs.Handle(sa, $"ATTACK {b.Id}");
+                gs.Tick(0.1f);
+            }
+            Assert.IsFalse(gs.ArenaScore(b.Id)!.Alive, $"{b.Name} não caiu");
+        }
+
+        [Test]
+        public void ArenaIsAnEventOnlyPitWithSafeStandsOutsideTheTwilight()
+        {
+            var m = MapDefinition.TwilightArena();
+            Assert.IsTrue(m.EventOnly);
+            Assert.AreEqual(100, m.MinLevel);
+            Assert.AreEqual(0, m.WarpCost);
+            Assert.IsTrue(m.InSafeZone(MapDefinition.StandsX, MapDefinition.StandsZ), "arquibancada segura");
+            Assert.IsFalse(m.InSafeZone(MapDefinition.ArenaX, MapDefinition.ArenaZ), "o fosso não é seguro");
+            Assert.Greater(MathK.Dist(MapDefinition.StandsX, MapDefinition.StandsZ, MapDefinition.ArenaX, MapDefinition.ArenaZ),
+                           MapDefinition.ArenaStartRadius + MapDefinition.StandsRadius, "a arquibancada fica fora do crepúsculo: não dá para se esconder nela");
+            for (int i = 0; i < 16; i++)
+            {
+                double a = i * System.Math.PI / 8;
+                float x = MapDefinition.ArenaX + (float)System.Math.Cos(a) * GameServer.ArenaSpawnRadius, z = MapDefinition.ArenaZ + (float)System.Math.Sin(a) * GameServer.ArenaSpawnRadius;
+                Assert.IsFalse(m.IsBlocked(x, z), $"anel de partida livre em {x},{z}");
+            }
+            Assert.IsFalse(m.IsBlocked(m.RespawnX, m.RespawnZ));
+        }
+
+        [Test]
+        public void TwilightClosesFromTwentyToFourMetersInNinetySeconds()
+        {
+            Assert.AreEqual(20f, GameServer.ArenaRadiusAt(0), 0.001f);
+            Assert.AreEqual(12f, GameServer.ArenaRadiusAt(45), 0.001f);
+            Assert.AreEqual(4f, GameServer.ArenaRadiusAt(90), 0.001f);
+            Assert.AreEqual(4f, GameServer.ArenaRadiusAt(115), 0.001f);
+        }
+
+        [Test]
+        public void EntryOnlyWhileOpenAndClosesWhenTheFirstRoundStarts()
+        {
+            var gs = NewServer();
+            gs.Handle(1, "CREATE Atrasado GUA");
+            gs.Handle(1, "GM LEVEL 150");
+            StringAssert.StartsWith("ERR", gs.Handle(1, "WARP ARENA"), "fora do horário a Arena está fechada");
+            gs.Disconnect(1);
+            Fighters(gs, 2);
+            StringAssert.StartsWith("OK", gs.Handle(1, "GM ARENA"));
+            Assert.IsTrue(gs.ArenaActive);
+            Assert.AreEqual(1, gs.ArenaRound);
+            gs.Handle(3, "CREATE Tardio GUA"); gs.Handle(3, "GM LEVEL 150");
+            StringAssert.StartsWith("ERR", gs.Handle(3, "WARP ARENA"), "depois do início ninguém entra");
+        }
+
+        [Test]
+        public void PartyMembersFightEachOtherAndKillsScoreWithoutPk()
+        {
+            var gs = NewServer();
+            var cs = Fighters(gs, 3);
+            gs.Handle(1, $"PARTY INVITE {cs[1].Name}"); gs.Handle(2, "PARTY ACCEPT");
+            StringAssert.StartsWith("ERR", gs.Handle(1, $"ATTACK {cs[1].Id}"), "antes da rodada ninguém luta");
+            gs.Handle(1, "GM ARENA");
+            Assert.IsTrue(gs.ArenaInRound);
+            Assert.IsTrue(cs.All(c => MathK.Dist(c.X, c.Z, MapDefinition.ArenaX, MapDefinition.ArenaZ) < GameServer.ArenaSpawnRadius + 0.5f), "todos no anel do fosso");
+            Kill(gs, 1, cs[0], cs[1]);   // mesmo grupo: na Arena vale
+            Assert.AreEqual(GameServer.ArenaKillPoints, gs.ArenaScore(cs[0].Id)!.Points);
+            Assert.AreEqual(1, gs.ArenaScore(cs[1].Id)!.Deaths);
+            Assert.AreEqual(0, cs[0].PkLevel, "abate na Arena não é PK");
+            Assert.AreEqual(MapDefinition.ArenaId, cs[1].MapId, "quem cai desperta na arquibancada, não no Vale");
+            Assert.IsTrue(MapDefinition.TwilightArena().InSafeZone(cs[1].X, cs[1].Z));
+            Assert.AreEqual(cs[1].MaxHp, cs[1].Hp);
+            cs[1].X = cs[2].X + 1; cs[1].Z = cs[2].Z;
+            StringAssert.StartsWith("ERR", gs.Handle(2, $"ATTACK {cs[2].Id}"), "eliminado não luta até a próxima rodada");
+        }
+
+        [Test]
+        public void LastStandingScoresAndTheNextRoundStartsAfterThePause()
+        {
+            var gs = NewServer();
+            var cs = Fighters(gs, 2);
+            gs.Handle(1, "GM ARENA");
+            Kill(gs, 1, cs[0], cs[1]);
+            gs.Tick(0.1f);
+            Assert.AreEqual(GameServer.ArenaKillPoints + GameServer.ArenaLastStandingPoints, gs.ArenaScore(cs[0].Id)!.Points);
+            Assert.IsFalse(gs.ArenaInRound, "pausa entre rodadas");
+            Assert.IsTrue(cs.All(c => MapDefinition.TwilightArena().InSafeZone(c.X, c.Z)), "todos voltam à arquibancada");
+            for (int i = 0; i < 105; i++) gs.Tick(0.1f);
+            Assert.IsTrue(gs.ArenaInRound);
+            Assert.AreEqual(2, gs.ArenaRound);
+            Assert.AreEqual(2, gs.ArenaAlive, "na rodada nova todos voltam de pé");
+        }
+
+        [Test]
+        public void TwilightBurnsWhoeverStaysOutsideEvenInTheStands()
+        {
+            var gs = NewServer();
+            var cs = Fighters(gs, 3);
+            gs.Handle(1, "GM ARENA");
+            int hp0 = cs[2].MaxHp;
+            for (int i = 0; i < 12; i++)
+            {
+                cs[0].X = MapDefinition.ArenaX; cs[0].Z = MapDefinition.ArenaZ + 2; cs[1].X = MapDefinition.ArenaX; cs[1].Z = MapDefinition.ArenaZ - 2;
+                cs[0].Hp = cs[0].MaxHp; cs[1].Hp = cs[1].MaxHp;
+                cs[2].X = MapDefinition.StandsX; cs[2].Z = MapDefinition.StandsZ;   // escondido na arquibancada
+                gs.Tick(0.1f);
+            }
+            Assert.Less(cs[2].Hp, hp0, "fora do círculo perde vida");
+            Assert.AreEqual(hp0 - hp0 * GameServer.ArenaTwilightPercent / 100, cs[2].Hp, "8% por segundo");
+            for (int i = 0; i < 200 && gs.ArenaScore(cs[2].Id)!.Alive; i++)
+            {
+                cs[0].X = MapDefinition.ArenaX; cs[0].Z = MapDefinition.ArenaZ + 2; cs[1].X = MapDefinition.ArenaX; cs[1].Z = MapDefinition.ArenaZ - 2;
+                cs[0].Hp = cs[0].MaxHp; cs[1].Hp = cs[1].MaxHp;
+                cs[2].X = MapDefinition.StandsX; cs[2].Z = MapDefinition.StandsZ;
+                gs.Tick(0.1f);
+            }
+            Assert.IsFalse(gs.ArenaScore(cs[2].Id)!.Alive, "o crepúsculo elimina");
+            Assert.AreEqual(0, gs.ArenaScore(cs[0].Id)!.Points + gs.ArenaScore(cs[1].Id)!.Points, "queda pelo crepúsculo não dá ponto a ninguém");
+        }
+
+        [Test]
+        public void ThreeRoundsWithFourFightersPayThePodium()
+        {
+            var gs = NewServer();
+            var cs = Fighters(gs, 4);
+            long gold0 = cs[0].Gold;
+            gs.Handle(1, "GM ARENA");
+            for (int round = 1; round <= GameServer.ArenaRounds; round++)
+            {
+                Assert.AreEqual(round, gs.ArenaRound);
+                Kill(gs, 1, cs[0], cs[1]); Kill(gs, 1, cs[0], cs[2]); Kill(gs, 1, cs[0], cs[3]);
+                gs.Tick(0.1f);
+                for (int i = 0; i < 110 && round < GameServer.ArenaRounds && !gs.ArenaInRound; i++) gs.Tick(0.1f);
+            }
+            Assert.IsFalse(gs.ArenaActive, "acabou depois da 3ª rodada");
+            Assert.AreEqual(3 * (3 * GameServer.ArenaKillPoints + GameServer.ArenaLastStandingPoints), gs.ArenaScore(cs[0].Id)!.Points);
+            Assert.AreEqual(GameServer.ArenaPrize(1).gold, cs[0].Gold - gold0);
+            Assert.GreaterOrEqual(cs[0].Runes(), 3);
+            for (int i = 0; i < 210; i++) gs.Tick(0.1f);
+            Assert.IsTrue(cs.All(c => c.MapId == MapDefinition.ValeId), "20 s depois do fim todos voltam ao Vale");
+        }
+
+        [Test]
+        public void FewerThanFourFightersPlayForGloryOnly()
+        {
+            var gs = NewServer();
+            var cs = Fighters(gs, 2);
+            long gold0 = cs[0].Gold;
+            gs.Handle(1, "GM ARENA");
+            for (int round = 1; round <= GameServer.ArenaRounds; round++)
+            {
+                Kill(gs, 1, cs[0], cs[1]);
+                gs.Tick(0.1f);
+                for (int i = 0; i < 110 && round < GameServer.ArenaRounds && !gs.ArenaInRound; i++) gs.Tick(0.1f);
+            }
+            Assert.IsFalse(gs.ArenaActive);
+            Assert.AreEqual(gold0, cs[0].Gold, "dois heróis (ou um herói e um alt) não tiram ouro da Arena");
+        }
+
+        [Test]
+        public void ASingleFighterCancelsTheArena()
+        {
+            var gs = NewServer();
+            var cs = Fighters(gs, 1);
+            StringAssert.StartsWith("ERR", gs.Handle(1, "GM ARENA"));
+            Assert.IsFalse(gs.ArenaActive);
+            for (int i = 0; i < 110; i++) gs.Tick(0.1f);
+            Assert.AreEqual(MapDefinition.ValeId, cs[0].MapId, "cancelada, volta ao Vale");
+        }
+
+        [Test]
+        public void ScheduleOpensEntryOneMinuteBeforeOddHoursQuarterPast()
+        {
+            var clock = new FakeClock(new System.DateTimeOffset(2026, 12, 1, 5, 13, 50, System.TimeSpan.Zero));   // 02:13:50 em Brasília (hora par)
+            var gs = NewServer(clock);
+            gs.Handle(1, "CREATE Agendado GUA"); gs.Handle(1, "GM LEVEL 150");
+            for (int i = 0; i < 900; i++) { clock.Advance(System.TimeSpan.FromSeconds(0.1)); gs.Tick(0.1f); }
+            Assert.IsFalse(gs.ArenaOpenForEntry || gs.ArenaActive, "hora par: sem Arena");
+            clock.Set(new System.DateTimeOffset(2026, 12, 1, 6, 13, 50, System.TimeSpan.Zero));   // 03:13:50 em Brasília
+            for (int i = 0; i < 150; i++) { clock.Advance(System.TimeSpan.FromSeconds(0.1)); gs.Tick(0.1f); }
+            Assert.IsTrue(gs.ArenaOpenForEntry, "03:14 em Brasília: entrada aberta");
+            StringAssert.StartsWith("OK", gs.Handle(1, "WARP ARENA"));
+            gs.Handle(2, "CREATE Rival GUA"); gs.Handle(2, "GM LEVEL 150");
+            StringAssert.StartsWith("OK", gs.Handle(2, "WARP ARENA"));
+            for (int i = 0; i < 600; i++) { clock.Advance(System.TimeSpan.FromSeconds(0.1)); gs.Tick(0.1f); }
+            Assert.IsTrue(gs.ArenaInRound, "03:15: a 1ª rodada começa");
+        }
+
+        [Test]
+        public void ClientReadsTheArenaState()
+        {
+            var view = new Kezor.Core.Net.ClientState();
+            view.Process("@EV ARENA;2;3;5;8;12.5;64;7;1");
+            Assert.AreEqual(2, view.ArenaRound); Assert.AreEqual(3, view.ArenaRounds);
+            Assert.AreEqual(5, view.ArenaAlive); Assert.AreEqual(8, view.ArenaFighters);
+            Assert.AreEqual(12.5f, view.ArenaRadius, 0.001f); Assert.AreEqual(64, view.ArenaSecondsLeft);
+            Assert.AreEqual(7, view.ArenaPoints); Assert.IsTrue(view.ArenaActive);
+        }
+
+        [Test]
+        public void LoginInsideTheArenaOutsideTheEventLandsInTheVale()
+        {
+            var gs = NewServer();
+            gs.Handle(1, "CREATE Fantasma GUA");
+            gs.GetCharacter(1)!.MapId = MapDefinition.ArenaId;
+            gs.Disconnect(1);
+            StringAssert.StartsWith("OK", gs.Handle(2, "LOGIN Fantasma"));
+            Assert.AreEqual(MapDefinition.ValeId, gs.GetCharacter(2)!.MapId);
+        }
+    }
+}

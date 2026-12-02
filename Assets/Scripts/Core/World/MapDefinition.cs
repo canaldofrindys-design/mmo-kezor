@@ -601,7 +601,7 @@ namespace Kezor.Core.World
             return m;
         }
 
-        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8, GloomMarshId = 9, BrokenCitadelId = 10, VigilId = 11;
+        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8, GloomMarshId = 9, BrokenCitadelId = 10, VigilId = 11, ArenaId = 12;
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
@@ -704,6 +704,7 @@ namespace Kezor.Core.World
             { GloomMarshId, GloomMarsh() },
             { BrokenCitadelId, BrokenCitadel() },
             { VigilId, VigilSanctum() },
+            { ArenaId, TwilightArena() },
         };
 
         /// <summary>
@@ -903,6 +904,26 @@ namespace Kezor.Core.World
         public const float PyreX = 40f, PyreZ = 40f, PyreRadius = 2.5f;
         /// <summary>Portões do Santuário (norte, leste e sul), de onde saem as ondas. A chegada dos heróis é no oeste.</summary>
         public static readonly (float x, float z)[] VigilGates = { (40, 72), (72, 40), (40, 8) };
+
+        /// <summary>Centro do fosso da Arena e raio de partida do crepúsculo (o círculo que fecha).</summary>
+        public const float ArenaX = 38f, ArenaZ = 32f, ArenaStartRadius = 20f;
+        /// <summary>Arquibancada (área segura, oeste): onde se chega, onde se espera entre rodadas e onde desperta quem cai.</summary>
+        public const float StandsX = 8f, StandsZ = 32f, StandsRadius = 5f;
+        /// <summary>Colunas de pedra no fosso (cobertura para quebrar a linha de visão).</summary>
+        public static readonly (float x, float z)[] ArenaPillars = { (31, 39), (45, 39), (31, 25), (45, 25), (38, 32) };
+
+        /// <summary>
+        /// Arena do Crepúsculo (evento PvP por rodadas, nível 100+; design/gdd/event-arena.md): fosso redondo de areia escura com cinco
+        /// colunas, arquibancada segura no oeste. Só abre na hora do evento (/warp ARENA, sem custo); o portal da arquibancada volta ao Vale.
+        /// </summary>
+        public static MapDefinition TwilightArena()
+        {
+            var m = new MapDefinition { Id = ArenaId, Name = "Arena do Crepúsculo", Size = 64, SafeX = StandsX, SafeZ = StandsZ, SafeRadius = StandsRadius,
+                                        RespawnX = StandsX + 1, RespawnZ = StandsZ, MinLevel = 100, WarpCost = 0, WarpCode = "ARENA", EventOnly = true };
+            foreach (var (x, z) in ArenaPillars) m.Obstacles.Add(new Obstacle(x, z, 1.3f));
+            m.Portals.Add(new Portal { X = 4, Z = StandsZ + 3.5f, TargetMap = ValeId, TargetX = ValeCenter - 4, TargetZ = ValeCenter - 9, Label = "Vale de Brasalume" });
+            return m;
+        }
 
         /// <summary>
         /// Santuário da Vigília (evento Vigília da Chama, nível 150+; design/gdd/event-vigil.md): pátio redondo de pedra queimada com a

@@ -23,7 +23,7 @@ namespace Kezor.Core.Time
     /// <summary>Tabela de horários locais dos eventos do dia. Imutável; um por World.</summary>
     public sealed class EventSchedule
     {
-        public const string Invasion = "invasion", Rift = "rift", Vigil = "vigil";
+        public const string Invasion = "invasion", Rift = "rift", Vigil = "vigil", Arena = "arena";
 
         private readonly IReadOnlyList<ScheduledEvent> _events;
         private readonly TimeZoneInfo _zone;
@@ -40,17 +40,20 @@ namespace Kezor.Core.Time
         public IReadOnlyList<ScheduledEvent> Events => _events;
 
         /// <summary>GDD maps-and-events §3.9: Invasão toda hora cheia (menos na batalha do cerco), Fenda nas meias horas ímpares; Vigília
-        /// nas horas pares às :45 (event-vigil.md §3.1); aviso de 30 s.</summary>
+        /// nas horas pares às :45 (event-vigil.md §3.1); aviso de 30 s. Arena nas horas ímpares às :15 com 60 s de entrada (event-arena.md
+        /// §3.2), pulada na batalha do cerco.</summary>
         public static EventSchedule Default(TimeZoneInfo zone, SiegeCalendar siege)
         {
             var invasion = Enumerable.Range(0, 24).Select(h => new LocalSlot(null, h, 0)).ToArray();
             var rift = Enumerable.Range(0, 12).Select(i => new LocalSlot(null, 2 * i + 1, 30)).ToArray();
             var vigil = Enumerable.Range(0, 12).Select(i => new LocalSlot(null, 2 * i, 45)).ToArray();   // event-vigil.md §3.1: horas pares, :45
+            var arena = Enumerable.Range(0, 12).Select(i => new LocalSlot(null, 2 * i + 1, 15)).ToArray();   // event-arena.md §3.2: horas ímpares, :15
             return new EventSchedule(new[]
             {
                 new ScheduledEvent(Invasion, invasion, 30, SkipDuringSiegeBattle: true),
                 new ScheduledEvent(Rift, rift, 30, SkipDuringSiegeBattle: false),
                 new ScheduledEvent(Vigil, vigil, 30, SkipDuringSiegeBattle: false),
+                new ScheduledEvent(Arena, arena, 60, SkipDuringSiegeBattle: true),
             }, zone, siege);
         }
 
