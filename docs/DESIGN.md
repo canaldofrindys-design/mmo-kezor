@@ -91,7 +91,7 @@ Falha destrói o item; runas sempre consumidas. Chance de levar +9 a +15 sem Sor
 
 As asas de classe saem conforme a classe de quem forja e só essa classe veste: **Asas Demoníacas** (Guardião, Lâmina
 Arcana, Punho de Brasa), **Asas do Grifo** (Patrulheiro, Comandante) e **Asas da Fada Celeste** (Arcanista,
-Invocadora). Defesa 40, +46% de dano e 42% de absorção.
+Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, toda asa ganha +2% de dano (as do Crepúsculo, +1%) e +0,5% de absorção.
 
 ## Equipamento visível, asas, montarias e mascotes
 - O herói aparece com o que veste: arma, escudo, elmo, armadura, calças, luvas, botas, asas, montaria e mascote.

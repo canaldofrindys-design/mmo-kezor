@@ -95,7 +95,8 @@ Taxa = Σ(nível·4 + opção·3 + Sorte 5) + 8% por Aurora + 5% por Eclipse, m�
 
 Asas de classe saem pela classe de quem forja: Demoníacas (Guardião, Lâmina, Punho), Grifo (Patrulheiro, Comandante),
 Fada Celeste (Arcanista, Invocadora). Bônus das asas: dano +12/+32/+39/+46%, absorção 12/25/39/42%, defesa 8/16/28/40;
-por nível de runa +1% de dano e +0,5% de absorção. Absorção total máx. 80%.
+por nível de runa +2% de dano (Crepúsculo +1%, como no MU) e +0,5% de absorção. Absorção total máx. 80%. No MU a absorção
+das asas sobe +2% por nível, mas multiplica à parte; aqui ela soma na mesma redução das joias e do conjunto, então fica a metade.
 
 **Drops de item** (`Drops.Roll`, por abate): item 12% (chefe 100%) da lista com nível de drop ≤ nível do monstro + 5;
 refino 0 a min(nv/10, 6); Sorte 25%; Skill 50% (só itens com skill); opção 25% (1 a 3 pontos); Ascendente 0,1% (chefe 20%), que cai +0 e com skill (regras do MU, `design/balance/drops-mu.md`).

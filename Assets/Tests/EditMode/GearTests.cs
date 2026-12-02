@@ -82,6 +82,16 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void WingDamagePerRuneLevel_FollowsMu_TwoPercentExceptSecondTierWithOne()
+        {
+            Assert.AreEqual(ItemDatabase.AshWings.WingDamagePercent + 2 * 10, new Item(ItemDatabase.AshWings, 10).WingDamage);
+            Assert.AreEqual(ItemDatabase.DuskWings.WingDamagePercent + 1 * 10, new Item(ItemDatabase.DuskWings, 10).WingDamage);
+            Assert.AreEqual(ItemDatabase.BrasalumeWings.WingDamagePercent + 2 * 10, new Item(ItemDatabase.BrasalumeWings, 10).WingDamage);
+            Assert.AreEqual(ItemDatabase.DemonWings.WingDamagePercent + 2 * 15, new Item(ItemDatabase.DemonWings, 15).WingDamage);
+            Assert.AreEqual(ItemDatabase.DemonWings.WingAbsorbPercent + 7, new Item(ItemDatabase.DemonWings, 15).WingAbsorb);
+        }
+
+        [Test]
         public void WingsAddDamageAndAbsorbAndScaleWithRunes()
         {
             var gs = NewServer();
@@ -90,7 +100,7 @@ namespace Kezor.Tests
             Assert.AreEqual(0, before.DamageBonusPercent);
             var w = Equip(c, ItemDatabase.DuskWings, 4);
             var s = c.GetCombatStats();
-            Assert.AreEqual(ItemDatabase.DuskWings.WingDamagePercent + 4, s.DamageBonusPercent);
+            Assert.AreEqual(ItemDatabase.DuskWings.WingDamagePercent + 4 * 1, s.DamageBonusPercent);
             Assert.AreEqual(before.DamageReductionPercent + ItemDatabase.DuskWings.WingAbsorbPercent + 2, s.DamageReductionPercent);
             Assert.Greater(s.Defense, before.Defense);
 
