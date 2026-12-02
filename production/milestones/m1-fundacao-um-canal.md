@@ -19,7 +19,7 @@ O jogo roda num servidor com `Realm` e um ou dois canais no mesmo processo, grav
 - [x] Mesma conta recusada em dois canais (teste EditMode e teste com dois clientes). Evidência: `production/qa/evidence/mesma-conta-dois-canais-2026-12-02.md`.
 - [ ] Personagem, mochila, baú e ouro gravados em SQLite numa transação; derrubar o processo no meio de uma Forja não deixa estado parcial
 - [ ] Login com senha em hash e TLS no servidor dedicado (ADR-0012)
-- [ ] Soak 1 canal × 100 bots por 30 min com tick médio dentro do orçamento do ADR-0014
+- [x] Soak 1 canal × 100 bots por 30 min com tick médio dentro do orçamento do ADR-0014 (container, 2026-12-02: p99 pior 5,4 ms, 0 quedas; `production/qa/evidence/soak-1x100-30min-2026-12-02.md`. A medida no VPS segue na story `soak-100-bots/story-003`)
 - [x] Todos os critérios testáveis dos GDDs Core (classes, combate, itens, inventário, mapas) com teste EditMode (2026-12-02: os cinco GDDs com todos os critérios ticados e o nome do teste; o único aberto é a confirmação de Alex na §3.9 de `maps-and-events.md`)
 - [ ] All S1 and S2 bugs resolved
 - [ ] Build de desenvolvimento estável por 3 dias seguidos (entrada de UI conferida no build, pendência do gate)
