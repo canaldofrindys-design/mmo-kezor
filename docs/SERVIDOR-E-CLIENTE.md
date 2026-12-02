@@ -33,6 +33,13 @@ O `servers.json` já lista o **Canal 1** (55901) e o **Canal 2** (55902). Para l
 ranking, baú e cerco no mesmo Realm. Com o `Iniciar-Servidor.bat` comum, o Canal 2 aparece desligado na lista. Canal cheio
 manda o jogador ao canal com mais vagas; no sábado do cerco, quem está na batalha guarda a vaga no canal de onde saiu até 21:15.
 
+**Testar o cerco ou um evento sem esperar a hora:** `Tools\Iniciar-Servidor-TesteCerco.bat` liga o servidor com o relógio no sábado
+desta semana às 20:58 (Brasília), 2 minutos antes da batalha, numa pasta de saves separada (`servidor-teste-cerco`). Para ter
+guildas inscritas, ligue antes com uma hora da inscrição da mesma semana e depois com a da batalha, por exemplo no PowerShell:
+`.\Tools\Iniciar-Servidor.ps1 -Relogio "2026-11-29 12:00"` (domingo: inscrição), `-Relogio "2026-12-01 12:00"` (terça: Insígnias)
+e por fim `Iniciar-Servidor-TesteCerco.bat`. O relógio anda normal a partir da hora dada; o log avisa `relógio de TESTE`. No servidor
+dedicado é a opção `--relogio "AAAA-MM-DD HH:MM"`. Nunca num servidor aberto.
+
 ## O que deixa a conexão robusta
 - **Versão conferida na entrada:** o jogo se apresenta com a versão (`HELLO`). Se o jogo estiver desatualizado, a tela de
   login avisa "Atualize o jogo" em vez de dar erros estranhos.

@@ -22,6 +22,7 @@ using Kezor.Server.Data;
 //   --max-per-ip  conexões do mesmo IP (padrão 10; 0 = sem limite). Para o soak de bots.
 //   --cert        <arquivo.pfx>: liga o TLS (ou KEZOR_CERT). --allow-plaintext: texto puro só para teste local.
 //   --gm-account  conta com comandos GM (pode repetir). --gm libera GM para todo mundo (só para teste).
+//   --relogio     "AAAA-MM-DD HH:MM" (hora de Brasília): relógio de TESTE que começa nessa hora (ver o cerco ou um evento sem esperar).
 //   Também lê variáveis de ambiente: KEZOR_PORT, KEZOR_DATA, KEZOR_DB, KEZOR_NAME, KEZOR_GM_ACCOUNTS (separadas por vírgula).
 //   Todo jogador entra com conta (REGISTER/AUTH), escolhe o herói (CHARS/PLAY) e joga no mesmo mundo.
 // No console: ajuda | online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo]
@@ -71,6 +72,19 @@ if (slice) Log("MODO FATIA (Vertical Slice) ligado");
 // queda; o teste de conservação (Persistência 009) usa 2 s para pegar quedas no meio do salvamento.
 if (float.TryParse(Arg("--autosave", Env("KEZOR_AUTOSAVE", "")), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var autosave) && autosave > 0)
 { options.AutosaveSeconds = autosave; Log($"Salvamento automático a cada {autosave:0.#} s"); }
+// --relogio "AAAA-MM-DD HH:MM" (hora de Brasília): relógio de TESTE que começa nessa hora e anda junto com o real, para ver o cerco
+// ou um evento sem esperar (ex.: --relogio "2026-12-05 20:58" = sábado 2 min antes da batalha). Nunca num servidor aberto.
+Kezor.Core.Time.IClock clock = new Kezor.Core.Time.SystemClock();
+var relogio = Arg("--relogio", Env("KEZOR_RELOGIO", ""));
+if (relogio != "")
+{
+    if (!DateTime.TryParseExact(relogio, new[] { "yyyy-MM-dd HH:mm", "yyyy-MM-ddTHH:mm", "yyyy-MM-dd HH:mm:ss" }, System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var start))
+    { Console.Error.WriteLine("--relogio: use \"AAAA-MM-DD HH:MM\" (hora de Brasília)"); return 1; }
+    clock = Kezor.Core.Time.OffsetClock.StartingAt(start, Kezor.Core.Time.ServerZone.Resolve(), clock);
+    options.Clock = clock;
+    Log($"AVISO: relógio de TESTE ligado: agora é {start:yyyy-MM-dd HH:mm} em Brasília (--relogio). Não use num servidor aberto.");
+}
 for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "--gm-account") options.GmAccounts.Add(args[i + 1]);
 foreach (var a in Env("KEZOR_GM_ACCOUNTS", "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) options.GmAccounts.Add(a);
 // ADR-0012 (Login seguro 007): o servidor dedicado escuta em todos os endereços, então --gm (GM para todo mundo) só liga junto com
@@ -161,7 +175,7 @@ ICharacterRepository sharedRepo = writerRepo != null ? writerRepo : ports.Count 
 ServerOptions OptionsFor(int ch)
 {
     var o = new ServerOptions { AllowGm = options.AllowGm, RequireAccounts = true, ServerName = name, Channel = ch, MaxPlayers = max, Log = ports.Count > 1 ? (t => Log($"[canal {ch}] {t}")) : Log,
-        ExperienceRate = expRate, RuneDropRate = options.RuneDropRate, SliceStart = options.SliceStart, AutosaveSeconds = options.AutosaveSeconds };
+        ExperienceRate = expRate, RuneDropRate = options.RuneDropRate, SliceStart = options.SliceStart, AutosaveSeconds = options.AutosaveSeconds, Clock = clock };
     foreach (var g in options.GmAccounts) o.GmAccounts.Add(g);
     return o;
 }
@@ -276,7 +290,7 @@ if (siegeWorld)
     so.World = new WorldOptions { MapIds = new[] { Kezor.Core.World.MapDefinition.FortressBattleId }, Events = false };
     channelList.Add(new Kezor.Core.Server.Realm.RealmChannel(new GameServer(repo: sharedRepo, options: so)));
 }
-var realmHost = new Kezor.Core.Server.Realm.RealmHost(channelList, new Kezor.Core.Server.Security.PasswordWorker(options.PasswordIterations)) { Log = Log };
+var realmHost = new Kezor.Core.Server.Realm.RealmHost(channelList, new Kezor.Core.Server.Security.PasswordWorker(options.PasswordIterations), clock) { Log = Log };
 int exitCode = 0;
 realmHost.RealmCrashed = e => { exitCode = 1; RequestStop("erro no Realm"); };   // ADR-0010: sem o Realm ninguém entra; desliga salvando
 try { realmHost.Start(); }

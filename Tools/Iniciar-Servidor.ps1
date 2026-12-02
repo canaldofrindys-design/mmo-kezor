@@ -3,7 +3,11 @@
 # Para desligar: digite "sair" na janela (salva todo mundo) ou feche a janela.
 # Depois: abra o jogo, escolha o servidor Kezor na lista (o endereco ja vem no jogo) e entre com a sua conta.
 # Com -DoisCanais (Iniciar-Servidor-2canais.bat) liga o Canal 1 (55901) e o Canal 2 (55902) no mesmo servidor.
-param([switch]$DoisCanais)
+# Com -TesteCerco (Iniciar-Servidor-TesteCerco.bat) o relogio do servidor comeca no sabado desta semana as 20:58 (Brasilia), 2 min antes
+# da batalha do cerco, e anda normal dai em diante. So para teste: os saves ficam numa pasta separada.
+# Com -Relogio "AAAA-MM-DD HH:MM" o relogio comeca na hora dada (mesma pasta de teste). Ex.: domingo para inscrever as guildas,
+# terca para as Insignias, e depois -TesteCerco para a batalha da mesma semana.
+param([switch]$DoisCanais, [switch]$TesteCerco, [string]$Relogio = '')
 
 $ErrorActionPreference = 'Continue'
 $Projeto = Split-Path -Parent $PSScriptRoot
@@ -66,5 +70,15 @@ Write-Host "  Para desligar com seguranca, digite: sair"
 $serv = @("$Porta", '--data', $Dados, '--name', "Servidor de $env:USERNAME")
 if ($gm -ne '') { $serv += @('--gm-account', $gm) }
 if ($DoisCanais) { $serv += @('--channels', ($Portas -join ',')); Write-Host "  Canais: $($Portas -join ', ')" }
+if ($TesteCerco) {
+    $hoje = Get-Date
+    $dias = (([int][DayOfWeek]::Saturday) - [int]$hoje.DayOfWeek + 7) % 7
+    $Relogio = $hoje.Date.AddDays($dias).ToString('yyyy-MM-dd') + ' 20:58'
+}
+if ($Relogio -ne '') {
+    $serv[2] = Join-Path $Unity 'servidor-teste-cerco'
+    $serv += @('--relogio', $Relogio)
+    Write-Host "  TESTE: o relogio do servidor comeca em $Relogio (Brasilia). Saves em $($serv[2])" -ForegroundColor Yellow
+}
 & (Join-Path $Saida 'Kezor.Server.exe') @serv
 Read-Host "Servidor desligado. Aperte Enter para fechar"

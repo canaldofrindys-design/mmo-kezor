@@ -26,6 +26,32 @@ namespace Kezor.Core.Time
         public void Set(DateTimeOffset utc) => Interlocked.Exchange(ref _utcTicks, utc.UtcTicks);
     }
 
+    /// <summary>
+    /// Relógio de parede adiantado ou atrasado por um valor fixo: anda junto com o relógio real. Só para teste no servidor dedicado
+    /// (<c>--relogio</c>), para ver o cerco ou um evento sem esperar a hora deles.
+    /// <example><code>
+    /// var clk = OffsetClock.StartingAt(new DateTime(2026, 12, 5, 20, 58, 0), ServerZone.Resolve(), new SystemClock());
+    /// var options = new ServerOptions { Clock = clk };   // agora é sábado 20:58 em Brasília
+    /// </code></example>
+    /// </summary>
+    public sealed class OffsetClock : IClock
+    {
+        private readonly IClock _real;
+        public OffsetClock(TimeSpan offset, IClock real) { Offset = offset; _real = real; }
+
+        /// <summary>Quanto este relógio está à frente do real.</summary>
+        public TimeSpan Offset { get; }
+
+        public DateTimeOffset UtcNow => _real.UtcNow + Offset;
+
+        /// <summary>Relógio que marca agora a hora local <paramref name="local"/> do fuso e anda junto com <paramref name="real"/>.</summary>
+        public static OffsetClock StartingAt(DateTime local, TimeZoneInfo zone, IClock real)
+        {
+            var utc = ServerZone.ToUtc(zone, local) ?? throw new ArgumentException("essa hora não existe no fuso do servidor");
+            return new OffsetClock(utc - real.UtcNow, real);
+        }
+    }
+
     /// <summary>O fuso do servidor (Brasília). Nenhum outro código converte para hora local.</summary>
     public static class ServerZone
     {
