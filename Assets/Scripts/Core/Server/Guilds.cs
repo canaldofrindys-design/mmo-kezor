@@ -16,7 +16,7 @@ namespace Kezor.Core.Server
         /// <summary>Teto do limite de membros, mesmo com Comando alto (GDD guilds-and-war §3.5).</summary>
         public const int MemberCap = 80;
         public const long CreateCost = 500_000;
-        public const int CreateMinLevel = 50;
+        public const int CreateMinLevel = 100;   // MU (decidido por Alex Lima em 2026-11-29, guilds-and-war §3.5)
         public string Name = "";
         public readonly Dictionary<string, GuildRank> Members = new Dictionary<string, GuildRank>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Quando a guilda foi criada (UTC). Quem cria preenche pelo relógio do servidor (ADR-0013).</summary>

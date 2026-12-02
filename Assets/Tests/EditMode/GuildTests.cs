@@ -14,7 +14,7 @@ namespace Kezor.Tests
         private static GameServer NewServer(JsonFileRepository? repo = null) =>
             new GameServer(new SystemRandom(4), repo, new ServerOptions { AllowGm = true, EventFirstDelay = 99999, AutosaveSeconds = 0, PasswordIterations = 2000 });
 
-        private static Character Join(GameServer gs, int session, string name, int level = 60)
+        private static Character Join(GameServer gs, int session, string name, int level = 100)
         {
             gs.Handle(session, $"CREATE {name} GUA");
             gs.Handle(session, $"GM LEVEL {level}");
@@ -29,7 +29,7 @@ namespace Kezor.Tests
         public void CreateNeedsNpcLevelAndGold()
         {
             var gs = NewServer();
-            var low = Join(gs, 1, "Novato", 10);
+            var low = Join(gs, 1, "Novato", Guild.CreateMinLevel - 1);
             StringAssert.Contains("nível", gs.Handle(1, "GUILD CREATE Brasas"));
             var lead = Join(gs, 2, "Chefe");
             lead.Gold = 100;
