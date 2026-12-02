@@ -111,7 +111,7 @@ Jogador de 25 a 45 anos, mid-core a hardcore, que já jogou MU Online clássico 
 |--------|-------|-----------------|-------------|
 | Login e escolha do servidor Kezor | First Contact | "Entrei rápido" | Abandona antes de jogar |
 | O primeiro abate fora do portão | First Contact | Reconhecimento: "é MU" | Controle estranho, desconfiança |
-| A primeira morte no Vale | Orientation | "Fui longe demais, entendi" | Sente injusto e não volta ao anel |
+| A primeira morte no Vale | Orientation | "Fui longe demais, entendi" | Sente injusto e não volta ao anel. **Feito (2026-12-02):** o aviso da morte diz o monstro e o nível, e quantos níveis acima estava quando são 5 ou mais (`DeathNote`) |
 | Achar o NPC pelo mapa | Orientation | Alívio, autonomia | Perdido na vila (achado real da fatia) |
 | A primeira Runa do Eclipse caindo | First Mastery | Expectativa, frio na barriga | Não cai na sessão; o pilar 2 não aparece |
 | O primeiro +7 brilhando | First Mastery | Orgulho visível | Brilho fraco ou ninguém vê (pendência da fatia) |
@@ -177,5 +177,5 @@ Jogador de 25 a 45 anos, mid-core a hardcore, que já jogou MU Online clássico 
 ## Open Questions
 
 - A taxa de runa do jogo final: a fatia usa ×5 para teste; o jogo normal segue o MU (sem multiplicador). A primeira runa na primeira sessão de 1 a 2 h acontece com a taxa normal? **Conta feita** (`design/balance/primeira-runa.md`, 2026-12-02): com 4 abates por minuto, alguma runa cai em quase toda sessão de 1 h, e a primeira Runa do Eclipse em cerca de 7 de cada 10 sessões de 1 h e 9 de cada 10 de 2 h. Falta medir o ritmo real de abates no playtest.
-- ~~Há onboarding além do aviso de objetivo da fatia?~~ Aplicada a recomendação (2026-12-02): só avisos curtos em chat e o mapa, sem tutorial (público veterano).
+- ~~Há onboarding além do aviso de objetivo da fatia?~~ Aplicada a recomendação (2026-12-02): só avisos curtos em chat e o mapa, sem tutorial (público veterano). **Atualizado no mesmo dia:** Alex escolheu "Primeira hora do jogador novo" como foco e entrou o guia de 10 passos (`design/gdd/first-hour-guide.md`): um painel pequeno com uma tarefa por vez até o nível 20, sem tutorial que trava o jogo. Medição simulada em `design/balance/primeira-hora.md`.
 - ~~Fases 5 e 6 dependem de sistemas ainda não migrados~~: guildas compartilhadas, aliança e cerco estão no Realm desde 2026-12-02 (épicos `guildas-compartilhadas` e `cerco-ao-castelo`). As fases ficam como escritas; o playtest do cerco com Alex confirma o "lag, injustiça, servidor cai" da tabela de momentos.

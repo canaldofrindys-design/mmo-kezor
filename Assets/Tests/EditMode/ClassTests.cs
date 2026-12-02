@@ -51,7 +51,7 @@ namespace Kezor.Tests
                 var mask = ClassDefinition.MaskOf(cls);
                 Assert.GreaterOrEqual(ItemDatabase.All.Count(d => d.IsWeapon && d.AllowedClasses == mask), 4, cls.ToString());
                 Assert.IsTrue(ItemDatabase.All.Any(d => d.Epic && d.AllowedClasses == mask), cls.ToString());
-                var set = ItemDatabase.All.Where(d => d.Set != ArmorSet.None && d.AllowedClasses == mask).ToList();
+                var set = ItemDatabase.All.Where(d => d.Set != ArmorSet.None && d.AllowedClasses == mask && ItemDatabase.HighTierArmorBase(d) == null).ToList();
                 Assert.AreEqual(20, set.Count, cls.ToString());
                 Assert.AreEqual(4, set.Select(d => d.Set).Distinct().Count(), cls.ToString());
                 foreach (var g in set.GroupBy(d => d.Set))
@@ -198,7 +198,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var inv = Hero(gs, 1, CharacterClass.Invoker);
-            inv.Stats.Energy = 200;                                      // Eco Sombrio pede energia 90
+            inv.Stats.Energy = 200;                                      // Eco Sombrio pede energia 45
             inv.X = MapDefinition.ValeCenter - 60; inv.Z = MapDefinition.ValeCenter - 6;                    // fora da vila, perto dos lodos do oeste
             StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 23 0"));
             gs.Handle(1, "SKILL 23 0");

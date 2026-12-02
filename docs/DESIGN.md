@@ -36,7 +36,7 @@ equipados. Cada skill tem a sua mana e o seu AG. A lista completa, com números 
 
 **Estandartes** (Comandante): objetos no chão (`B` no snapshot), um de cada tipo por Comandante; a aura vale para o dono e o grupo
 dentro do raio de 6 m (não soma dois estandartes do mesmo tipo: vale o maior). O valor cresce com o Comando e a energia, `(COM/25 + ENE/30)` como no MU: Fúria 15% + ¼ disso (até +50%), Muralha 20 + ½ (até +100 de defesa), Vento 20% + 1/10 (até +35%). A Fúria pede comando 300 e a Ordem: Cerco de Ferro, comando 70 (`design/gdd/classes-and-attributes.md` §3.4).
-**Ecos** (Invocadora): monstros aliados controlados pelo servidor (A*), força = 1 + ENE/110 + nível/100; atacam o alvo da dona,
+**Ecos** (Invocadora): monstros aliados controlados pelo servidor (A*), força = 1 + ENE/110 + nível/10 (era nível/100 até 2026-12-02: o eco deixava de ferir os monstros da faixa a partir do ~100); atacam o alvo da dona,
 não podem ser alvo, e somem ao acabar o tempo, se a dona sair, morrer ou trocar de mapa. O abate conta para a dona.
 **Skills sem alvo** (buff, estandarte, eco) pedidas no meio do golpe automático entram numa fila e saem no próximo intervalo, sem parar o ataque.
 **Maldições**: lentidão reduz a velocidade do monstro; chaga dá dano por segundo creditado a quem lançou.
@@ -139,8 +139,8 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, to
 
 | Monstro | Nv | HP | Onde | Comportamento |
 |---|---|---|---|---|
-| Lodo Musgoso | 2 | 60 | portões N/L/O | passivo |
-| Lobo Cinzento | 8 | 180 | portão S, nordeste | agressivo, rápido |
+| Lodo Musgoso | 2 | 60 | portões S/L/O (o sul é o mais perto da Fonte) | passivo |
+| Lobo Cinzento | 8 | 180 | portão N, nordeste | agressivo, rápido |
 | Aranha Tecelã | 14 | 330 | noroeste, sudeste | agressiva |
 | Ossada Errante | 22 | 620 | sudoeste, nordeste | agressiva |
 | Golem de Basalto | 35 | 1500 | cantos queimados | agressivo, lento, forte |

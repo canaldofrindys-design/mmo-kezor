@@ -18,6 +18,11 @@ namespace Kezor.Tests
         // Teto de defesa de um comum do 98+: 0,7 por nível (antes do corte era ~0,93 por nível).
         const int MaxDefensePerTenLevels = 7;
 
+        // Dano dos comuns do 150+ (decisão de 2026-12-02, bloco 2): dano médio por segundo até 1,5 por nível, o ritmo das
+        // Catacumbas. Acima disso a vida do herói (que cresce menos que o nível, e a armadura para no 65) não acompanha.
+        const int DamageCapFromLevel = 150;
+        const double MaxDpsPerLevel = 1.5;
+
         static MonsterDefinition[] FieldCommonsFrom(int level) =>
             MonsterCatalog.All.Where(m => !m.Boss && m.RespawnSeconds > 0 && m.Level >= level).ToArray();
 
@@ -43,6 +48,18 @@ namespace Kezor.Tests
             // O corte não pode inverter a curva: nenhum comum do 98+ fica com menos vida que a referência da Cripta.
             foreach (var m in FieldCommonsFrom(FirstCutLevel))
                 Assert.Greater(m.Hp, Reference.Hp, $"{m.Name} ({m.Level}): vida {m.Hp}");
+        }
+
+        [Test]
+        public void FieldCommonsFrom150_DealAtMostOneAndAHalfDamagePerSecondPerLevel()
+        {
+            var late = FieldCommonsFrom(DamageCapFromLevel);
+            Assert.IsNotEmpty(late);
+            foreach (var m in late)
+            {
+                double dps = (m.MinDamage + m.MaxDamage) / 2.0 / m.AttackInterval;
+                Assert.LessOrEqual(dps, m.Level * MaxDpsPerLevel, $"{m.Name} ({m.Level}): {dps:F0} de dano por segundo");
+            }
         }
     }
 }

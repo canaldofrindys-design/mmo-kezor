@@ -14,7 +14,7 @@ namespace Kezor.Tests
             foreach (ArmorSet set in System.Enum.GetValues(typeof(ArmorSet)))
             {
                 if (set == ArmorSet.None) continue;
-                var pieces = ItemDatabase.All.Where(d => d.Set == set).ToList();
+                var pieces = ItemDatabase.All.Where(d => d.Set == set && ItemDatabase.HighTierArmorBase(d) == null).ToList();   // as do roteiro: HighTierArmorTests
                 CollectionAssert.AreEquivalent(ArmorSets.Pieces, pieces.Select(p => p.Slot), set.ToString());
                 var mask = pieces[0].AllowedClasses;
                 Assert.IsTrue(pieces.All(p => p.AllowedClasses == mask), $"{set}: todas as peças servem para as mesmas classes");

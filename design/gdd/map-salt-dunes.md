@@ -58,10 +58,10 @@ errado. No leste, as muralhas quebradas do Templo de Sal e, lá dentro, o Tirano
 
 | Monstro | Id | Nv | HP | Dano | Defesa | Exp base (fórmula) | Renasce | Comportamento |
 |---|---|---|---|---|---|---|---|---|
-| Escorpião de Sal | 25 | 206 | 5 800 | 525–630 | 134 | 23 104 | 12 s | agressivo, rápido, ataca a cada 1,2 s |
+| Escorpião de Sal | 25 | 206 | 5 800 | 335–400 | 134 | 23 104 | 12 s | agressivo, rápido, ataca a cada 1,2 s |
 | Gigante de Sal | 26 | 218 | 7 100 | 560–675 | 142 | 25 974 | 15 s | agressivo, lento, golpe de 2,6 m |
-| Nômade Ressequido | 27 | 230 | 6 600 | 600–715 | 150 | 29 012 | 13 s | agressivo, corpo a corpo |
-| Vidente das Areias | 28 | 242 | 6 800 | 630–760 | 158 | 32 218 | 13 s | agressiva, alcance de 2,4 m |
+| Nômade Ressequido | 27 | 230 | 6 600 | 500–600 | 150 | 29 012 | 13 s | agressivo, corpo a corpo |
+| Vidente das Areias | 28 | 242 | 6 800 | 525–635 | 158 | 32 218 | 13 s | agressiva, alcance de 2,4 m |
 | **Tirano de Sal Rubro** | 57 | 248 | 490 000 | 660–800 | 235 | 33 976 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - A faixa tem 50 níveis, então os monstros ficam a 12 níveis um do outro (em vez de 10).
@@ -121,6 +121,11 @@ Com a fórmula, um herói do nível do monstro precisa de 44 a 45 abates por ní
 
 > **Corte de 2026-12-02 (decisão de Alex: seguir a recomendação de `design/balance/ritmo-de-abates.md`).** A vida e a defesa desta tabela já são as cortadas: defesa ×0,7 e vida de ×0,6 (nível 98) a ×0,2 (nível 350), com transição do 66 ao 98. Chefes e monstros de evento não mudaram. Teste: `MonsterCurveTests`.
 
+> **Teto de dano de 2026-12-02 (bloco 2, decisão do Claude com a autorização de Alex).** Do nível 150 em diante o dano médio por
+> segundo de um comum fica em até 1,5 por nível (o ritmo das Catacumbas); o dano desta tabela já é o reduzido, e a fórmula de dano
+> acima vale só até esse teto. Motivo e medições em `design/balance/ritmo-de-abates.md` (Teto de dano). Teste:
+> `MonsterCurveTests.FieldCommonsFrom150_DealAtMostOneAndAHalfDamagePerSecondPerLevel`.
+
 ## Tuning Knobs
 
 | Knob | Valor | Faixa segura | Afeta |
@@ -154,3 +159,4 @@ Com a fórmula, um herói do nível do monstro precisa de 44 a 45 abates por ní
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
 | 2026-12-02 | Claude | Portal do Pântano Lúgubre atrás do Templo de Sal |
+| 2026-12-02 | Claude | Teto de dano dos comuns do 150+ (1,5 por segundo por nível) |

@@ -544,17 +544,41 @@ namespace Kezor.Core.Server
         /// com as mesmas regras do <c>Build/Ritmo</c>: pontos livres por classe (física 55% FOR e 25% AGI; arqueiro 55% AGI e
         /// 25% FOR; Lâmina 40% FOR e 35% ENE; mágica até 30 de FOR, 55% ENE e 20% AGI; o resto em VIT) e, em cada slot, o
         /// melhor item que a classe aceita entre os que caem até o nível + 10, com o refino pedido (asas e joias sem refino).
-        /// O que estava equipado vai para a mochila; se não couber, o slot fica como estava. Ex.: <c>GM KIT</c> (+7), <c>GM KIT 0</c>.
+        /// Põe também 2 pilhas da melhor poção de vida e de mana da loja, nos atalhos Q e W. O que estava equipado vai para a mochila; se não couber, o slot fica como estava. Ex.: <c>GM KIT</c> (+7), <c>GM KIT 0</c>.
         /// </summary>
-        private string GmKit(Character c, int refine)
+        private const int KitPotionStacks = 2;   // pilhas de cada poção no GM KIT
+
+        /// <summary>
+        /// Distribui os pontos livres como um jogador da faixa (GM KIT e o simulador <c>Build/Ritmo</c>): primeiro os requisitos da arma
+        /// da faixa da classe (a de maior nível de drop até o nível + 10, já refinada), depois a divisão da classe e o resto em vitalidade.
+        /// Ex.: Arcanista 350 paga a força do Cajado do Rei Partido antes de pôr energia.
+        /// </summary>
+        public static void SpendKitPoints(Character c, int refine)
         {
+            var mask = ClassDefinition.MaskOf(c.Class);
+            var band = ItemDatabase.All.Where(d => d.IsWeapon && !d.Epic && d.DropLevel <= c.Level + 10 && (d.AllowedClasses & mask) != 0)
+                .OrderByDescending(d => d.DropLevel).FirstOrDefault();
+            if (band != null)
+            {
+                var it = new Item(band, refine);
+                int str = it.RequiredStrength - c.Stats.Strength, agi = it.RequiredAgility - c.Stats.Agility, ene = band.ReqEnergy - c.Stats.Energy;
+                if (str > 0 && str <= c.FreePoints) c.AddPoints(StatType.Strength, str, out _);
+                if (agi > 0 && agi <= c.FreePoints) c.AddPoints(StatType.Agility, agi, out _);
+                if (ene > 0 && ene <= c.FreePoints) c.AddPoints(StatType.Energy, ene, out _);
+            }
             int fp = c.FreePoints;
             bool magic = c.Class == CharacterClass.Arcanist || c.Class == CharacterClass.Invoker;
-            if (magic) { c.AddPoints(StatType.Strength, Math.Min(30, fp / 10), out _); fp = c.FreePoints; c.AddPoints(StatType.Energy, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 20 / 100, out _); }
-            else if (c.Class == CharacterClass.Bladeweaver) { c.AddPoints(StatType.Strength, fp * 40 / 100, out _); c.AddPoints(StatType.Energy, fp * 35 / 100, out _); }
+            if (magic) { c.AddPoints(StatType.Energy, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 20 / 100, out _); }
+            // a Lâmina é meio mágica, mas sem agilidade todo golpe a acerta (taxa de defesa quase zero)
+            else if (c.Class == CharacterClass.Bladeweaver) { c.AddPoints(StatType.Strength, fp * 30 / 100, out _); c.AddPoints(StatType.Energy, fp * 30 / 100, out _); c.AddPoints(StatType.Agility, fp * 15 / 100, out _); }
             else if (c.Class == CharacterClass.Ranger) { c.AddPoints(StatType.Agility, fp * 55 / 100, out _); c.AddPoints(StatType.Strength, fp * 25 / 100, out _); }
             else { c.AddPoints(StatType.Strength, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 25 / 100, out _); }
             if (c.FreePoints > 0) c.AddPoints(StatType.Vitality, c.FreePoints, out _);
+        }
+
+        private string GmKit(Character c, int refine)
+        {
+            SpendKitPoints(c, refine);
 
             var done = new HashSet<EquipSlot>();
             int equipped = 0;
@@ -571,8 +595,25 @@ namespace Kezor.Core.Server
                 if (!c.Equip(inv, out _)) { c.Inventory.Remove(inv); continue; }   // o segundo anel vai para o slot livre
                 done.Add(slot); equipped++;
             }
-            c.Hp = c.MaxHp; c.Mp = c.MaxMp;
-            return $"OK kit do nível {c.Level}: {equipped} itens +{refine}, pontos distribuídos (vida {c.MaxHp})";
+            // poções: a medição cura sem limite; no jogo o herói caça com a mochila cheia delas (a melhor de vida e de mana da faixa)
+            int potions = 0;
+            foreach (var type in new[] { PotionType.Health, PotionType.Mana })
+            {
+                var best = ItemDatabase.All.Where(d => d.Kind == ItemKind.Potion && d.Potion == type && d.ShopPrice > 0 && d.DropLevel <= c.Level + 10)
+                    .OrderByDescending(d => d.PotionAmount).FirstOrDefault();
+                if (best == null) continue;
+                int q = type == PotionType.Health ? 0 : 1;   // Q = vida, W = mana
+                for (int i = 0; i < Character.QuickSlotCount; i++) if (c.QuickSlots[i] == best.Id) c.QuickSlots[i] = 0;
+                c.QuickSlots[q] = best.Id;
+                for (int i = 0; i < KitPotionStacks; i++)
+                {
+                    var stack = new Item(best) { Quantity = best.MaxStack };
+                    if (!c.Inventory.TryAdd(stack, out _)) break;
+                    potions += best.MaxStack;
+                }
+            }
+            c.Hp = c.MaxHp; c.Mp = c.MaxMp; c.Vigor = c.MaxVigor;
+            return $"OK kit do nível {c.Level}: {equipped} itens +{refine}, {potions} poções, pontos distribuídos (vida {c.MaxHp})";
         }
 
         // ------------------------------------------------------------ GM (testes)

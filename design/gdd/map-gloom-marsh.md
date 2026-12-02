@@ -59,15 +59,16 @@ alguém chega perto, e gemidos que vêm da ilha onde o Afogador Ancestral puxa o
 
 | Monstro | Id | Nv | HP | Dano | Defesa | Exp base (fórmula) | Renasce | Comportamento |
 |---|---|---|---|---|---|---|---|---|
-| Sanguessuga Lúgubre | 29 | 256 | 6 900 | 675–810 | 167 | 36 267 | 12 s | agressiva, rápida, ataca a cada 1,2 s |
+| Sanguessuga Lúgubre | 29 | 256 | 6 900 | 415–500 | 167 | 36 267 | 12 s | agressiva, rápida, ataca a cada 1,2 s |
 | Ogro do Lodo | 30 | 268 | 8 000 | 710–855 | 174 | 39 843 | 15 s | agressivo, lento, golpe de 2,6 m |
-| Lamentadora | 31 | 280 | 7 000 | 745–895 | 182 | 43 587 | 13 s | agressiva, flutua, alcance de 2,4 m |
-| Guardião Afogado | 32 | 292 | 7 100 | 785–940 | 190 | 47 499 | 13 s | agressivo, corpo a corpo |
+| Lamentadora | 31 | 280 | 7 000 | 610–730 | 182 | 43 587 | 13 s | agressiva, flutua, alcance de 2,4 m |
+| Guardião Afogado | 32 | 292 | 7 100 | 635–760 | 190 | 47 499 | 13 s | agressivo, corpo a corpo |
 | **Afogador Ancestral** | 58 | 298 | 860 000 | 800–970 | 280 | 49 401 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - Experiência pela fórmula `BaseExpFor`; o monstro não guarda número de experiência.
-- O Afogador é como o Tirano: 2,2× de tamanho, ouro, item, **4 runas garantidas** e um drop especial: uma das 7 armas do
-  Sal Rubro ou o Amuleto do Coração do Colosso (`items-high-tier.md` §3.1).
+- O Afogador é como o Tirano: 2,2× de tamanho, ouro, item, **4 runas garantidas** e um drop especial: uma das 7 armas da
+  faixa do Pântano Lúgubre (nível 260, desde 2026-12-02; antes eram as do Sal Rubro) ou o Amuleto do Coração do Colosso
+  (`items-high-tier.md` §3.1). A Sanguessuga e os comuns seguintes também soltam essa faixa pela regra geral.
 - Drops comuns: regras de `monsters-and-drops.md` §3.1 sem mudança.
 
 ### 3.3 Cliente
@@ -118,6 +119,11 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 
 > **Corte de 2026-12-02 (decisão de Alex: seguir a recomendação de `design/balance/ritmo-de-abates.md`).** A vida e a defesa desta tabela já são as cortadas: defesa ×0,7 e vida de ×0,6 (nível 98) a ×0,2 (nível 350), com transição do 66 ao 98. Chefes e monstros de evento não mudaram. Teste: `MonsterCurveTests`.
 
+> **Teto de dano de 2026-12-02 (bloco 2, decisão do Claude com a autorização de Alex).** Do nível 150 em diante o dano médio por
+> segundo de um comum fica em até 1,5 por nível (o ritmo das Catacumbas); o dano desta tabela já é o reduzido, e a fórmula de dano
+> acima vale só até esse teto. Motivo e medições em `design/balance/ritmo-de-abates.md` (Teto de dano). Teste:
+> `MonsterCurveTests.FieldCommonsFrom150_DealAtMostOneAndAHalfDamagePerSecondPerLevel`.
+
 ## Tuning Knobs
 
 | Knob | Valor | Faixa segura | Afeta |
@@ -143,7 +149,7 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 
 1. **Ritmo depois do 256**: a curva do MU deixa cada nível do 256 ao 300 de 1× a 3× mais lento. É o MU de propósito; se Alex quiser
    suavizar, o lugar é a taxa do servidor ou um bônus de exp do mapa, não a fórmula.
-2. ✅ **Itens do 120+**: o Afogador deixa as armas da faixa do Sal Rubro (`items-high-tier.md`).
+2. ✅ **Itens do 120+**: o Afogador deixa as armas da faixa do Pântano Lúgubre (nível 260, desde 2026-12-02; `items-high-tier.md`).
 3. **Modelos próprios** dos monstros e do Afogador (Blender), no lugar das tintas.
 4. ✅ Portal para a Cidadela Partida (mapa 10) no nordeste (`map-broken-citadel.md` §3.1).
 
@@ -153,3 +159,5 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
 | 2026-12-02 | Claude | Portal da Cidadela Partida no nordeste |
+| 2026-12-02 | Claude | Teto de dano dos comuns do 150+ (1,5 por segundo por nível) |
+| 2026-12-02 | Claude | Faixa de armas do Pântano Lúgubre (nível 260) no drop do Afogador |

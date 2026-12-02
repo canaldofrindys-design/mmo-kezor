@@ -65,11 +65,11 @@ continua sentado no trono, esperando quem chegou ao fim do caminho.
 
 | Monstro | Id | Nv | HP | Dano | Defesa | Exp base (fórmula) | Renasce | Comportamento |
 |---|---|---|---|---|---|---|---|---|
-| Sentinela Partida | 33 | 310 | 7 200 | 837–1 005 | 202 | 53 559 | 12 s | agressiva, corpo a corpo |
-| Cão de Brasa Negra | 34 | 330 | 7 300 | 897–1 075 | 215 | 60 862 | 12 s | agressivo, rápido, ataca a cada 1,2 s |
-| Colosso Rachado | 35 | 350 | 8 400 | 957–1 150 | 228 | 68 632 | 15 s | agressivo, lento, golpe de 2,6 m |
-| Juiz Sem Rosto | 36 | 370 | 7 800 | 1 017–1 220 | 241 | 76 869 | 13 s | agressivo, alcance de 2,4 m |
-| Arauto da Ruptura | 37 | 388 | 8 200 | 1 071–1 285 | 253 | 84 843 | 13 s | agressivo, flutua |
+| Sentinela Partida | 33 | 310 | 7 200 | 675–810 | 202 | 53 559 | 12 s | agressiva, corpo a corpo |
+| Cão de Brasa Negra | 34 | 330 | 7 300 | 540–645 | 215 | 60 862 | 12 s | agressivo, rápido, ataca a cada 1,2 s |
+| Colosso Rachado | 35 | 350 | 8 400 | 950–1 145 | 228 | 68 632 | 15 s | agressivo, lento, golpe de 2,6 m |
+| Juiz Sem Rosto | 36 | 370 | 7 800 | 805–965 | 241 | 76 869 | 13 s | agressivo, alcance de 2,4 m |
+| Arauto da Ruptura | 37 | 388 | 8 200 | 845–1 015 | 253 | 84 843 | 13 s | agressivo, flutua |
 | **Rei Partido** | 59 | 398 | 1 500 000 | 1 100–1 330 | 370 | 89 184 | 300 s | chefe: aggro 12 m, golpe de 3,2 m |
 
 - A faixa tem 100 níveis; os monstros ficam a cerca de 20 níveis um do outro.
@@ -125,6 +125,11 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 
 > **Corte de 2026-12-02 (decisão de Alex: seguir a recomendação de `design/balance/ritmo-de-abates.md`).** A vida e a defesa desta tabela já são as cortadas: defesa ×0,7 e vida de ×0,6 (nível 98) a ×0,2 (nível 350), com transição do 66 ao 98. Chefes e monstros de evento não mudaram. Teste: `MonsterCurveTests`.
 
+> **Teto de dano de 2026-12-02 (bloco 2, decisão do Claude com a autorização de Alex).** Do nível 150 em diante o dano médio por
+> segundo de um comum fica em até 1,5 por nível (o ritmo das Catacumbas); o dano desta tabela já é o reduzido, e a fórmula de dano
+> acima vale só até esse teto. Motivo e medições em `design/balance/ritmo-de-abates.md` (Teto de dano). Teste:
+> `MonsterCurveTests.FieldCommonsFrom150_DealAtMostOneAndAHalfDamagePerSecondPerLevel`.
+
 ## Tuning Knobs
 
 | Knob | Valor | Faixa segura | Afeta |
@@ -158,3 +163,4 @@ As mesmas das Catacumbas (`map-catacombs.md` §Formulas), aplicadas aos níveis 
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-12-02 | Claude | Proposta inicial (bloco autônomo) |
+| 2026-12-02 | Claude | Teto de dano dos comuns do 150+ (1,5 por segundo por nível) |

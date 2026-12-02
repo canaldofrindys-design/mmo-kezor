@@ -22,12 +22,7 @@ foreach (var L in levels)
     gs.Handle(1, "GM SKILLS");
     var c = gs.GetCharacter(1)!;
     bool magic = c.Class == CharacterClass.Arcanist || c.Class == CharacterClass.Invoker;
-    int fp = c.FreePoints;
-    if (magic) { c.AddPoints(StatType.Strength, Math.Min(30, fp / 10), out _); fp = c.FreePoints; c.AddPoints(StatType.Energy, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 20 / 100, out _); }
-    else if (c.Class == CharacterClass.Bladeweaver) { c.AddPoints(StatType.Strength, fp * 40 / 100, out _); c.AddPoints(StatType.Energy, fp * 35 / 100, out _); }
-    else if (c.Class == CharacterClass.Ranger) { c.AddPoints(StatType.Agility, fp * 55 / 100, out _); c.AddPoints(StatType.Strength, fp * 25 / 100, out _); }
-    else { c.AddPoints(StatType.Strength, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 25 / 100, out _); }
-    c.AddPoints(StatType.Vitality, c.FreePoints, out _);
+    GameServer.SpendKitPoints(c, refine);   // a mesma distribuição do GM KIT
 
     c.Equipment.Clear();   // tira o equipamento inicial
     foreach (var def in ItemDatabase.All.Where(d => d.Slot != EquipSlot.None && d.Slot != EquipSlot.Mount && d.Slot != EquipSlot.Pet && d.DropLevel <= L + 10)
@@ -46,6 +41,7 @@ foreach (var L in levels)
     {
         var cs = c.GetCombatStats();
         Console.WriteLine($"  herói {cls} {L}: vida {c.MaxHp}, dano {cs.MinDamage}-{cs.MaxDamage}, magia {cs.MinMagic}-{cs.MaxMagic}, defesa {cs.Defense}, taxa ataque {cs.AttackRate}, taxa defesa {cs.DefenseRate}, redução {cs.DamageReductionPercent}%, bônus {cs.DamageBonusPercent}%");
+        Console.WriteLine("  equipamento: " + string.Join(", ", c.Equipment.Select(e => $"{e.Key}:{e.Value.Def.Name}(nv {e.Value.Def.DropLevel}, def {e.Value.Def.Defense})")));
     }
     var commons = gs.Monsters.Values.Where(m => !m.Def.Boss && !gs.Maps[m.MapId].EventOnly && m.Level <= L + offset).ToList();
     int M = commons.Max(m => m.Level);
@@ -56,6 +52,16 @@ foreach (var L in levels)
         .Where(s => s.NeedsTarget && c.HasSkill(s) && s.MissingRequirement(c.Level, c.Stats) == "")
         .OrderByDescending(s => s.DamagePercent + s.FlatDamage).FirstOrDefault() : null;
 
+    // Invocador: mantém os ecos (as skills de invocação, a mais forte primeiro) como um jogador faria
+    var summons = useSkill ? Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
+        .Where(s => s.Kind == Kezor.Core.Combat.SkillKind.Summon && c.HasSkill(s) && s.MissingRequirement(c.Level, c.Stats) == "")
+        .OrderByDescending(s => s.ReqEnergy).ToList() : new List<Kezor.Core.Combat.SkillDefinition>();
+    double nextSummon = 0;
+    // buffs próprios (Casca do Bosque, Fúria etc.): renovados quando acabam, como um jogador faria
+    var buffs = useSkill ? Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
+        .Where(s => s.Kind == Kezor.Core.Combat.SkillKind.SelfBuff && c.HasSkill(s) && s.MissingRequirement(c.Level, c.Stats) == "").ToList()
+        : new List<Kezor.Core.Combat.SkillDefinition>();
+    var buffUntil = buffs.ToDictionary(b => b.Id, _ => 0.0);
     int kills = 0, deaths = 0, target = 0;
     var dead = new HashSet<int>();
     for (double t = 0; t < minutes * 60;)
@@ -70,6 +76,13 @@ foreach (var L in levels)
             var n = gs.Monsters.Values.Where(m => m.MapId == map && m.Level == M && !m.IsDead)
                 .OrderBy(m => (m.X - c.X) * (m.X - c.X) + (m.Z - c.Z) * (m.Z - c.Z)).FirstOrDefault();
             if (n != null && gs.Handle(1, "ATTACK " + n.Id).StartsWith("OK")) target = n.Id;
+        }
+        foreach (var b in buffs)
+            if (t >= buffUntil[b.Id] && gs.Handle(1, $"SKILL {b.Id} 0").StartsWith("OK")) buffUntil[b.Id] = t + Math.Max(b.Duration - 1, 1);
+        if (summons.Count > 0 && t >= nextSummon)
+        {
+            int mine = gs.Monsters.Values.Count(m => m.OwnerId == c.Id && !m.IsDead);
+            if (mine < summons[0].MaxSummons && gs.Handle(1, $"SKILL {summons[0].Id} {target}").StartsWith("OK")) nextSummon = t + summons[0].Cooldown;
         }
         if (skill != null && target != 0) gs.Handle(1, $"SKILL {skill.Id} {target}");
         if (c.Mp < c.MaxMp / 4) c.Mp = c.MaxMp;

@@ -152,6 +152,7 @@ namespace Kezor.EditorTools
                     var go = ModelLibrary.Instantiate(p, p, root.transform);
                     if (go != null) Gear.ApplyItemMaps(go, p);      // texturas assadas das peças de conjunto
                 }
+                Gear.TintItemForIcon(root, d);   // armas e armaduras das faixas: a cor da faixa também no ícone
                 var rs = root.GetComponentsInChildren<Renderer>();
                 if (rs.Length == 0) return Fit2D(Item2D(d), w, h);
                 if (d.IsWeapon || d.Kind == ItemKind.Shield) Orient(root, rs, d.Kind == ItemKind.Shield);

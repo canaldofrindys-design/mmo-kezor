@@ -119,6 +119,96 @@ menos de 1 morte em 10 minutos, **não**: do 180 em diante o herói ainda morre,
 duro**, com 29 a 44 mortes nas classes frágeis. O próximo botão, como dizia a recomendação, é o dano dos monstros (sobretudo os do
 Pântano Lúgubre) ou o equipamento que cai até o 285; fica para depois do playtest com `/ritmo`.
 
+## Teto de dano (2026-12-02, bloco 2)
+
+Decisão do Claude, com a autorização de Alex para seguir as recomendações. Aplicada em `Assets/Scripts/Core/World/Monster.cs`, só
+nos comuns de mapa do nível 150 em diante (chefes, Fenda e Vigília não mudaram).
+
+**Por que.** Do nível 140 ao 350 a vida do herói só dobra (Lâmina +7: 1 107 → 2 351; Arcanista: 904 → 1 938), porque a armadura
+para no nível 65 (não existe conjunto acima dele: é trabalho da fase de arte, `items-high-tier.md` Q1) e a vida por nível cresce
+menos que o nível. Já o dano médio por segundo dos comuns passava de cerca de 1,5 por nível nas Catacumbas para 1,8 do Pico em
+diante, e 2,2 a 2,5 nos monstros rápidos (Harpia, Escorpião, Sanguessuga, Cão de Brasa). Um bando de cinco Lamentadoras tirava a
+vida inteira de uma Lâmina em menos de 2 segundos.
+
+**Regra.** Dano médio por segundo `(mínimo + máximo) / 2 / intervalo ≤ 1,5 × nível`. Quem passava foi reduzido na mesma proporção
+no mínimo e no máximo (arredondado a 5): de ×0,92 (Sacerdote Ossário) a ×0,6 (Cão de Brasa Negra); os lentos de golpe de 2 s já
+estavam abaixo e não mudaram (o Colosso perdeu 7 pontos de arredondamento). Teste:
+`MonsterCurveTests.FieldCommonsFrom150_DealAtMostOneAndAHalfDamagePerSecondPerLevel`.
+
+### Medido depois do teto (+7, 10 min; abates por minuto e mortes †)
+
+| Nível | Guardião | Comandante | Punho de Brasa | Lâmina | Arcanista | Invocador | Patrulheiro |
+|---|---|---|---|---|---|---|---|
+| 140 (sem mudança) | 4,4 | 5,2 (1†) | 13,6 | 3,0 (3†) | 4,4 (10†) | 0,9 (12†) | 1,5 (8†) |
+| 180 | 4,6 | 6,4 (1†) | 5,3 (8†) | 3,0 (6†) | 5,4 (17†) | 1,3 (13†) | 1,0 (13†) |
+| 225 | 5,2 | 6,3 (2†) | 5,0 (2†) | 2,6 (7†) | 5,3 (8†) | 1,8 (8†) | 2,1 (6†) |
+| 275 | 5,8 | 5,2 (8†) | 5,7 (9†) | 0,6 (37†) | 5,4 (22†) | 2,0 (12†) | 1,0 (20†) |
+| 350 | 5,0 (6†) | 7,5 (5†) | 6,1 (8†) | 2,9 (12†) | 1,9 (26†) | 0,3 (23†) | 0,9 (28†) |
+
+No Pântano Lúgubre (275) as mortes caíram de 12 para 0 no Guardião, de 44 para 9 no Punho, de 35 para 8 no Comandante e de 32 para
+12 no Invocador. O que continua, e por quê:
+
+- **Classes frágeis à distância (Arcanista, Invocador, Patrulheiro) morrem já no 140**, faixa que não mudou. O simulador para dentro
+  do bando e não recua; um jogador de verdade puxa um ou dois por vez. Não é um problema de número de monstro.
+- **A Lâmina no Pântano (0,6 por minuto)**: o golpe dela tira só uns 190 da Lamentadora (dano 329–464 menos defesa 182) e a arma
+  melhor que ela usa no 275 é do nível 210; entre o 210 e o 310 não há arma nova para nenhuma classe (`items-high-tier.md`, faixas 4 a
+  6). É o próximo ponto: uma faixa de armas no Pântano (por volta do 260).
+- **A armadura do 120+** continua o buraco maior; quando os conjuntos novos chegarem (fase de arte), este teto pode subir.
+
+### Faixa de armas do Pântano e pontos do GM KIT (2026-12-02, bloco 2)
+
+- **Faixa nova de armas no nível 260** (`items-high-tier.md`, tier 6): uma por classe e um escudo do Guardião, soltas pelo Afogador
+  Ancestral e pelos comuns do Pântano. A Cidadela virou tier 7.
+- **GM KIT e o simulador pagam primeiro os requisitos da arma da faixa** (`GameServer.SpendKitPoints`). Antes o Arcanista e a
+  Lâmina do 275 e do 350 ficavam com armas do nível 78 a 210 porque a divisão de pontos não chegava à força pedida; a Lâmina agora
+  põe 15% em agilidade (a taxa de defesa dela era 8, e todo golpe a acertava).
+
+Medido de novo (+7, 10 min; abates por minuto e mortes †):
+
+| Nível | Guardião | Comandante | Punho de Brasa | Lâmina | Arcanista | Invocador | Patrulheiro |
+|---|---|---|---|---|---|---|---|
+| 140 | 5,1 | 5,8 (1†) | 13,5 (2†) | 3,2 (1†) | 6,5 (10†) | 1,1 (15†) | 2,5 (2†) |
+| 180 | 4,7 | 5,3 (5†) | 4,0 (15†) | 2,2 (16†) | 5,2 (20†) | 1,1 (14†) | 1,7 (13†) |
+| 225 | 5,4 | 6,6 (5†) | 7,5 (1†) | 2,8 (8†) | 7,5 (6†) | 1,6 (8†) | 2,1 (6†) |
+| 275 | 6,3 (2†) | 3,6 (27†) | 3,8 (22†) | 1,0 (30†) | 4,8 (31†) | 1,9 (20†) | 1,3 (26†) |
+| 350 | 3,5 (12†) | 8,0 (10†) | 4,0 (30†) | 2,0 (25†) | 1,3 (37†) | 0,4 (29†) | 0,9 (28†) |
+
+**Leitura honesta.** O ritmo de abates subiu onde a arma nova entrou (Lâmina no 275: de 0,1 a 1,0; Arcanista com o cajado da
+faixa), mas o número de mortes do simulador agora oscila muito entre uma rodada e outra: com os pontos indo para a arma, sobra menos
+vitalidade, e o simulador fica parado no meio do bando em vez de puxar um monstro por vez. **Daqui em diante, mortes se medem no
+playtest de verdade** (`GM LEVEL` + `GM KIT` + `/ritmo`), não no simulador. O simulador segue bom para comparar abates por minuto.
+
+### Armaduras do roteiro (2026-12-02, bloco 2)
+
+O conjunto de nível 65 de cada classe ganhou uma cópia em cada faixa (140, 210, 260, 310) com a defesa escalada
+(`items-high-tier.md` §3.5). Medido de novo (+7, 10 min; abates por minuto e mortes †):
+
+| Nível | Guardião | Comandante | Punho de Brasa | Lâmina | Arcanista | Invocador | Patrulheiro |
+|---|---|---|---|---|---|---|---|
+| 140 | 5,1 | 6,1 | 14,2 | 3,2 | 5,8 (2†) | 1,1 (15†) | 1,9 (7†) |
+| 180 | 4,7 | 4,3 (11†) | 4,5 (12†) | 2,6 (12†) | 5,6 (17†) | 1,1 (14†) | 1,7 (14†) |
+| 225 | 5,3 | 7,6 | 7,4 (1†) | 3,4 (1†) | 7,9 (6†) | 1,4 (12†) | 2,1 (5†) |
+| 275 | 6,1 | 7,9 (2†) | 5,0 (16†) | 3,5 (8†) | 4,8 (31†) | 1,2 (27†) | 1,6 (20†) |
+| 350 | 5,2 (3†) | 9,4 (2†) | 9,1 (6†) | 4,3 (6†) | 1,6 (33†) | 0,4 (29†) | 1,5 (19†) |
+
+As classes de corpo a corpo ficaram jogáveis do 140 ao 350: a Lâmina no Pântano foi de 1,0 abate por minuto com 30 mortes para 3,5
+com 8; o Comandante, de 27 mortes para 2. **O que continua:** Arcanista, Invocador e Patrulheiro usam mantos e couro de defesa baixa
+e morrem no simulador já no 140 (faixa que não mudou), porque ele fica parado no bando. E o **Invocador abate pouco em toda faixa**
+(0,4 a 1,4 por minuto), um problema da classe e não do mapa: próximo item a olhar, com o playtest.
+
+### Ecos da Invocadora (2026-12-02, bloco 2)
+
+O Eco Sombrio tinha força `1 + ENE/110 + nível/100` e golpe de 10–16 vezes a força: no 60 batia 35 num monstro de defesa 52, e no
+350 batia 151 num de defesa 228. O eco não feria nada da faixa desde o começo. A força agora usa **nível/10**
+(`combat-and-skills.md`, teste `EchoPowerTests`) e o simulador mantém os ecos invocados. Invocadora +7, abates por minuto: 60: 0,9 → 1,7;
+140: 1,1 → 2,0; 225: 1,4 → 3,1; 275: 1,2 → 2,0; 350: 0,4 → 0,6. Do 275 em diante ela ainda morre muito no simulador (manto de
+defesa baixa, parada no bando).
+
+O simulador também renova os buffs próprios (Casca e Fúria do Bosque etc.). No Patrulheiro não mudou nada: os buffs dele crescem com
+a energia (ENE/7, ENE/8), e a divisão de pontos de caça não põe energia. Ele fica em 1,5 a 2,1 abates por minuto, metade do Guardião:
+sem o multiplicador ×2 de skill das classes de corpo a corpo, como o elfo do MU, que caça melhor em grupo. Fica como está (DESIGN.md:
+as classes não são equilibradas entre si em cada fase).
+
 ## Recomendação (a que foi seguida)
 
 - **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são

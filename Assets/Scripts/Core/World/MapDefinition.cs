@@ -561,11 +561,12 @@ namespace Kezor.Core.World
             var m = new MapDefinition { Id = 1, Name = "Vale de Brasalume", Size = 2 * C, SafeX = C, SafeZ = C, SafeRadius = TownWallRadius * 1.42f, RespawnX = C, RespawnZ = C - 7f };
             m.AddTown();
             void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = C + x, Z = C + z, Radius = r, Count = n });
-            // Anel próximo (fora dos quatro portões)
-            G(MonsterCatalog.MossSlime, 0, 100, 8, 6);
+            // Anel próximo (fora dos quatro portões). O portão sul é o mais perto da Fonte, onde o herói desperta: fora dele ficam os
+            // Lodos, que não atacam; os Lobos (nível 8; o grupo mata um herói de nível 1) ficam ao norte (ValeFirstContactTests).
+            G(MonsterCatalog.MossSlime, 0, -100, 8, 6);
             G(MonsterCatalog.MossSlime, 100, -42, 8, 6);
             G(MonsterCatalog.MossSlime, -100, 0, 8, 5);
-            G(MonsterCatalog.AshWolf, 0, -100, 9, 5);
+            G(MonsterCatalog.AshWolf, 0, 100, 9, 5);
             G(MonsterCatalog.AshWolf, 76, 76, 9, 5);
             // Anel médio
             G(MonsterCatalog.Weaver, -84, 84, 10, 6);
@@ -579,10 +580,10 @@ namespace Kezor.Core.World
             float GD = TownWallRadius - 7f;   // guardas por dentro de cada portão, ao lado da avenida
             m.Npc(1, "Mercadora Tália", "shop", C + 15f, C + 20.6f);                                          // no largo do mercado
             m.Npc(2, "Ferreiro Bram", "forge", C - 31.6f, C - 16.8f);                                          // na frente do galpão da forja
-            m.Npc(3, "Sentinela Orvo", "guard", C + 2.2f, C - GD, "As cinzas rondam o portão sul. Fique atento aos avisos de invasão!");
+            m.Npc(3, "Sentinela Orvo", "guard", C + 2.2f, C - GD, "Lá fora ficam os lodos, bons para começar. E as cinzas rondam este portão: fique atento aos avisos de invasão!");
             m.Npc(4, "Ilsa, a Guardiã", "vault", C + (float)Math.Cos(293 * Math.PI / 180) * 12.8f, C + (float)Math.Sin(293 * Math.PI / 180) * 12.8f);
             m.Npc(5, "Hadrik, o Arauto das Guildas", "guild", C + 17.5f, C - 8.2f);                           // na escadaria do Salão das Guildas
-            m.Npc(6, "Sentinela Brena", "guard", C - 2.2f, C + GD, "O portão norte dá para a mata dos lodos. Nada de pressa por lá.");
+            m.Npc(6, "Sentinela Brena", "guard", C - 2.2f, C + GD, "O portão norte dá para a toca dos lobos. Volte quando tiver uns níveis.");
             m.Npc(7, "Sentinela Caio", "guard", C + GD, C + 2.2f, "Os portais ficam logo depois do portão leste: verde para o pântano, violeta para a cripta.");
             m.Npc(8, "Sentinela Mírian", "guard", C - GD, C - 2.2f, "Do portão oeste se vê a fumaça das tecelãs. Vá em grupo.");
             m.Npc(9, "Irmã Vesna", "deco", C - 15.8f, C + 5.9f, "O lume da capela nunca se apaga. Que ele guie seus passos, viajante.");

@@ -132,6 +132,8 @@ namespace Kezor.Core.Net
         public bool EventRunning; public string EventName = "";
         /// <summary>Vigília da Chama (<c>@EV VIGIL;chama;máx;onda;ondas;ativo</c>): estado da Pira para a barra do HUD no Santuário.</summary>
         public int VigilFlame, VigilFlameMax, VigilWave, VigilWaves; public bool VigilActive;
+        /// <summary>Guia da primeira hora (<c>@EV GUIA;passo;total;texto</c>): passo 0 = sem guia (concluído ou herói antigo).</summary>
+        public int GuideStep, GuideTotal; public string GuideText = "";
         /// <summary>Placar da Fenda para quem está na Escarpa (<c>@EV RIFT;onda;lugar;dano;segundos;noPlacar</c>; onda 0 = fechada).</summary>
         public int RiftWave, RiftPlace, RiftSecondsLeft, RiftBoard; public long RiftDamage;
         /// <summary>Arena do Crepúsculo (<c>@EV ARENA;rodada;rodadas;vivos;lutadores;raio;segundos;meus pontos;ativa</c>).</summary>
@@ -573,6 +575,10 @@ namespace Kezor.Core.Net
                 case "RIFT":
                     if (f.Length < 5) break;
                     RiftWave = PI(f[0]); RiftPlace = PI(f[1]); RiftDamage = PL(f[2]); RiftSecondsLeft = PI(f[3]); RiftBoard = PI(f[4]);
+                    break;
+                case "GUIA":
+                    if (f.Length < 2) break;
+                    GuideStep = PI(f[0]); GuideTotal = PI(f[1]); GuideText = f.Length > 2 ? f[2] : "";
                     break;
                 case "VIGIL":
                     if (f.Length < 5) break;
