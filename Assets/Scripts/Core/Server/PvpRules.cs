@@ -48,6 +48,11 @@ namespace Kezor.Core.Server
         bool IsSiegeAttacker(Character c);
         /// <summary>O abate conta ponto numa guerra por abates entre as guildas (a batalha do cerco não conta).</summary>
         bool CountsForWar(Character killer, Character victim);
+        /// <summary>
+        /// A morte pode fazer o PK perder item (party-and-pk.md §3.7). <paramref name="killer"/> é null quando foi um monstro.
+        /// Não vale na guerra de guildas nem na batalha do cerco.
+        /// </summary>
+        bool CanLoseItem(Character dead, Character? killer);
     }
 
     /// <summary>
@@ -87,6 +92,9 @@ namespace Kezor.Core.Server
 
         public bool CountsAsPk(Character killer, Character victim) =>
             !_ctx.AtWar(killer, victim) && !victim.IsMurderer && !_ctx.SelfDefense(victim, killer);
+
+        /// <summary>Qualquer morte do PK (monstro ou herói), menos por guerra de guildas.</summary>
+        public bool CanLoseItem(Character dead, Character? killer) => killer == null || !_ctx.AtWar(killer, dead);
 
         public (int MapId, float X, float Z) RespawnPoint(Character dead)
         {

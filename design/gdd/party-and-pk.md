@@ -144,11 +144,11 @@ responde "convite expirado". Há teste em `ServerTests.PartyInviteExpiresAfter30
 
 **Morte comum não custa nada.** Fica como está: nem experiência nem ouro.
 
-**PK tem viagem restrita.** Proposta:
+**PK tem viagem restrita.** Implementado em 2026-12-02 (`GameServer.Warp`, teste `PkPenaltyTests.PkHero_CannotWarp_ButInnocentCan`):
 - Herói com PK (grau 1 ou mais) não usa `/warp`. A resposta é "assassinos não podem usar o teleporte".
 - Os portais continuam abertos, para o PK não ficar preso num mapa.
 
-**PK pode perder item ao morrer.** Proposta:
+**PK pode perder item ao morrer.** Implementado em 2026-12-02 (`PkPenalty`, `IPvpRules.CanLoseItem`, testes em `PkPenaltyTests`):
 - Ao morrer, um herói com PK tem chance de deixar cair **um** item no chão:
   - grau 1: 10%;
   - grau 2: 25%;
@@ -228,7 +228,7 @@ O Guardião leva 50/80 = 62,5% e o Arcanista 37,5%.
 - ✅ O grau cai após 3 h online e fica salvo.
 
 **Unclear**:
-- ✅ DECIDIDO: o PK passa a ter viagem restrita e chance de perder item ao morrer (seção 3.7). Ainda não está no código.
+- ✅ DECIDIDO e implementado (2026-12-02): o PK não usa `/warp` e tem chance de perder item ao morrer (seção 3.7).
 - ✅ DECIDIDO: a morte comum não custa nada.
 - ✅ DECIDIDO e aplicado: o convite vence em 30 s.
 

@@ -1068,6 +1068,7 @@ namespace Kezor.Core.Server
                 SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
             else Sys(victim, "Você caiu em combate e despertou na vila.");
+            if (victim.Infamy > 0 && victim.MapId != MapDefinition.FortressBattleId && _pvp.CanLoseItem(victim, killer)) DropPkItem(victim);
             var vs = SessionOf(victim.Id);
             vs?.ClearIntent();
             vs?.Combo.Reset();
@@ -1084,6 +1085,29 @@ namespace Kezor.Core.Server
                 foreach (var m in _monsters.Values)
                     if (m.TargetId == victim.Id) { m.State = MonsterState.Return; m.TargetId = 0; }
             }
+        }
+
+        /// <summary>
+        /// PK caído: pode deixar cair um item onde morreu, sem dono e sem reserva, que some como qualquer item no chão
+        /// (party-and-pk.md §3.7, <see cref="PkPenalty"/>).
+        /// </summary>
+        private void DropPkItem(Character victim)
+        {
+            var pick = PkPenalty.Pick(victim, _rng);
+            if (pick == null) return;
+            var d = pick.Value;
+            if (d.Slot != EquipSlot.None) victim.Equipment.Remove(d.Slot);   // a montaria: o OnPlayerKilled desmonta logo depois
+            else victim.Inventory.Remove(d.InvSlot);
+            victim.Inventory.Touch();
+            var map = MapOf(victim.MapId);
+            var g = new GroundItem
+            {
+                Id = _ids.Next(), Item = d.Item, MapId = victim.MapId,
+                X = map.ClampCoord(victim.X + _rng.Range(-0.6f, 0.6f)), Z = map.ClampCoord(victim.Z + _rng.Range(-0.6f, 0.6f)),
+                OwnerId = 0, OwnerPartyId = 0, ReservedUntil = _time, ExpiresAt = _time + GroundItemSeconds
+            };
+            _ground[g.Id] = g;
+            Sys(victim, $"Você perdeu {d.Item.DisplayName} ao cair: assassinos deixam cair itens.");
         }
 
         /// <summary>

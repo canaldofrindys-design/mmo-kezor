@@ -118,6 +118,9 @@ namespace Kezor.Core.Server
         /// <summary>Abates na Fortaleza durante o cerco não contam numa guerra por abates (castle-siege.md §3.6).</summary>
         public bool CountsForWar(Character killer, Character victim) => false;
 
+        /// <summary>Na Fortaleza durante a batalha o PK não perde item (party-and-pk.md §3.7).</summary>
+        public bool CanLoseItem(Character dead, Character? killer) => false;
+
         public (int MapId, float X, float Z) RespawnPoint(Character dead)
         {
             int side = SideOf(dead);

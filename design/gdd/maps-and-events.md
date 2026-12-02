@@ -96,7 +96,7 @@ nos portões e cinco moradores com falas próprias. Todos ficam dentro da área 
   - o nível é pelo menos o mínimo do destino;
   - o ouro cobre o custo;
   - passaram 5 s desde o último ataque do próprio herói;
-  - o herói não tem PK (decidido em 2026-11-29, `party-and-pk.md` §3.7; ainda não está no código);
+  - o herói não tem PK (`party-and-pk.md` §3.7, no código desde 2026-12-02);
   - o destino não é a Fortaleza (mapa 5). Ela não tem `/warp`: entra-se só pelo portal do Vale (`castle-siege.md` §3.6).
 - **Custo:** o ouro é cobrado na hora. Voltar ao Vale é grátis.
 - **Este GDD é o dono das regras de viagem.** Os outros GDDs só pedem bloqueios, que entram nesta lista.

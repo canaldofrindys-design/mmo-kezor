@@ -210,6 +210,9 @@ Até 5 personagens por conta. Senha guardada só como hash PBKDF2-SHA256. Entrar
 ## Multiplayer
 - Todos os jogadores do canal dividem o mesmo mundo: se veem (snapshot a 10 Hz dentro do raio de visão), conversam,
   fazem grupo, trocam, montam guilda e lutam PvP fora da vila.
+- PK (como no MU): matar um inocente sobe um grau (até 3, 3 h online por grau). Com PK o herói não usa `/warp` (os portais seguem
+  abertos) e, ao morrer, tem 10/25/50% (por grau) de deixar cair um item do equipamento ou da mochila, sem dono; vinculado não cai,
+  e guerra de guildas e cerco não fazem cair (`design/gdd/party-and-pk.md` §3.7).
 - Chat: normal (perto), `/p` grupo, `/g` guilda, `/w Nome texto` sussurro (qualquer mapa), `/online` lista quem está jogando.
 - `SELECT` volta para a seleção de personagem sem desconectar (salva, sai do grupo, cancela troca/loja, avisa os outros).
 - `PING` a cada 10 s; o servidor derruba conexões mudas por 60 s e salva o herói (a conta fica livre para entrar de novo).

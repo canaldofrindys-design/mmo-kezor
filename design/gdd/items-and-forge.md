@@ -175,7 +175,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 - ✅ 2ª opção excelente nunca repete a 1ª.
 
 **Not Yet Handled**:
-- ⚠️ Queda de itens ao morrer como assassino (PK): **decidido** (10/25/50% por grau, `party-and-pk.md` §3.7). Ainda não está no código.
+- ✅ Queda de itens ao morrer como assassino (PK): 10/25/50% por grau, um item, vinculado não cai (`party-and-pk.md` §3.7, `PkPenalty`).
 
 **Unclear**:
 - ✅ `ResetToZero`: fica no código só como opção. O padrão é **destruir o item na falha**, como no MU (confirmado por Alex Lima em 2026-11-29).
