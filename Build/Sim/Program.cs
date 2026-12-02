@@ -21,6 +21,7 @@ using Kezor.Core.World;
 string Arg(string flag, string def) { int i = Array.IndexOf(args, flag); return i >= 0 && i + 1 < args.Length ? args[i + 1] : def; }
 string mode = args.Length > 0 ? args[0].ToLowerInvariant() : "vigil";
 const float Dt = 1f / 30f;
+string lastDeathNote = "";
 
 GameServer NewServer() => new GameServer(new SystemRandom(7), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999 });
 
@@ -30,7 +31,9 @@ void Step(GameServer gs)
     long t0 = Stopwatch.GetTimestamp();
     gs.Tick(Dt);
     tickMs.Add((Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency);
-    foreach (var id in gs.SessionIds.ToList()) gs.DrainOutbox(id);
+    foreach (var id in gs.SessionIds.ToList())
+        foreach (var l in gs.DrainOutbox(id) ?? new List<string>())
+            if (l.Contains("Você caiu")) lastDeathNote = l;
 }
 string TickReport()
 {
@@ -90,7 +93,9 @@ if (mode == "novato")
     // de caminhada não entra, então o resultado é o tempo mínimo.
     double limit = double.Parse(Arg("--minutes", "90")) * 60;
     float rate = float.Parse(Arg("--exp", "1"), System.Globalization.CultureInfo.InvariantCulture);
-    bool pack = Array.IndexOf(args, "--pack") >= 0, noBooks = Array.IndexOf(args, "--no-books") >= 0;   // --no-books: não compra livros
+    int until = int.Parse(Arg("--until", "20")), margin = int.Parse(Arg("--margin", "1"));   // caça monstros até nível + margin
+    var marsh = MapDefinition.AllMaps.First(m => m.WarpCode == "PANTANO");
+    bool pack = Array.IndexOf(args, "--pack") >= 0, noBooks = Array.IndexOf(args, "--no-books") >= 0, noMana = Array.IndexOf(args, "--no-mana") >= 0;   // --no-books: não compra livros
     Console.WriteLine($"Primeira hora, taxa {rate}×{(pack ? ", no meio do grupo" : ", puxando um por vez")}:");
     foreach (var code in Arg("--classes", "GUA,ARC,PAT,LAM,COM,INV,PUN").Split(','))
     {
@@ -121,9 +126,11 @@ if (mode == "novato")
                 if (gs.Handle(1, $"EQUIP {slot}").StartsWith("OK")) equipped++;
             }
         }
-        int books = 0; double nextSummon = 0;
+        int books = 0, manaPotions = 0; double nextSummon = 0;
         void Books()
         {   // compra e lê os livros de skill da classe que a loja vende, quando cumpre os requisitos e o livro custa até metade do ouro
+            if (c.MapId != 1) return;   // fora do Vale: compra na próxima ida à vila
+            gs.Handle(1, "STOP");
             float hx = c.X, hz = c.Z; var town = gs.Maps[1]; c.X = town.RespawnX; c.Z = town.RespawnZ;
             if (c.Inventory.FreeSlots < 8)   // mochila quase cheia: vende o equipamento que não usa, como um jogador
                 foreach (var (slot, it) in c.Inventory.Items().Where(x => x.item.Def.Slot != EquipSlot.None).ToList())
@@ -147,9 +154,32 @@ if (mode == "novato")
         }
         Spend();
         if (!noBooks) Books();
-        while (t < limit && c.Level < 20)
+        int seenDeaths = 0; string lastSeen = "";
+        var trail = new Queue<string>();
+        while (t < limit && c.Level < until)
         {
-            if (c.IsDead || c.MapId != 1) { deaths++; gs.Handle(1, "RESPAWN"); for (int i = 0; i < 300; i++) Step(gs); t += 10; target = 0; continue; }
+            if (Environment.GetEnvironmentVariable("DBG") == "3")
+            {
+                trail.Enqueue($"{t:0.0}s m{c.MapId} hp{c.Hp} pot{c.Inventory.Items().Where(x => x.item.Def == ItemDatabase.HealthPotion).Sum(x => x.item.Quantity)} alvo{target} atk{gs.Monsters.Values.Count(m => !m.IsDead && m.TargetId == c.Id)}");
+                if (trail.Count > 12) trail.Dequeue();
+            }
+            if (c.Hunt.Deaths != seenDeaths)
+            {
+                if (Environment.GetEnvironmentVariable("DBG") == "3")
+                    Console.WriteLine($"  {code} {c.Level} morreu no mapa {c.MapId} t={t / 60:0.0} {lastDeathNote}\n    {string.Join(" | ", trail)}");
+            }
+            if (c.Hunt.Deaths != seenDeaths) { deaths++; seenDeaths = c.Hunt.Deaths; for (int i = 0; i < 300; i++) Step(gs); t += 10; target = 0; continue; }
+            if (target == 0)
+            {   // escolhe o mapa: do 20 em diante o portal do Vale leva ao Pântano de Turfa; vai aonde está o monstro mais forte que caça
+                int Best(int map) => gs.Monsters.Values.Where(m => m.MapId == map && !m.Def.Boss && m.Def.RespawnSeconds > 0 && m.Level <= Math.Max(2, c.Level + margin))
+                    .Select(m => m.Level).DefaultIfEmpty(0).Max();
+                int want = c.Level >= 20 && Best(marsh.Id) > Best(1) ? marsh.Id : 1;
+                if (c.MapId != want)
+                {   // pelo portal (a pé: 60 s); o /warp cobra, o portal não, então devolve o custo
+                    long gold = c.Gold;
+                    if (gs.Handle(1, "WARP " + (want == 1 ? "VALE" : "PANTANO")).StartsWith("OK")) { c.Gold = gold; t += 60; }
+                }
+            }
             if (c.Level != lastLevel) { lastLevel = c.Level; Spend(); marks[c.Level] = t; if (!noBooks) Books(); if (Environment.GetEnvironmentVariable("DBG") == "1") Console.WriteLine($"  {code} {c.Level}: ENE {c.Stats.Energy} ouro {c.Gold} livros {books}"); }
             var skill = Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
                 .Where(k => k.NeedsTarget && c.HasSkill(k) && k.MissingRequirement(c.Level, c.Stats) == "" && k.ManaCost <= c.Mp)
@@ -157,12 +187,12 @@ if (mode == "novato")
             if (target != 0 && (!gs.Monsters.TryGetValue(target, out var tm) || tm.IsDead)) { target = 0; kills++; Loot(); }
             if (target == 0)
             {
-                var live = gs.Monsters.Values.Where(m => m.MapId == 1 && !m.IsDead).ToList();
+                var live = gs.Monsters.Values.Where(m => m.MapId == c.MapId && !m.IsDead).ToList();
                 float reach = Math.Clamp(ClassDefinition.Get(c.Class).BasicRange - 0.5f, 1.5f, 6f);   // magos e arqueiros atacam de longe
                 // Puxa um por vez, como um jogador: entre os do nível mais alto que ele caça, o que tem menos vizinhos por perto, e
                 // chega pelo lado de fora do grupo (oposto ao centro dos vizinhos). Com --pack, para no meio do grupo (modo antigo).
                 int Crowd(Monster m) => live.Count(o => o != m && MathK.Dist(o.X, o.Z, m.X, m.Z) < o.Def.AggroRange + reach);
-                var prey = live.Where(m => !m.Def.Boss && m.OwnerId == 0 && m.Level <= c.Level + 1)
+                var prey = live.Where(m => !m.Def.Boss && m.OwnerId == 0 && m.Level <= Math.Max(2, c.Level + margin))
                     .OrderByDescending(m => m.Level).ThenBy(m => pack ? 0 : Crowd(m))
                     .ThenBy(m => (m.X - c.X) * (m.X - c.X) + (m.Z - c.Z) * (m.Z - c.Z)).FirstOrDefault();
                 if (prey == null) { Step(gs); t += Dt; continue; }
@@ -182,13 +212,32 @@ if (mode == "novato")
                 if (gs.Handle(1, "USEQ 0").StartsWith("OK")) potions++;
                 else
                 {   // sem poção: volta à vila, compra poções com a Mercadora (se tiver ouro) e espera a vida voltar
+                    gs.Handle(1, "STOP");   // larga o alvo: sem isso o herói voltava sozinho para a luta enquanto esperava na vila
+                    if (c.MapId != 1 && gs.Handle(1, "WARP VALE").StartsWith("OK")) t += 60;
                     var town = gs.Maps[1]; c.X = town.RespawnX; c.Z = town.RespawnZ; target = 0;
-                    int q = (int)Math.Min(30, c.Gold / Math.Max(1, ItemDatabase.HealthPotion.ShopPrice + 1));
-                    if (q > 0 && gs.Handle(1, $"BUY {ItemDatabase.HealthPotion.Id} {q}").StartsWith("OK")) { bought += q; c.QuickSlots[0] = ItemDatabase.HealthPotion.Id; t += 20; }
-                    while (c.Hp < c.MaxHp * 9 / 10 && !c.IsDead) { Step(gs); t += Dt; idle += Dt; }
+                    // a melhor poção da loja que cabe no bolso (30 de vida custando até 1/3 do ouro), como um jogador
+                    ItemDefinition BestPotion(PotionType type) => ItemDatabase.All.Where(d => d.IsPotion && d.Potion == type && d.ShopPrice > 0
+                            && (d.PotionTier == 1 || d.ShopPrice * 30 * 3 <= c.Gold)).OrderByDescending(d => d.PotionTier).First();
+                    var hp = BestPotion(PotionType.Health); var mp = BestPotion(PotionType.Mana);
+                    int q = (int)Math.Min(30, c.Gold / Math.Max(1, hp.ShopPrice + 1));
+                    if (q > 0 && gs.Handle(1, $"BUY {hp.Id} {q}").StartsWith("OK")) { bought += q; c.QuickSlots[0] = hp.Id; t += 20; }
+                    int qm = (int)Math.Min(20, c.Gold / 2 / Math.Max(1, mp.ShopPrice + 1));
+                    if (!noMana && qm > 0 && gs.Handle(1, $"BUY {mp.Id} {qm}").StartsWith("OK")) c.QuickSlots[1] = mp.Id;
+                    // a vida não volta sozinha (MU, MECANICAS_MU.md): bebe as poções compradas na vila até 90%
+                    while (c.Hp < c.MaxHp * 9 / 10 && c.Hunt.Deaths == seenDeaths && t < limit)
+                    {
+                        if (gs.Handle(1, "USEQ 0").StartsWith("OK")) potions++;
+                        else if (c.Inventory.Items().All(x => x.item.Def.Id != c.QuickSlots[0])) break;   // sem ouro para poção: volta assim mesmo
+                        for (int i = 0; i < 16; i++) Step(gs);
+                        t += 16 * Dt; idle += 16 * Dt;
+                    }
                     continue;
                 }
             }
+            // sem mana para a skill de dano: bebe Poção Cerúlea (W), como um jogador
+            if (!noMana && skill == null && c.Mp < c.MaxMp / 3 && Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
+                    .Any(k => k.NeedsTarget && k.ManaCost > 0 && c.HasSkill(k) && k.MissingRequirement(c.Level, c.Stats) == "")
+                && gs.Handle(1, "USEQ 1").StartsWith("OK")) manaPotions++;
             // Invocadora: mantém os ecos (a invocação mais forte que já tem), como no Ritmo
             var summon = Kezor.Core.Combat.SkillCatalog.ForClass(c.Class)
                 .Where(k => k.Kind == Kezor.Core.Combat.SkillKind.Summon && c.HasSkill(k) && k.MissingRequirement(c.Level, c.Stats) == "" && k.ManaCost <= c.Mp)
@@ -196,6 +245,8 @@ if (mode == "novato")
             if (summon != null && target != 0 && t >= nextSummon && gs.Monsters.Values.Count(m => m.OwnerId == c.Id && !m.IsDead) < summon.MaxSummons
                 && gs.Handle(1, $"SKILL {summon.Id} {target}").StartsWith("OK")) nextSummon = t + summon.Cooldown;
             if (skill != null && target != 0) gs.Handle(1, $"SKILL {skill.Id} {target}");
+            if (Environment.GetEnvironmentVariable("DBG") == "3")
+                lastSeen = $"mapa {c.MapId} vida {c.Hp}/{c.MaxHp} poções {c.Inventory.Items().Where(x => x.item.Def == ItemDatabase.HealthPotion).Sum(x => x.item.Quantity)} alvo {(gs.Monsters.TryGetValue(target, out var dm) ? dm.Def.Name + " " + dm.Level : "-")} atacando: {string.Join(",", gs.Monsters.Values.Where(m => !m.IsDead && m.TargetId == c.Id).Select(m => m.Def.Name + " " + m.Level))}";
             for (int i = 0; i < 3; i++) Step(gs);
             t += 3 * Dt;
         }
@@ -207,8 +258,8 @@ if (mode == "novato")
                 Console.WriteLine($"  {code} mochila: {it.Def.Name} ({it.Def.Slot}) {(c.CanEquip(it, out var why) ? "pode" : why)}");
         }
         string Mark(int lv) => marks.TryGetValue(lv, out var m) ? $"{m / 60:0} min" : "—";
-        Console.WriteLine($"{code}: nível {c.Level} em {t / 60:0} min (nível 6: {Mark(6)}, 12: {Mark(12)}, 20: {Mark(20)}); passo do guia {c.Guide.Number}/10, " +
-                          $"{books} livros, {kills} abates ({kills / Math.Max(1, (t - idle) / 60):0.0}/min caçando), {deaths} mortes, {potions} poções ({bought} compradas), {equipped} itens vestidos, {idle / 60:0.0} min esperando a vida, ouro {c.Gold:N0}");
+        Console.WriteLine($"{code}: nível {c.Level} em {t / 60:0} min (nível 6: {Mark(6)}, 12: {Mark(12)}, 20: {Mark(20)}{(until > 20 ? $", 30: {Mark(30)}, 45: {Mark(45)}" : "")}); passo do guia {c.Guide.Number}/10, " +
+                          $"{books} livros, {kills} abates ({kills / Math.Max(1, (t - idle) / 60):0.0}/min caçando), {deaths} mortes, {potions} poções ({bought} compradas), {manaPotions} de mana, {equipped} itens vestidos, {idle / 60:0.0} min na vila, ouro {c.Gold:N0}");
     }
     return;
 }
