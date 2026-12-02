@@ -187,7 +187,7 @@ namespace Kezor.Core.Server
         /// <summary>Sem Realm, o canal anuncia os atacantes (mesma regra do Realm; o anúncio não é gravado).</summary>
         private void TickSiegeLocal()
         {
-            if (_localGuilds == null || _time < _nextLocalSiegeCheck) return;
+            if (_localGuilds == null || !_opt.World.Events || _time < _nextLocalSiegeCheck) return;
             _nextLocalSiegeCheck = _time + 1;   // uma conferência por segundo
             var phase = SiegePhaseNow;
             if (!SiegeRegistry.AnnounceDue(phase)) return;

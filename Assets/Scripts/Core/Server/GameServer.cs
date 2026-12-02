@@ -29,6 +29,8 @@ namespace Kezor.Core.Server
         public IClock Clock = new SystemClock();
         /// <summary>Horários fixos dos eventos. Null = os do GDD (Invasão toda hora cheia, Fenda nas meias horas ímpares, Brasília).</summary>
         public EventSchedule? Schedule;
+        /// <summary>Como montar este World: mapas, eventos, ranking/guildas locais e regras de PvP (ADR-0015 Decisão 1). Padrão = canal de hoje.</summary>
+        public WorldOptions World = new WorldOptions();
         /// <summary>Carência em tempo de jogo depois de ligar: a agenda não dispara antes disso (os testes usam 99999 para desligar).</summary>
         public float EventFirstDelay;
         public float EventDuration = 300f;
@@ -174,10 +176,15 @@ namespace Kezor.Core.Server
             _repo = repo ?? new InMemoryCharacterRepository();
             _accounts = accounts ?? (repo as IAccountRepository) ?? new InMemoryAccountRepository();
             InitGuilds(guilds ?? repo as IGuildRepository);
-            _rankRepo = repo as IRankingRepository;
+            if (!_opt.World.LocalRankingAndGuilds) _localGuilds = null;   // World sem guildas próprias (batalha do cerco): só as cópias do Realm
+            _rankRepo = _opt.World.LocalRankingAndGuilds ? repo as IRankingRepository : null;
             if (_rankRepo != null) { try { _ranking.Load(_rankRepo.LoadRanking()); } catch (Exception e) { Console.Error.WriteLine("[Kezor] ranking: " + e.Message); } }
             _forge = new ArcaneForge(_rng);
             _maps = MapDefinition.CreateAll();
+            if (_opt.World.MapIds != null)
+                foreach (var id in _maps.Keys.ToList())
+                    if (id != MapDefinition.ValeId && Array.IndexOf(_opt.World.MapIds, id) < 0) _maps.Remove(id);
+            _pvp = _opt.World.Rules?.Invoke(new PvpContext(this)) ?? new DefaultPvpRules(new PvpContext(this));
             _schedule = _opt.Schedule ?? DefaultSchedule(_opt.Log);
             _scheduleCursor = new ScheduleCursor(_opt.Clock.UtcNow);   // ligar no meio de um horário: aquele não acontece
             foreach (var map in _maps.Values.OrderBy(mm => mm.Id))
@@ -615,18 +622,7 @@ namespace Kezor.Core.Server
             return t != null;
         }
 
-        private string CanAttackPlayer(Character a, Character b)
-        {
-            if (a == b) return "não pode atacar a si mesmo";
-            if (a.MapId != b.MapId) return "alvo em outro mapa";
-            var map = MapOf(a.MapId);
-            if (map.InSafeZone(a.X, a.Z) || map.InSafeZone(b.X, b.Z)) return "PvP proibido na vila";
-            if (_partyOf.TryGetValue(a.Id, out var pa) && _partyOf.TryGetValue(b.Id, out var pb) && pa == pb) return "não pode atacar o seu grupo";
-            if (_guildDir.SameGuild(a.Name, b.Name)) return "não pode atacar a sua guilda";   // sem fogo amigo na guilda (decidido por Alex Lima em 2026-11-29)
-            if (_guildDir.SameAlliance(a.Name, b.Name)) return "não pode atacar uma guilda aliada";   // nem entre aliadas (GDD guilds-and-war §3.6)
-            if (b.Level < 6) return "jogadores abaixo do nível 6 são protegidos";
-            return "";
-        }
+        private string CanAttackPlayer(Character a, Character b) => _pvp.CanAttack(a, b);
 
         private string Attack(Session s, Character c, string[] p)
         {
@@ -730,7 +726,7 @@ namespace Kezor.Core.Server
             TickBanners();
             TickWars(dt);
             TickGround();
-            TickSchedule();
+            if (_opt.World.Events) TickSchedule();   // World sem eventos (batalha do cerco) não segue a agenda
             TickEvent(dt);
             TickRift(dt);
 
@@ -889,6 +885,8 @@ namespace Kezor.Core.Server
                 }
             }
 
+            // centro da área: onde o alvo estava no golpe (herói derrubado já desperta em outro lugar dentro do HitOne)
+            int areaMap = target.MapId; float areaX = target.X, areaZ = target.Z;
             for (int hitN = 0; hitN < Math.Max(1, skill.Hits) && !target.IsDead; hitN++)
             {
                 var hit = CombatResolver.Resolve(c, target, skill, _rng);
@@ -905,14 +903,24 @@ namespace Kezor.Core.Server
 
             if (skill.AreaRadius > 0)
             {
-                BroadcastNear(target.MapId, target.X, target.Z, $"@EV FX;{c.Id};{skill.Id};{F(target.X)};{F(target.Z)}");
+                BroadcastNear(areaMap, areaX, areaZ, $"@EV FX;{c.Id};{skill.Id};{F(areaX)};{F(areaZ)}");
                 foreach (var m in _monsters.Values.ToList())
                 {
-                    if (m == target || m.IsDead || m.IsSummon || m.MapId != target.MapId || c.Level < m.Def.MinAttackerLevel) continue;
-                    if (MathK.Dist(m.X, m.Z, target.X, target.Z) > skill.AreaRadius) continue;
+                    if (m == target || m.IsDead || m.IsSummon || m.MapId != areaMap || c.Level < m.Def.MinAttackerLevel) continue;
+                    if (MathK.Dist(m.X, m.Z, areaX, areaZ) > skill.AreaRadius) continue;
                     var ah = CombatResolver.Resolve(c, m, skill, _rng);
                     HitOne(m, ah, skill);
                     if (ah.Type != HitType.Miss) ApplyCurses(c, m, skill);
+                }
+                // heróis na área: só se as regras deixarem (hoje a área nunca atinge herói; no cerco, outro lado × 0,4)
+                foreach (var o in _sessions.Values)
+                {
+                    var v = o.Character;
+                    if (v == null || v == c || v == target || v.IsDead || v.MapId != areaMap) continue;
+                    if (MathK.Dist(v.X, v.Z, areaX, areaZ) > skill.AreaRadius) continue;
+                    float scale = _pvp.AreaDamageScale(c, v);
+                    if (scale <= 0f || _pvp.CanAttack(c, v) != "") continue;
+                    HitOne(v, CombatResolver.Resolve(c, v, skill, _rng, scale), skill);
                 }
             }
 
@@ -1007,8 +1015,8 @@ namespace Kezor.Core.Server
             if (killer != null)
             {
                 // PK do MU: matar um inocente sobe um grau; guerra de guilda, legítima defesa e matar assassinos não contam
-                bool selfDefense = _pvpHits.TryGetValue((victim.Id, killer.Id), out var t0) && _time - t0 <= SelfDefenseSeconds;
-                if (!CountWarKill(killer, victim) && !victim.IsMurderer && !selfDefense) killer.AddPlayerKill();
+                CountWarKill(killer, victim);   // ponto de guerra (sem PK: as regras olham a guerra)
+                if (_pvp.CountsAsPk(killer, victim)) killer.AddPlayerKill();
                 SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
             else Sys(victim, "Você caiu em combate e despertou na vila.");
@@ -1018,12 +1026,13 @@ namespace Kezor.Core.Server
             vs?.Flow.Reset();
             victim.Dismount();
             victim.Hp = victim.MaxHp; victim.Mp = victim.MaxMp;
-            // Desperta sempre na vila do Vale (de qualquer mapa)
-            var vale = Map;
-            if (victim.MapId != vale.Id) Transfer(vs, victim, vale, vale.RespawnX + _rng.Range(-2, 2), vale.RespawnZ + _rng.Range(-2, 2));
+            // Desperta onde as regras mandam (hoje: sempre na vila do Vale, de qualquer mapa)
+            var (rMap, rX, rZ) = _pvp.RespawnPoint(victim);
+            var vale = MapOf(rMap);
+            if (victim.MapId != vale.Id) Transfer(vs, victim, vale, rX + _rng.Range(-2, 2), rZ + _rng.Range(-2, 2));
             else
             {
-                victim.X = vale.RespawnX + _rng.Range(-2, 2); victim.Z = vale.RespawnZ + _rng.Range(-2, 2);
+                victim.X = rX + _rng.Range(-2, 2); victim.Z = rZ + _rng.Range(-2, 2);
                 foreach (var m in _monsters.Values)
                     if (m.TargetId == victim.Id) { m.State = MonsterState.Return; m.TargetId = 0; }
             }
