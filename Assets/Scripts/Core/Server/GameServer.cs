@@ -308,7 +308,7 @@ namespace Kezor.Core.Server
                 if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT|LAM|COM|INV|PUN> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
                                           "ADD <STR|AGI|VIT|ENE> <n> | STATS | LOOK | INV | EQUIP <slot> | UNEQUIP <RightHand|Helm..> | USE <slot> | RUNE <runa> <alvo> | " +
                                           "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | SKILLBAR <0-9> <skillId|0> | REBIRTH | ASC INFO|LEARN <nó>|RESET | MST INFO|LEARN <skill>|RESET | SAY <texto> | " +
-                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | ASAY <texto> | RANKING [GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN] | SIEGE INFO|REGISTER|INSIGNIA <n>|LIST [ADD|REMOVE <herói>]|SEALER <herói>|UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>|TAX <0-10>|SEAL|STONE | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | EVENTOS | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|ASC <n>|HEAL|ITEM <id> [nível]" : "");
+                                          "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | ASAY <texto> | RANKING [GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN] | SIEGE INFO|REGISTER|INSIGNIA <n>|LIST [ADD|REMOVE <herói>]|SEALER <herói>|UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>|TAX <0-10>|SEAL|STONE | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | EVENTOS | RITMO [ZERAR] | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|ASC <n>|HEAL|ITEM <id> [nível]" : "");
                 var c = s.Character;
                 if (c == null) return "ERR faça LOGIN ou CREATE primeiro";
                 if ((cmd == "SAY" || cmd == "W" || cmd == "WHISPER" || cmd == "GSAY" || cmd == "ASAY") && MutedError(s) is string muted) return muted;
@@ -321,6 +321,9 @@ namespace Kezor.Core.Server
                     case "SKILL": return ShopOpen(s) ? "ERR feche a loja primeiro" : Skill(s, c, parts);
                     case "PICK": return ShopOpen(s) ? "ERR feche a loja primeiro" : Pick(s, c, parts);
                     case "STATS": return Stats(c);
+                    case "RITMO":
+                        if (parts.Length > 1 && parts[1].ToUpperInvariant() == "ZERAR") { c.Hunt.Reset(_time); return "OK ritmo zerado: a contagem começa agora"; }
+                        return "OK " + c.Hunt.Describe(_time);
                     case "ADD": return AddPoint(c, parts);
                     case "LOOK": return Look(c);
                     case "INV": s.SentInvVersion = -1; return Inv(c);
@@ -630,6 +633,7 @@ namespace Kezor.Core.Server
             FixArenaLogin(c);
             s.Character = c;
             s.ClearIntent();
+            c.Hunt.Reset(_time);
             var map = MapOf(c.MapId);
             c.MapId = map.Id;
             // Herói salvo volta exatamente onde saiu (se o lugar não existir mais, o ponto livre mais perto); novo nasce na praça
@@ -1006,6 +1010,7 @@ namespace Kezor.Core.Server
             if (m.Def.Structure) { OnStructureDestroyed(m, killer); return; }   // sem experiência, ouro, drop nem renascer
             int ownerId = m.TopDamager();
             var owner = CharById(ownerId) ?? killer;
+            owner.Hunt.Kills++;
 
             // Experiência (MU): base pelo nível do monstro; no grupo, pela média de nível, com o bônus do grupo,
             // dividida pelo nível de cada membro. Sorteio de 100% a 150% e taxa do servidor.
@@ -1085,6 +1090,7 @@ namespace Kezor.Core.Server
 
         private void OnPlayerKilled(Character victim, Character? killer)
         {
+            victim.Hunt.Deaths++;
             if (victim.MapId == MapDefinition.ArenaId && HasArena) { OnArenaDeath(victim, killer); return; }   // Arena: sem PK, desperta na arquibancada
             BroadcastNear(victim.MapId, victim.X, victim.Z, $"@EV DIE;{victim.Id}");
             if (victim.MapId == MapDefinition.FortressBattleId) _siegeBattle?.OnPlayerKilled(victim, killer);

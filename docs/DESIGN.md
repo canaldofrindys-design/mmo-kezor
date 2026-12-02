@@ -215,7 +215,7 @@ Até 5 personagens por conta. Senha guardada só como hash PBKDF2-SHA256. Entrar
 - PK (como no MU): matar um inocente sobe um grau (até 3, 3 h online por grau). Com PK o herói não usa `/warp` (os portais seguem
   abertos) e, ao morrer, tem 10/25/50% (por grau) de deixar cair um item do equipamento ou da mochila, sem dono; vinculado não cai,
   e guerra de guildas e cerco não fazem cair (`design/gdd/party-and-pk.md` §3.7).
-- Chat: normal (perto), `/p` grupo, `/g` guilda, `/w Nome texto` sussurro (qualquer mapa), `/online` lista quem está jogando, `/eventos` (ou `/agenda`) mostra o próximo horário de cada evento e do cerco.
+- Chat: normal (perto), `/p` grupo, `/g` guilda, `/w Nome texto` sussurro (qualquer mapa), `/online` lista quem está jogando, `/eventos` (ou `/agenda`) mostra o próximo horário de cada evento e do cerco, `/ritmo` mostra abates, mortes e experiência por minuto e por hora desde a entrada no jogo (`/ritmo zerar` recomeça a contagem; serve ao playtest de `design/balance/ritmo-de-abates.md`).
 - `SELECT` volta para a seleção de personagem sem desconectar (salva, sai do grupo, cancela troca/loja, avisa os outros).
 - `PING` a cada 10 s; o servidor derruba conexões mudas por 60 s e salva o herói (a conta fica livre para entrar de novo).
 - GM por conta (`--gm-account` no dedicado; no "Servidor deste PC" a conta do dono).

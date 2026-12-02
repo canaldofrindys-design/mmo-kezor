@@ -19,7 +19,7 @@ namespace Kezor.Tests
             "MOVE", "ONLINE", "PARTY", "PICK", "QUICK", "RANKING", "REBIRTH", "REPAIR", "RUNE", "SAY", "SELL", "SHOP", "SKILL",
             "SKILLBAR", "STATS", "STOP", "TRADE", "UNEQUIP", "USE", "USEQ", "VAULT", "VCLOSE", "VGOLDIN", "VGOLDOUT", "VMOVE", "VPUT",
             "VTAKE", "W", "WARP", "WHISPER", "CHARS", "REFRESH", "HELP", "STATUS", "SELECT", "PLAY", "CREATE", "DELCHAR", "PASS", "RESUME",
-            "ASAY", "MST", "SIEGE", "PING", "EVENTOS", "AGENDA",
+            "ASAY", "MST", "SIEGE", "PING", "EVENTOS", "AGENDA", "RITMO",
         };
         private static readonly string[] Args =
         {
@@ -29,7 +29,7 @@ namespace Kezor.Tests
             "CONFIRM", "LOCK", "GOLD", "GUA", "ARC", "PAT", "é", "x".PadRight(300, 'x'),
             // comandos novos (Maestria, cerco, ranking da Arena, mapas e eventos do roteiro)
             "INFO", "LEARN", "RESET", "REGISTER", "INSIGNIA", "LIST", "SEALER", "UPGRADE", "PORTAO", "ESTATUA", "VIDA", "DEFESA", "TAX",
-            "SEAL", "STONE", "ARENA", "GERAL", "GUILDAS", "VIGILIA", "CATACUMBAS", "CIDADELA", "FORTALEZA", "VALE",
+            "SEAL", "STONE", "ARENA", "GERAL", "GUILDAS", "VIGILIA", "CATACUMBAS", "CIDADELA", "FORTALEZA", "VALE", "ZERAR",
         };
 
         [Test]

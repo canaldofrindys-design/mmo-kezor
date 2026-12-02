@@ -29,6 +29,8 @@ namespace Kezor.Core.Characters
         public int Mp { get; set; }
         /// <summary>Contador de abates de jogadores (PvP). Exibido como nome em vermelho.</summary>
         public int Infamy { get; set; }
+        /// <summary>Ritmo da caçada desta entrada no jogo (só na memória; comando RITMO).</summary>
+        public HuntTally Hunt { get; } = new HuntTally();
 
         // Posição no mapa (plano XZ, unidades do mundo)
         public float X { get; set; }
@@ -350,6 +352,7 @@ namespace Kezor.Core.Characters
         public int GainExperience(long amount)
         {
             if (amount <= 0) return 0;
+            Hunt.Exp += amount;
             if (Level >= MaxLevel)
             {   // no 400: com o último renascimento a experiência vira Ascensão; antes disso para, como no MU (progression.md)
                 if (!AtMaxLevelWithoutGain) { Ascension.Unlocked = true; Ascension.Gain(amount); }
