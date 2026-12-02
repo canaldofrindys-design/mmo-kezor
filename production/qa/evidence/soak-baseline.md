@@ -183,3 +183,29 @@ da PR (protocolo 0.19), SQLite, autosave padrão.
   com dezenas de logins no mesmo tick, somava segundos. Corrigido em `PersistenceWriter` (a leitura acorda a thread na hora) e travado
   pelo teste `WriterRepositoryTests.ReadOnAnIdleWriter_DoesNotWaitForTheIdleNap`.
 - Desligamento com o gravador: "Gravando no banco o que falta (1 lote)" e "Todos os personagens salvos" no mesmo segundo.
+
+## Cerco: World 0 com 4 lados × 25 heróis (2026-12-02)
+
+> **Story**: `production/epics/cerco-ao-castelo/story-011-carga.md` · **Quem rodou**: Claude (bloco autônomo), mesmo container
+> **Como**: `SiegeLoadTests.SiegeWith100Heroes_TickAndBandwidthStayInBudget` (no próprio processo, sem TCP): World 0 só com o mapa
+> 105, `SiegeSetup` com 4 lados de 25, todos no pátio do portão externo (todos à vista uns dos outros, pior caso da AOI). A cada
+> segundo cada herói ataca um herói de outro lado ou o portão (atacantes). 60 s de jogo a 30 Hz, 2 s de aquecimento fora da conta.
+> A banda é a soma das linhas que sairiam para cada cliente (UTF-8 + quebra), por segundo.
+
+| Rodada | Tick p50 / p99 / máx | Banda por cliente (média / p99 por segundo) | Mortes vistas por cliente |
+|---|---|---|---|
+| Antes da correção | 3,9 / **239,9** / 409 ms | 22,5 / 28,5 KB/s | 144 |
+| Depois da correção | 1,4 / **5,2** / 36 ms | 23,4 / 28,4 KB/s | 151 |
+
+Meta: p99 do tick ≤ 33 ms (ADR-0007 Decisão 8, cenário b do soak do ADR-0014) e banda média ≤ 32 KB/s.
+
+**Achado e correção.** Quase todo o tempo do tick estava no A* dos heróis (28 s de busca em 60 s de jogo; 6 400 buscas, todas sem
+caminho, 22 576 células cada): (1) atacando o portão, a busca escolhia como destino a célula livre mais perto do centro do portão, que
+fica do lado de dentro da muralha; (2) atacantes perseguindo defensores que renasceram atrás dos portões fechados varriam o mapa
+inteiro a cada troca de alvo. O `Pathfinder` agora marca as áreas ligadas da grade (uma vez, e de novo quando um portão cai) e recusa na
+hora destino em outra área; com destino bloqueado, serve qualquer célula livre a até 4 m dele, a primeira que a busca alcançar. Testes:
+`PathingPerfTests.TargetBehindClosedGates_IsRefusedWithoutSearching` e `BlockedTarget_TheGate_EndsOnTheWalkersSide` (vistos falhando
+com cada parte da correção desligada).
+
+**Falta**: a rodada com bots de verdade por TCP no VPS (story 003 do soak) e o quadro de 16,6 ms com 100 heróis no PC de referência
+(Alex, no Unity).

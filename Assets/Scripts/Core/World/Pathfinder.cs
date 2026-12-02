@@ -13,6 +13,8 @@ namespace Kezor.Core.World
     {
         public const float Cell = 1f;
         public const int MaxExpanded = 30000;
+        /// <summary>Destino bloqueado: chegar a até tantas células dele basta (portão de 3 m de espessura com o corpo).</summary>
+        public const int GoalSlack = 4;
         private readonly MapDefinition _map;
         private readonly int _n;
         private readonly bool[] _blocked;
@@ -25,10 +27,58 @@ namespace Kezor.Core.World
             for (int z = 0; z < _n; z++)
                 for (int x = 0; x < _n; x++)
                     _blocked[z * _n + x] = map.IsBlocked((x + 0.5f) * Cell, (z + 0.5f) * Cell);
+            _region = new int[_n * _n];
+            LabelRegions();
             _g = new float[_n * _n];
             _from = new int[_n * _n];
             _seen = new int[_n * _n];
             _done = new int[_n * _n];
+        }
+
+        private readonly int[] _region;
+
+        /// <summary>
+        /// Marca cada célula livre com o número da área ligada a que ela pertence (8 vizinhos, sem cortar quina, como a busca).
+        /// Destino em outra área = sem caminho na hora, sem varrer o mapa (soak do cerco, story 011: atacantes perseguindo
+        /// defensores atrás do portão fechado faziam buscas de 5 ms cada).
+        /// </summary>
+        private void LabelRegions()
+        {
+            var stack = new Stack<int>();
+            int label = 0;
+            for (int i = 0; i < _region.Length; i++)
+            {
+                if (_blocked[i] || _region[i] != 0) continue;
+                label++;
+                _region[i] = label; stack.Push(i);
+                while (stack.Count > 0)
+                {
+                    int id = stack.Pop(), cx = id % _n, cz = id / _n;
+                    for (int dz = -1; dz <= 1; dz++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            if (dx == 0 && dz == 0) continue;
+                            int nx = cx + dx, nz = cz + dz;
+                            if (!Free(nx, nz)) continue;
+                            if (dx != 0 && dz != 0 && (!Free(cx + dx, cz) || !Free(cx, cz + dz))) continue;
+                            int nid = nz * _n + nx;
+                            if (_region[nid] != 0) continue;
+                            _region[nid] = label; stack.Push(nid);
+                        }
+                }
+            }
+        }
+
+        /// <summary>Alguma célula livre a até <paramref name="r"/> células de (x,z) está na área <paramref name="region"/>.</summary>
+        private bool RegionNear(int x, int z, int r, int region)
+        {
+            for (int dz = -r; dz <= r; dz++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    int nx = x + dx, nz = z + dz;
+                    if (dx * dx + dz * dz <= r * r && Free(nx, nz) && _region[nz * _n + nx] == region) return true;
+                }
+            return false;
         }
 
         private bool Free(int x, int z) => x >= 0 && z >= 0 && x < _n && z < _n && !_blocked[z * _n + x];
@@ -39,10 +89,17 @@ namespace Kezor.Core.World
             if (_map.LineClear(ax, az, bx, bz)) return new List<(float, float)> { (bx, bz) };
             int sx = Clamp((int)(ax / Cell)), sz = Clamp((int)(az / Cell));
             int tx = Clamp((int)(bx / Cell)), tz = Clamp((int)(bz / Cell));
-            if (!Free(tx, tz) && !NearestFree(ref tx, ref tz)) return null;
+            // destino bloqueado (portão, estátua, parede): serve qualquer célula livre a até GoalSlack células dele, a primeira que a
+            // busca alcançar. Escolher uma célula fixa podia cair do outro lado da muralha e varrer o mapa inteiro (soak do cerco, story 011)
+            int slack2 = Free(tx, tz) ? 0 : GoalSlack * GoalSlack;
             if (!Free(sx, sz)) NearestFree(ref sx, ref sz);
 
             int start = sz * _n + sx, goal = tz * _n + tx;
+            if (Free(sx, sz))
+            {   // área diferente: não há caminho (a grade é a mesma da busca)
+                int reg = _region[start];
+                if (slack2 == 0 ? _region[goal] != reg : !RegionNear(tx, tz, GoalSlack, reg)) { LastExpanded = 0; Unreachable++; return null; }
+            }
             // Arrays reaproveitados entre buscas (um Pathfinder por World, numa thread só): "_seen[id] == _gen" marca que
             // g/from valem nesta busca, "_done[id] == _gen" que a célula já foi fechada. Nada é alocado por nó.
             if (++_gen == int.MaxValue) { Array.Clear(_seen, 0, _seen.Length); Array.Clear(_done, 0, _done.Length); _gen = 1; }
@@ -55,6 +112,11 @@ namespace Kezor.Core.World
             {
                 int id = Pop();
                 if (id == goal) { LastExpanded = expanded; return Smooth(Rebuild(id), ax, az, bx, bz); }
+                if (slack2 > 0)
+                {
+                    int ex = id % _n - tx, ez = id / _n - tz;
+                    if (ex * ex + ez * ez <= slack2) { LastExpanded = expanded; var p = Rebuild(id); if (p.Count == 0) return new List<(float, float)> { (bx, bz) }; /* já está ao lado: segue reto e encosta (o passo para na parede) */ var end = p[p.Count - 1]; p.RemoveAt(p.Count - 1); return Smooth(p, ax, az, end.x, end.z); }
+                }
                 if (_done[id] == _gen) continue;
                 _done[id] = _gen;
                 expanded++;
@@ -81,6 +143,8 @@ namespace Kezor.Core.World
 
         /// <summary>Buscas A* feitas (diagnóstico e testes).</summary>
         public int Searches { get; private set; }
+        /// <summary>Buscas recusadas na hora porque o destino está em outra área ligada.</summary>
+        public int Unreachable { get; private set; }
         /// <summary>Células fechadas na última busca.</summary>
         public int LastExpanded { get; private set; }
 

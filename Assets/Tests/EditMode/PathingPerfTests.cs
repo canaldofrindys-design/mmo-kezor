@@ -82,7 +82,7 @@ namespace Kezor.Tests
             StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Andarilho GUA"));
             var c = gs.GetCharacter(1)!;
             c.X = C - 4.85f; c.Z = C - 6.47f;
-            Assert.IsNull(new Pathfinder(MapDefinition.Brasalume()).Find(c.X, c.Z, C - 14.33f, C - 36.47f), "o destino do teste não tem caminho");
+            Assert.IsTrue(MapDefinition.Brasalume().IsBlocked(C - 14.33f, C - 36.47f), "o destino do teste é bloqueado (desde o cerco 011 a busca para ao lado dele)");
 
             // Act
             gs.Handle(1, $"MOVE {Protocol.F(C - 14.33f)} {Protocol.F(C - 36.47f)}");
@@ -90,6 +90,47 @@ namespace Kezor.Tests
 
             // Assert: uma busca (antes: uma por tick)
             Assert.LessOrEqual(gs.PathSearches, 2);
+        }
+
+        /// <summary>Mapa da batalha com os três portões de pé (o que o <c>SiegeField</c> faz no World 0).</summary>
+        private static MapDefinition ClosedFortress()
+        {
+            var m = MapDefinition.CreateAll()[MapDefinition.FortressBattleId];
+            m.ExtraBlocked = (x, z) => { for (int i = 0; i < 3; i++) if (FortressLayout.GateBox(i).Contains(x, z, MapDefinition.BodyRadius)) return true; return false; };
+            return m;
+        }
+
+        [Test]
+        public void TargetBehindClosedGates_IsRefusedWithoutSearching()
+        {
+            // Arrange: atacante fora da muralha, defensor no pátio de dentro (achado do soak do cerco, story 011: 5 ms por busca)
+            var pf = new Pathfinder(ClosedFortress());
+
+            // Act
+            var path = pf.Find(91f, 26f, 101.6f, 120.8f);
+
+            // Assert
+            Assert.IsNull(path);
+            Assert.AreEqual(0, pf.LastExpanded, "outra área ligada: nenhuma célula aberta");
+            Assert.AreEqual(1, pf.Unreachable);
+        }
+
+        [Test]
+        public void BlockedTarget_TheGate_EndsOnTheWalkersSide()
+        {
+            // Arrange: o portão externo fica entre a muralha; quem vem de fora e bate nele tem de parar do lado de fora
+            var pf = new Pathfinder(ClosedFortress());
+            var gate = FortressLayout.Gates[0];
+
+            // Act: vindo quase de lado (a célula livre mais perto do centro do portão é a de dentro)
+            var path = pf.Find(81f, 30.7f, gate.X, gate.Z);
+
+            // Assert
+            Assert.IsNotNull(path);
+            var end = path![path.Count - 1];
+            Assert.Less(end.z, gate.Z, "parou do lado de fora");
+            Assert.Less(MathK.Dist(end.x, end.z, gate.X, gate.Z), 5f);
+            Assert.Less(pf.LastExpanded, 500, "achou perto, sem varrer o mapa");
         }
     }
 }
