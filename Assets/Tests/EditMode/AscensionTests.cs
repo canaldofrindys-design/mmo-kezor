@@ -35,6 +35,22 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void EveryNodeOfEveryClass_HasATextForEachRank_AndEveryBranchHasAName()
+        {   // a janela da Ascensão mostra "Agora" e "Próximo rank" com este texto: efeito novo sem texto deixaria a dica vazia
+            foreach (CharacterClass cls in System.Enum.GetValues(typeof(CharacterClass)))
+            {
+                for (int b = 0; b < 3; b++) Assert.IsNotEmpty(AscensionTree.BranchName(b, cls), $"{cls}: ramo {b} sem nome");
+                foreach (var n in AscensionTree.For(cls))
+                    for (int r = 1; r <= n.MaxRank; r++)
+                    {
+                        var text = n.Describe(r);
+                        Assert.IsNotEmpty(text, $"{cls}: {n.Name} ({n.Effect}) sem texto");
+                        StringAssert.Contains((n.ValuePerRank * r).ToString(System.Globalization.CultureInfo.InvariantCulture), text, $"{n.Name} rank {r}");
+                    }
+            }
+        }
+
+        [Test]
         public void At400BeforeTheLastRebirth_ExperienceStops_AndAscensionStaysLocked()
         {
             // Arrange: herói sem renascimento no 399
