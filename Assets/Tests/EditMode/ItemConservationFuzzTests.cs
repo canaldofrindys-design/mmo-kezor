@@ -3,6 +3,7 @@
 // (item que some do chão depois de 90 s), nunca subir; e o mesmo objeto de item nunca está em dois lugares ao mesmo tempo.
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Kezor.Core;
 using Kezor.Core.Characters;
@@ -57,9 +58,25 @@ namespace Kezor.Tests
 
         [Test]
         public void MovingCommandsOnly_NeverCreateItemsOrGold_AndNoItemIsInTwoPlacesAtOnce()
+            => Run(new GameServer(new SystemRandom(21), options: new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }), relog: false, lines: 30000);
+
+        [Test]
+        public void MovingCommandsWithQuitsAndRelogsOnDisk_NeverCreateItemsOrGold()
+        {
+            // O herói sai do jogo (queda ou troca de personagem) no meio de troca, loja e baú e volta lido do disco
+            var dir = Path.Combine(Path.GetTempPath(), "kezor-conserva-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var repo = new JsonFileRepository(dir);
+                Run(new GameServer(new SystemRandom(22), repo, new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }, repo), relog: true, lines: 20000);
+            }
+            finally { try { Directory.Delete(dir, true); } catch { } }
+        }
+
+        private static void Run(GameServer gs, bool relog, int lines)
         {
             // Arrange: dois heróis na vila, com ouro, pilhas, runa, arma e elmo
-            var gs = new GameServer(new SystemRandom(21), options: new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 });
             StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ana GUA"));
             StringAssert.StartsWith("OK", gs.Handle(2, "CREATE Beto GUA"));
             var heroes = new[] { gs.GetCharacter(1)!, gs.GetCharacter(2)! };
@@ -80,14 +97,21 @@ namespace Kezor.Tests
             var rng = new Random(2026);
             var log = new List<string>();
 
-            // Act + Assert: 30 000 linhas sorteadas, os dois ao lado da guardiã do baú; depois de cada uma, nada subiu
-            for (int i = 0; i < 30000; i++)
+            // Act + Assert: linhas sorteadas, os dois ao lado da guardiã do baú; depois de cada uma, nada subiu
+            string[] names = { "Ana", "Beto" };
+            for (int i = 0; i < lines; i++)
             {
                 int sid = 1 + rng.Next(2);
-                var line = Line(rng, gs, heroes[sid - 1], heroes[2 - sid]);
+                var line = relog && rng.Next(25) == 0 ? (rng.Next(2) == 0 ? "QUIT" : "SELECT") : Line(rng, gs, heroes[sid - 1], heroes[2 - sid]);
                 log.Add($"{sid}: {line}");
-                try { gs.Handle(sid, line); gs.Tick(0.05f); }
-                catch (Exception e) { Assert.Fail($"{e.GetType().Name} em '{line}': {e.Message}"); }
+                try
+                {
+                    if (line == "QUIT") gs.Disconnect(sid); else gs.Handle(sid, line);
+                    gs.Tick(0.05f);
+                    if (gs.GetCharacter(sid) == null) StringAssert.StartsWith("OK", gs.Handle(sid, "LOGIN " + names[sid - 1]), "volta ao jogo");
+                }
+                catch (Exception e) when (!(e is AssertionException)) { Assert.Fail($"{e.GetType().Name} em '{line}': {e.Message}"); }
+                heroes = new[] { gs.GetCharacter(1)!, gs.GetCharacter(2)! };
                 Place();
                 var (gold, items) = Totals(gs, heroes);
                 string Last() => string.Join("\n", log.Skip(Math.Max(0, log.Count - 12)));
