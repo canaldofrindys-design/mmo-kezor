@@ -114,6 +114,7 @@ namespace Kezor.Core.Server
                 {
                     ["unlocked"] = c.Ascension.Unlocked, ["level"] = c.Ascension.Level, ["exp"] = c.Ascension.Exp,
                     ["nodes"] = c.Ascension.Ranks.Select(kv => (object?)new List<object?> { (long)kv.Key, (long)kv.Value }).ToList(),
+                    ["mastery"] = c.Ascension.Mastery.Select(kv => (object?)new List<object?> { (long)kv.Key, (long)kv.Value }).ToList(),
                 },
             };
             if (includeVault) d["vault"] = VaultToJson(c.Vault);
@@ -156,6 +157,13 @@ namespace Kezor.Core.Server
                     if (n != null && (n.Classes & mask) != 0 && rank > 0) c.Ascension.Ranks[n.Id] = (int)Math.Min(rank, n.MaxRank);
                 }
                 while (c.Ascension.Spent > c.Ascension.Level && c.Ascension.Ranks.Count > 0) c.Ascension.Ranks.Remove(c.Ascension.Ranks.Keys.Last());
+                foreach (var e in a.A("mastery").OfType<List<object?>>())
+                {   // Maestria (master-skills.md): skill de outra classe ou inexistente é ignorada; pontos a mais que o nível são devolvidos
+                    if (e.Count < 2 || !(e[0] is long sid) || !(e[1] is long rank)) continue;
+                    var sk = Kezor.Core.Combat.SkillCatalog.Find((int)sid);
+                    if (sk != null && SkillMastery.Eligible(sk, c.Class) && rank > 0) c.Ascension.Mastery[sk.Id] = (int)Math.Min(rank, SkillMastery.MaxRank);
+                }
+                while (c.Ascension.MasterySpent > c.Ascension.Level && c.Ascension.Mastery.Count > 0) c.Ascension.Mastery.Remove(c.Ascension.Mastery.Keys.Last());
             }
             c.Hp = Math.Max(1, Math.Min(c.MaxHp, o.I("hp", c.MaxHp)));
             c.Mp = Math.Max(0, Math.Min(c.MaxMp, o.I("mp", c.MaxMp)));

@@ -18,6 +18,11 @@ Equivalência de classes usada em tudo abaixo:
 
 Legenda: ✅ já era igual · ✏️ muda neste PR · ⏳ fica para depois (motivo na linha)
 
+> **Estado em 2026-12-02** (conferido no código): todas as linhas ✏️ das seções 1 a 3 estão aplicadas: atributos e pontos por
+> nível em `CharacterClass.cs`, vida, mana e AG pelas fórmulas do MU, recuperação a cada 3 s (`Character.ManaRecovery`), defesa
+> final ÷ 2 e velocidade de ataque por classe. As colunas "hoje" abaixo descrevem o Kezor **antes** daquele PR. O Comando existe
+> desde 2026-11-30 e tem efeito nos estandartes e nos requisitos desde 2026-12-02 (`design/gdd/classes-and-attributes.md` §3.4).
+
 ## 1. Atributos e pontos por nível
 
 | Classe | FOR/AGI/VIT/ENE hoje | MU | Pontos por nível hoje → MU |
@@ -30,7 +35,7 @@ Legenda: ✅ já era igual · ✏️ muda neste PR · ⏳ fica para depois (moti
 | Invocadora | 15/18/18/32 ✏️ | 21/21/18/23 | 5 → 5 ✅ |
 | Punho de Brasa | 26/27/22/10 ✏️ | 32/27/25/20 | 5 → **7** ✏️ |
 
-⏳ O atributo **Comando** do Dark Lord não existe no Kezor. Entra num PR próprio (mexe na tela, no protocolo e no banco).
+✅ O atributo **Comando** do Dark Lord existe desde 2026-11-30 (só o Comandante); requisitos das skills e estandartes com Comando desde 2026-12-02.
 
 ## 2. Vida, mana e AG (Vigor)
 
@@ -52,7 +57,7 @@ Gasto de AG: cada skill gasta o AG da skill equivalente do MU (a maioria das mag
 
 **Recuperação** (MU): vida **não** volta sozinha (só poção, opção de item ou descansando); mana volta 3,7% do máximo a cada 3 s;
 AG volta 2 por tique (+3 na zona segura) + 5% do máximo (Guardião) ou 3% (demais). Hoje o Kezor recupera 1% de vida/s (5% na vila)
-e 3%/s de mana (8% na vila). ✏️ *(intervalo de 3 s do AG e da mana: a confirmar)*
+e 3%/s de mana (8% na vila). ✏️ *(intervalo de 3 s do AG e da mana conferido no OpenMU em 2026-12-02: `Regeneration.Interval` = 3 s)*
 
 ## 3. Dano, defesa e taxas
 
@@ -115,11 +120,12 @@ grupo de classes todas diferentes (3+) = 230/270/300% da experiência de um mons
 | Bônus por nível | +3 até +9, depois +4,+5…+9 ✅ | igual |
 | Opções excelentes (armas) | 3 de 6 | + dano 2%, + velocidade de ataque 7, mana ao matar (mana/8) ✏️ |
 | Opções excelentes (armaduras) | 3 de 6 | + mana máx 4%, reflete 5% do dano, +40% de zen ✏️ |
-| Opções por item excelente | sempre 1 | 1, às vezes 2 *(chance da 2ª: a confirmar)* ✏️ |
+| Opções por item excelente | 1 garantida, 2ª a 0,1% (máx. 2) | igual ✅ |
 | Chance de item excelente | 1% | 0,1% ✏️ |
-| Asas nível 1/2/3 (dano / absorção) | 12/20/32% e 10/18/26% | 12/32/39% e 12/25/39% ✏️ *(bônus por nível de runa: a confirmar, mantido)* |
+| Opções do item que cai | Sorte 10%, Skill 30%, opção +1 a +2 | Sorte 25%, Skill 50%, opção +1 a +3; excelente cai +0 e com skill ✅ (aplicado em 2026-12-02, `design/balance/drops-mu.md`) |
+| Asas nível 1/2/3 (dano / absorção) | 12/20/32% e 10/18/26% | 12/32/39% e 12/25/39% ✏️ *(por nível: dano +2% e Crepúsculo +1%, como no MU ✅; absorção +0,5% contra +2% do MU, porque aqui soma na redução de 80%)* |
 | Poções | recuperam um valor fixo | % da vida/mana máx + bônus que diminui com o nível: pequena 10% + (100−Nv), média 20% + (150−Nv), grande 30% + (200−Nv) ✏️ |
-| Ouro (zen) por monstro | sorteio até o máximo do monstro, sempre | exp ganha + 7, com 50% de chance *(chance: a confirmar)* ✏️ |
+| Ouro (zen) por monstro | sorteio até o máximo do monstro, sempre | exp ganha + 7, com 50% de chance ✅ (conferido no OpenMU em 2026-12-02) |
 
 ## 7. PK (matar jogadores)
 
@@ -127,9 +133,10 @@ grupo de classes todas diferentes (3+) = 230/270/300% da experiência de um mons
 |---|---|---|
 | Estados | contador de infâmia, nome vermelho | 1 morte = aviso (laranja), 2 = assassino 1º grau (vermelho), 3+ = 2º grau ✏️ |
 | Duração | para sempre | cada grau dura 3 h jogando; depois cai um grau ✏️ |
-| Legítima defesa | não existe | quem foi atacado primeiro pode revidar sem virar PK ✏️ *(duração de 60 s: a confirmar)* |
+| Legítima defesa | não existe | quem foi atacado primeiro pode revidar sem virar PK ✏️ (60 s, conferido no OpenMU em 2026-12-02: `SelfDefensePlugIn`, 1 minuto) |
 | Matar um assassino | dá infâmia | não dá ✏️ |
 | Guerra de guilda | não dá infâmia ✅ | igual |
+| Fundar e entrar em guilda | nível 100 no NPC, sem custo; entrar com nível 6 ✅ (OpenMU `TalkNpcAction`, `GuildRequestAction`) | igual |
 
 ⏳ Queda de itens ao morrer como assassino: o próprio OpenMU ainda não implementou; fica para depois com os números confirmados.
 
@@ -190,6 +197,7 @@ Todas as skills (gerado do `SkillCatalog`; "dano 0" = só o dano base × multipl
 | Fornalha do Véu | Arcanista | pergaminho (drop nv 60) | 160 | — | energia 260 | magia dano 120, área 4 | Hellfire |
 | Disparo Perfurante | Patrulheiro | da classe | 5 | — | — | dano 10 | — (inicial do Kezor) |
 | Saraivada | Patrulheiro | arma com Skill | 5 | — | — | dano 0, área 3 | Triple Shot (arco com Skill) |
+| Cura | Patrulheiro | orbe (drop nv 8, loja 800) | 20 | — | energia 52 | vida 5+ENE/5 no aliado mais ferido do grupo a 6 m (ou em si) | Heal |
 | Casca do Bosque | Patrulheiro | orbe (drop nv 13, loja 3,000) | 30 | — | energia 72 | +defesa 2+ENE/8 por 60s (grupo) | Greater Defense |
 | Fúria do Bosque | Patrulheiro | orbe (drop nv 18, loja 7,000) | 40 | — | energia 92 | +dano fixo 3+ENE/7 por 60s (grupo) | Greater Damage |
 | Flecha Trespassante | Patrulheiro | orbe (drop nv 64) | 7 | 9 | nível 130 | dano 70, área 2 | Penetration |

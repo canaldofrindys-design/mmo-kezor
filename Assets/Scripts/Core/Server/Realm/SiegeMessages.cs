@@ -34,4 +34,44 @@ namespace Kezor.Core.Server.Realm
     /// vira dreno no log e nunca volta.
     /// </summary>
     public sealed record TaxCreditRequest(int WorldId, long Gold) : RealmRequest(WorldId, 0);
+    /// <summary>Níveis de melhoria (0–3) com que as estruturas da batalha são montadas (ADR-0015 Key Interfaces).</summary>
+    public sealed record StructureLevels(int GateHp, int GateDefense, int StatueHp, int StatueDefense)
+    {
+        public static StructureLevels Of(CastleUpdate c) => new StructureLevels(c.GateHp, c.GateDefense, c.StatueHp, c.StatueDefense);
+    }
+
+    /// <summary>
+    /// Um lado da batalha (ADR-0015 Key Interfaces): 0 = defensor (a dona e as aliadas; vazio no primeiro cerco), 1–3 = cada aliança
+    /// atacante na ordem da classificação. <paramref name="Color"/> = índice da cor do lado (0 azul, 1 vermelha, 2 âmbar, 3 violeta).
+    /// </summary>
+    public sealed record SiegeSide(int SideId, string MainGuild, string[] Guilds, int Color, string[] Roster25, string[] Sealers);
+
+    /// <summary>Às 21:00 o Realm manda ao World da batalha: dona, lados com listas e seladores, níveis das estruturas e o fim.</summary>
+    public sealed record SiegeSetup(string? OwnerGuild, SiegeSide[] Sides, StructureLevels Levels, DateTimeOffset BattleEndUtc) : RealmReply(0, 0);
+
+    /// <summary>Resultado da batalha (World da batalha → Realm): a guilda com o selo (ou a dona antiga) e o registro.</summary>
+    public sealed record SiegeResult(int WorldId, string? Owner, string? SealedBy, string Log) : RealmRequest(WorldId, 0);
+
+    /// <summary>Onde o herói aparece ao chegar (ADR-0015, revisão do ADR-0010): o Realm nunca edita o JSON do herói, só diz o lugar.</summary>
+    public enum SiegeSpawn { Keep, PortalArrival, SideRespawn, FortressCommon, EmberFont }
+    public enum SiegeEnterKind { Enter, Rejoin }
+    public enum SiegeLeaveReason { Disconnect, BattleEnd }
+
+    /// <summary>
+    /// Canal → Realm: herói quer entrar na batalha (portal do Vale) ou voltar a ela (login de quem caiu). O canal já gravou o herói
+    /// (<paramref name="HeroJson"/>) e parou de escrever na sessão. <paramref name="OriginChannel"/> = canal para onde ele volta no fim.
+    /// </summary>
+    public sealed record SiegeEnterRequest(int WorldId, int SessionId, string Account, string Hero, string HeroJson, SiegeEnterKind Kind, int OriginChannel)
+        : RealmRequest(WorldId, SessionId);
+
+    /// <summary>
+    /// Realm → World: o herói entra neste World (a batalha, ou de volta ao canal). <paramref name="OriginWorld"/> e <paramref name="OriginSession"/>
+    /// = a conexão de verdade (no canal de origem); <paramref name="Notice"/> = aviso ao jogador (recusa, volta).
+    /// </summary>
+    public sealed record HeroTicket(int WorldId, int SessionId, int OriginWorld, int OriginSession, string Account, string HeroJson, SiegeSpawn Spawn, string? Notice)
+        : RealmReply(WorldId, SessionId);
+
+    /// <summary>Batalha → Realm: o herói saiu (queda ou fim). O World da batalha já gravou o herói na Fonte de Brasas.</summary>
+    public sealed record SiegeLeaveRequest(int WorldId, int SessionId, int OriginWorld, int OriginSession, string Account, string Hero, string HeroJson, SiegeLeaveReason Reason)
+        : RealmRequest(WorldId, SessionId);
 }

@@ -158,6 +158,7 @@ namespace Kezor.Core.Server
                     if (applied) Redo(op); else Undo(op, dropIfFull: false);
                     _realm.Post(applied ? new GoldRescue(WorldId, op.Id, now, other) : new GoldRescue(WorldId, op.Id, other, now));
                 }
+            if (WorldId == SiegeWorldId) SaveGuestsStopping();   // batalha do cerco: todos na Fonte de Brasas (ADR-0015 Decisão 11)
             SaveAll();
         }
     }

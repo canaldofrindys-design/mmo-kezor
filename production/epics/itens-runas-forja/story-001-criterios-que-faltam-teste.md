@@ -31,10 +31,10 @@
 
 ## Acceptance Criteria
 
-- [ ] Bônus de nível: +9 dá +27 e +15 dá +66 (conferir `LevelBonusCurve`; acrescentar o caso que faltar).
-- [ ] Refino superior: no sucesso a durabilidade fica cheia; Arma do Vórtice nunca passa de 80% e na falha os materiais se perdem.
-- [ ] Asas de tier 2 ou mais que falham voltam intactas; Asas de Cinza que falham somem com os materiais.
-- [ ] Durabilidade 0: o item não conta nos status; a 2ª opção excelente nunca repete a 1ª (10 000 sorteios).
+- [x] Bônus de nível: +9 dá +27 e +15 dá +66 (conferir `LevelBonusCurve`; acrescentar o caso que faltar). Teste: `ItemTests.LevelBonusCurve`.
+- [x] Refino superior: no sucesso a durabilidade fica cheia; Arma do Vórtice nunca passa de 80% e na falha os materiais se perdem. Teste: `ItemCriteriaTests.SuperiorRefineSuccessRestoresFullDurability`, `VortexWeaponRateIsCappedAtEighty`, `VortexWeaponFailureLosesAllMaterials`.
+- [x] Asas de tier 2 ou mais que falham voltam intactas; Asas de Cinza que falham somem com os materiais. Teste: `ItemCriteriaTests.TierTwoWingsFailureKeepsTheWingsAndChargesGold`, `AshWingsFailureLosesTheEquipmentAndMaterials`.
+- [x] Durabilidade 0: o item não conta nos status; a 2ª opção excelente nunca repete a 1ª (10 000 sorteios). Teste: `ItemCriteriaTests.BrokenEquipmentDoesNotCount`, `SecondExcellentOptionNeverRepeatsTheFirst`.
 
 ---
 

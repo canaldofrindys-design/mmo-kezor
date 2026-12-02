@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Kezor.Core.Characters;
 using Kezor.Core.Items;
+using Kezor.Core.Visual;
 
 namespace Kezor.Client
 {
@@ -200,6 +201,43 @@ namespace Kezor.Client
             { 16, (12, new Color(1.2f, 0.75f, 0.85f)) },   // Serpente de Escarcha: espectro avermelhado
             { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
             { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
+            // Catacumbas de Ossário (design/gdd/map-catacombs.md §3.3), até os modelos próprios
+            { 17, (4, new Color(1.15f, 1.05f, 0.8f)) },    // Vigia Ossudo: ossada cor de osso velho
+            { 18, (12, new Color(0.85f, 1.15f, 0.9f)) },   // Mortalha Errante: espectro esverdeado
+            { 19, (5, new Color(1.1f, 1.0f, 0.85f)) },     // Carniceiro de Ossos: golem cor de osso
+            { 20, (7, new Color(1.2f, 1.05f, 0.75f)) },    // Sacerdote Ossário: bruxa cor de cera
+            { 55, (52, new Color(1.25f, 0.95f, 0.7f)) },   // Arquiconde de Ossário: soberano de osso e ferrugem
+            // Pico da Geada Eterna (design/gdd/map-frost-peak.md §3.3), até os modelos próprios
+            { 21, (9, new Color(1.2f, 1.25f, 1.3f)) },     // Harpia da Nevasca: mariposa branco-gelo
+            { 22, (5, new Color(1.05f, 1.1f, 1.2f)) },     // Brutamontes do Pico: golem cinza de neve
+            { 23, (7, new Color(0.85f, 1.0f, 1.3f)) },     // Eremita da Geada: bruxa azul-pálida
+            { 24, (10, new Color(0.8f, 0.92f, 1.15f)) },   // Cavaleiro Hibernal: sentinela de aço frio
+            { 56, (12, new Color(1.15f, 1.25f, 1.4f)) },   // Rainha da Geada Eterna: espectro branco e azul
+            // Dunas de Sal Rubro (design/gdd/map-salt-dunes.md §3.3), até os modelos próprios
+            { 25, (11, new Color(1.35f, 0.8f, 0.7f)) },    // Escorpião de Sal: aranha vermelho-sal
+            { 26, (5, new Color(1.3f, 1.0f, 0.95f)) },     // Gigante de Sal: golem rosa-sal
+            { 27, (8, new Color(1.25f, 1.0f, 0.75f)) },    // Nômade Ressequido: carniçal cor de areia
+            { 28, (7, new Color(1.3f, 0.8f, 0.65f)) },     // Vidente das Areias: bruxa vermelho-areia
+            { 57, (51, new Color(1.3f, 0.85f, 0.8f)) },    // Tirano de Sal Rubro: arauto rubro e branco
+            // Pântano Lúgubre (design/gdd/map-gloom-marsh.md §3.3), até os modelos próprios
+            { 29, (6, new Color(0.7f, 0.85f, 0.78f)) },    // Sanguessuga Lúgubre: rastejante cinza-esverdeado
+            { 30, (8, new Color(0.8f, 0.78f, 0.62f)) },    // Ogro do Lodo: carniçal cor de lodo
+            { 31, (12, new Color(0.8f, 1.2f, 1.0f)) },     // Lamentadora: espectro verde-pálido
+            { 32, (10, new Color(0.95f, 0.85f, 0.7f)) },   // Guardião Afogado: sentinela de ferrugem e musgo
+            { 58, (52, new Color(0.6f, 0.85f, 0.75f)) },   // Afogador Ancestral: soberano preto-esverdeado
+            // Cidadela Partida (design/gdd/map-broken-citadel.md §3.3), até os modelos próprios
+            { 33, (10, new Color(0.85f, 0.85f, 0.85f)) },  // Sentinela Partida: sentinela cinza de pedra
+            { 34, (2, new Color(0.55f, 0.45f, 0.4f)) },    // Cão de Brasa Negra: lobo preto e brasa
+            { 35, (5, new Color(1.0f, 0.8f, 0.65f)) },     // Colosso Rachado: golem de basalto com brasa
+            { 36, (4, new Color(0.8f, 0.8f, 0.82f)) },     // Juiz Sem Rosto: ossada cinza
+            { 37, (12, new Color(1.35f, 0.85f, 0.55f)) },  // Arauto da Ruptura: espectro cor de brasa
+            { 59, (52, new Color(0.95f, 0.8f, 0.7f)) },    // Rei Partido: soberano cinza e brasa
+            // Vigília da Chama (design/gdd/event-vigil.md §3.6), até os modelos próprios
+            { 38, (9, new Color(1.45f, 0.95f, 0.55f)) },   // Faísca Faminta: mariposa cor de brasa
+            { 39, (8, new Color(0.6f, 0.52f, 0.48f)) },    // Carvoeiro Oco: carniçal de carvão
+            { 40, (7, new Color(1.25f, 0.7f, 0.5f)) },     // Atiçador de Cinzas: bruxa laranja-cinza
+            { 41, (5, new Color(0.75f, 0.6f, 0.5f)) },     // Bruto de Escória: golem de escória
+            { 62, (51, new Color(1.4f, 0.75f, 0.45f)) },   // Devorador de Brasas: arauto em chamas
         };
 
         private static readonly Dictionary<int, string> MonsterNames = new Dictionary<int, string>
@@ -226,9 +264,11 @@ namespace Kezor.Client
             {
                 "shop" => new Outfit { Main = KezorLook.Hex("#8c5a2b"), Accent = KezorLook.Hex("#e0c070"), Pants = KezorLook.Hex("#4a3424"), Head = KezorLook.Hex("#6b3a5a"), Hood = true, Weapon = ItemKind.Potion },
                 "forge" => new Outfit { Main = KezorLook.Hex("#5a4a3a"), Accent = KezorLook.Hex("#2a2a2a"), Pants = KezorLook.Hex("#3a3028"), Head = Skin, Weapon = ItemKind.Axe },
+                // Capitão Varek, da Fortaleza: aço escurecido, tabardo carmim de Cinzarrubra e friso de brasa (castle-siege.md §3.1)
+                "siege" => new Outfit { Main = KezorLook.Hex("#6e2a26"), Accent = KezorLook.Hex("#e08a3a"), Pants = KezorLook.Hex("#2a2628"), Head = Steel, Helmet = true, Shield = true, Weapon = ItemKind.Sword },
                 _ => new Outfit { Main = KezorLook.Hex("#6b6b70"), Accent = KezorLook.Hex("#ffae42"), Pants = KezorLook.Hex("#2b2f3a"), Head = Steel, Helmet = true, Shield = true, Weapon = ItemKind.Sword },
             };
-            return Humanoid(name, o, role == "forge" ? 1.1f : 1f);
+            return Humanoid(name, o, role == "forge" ? 1.1f : role == "siege" ? 1.08f : 1f);
         }
 
         // ------------------------------------------------------------------ estandarte do Comandante
@@ -260,6 +300,74 @@ namespace Kezor.Client
                 }
             });
             // os segmentos do anel giram junto com o corpo; alinha cada um tangente ao círculo não é preciso no low poly
+            return rig;
+        }
+
+        /// <summary>
+        /// Estrutura do cerco (castle-siege.md §3.3) na paleta da Fortaleza (<c>fortaleza_cinzarrubra</c>, art bible §6): portão (0) de
+        /// ferro com batente de pedra que fecha o vão de 8 m da muralha, estátua guardiã (1) de pedra com olhos de brasa num pedestal,
+        /// torre de guarda (2) com ameias, telhado de ferro e braseiro, Pedra da Vida (3) com veios de brasa. As medidas seguem a
+        /// colisão do servidor; as cores dos lados ficam só nos ícones.
+        /// </summary>
+        public static Rig Structure(int kind)
+        {
+            var rig = NewRig(kind == 0 ? "Portão" : kind == 1 ? "Estátua" : kind == 3 ? "Pedra da Vida" : "Torre", out var body);
+            var stone = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[2]);
+            var mid = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[1]);
+            var dark = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[0]);
+            var iron = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Ferro);
+            var ember = KezorLook.Glow(KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Brasa), 0.85f);
+            switch (kind)
+            {
+                case 0:
+                    rig.Height = 5.5f;
+                    Part(rig, "Folhas", body, Vector3.zero, b =>
+                    {
+                        b.Box(new Vector3(0, 2.6f, 0), new Vector3(8f, 5.2f, 1.2f), iron);
+                        for (int i = -3; i <= 3; i++) b.Box(new Vector3(i * 1.1f, 2.6f, -0.62f), new Vector3(0.18f, 5f, 0.08f), mid);   // tábuas
+                        foreach (float y in new[] { 1.2f, 4.0f }) b.Box(new Vector3(0, y, -0.66f), new Vector3(7.8f, 0.22f, 0.06f), dark);   // cintas
+                        b.Box(new Vector3(0, 5.45f, 0), new Vector3(8.4f, 0.5f, 1.4f), stone, mid);                                          // verga
+                    });
+                    break;
+                case 1:
+                    rig.Height = 4.2f;
+                    Part(rig, "Estátua", body, Vector3.zero, b =>
+                    {
+                        b.Box(new Vector3(0, 0.4f, 0), new Vector3(2.2f, 0.8f, 2.2f), dark, mid);                    // pedestal
+                        b.Box(new Vector3(0, 1.9f, 0), new Vector3(1.2f, 2.2f, 0.8f), stone);                        // corpo de armadura
+                        b.Box(new Vector3(0, 2.85f, 0), new Vector3(1.8f, 0.45f, 0.9f), mid);                       // ombreiras
+                        b.Box(new Vector3(0, 3.5f, 0), new Vector3(0.65f, 0.75f, 0.65f), stone);                    // elmo
+                        b.Box(new Vector3(0, 3.55f, -0.34f), new Vector3(0.4f, 0.08f, 0.02f), ember);               // olhos de brasa
+                        b.Box(new Vector3(0.75f, 2.1f, -0.2f), new Vector3(0.14f, 2.8f, 0.14f), iron);              // lança
+                        b.Cone(new Vector3(0.75f, 3.5f, -0.2f), 0.16f, 0.5f, 4, iron);
+                    });
+                    break;
+                case 3:   // Pedra da Vida: menir baixo com veios de brasa que curam o lado dela
+                    rig.Height = 2.2f;
+                    Part(rig, "Pedra", body, Vector3.zero, b =>
+                    {
+                        b.Box(new Vector3(0, 0.15f, 0), new Vector3(1.6f, 0.3f, 1.6f), dark);
+                        b.Box(new Vector3(0, 1.0f, 0), new Vector3(0.8f, 1.5f, 0.6f), stone);
+                        b.Gem(new Vector3(0, 1.95f, 0), 0.18f, 0.35f, ember);
+                        b.Box(new Vector3(0, 1.0f, -0.31f), new Vector3(0.12f, 1.2f, 0.02f), ember);
+                    });
+                    break;
+                default:
+                    rig.Height = 7f;
+                    Part(rig, "Torre", body, Vector3.zero, b =>
+                    {
+                        b.Cylinder(new Vector3(0, 0, 0), 1.6f, 1.4f, 6f, 8, stone, mid);
+                        b.Cylinder(new Vector3(0, 2.2f, 0), 1.62f, 1.55f, 0.25f, 8, dark);                           // cinta de pedra
+                        for (int i = 0; i < 8; i++)
+                        {
+                            float a = i * Mathf.PI * 2f / 8f;
+                            b.Box(new Vector3(Mathf.Cos(a) * 1.4f, 6.3f, Mathf.Sin(a) * 1.4f), new Vector3(0.5f, 0.6f, 0.5f), dark);
+                        }
+                        b.Cylinder(new Vector3(0, 6f, 0), 0.45f, 0.6f, 0.4f, 7, iron);                               // braseiro
+                        b.Cone(new Vector3(0, 6.4f, 0), 0.4f, 0.8f, 6, ember);
+                    });
+                    break;
+            }
             return rig;
         }
 

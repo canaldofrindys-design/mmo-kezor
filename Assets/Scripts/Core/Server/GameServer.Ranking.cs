@@ -26,17 +26,17 @@ namespace Kezor.Core.Server
             _realm?.Post(new RankingRemove(WorldId, name));
         }
 
-        /// <summary>RANKING [GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN]: manda @RANK tipo|pos;nome;classe;nível;renasc;guilda|... (top 10) e responde a sua posição.</summary>
+        /// <summary>RANKING [GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN]: manda @RANK tipo|pos;nome;classe;nível;renasc;guilda|... (top 10) e responde a sua posição.</summary>
         private string RankingCmd(Session s, Character c, string[] p)
         {
             foreach (var o in Online) RankUpdate(o.Character!);   // quem está online entra atualizado (com Realm, vai antes da pergunta, na mesma fila)
             var kind = p.Length > 1 ? p[1].ToUpperInvariant() : "GERAL";
             if (_realm != null)
             {
-                if (!Ranking.ValidKind(kind)) return "ERR use RANKING GERAL|GUILDAS|GUA|ARC|PAT|LAM|COM|INV|PUN";
-                return BeginGuild(s, new RankingQuery(WorldId, s.Id, c.Name, (int)c.Class, kind));
+                if (!Ranking.ValidKind(kind)) return "ERR use RANKING GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN";
+                return BeginGuild(s, new RankingQuery(WorldId, s.Id, c.Name, (int)c.Class, kind, ArenaWeekNow));
             }
-            var text = _ranking.Answer(kind, c.Name, c.Class, h => GuildOf(h)?.Name, _ranking.Guilds(_guildDir.All.Values), out var line);
+            var text = _ranking.Answer(kind, c.Name, c.Class, h => GuildOf(h)?.Name, _ranking.Guilds(_guildDir.All.Values), out var line, ArenaWeekNow);
             if (line != null) Push(s, line);
             return text;
         }

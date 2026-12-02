@@ -250,6 +250,29 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void SelfDefense_ExpiresAfter60Seconds_AndTheRevengeKillGivesPk()
+        {
+            // Arrange: B bate em A e para
+            var gs = NewServer();
+            gs.Handle(1, "CREATE Paciente GUA"); gs.Handle(2, "CREATE Provocador GUA");
+            var a = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
+            gs.Handle(1, "GM LEVEL 100"); gs.Handle(1, "ADD STR 490");
+            gs.Handle(2, "GM LEVEL 10");
+            a.X = 30; a.Z = 30; b.X = 31; b.Z = 30;
+            StringAssert.StartsWith("OK", gs.Handle(2, $"ATTACK {a.Id}"));
+            for (int i = 0; i < 40; i++) { gs.Tick(0.05f); a.Hp = a.MaxHp; }
+            gs.Handle(2, "STOP");
+
+            // Act: A espera mais de 60 s e só então mata B
+            for (int i = 0; i < 620; i++) { gs.Tick(0.1f); a.Hp = a.MaxHp; b.Hp = b.MaxHp; }
+            StringAssert.StartsWith("OK", gs.Handle(1, $"ATTACK {b.Id}"));
+            for (int i = 0; i < 400 && !b.IsDead && b.MapId == a.MapId && gs.Map.InSafeZone(b.X, b.Z) == false; i++) gs.Tick(0.05f);
+
+            // Assert: a legítima defesa (60 s, MU/OpenMU SelfDefensePlugIn) já tinha acabado
+            Assert.AreEqual(1, a.Infamy, "fora dos 60 s o abate dá PK");
+        }
+
+        [Test]
         public void SelfDefenseAndKillingMurderersGiveNoPk()
         {
             var gs = NewServer();

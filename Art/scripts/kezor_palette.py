@@ -32,11 +32,71 @@ P = {
         'pantano': '#9ac88a',
         'cripta': '#8fa6c8',
         'escarpa': '#e05a5a',
+        'catacumbas': '#c2a878',
+        'pico': '#9fd4f0',
+        'dunas': '#e8907a',
+        'lugubre': '#6fb8a0',
+        'cidadela': '#e07a3a',
+        'vigilia': '#f08a4a',
+        'arena': '#d07060',
+        'fortaleza': '#c8704e',
     },
     'cripta_vidro_negro': {
         'brilho': '#7f9cc0',
         'tapete': '#22242e',
         'trono': ['#1c1c22', '#2a2c36'],
+    },
+    'catacumbas_ossario': {
+        'brilho': '#b8925a',
+        'tapete': '#2a231c',
+        'trono': ['#2b2620', '#4a4136'],
+    },
+    'pico_geada_eterna': {
+        'brilho': '#8fd0f0',
+        'gelo': '#cfe8f5',
+        'rocha': ['#4a5260', '#6a7686'],
+    },
+    'dunas_sal_rubro': {
+        'areia': ['#b0664a', '#c8805e'],
+        'sal': '#f0dcd4',
+        'brilho': '#f0a090',
+        'arenito': ['#8a5a44', '#a87458'],
+    },
+    'pantano_lugubre': {
+        'agua': '#0e1618',
+        'lodo': ['#23261e', '#2e3126'],
+        'musgo': ['#2c3a2a', '#38452f'],
+        'fatua': '#7fe0c0',
+        'pedra': ['#3a3f3c', '#525853'],
+    },
+    'cidadela_partida': {
+        'pedra': ['#3c3a3a', '#4e4b49'],
+        'basalto': '#24211f',
+        'brasa': '#e0702a',
+        'tapete': '#2a1a14',
+    },
+    'santuario_vigilia': {
+        'pedra': ['#3a3230', '#4a403b'],
+        'cinza': '#5c5450',
+        'chama': '#ff7a24',
+        'nucleo': '#ffc07a',
+        'ferro': '#2a2624',
+    },
+    'arena_crepusculo': {
+        'areia': ['#4a3a30', '#5a4838'],
+        'pedra': ['#3e3836', '#55504a'],
+        'crepusculo': '#7a3a3a',
+        'tocha': '#f07a30',
+        'estandarte': '#6a2020',
+    },
+    'fortaleza_cinzarrubra': {
+        'muralha': ['#3e3634', '#524844', '#665a54'],
+        'chao': ['#2e2826', '#3a3230'],
+        'cinza': '#5a504c',
+        'caminho': '#4a3e36',
+        'ferro': '#262220',
+        'brasa': '#e8682a',
+        'estandarte': '#5a1c18',
     },
     'heroi': {
         'metal': ['#2a2d32', '#4a4f57', '#7a8089', '#b4bac2', '#e2e6ea'],
@@ -88,6 +148,8 @@ P = {
         'pk': '#ff6a5a',
         'pk_alto': '#c8261c',
         'comum': '#e8e2d0',
+        'brasao_campo': ['#7a1e1a', '#1e3a6e', '#24502e', '#2a2420', '#6e4a1e', '#4e5560'],
+        'brasao_carga': ['#e8c27a', '#d8d0c0', '#0d0b0c'],
     },
     'reservado_itens': {
         'runa_7': '#bfe3ff',
@@ -101,4 +163,4 @@ P = {
 }
 
 REGRAS = {'mundo_croma_max': 0.3, 'mundo_valor_max': 0.85, 'heroi_croma_max': 0.55, 'monstro_croma_max': 0.35, 'delta_e_no_padrao': 6, 'delta_e_perto': 14}
-AMBIENTES = {'vale_noite': {'sol': '#404d73', 'ceu': '#2b3654', 'chao': '#120f12', 'nevoa': '#0d111c', 'nevoa_inicio': 34, 'nevoa_fim': 82, 'nevoa_forca': 0.88}, 'vale_dia': {'sol': '#ffedcc', 'ceu': '#8c9cb4', 'chao': '#453d30', 'nevoa': '#9aa8b8', 'nevoa_inicio': 45, 'nevoa_fim': 130, 'nevoa_forca': 0.55}, 'pantano': {'sol': '#9eb38c', 'ceu': '#526154', 'chao': '#24261c', 'nevoa': '#2b362b', 'nevoa_inicio': 10, 'nevoa_fim': 46, 'nevoa_forca': 0.92}, 'cripta': {'sol': '#7f8799', 'ceu': '#646c80', 'chao': '#1e1c22', 'nevoa': '#0c0d12', 'nevoa_inicio': 12, 'nevoa_fim': 40, 'nevoa_forca': 0.95}, 'escarpa': {'sol': '#c7d6f2', 'ceu': '#8094b3', 'chao': '#4d5261', 'nevoa': '#5c6b85', 'nevoa_inicio': 18, 'nevoa_fim': 62, 'nevoa_forca': 0.9}}
+AMBIENTES = {'vale_noite': {'sol': '#404d73', 'ceu': '#2b3654', 'chao': '#120f12', 'nevoa': '#0d111c', 'nevoa_inicio': 34, 'nevoa_fim': 82, 'nevoa_forca': 0.88}, 'vale_dia': {'sol': '#ffedcc', 'ceu': '#8c9cb4', 'chao': '#453d30', 'nevoa': '#9aa8b8', 'nevoa_inicio': 45, 'nevoa_fim': 130, 'nevoa_forca': 0.55}, 'pantano': {'sol': '#9eb38c', 'ceu': '#526154', 'chao': '#24261c', 'nevoa': '#2b362b', 'nevoa_inicio': 10, 'nevoa_fim': 46, 'nevoa_forca': 0.92}, 'cripta': {'sol': '#7f8799', 'ceu': '#646c80', 'chao': '#1e1c22', 'nevoa': '#0c0d12', 'nevoa_inicio': 12, 'nevoa_fim': 40, 'nevoa_forca': 0.95}, 'escarpa': {'sol': '#c7d6f2', 'ceu': '#8094b3', 'chao': '#4d5261', 'nevoa': '#5c6b85', 'nevoa_inicio': 18, 'nevoa_fim': 62, 'nevoa_forca': 0.9}, 'catacumbas': {'sol': '#9a8a70', 'ceu': '#5e564a', 'chao': '#1f1a15', 'nevoa': '#100d0a', 'nevoa_inicio': 12, 'nevoa_fim': 42, 'nevoa_forca': 0.95}, 'pico': {'sol': '#dbe8fa', 'ceu': '#9fb2cc', 'chao': '#5a6070', 'nevoa': '#7d8ca6', 'nevoa_inicio': 16, 'nevoa_fim': 54, 'nevoa_forca': 0.92}, 'dunas': {'sol': '#ffd2a8', 'ceu': '#d0a088', 'chao': '#6a4030', 'nevoa': '#b8907a', 'nevoa_inicio': 22, 'nevoa_fim': 70, 'nevoa_forca': 0.85}, 'lugubre': {'sol': '#8fa8a0', 'ceu': '#4a5a5c', 'chao': '#1c201a', 'nevoa': '#2a3634', 'nevoa_inicio': 10, 'nevoa_fim': 44, 'nevoa_forca': 0.95}, 'cidadela': {'sol': '#b09a88', 'ceu': '#5a4e48', 'chao': '#201a17', 'nevoa': '#16110f', 'nevoa_inicio': 14, 'nevoa_fim': 46, 'nevoa_forca': 0.95}, 'vigilia': {'sol': '#d0a080', 'ceu': '#5a3a2c', 'chao': '#231814', 'nevoa': '#1c120e', 'nevoa_inicio': 18, 'nevoa_fim': 60, 'nevoa_forca': 0.9}, 'arena': {'sol': '#d08a6a', 'ceu': '#4a2a2a', 'chao': '#1e1614', 'nevoa': '#24161a', 'nevoa_inicio': 20, 'nevoa_fim': 62, 'nevoa_forca': 0.85}, 'fortaleza': {'sol': '#e0c2a8', 'ceu': '#6e6064', 'chao': '#2a2220', 'nevoa': '#3a302e', 'nevoa_inicio': 28, 'nevoa_fim': 90, 'nevoa_forca': 0.8}}

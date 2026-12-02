@@ -1,0 +1,142 @@
+using Kezor.Core.Visual;
+using UnityEngine;
+using Kezor.Core.World;
+
+namespace Kezor.Client
+{
+    /// <summary>
+    /// Dunas de Sal Rubro (mapa 8; design/gdd/map-salt-dunes.md §3.3): dunas em ondas (só visual, o servidor é plano), areia
+    /// avermelhada com crosta de sal, poços de sal (obstáculos grandes), colunas de cristal de sal (pequenos) e as ruínas do Templo
+    /// de Sal no leste (as caixas do servidor). As posições de colisão vêm do <see cref="MapDefinition.SaltDunes"/>; aqui só se desenha.
+    /// </summary>
+    public static partial class WorldBuilder
+    {
+        private static float DunesHeight(float x, float z)
+        {
+            // cristas de duna levemente tortas, correndo de norte a sul, e ondulação miúda do vento
+            float ridge = Mathf.Sin(x * 0.11f + Mathf.PerlinNoise(x * 0.03f, z * 0.03f) * 4f);
+            float h = (ridge * 0.5f + 0.5f) * 2.2f * Mathf.PerlinNoise(x * 0.025f + 4.4f, z * 0.025f + 1.7f)
+                    + (Mathf.PerlinNoise(x * 0.2f + 2.1f, z * 0.2f + 6.6f) - 0.5f) * 0.25f;
+            // o pátio do templo é plano (lajes)
+            float dt = Mathf.Max(Mathf.Abs(x - MapDefinition.TempleX), Mathf.Abs(z - MapDefinition.TempleZ));
+            h *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MapDefinition.TempleHalf + 1f, MapDefinition.TempleHalf + 8f, dt));
+            foreach (var o in _map.Obstacles)
+            {
+                if (o.R < 2f) continue;                                  // colunas não afundam o chão
+                float d = Vector2.Distance(new Vector2(x, z), new Vector2(o.X, o.Z));
+                if (d < o.R + 2f) h = Mathf.Lerp(h, -2.6f, Mathf.SmoothStep(0, 1, 1f - (d - o.R * 0.55f) / (o.R * 0.45f + 2f)));
+            }
+            float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
+            if (edge < 12f) h += Mathf.Pow((12f - edge) / 12f, 1.5f) * (8f + Mathf.PerlinNoise(x * 0.17f, z * 0.17f) * 6f);
+            return h;
+        }
+
+        private static Color DunesColor(float x, float z, float h, float slope, float rnd, out Vector4 w)
+        {
+            var sand = Color.Lerp(KezorLook.Hex(KezorPalette.DunasSalRubro.Areia[0]), KezorLook.Hex(KezorPalette.DunasSalRubro.Areia[1]), rnd);
+            var salt = KezorLook.Hex(KezorPalette.DunasSalRubro.Sal);
+            var stone = Color.Lerp(KezorLook.Hex(KezorPalette.DunasSalRubro.Arenito[0]), KezorLook.Hex(KezorPalette.DunasSalRubro.Arenito[1]), rnd);
+            // crosta de sal nas baixadas e em manchas; arenito nas bordas altas
+            float crust = Mathf.Max(Mathf.InverseLerp(0.6f, -1.2f, h) * 0.8f, Smooth(0.66f, 0.8f, Mathf.PerlinNoise(x * 0.06f + 7f, z * 0.06f + 3f)) * 0.55f);
+            float rocky = Mathf.Max(Mathf.InverseLerp(4f, 8f, h), Mathf.InverseLerp(0.5f, 0.8f, slope));
+            float dt = Mathf.Max(Mathf.Abs(x - MapDefinition.TempleX), Mathf.Abs(z - MapDefinition.TempleZ));
+            float slab = dt < MapDefinition.TempleHalf ? 1f : 0f;
+            var c = Color.Lerp(sand, salt, crust);
+            c = Color.Lerp(c, stone, Mathf.Max(rocky, slab * 0.85f));
+            w = new Vector4(0, 0.3f * (1f - rocky), slab * 0.6f, 0.2f + rocky * 0.7f);
+            return c;
+        }
+
+        private static void BuildDunes(Transform parent)
+        {
+            BuildTerrain(parent);
+            var b = new MeshBuilder();
+            var rnd = new System.Random(8080);
+            var saltC = KezorLook.Hex(KezorPalette.DunasSalRubro.Sal);
+            var glow = KezorLook.Glow(KezorLook.Hex(KezorPalette.DunasSalRubro.Brilho), 0.3f);
+            foreach (var o in _map.Obstacles)
+            {
+                if (o.R >= 2f)
+                {   // poço de sal: fundo escuro, anel de crosta e brilho rosado lá embaixo
+                    b.Cylinder(new Vector3(o.X, -2.4f, o.Z), o.R + 1f, o.R + 1f, 0.05f, 14, KezorLook.Hex("#2a1612"));
+                    b.Ring(new Vector3(o.X, -2.3f, o.Z), o.R * 0.3f, o.R * 0.55f, 14, glow);
+                    continue;
+                }
+                // coluna de sal: cristais brancos-rosados inclinados
+                float y = Height(o.X, o.Z) - 0.1f;
+                for (int k = 0; k < 3; k++)
+                {
+                    float a = k * 2.1f + (float)rnd.NextDouble();
+                    var tilt = Quaternion.Euler((float)rnd.NextDouble() * 14f - 7f, a * Mathf.Rad2Deg, (float)rnd.NextDouble() * 14f - 7f);
+                    b.SetTRS(new Vector3(o.X + Mathf.Cos(a) * 0.35f, y, o.Z + Mathf.Sin(a) * 0.35f), tilt, Vector3.one);
+                    b.Cylinder(Vector3.zero, 0.6f - k * 0.1f, 0.15f, 3.0f + k * 1.0f + (float)rnd.NextDouble(), 6, k == 0 ? saltC : Color.Lerp(saltC, KezorLook.Hex(KezorPalette.DunasSalRubro.Brilho), 0.35f));
+                }
+                b.ResetMatrix();
+            }
+            BuildSaltTemple(b, rnd);
+            KezorLook.MakeObject("Dunas (sal)", b.ToMesh("dunes"), parent, occluder: true);
+
+            // pedras de arenito, troncos secos e montes de sal (modelos do Blender com tom de areia)
+            var batch = new StaticBatch();
+            var dead = Env("ArvoreMorta"); var rockM = Env("Pedra"); var stump = Env("TocoPantano");
+            var proc = new MeshBuilder();
+            for (int k = 0; k < 420; k++)
+            {
+                float x = (float)rnd.NextDouble() * _map.Size, z = (float)rnd.NextDouble() * _map.Size;
+                if (NearPortal(x, z, 5f) || Vector2.Distance(new Vector2(x, z), new Vector2(_map.RespawnX, _map.RespawnZ)) < 6f) continue;
+                if (Mathf.Max(Mathf.Abs(x - MapDefinition.TempleX), Mathf.Abs(z - MapDefinition.TempleZ)) < MapDefinition.TempleHalf + 4f) continue;
+                bool blocked = false;
+                foreach (var o in _map.Obstacles) if (Vector2.Distance(new Vector2(x, z), new Vector2(o.X, o.Z)) < o.R + 1.5f) { blocked = true; break; }
+                if (blocked) continue;
+                bool nearSpawn = false;
+                foreach (var g in _map.Spawns) if (Vector2.Distance(new Vector2(x, z), new Vector2(g.X, g.Z)) < g.Radius * 0.6f) { nearSpawn = true; break; }
+                if (nearSpawn && rnd.NextDouble() < 0.8) continue;
+                var p = new Vector3(x, Height(x, z) - 0.05f, z);
+                var rot = Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0);
+                float s = (0.7f + (float)rnd.NextDouble() * 0.8f) * 1.4f;
+                double kind = rnd.NextDouble();
+                var tint = Color.Lerp(new Color(1.1f, 0.78f, 0.62f), new Color(1.2f, 0.95f, 0.85f), (float)rnd.NextDouble());
+                if (kind < 0.5 && rockM != null) batch.Add(rockM, p, rot, Vector3.one * (s * 0.9f), tint);
+                else if (kind < 0.68 && dead != null) batch.Add(dead, p, rot, Vector3.one * (s * 0.9f), new Color(1.15f, 1.05f, 0.95f));
+                else if (kind < 0.78 && stump != null) batch.Add(stump, p, rot, Vector3.one * s, new Color(1.15f, 1.05f, 0.95f));
+                else proc.Ico(p, new Vector3(0.9f, 0.35f, 0.9f) * s, saltC, 0.2f, k);   // monte de sal
+            }
+            batch.Build("Dunas (Blender)", parent, occluder: true);
+            if (proc.VertexCount > 0) KezorLook.MakeObject("Dunas (montes de sal)", proc.ToMesh("salt"), parent, occluder: true);
+        }
+
+        /// <summary>Templo de Sal: muralhas de arenito com o topo quebrado (as caixas do servidor), pilares nas passagens e o trono do Tirano.</summary>
+        private static void BuildSaltTemple(MeshBuilder b, System.Random rnd)
+        {
+            var stoneA = KezorLook.Hex(KezorPalette.DunasSalRubro.Arenito[0]);
+            var stoneB = KezorLook.Hex(KezorPalette.DunasSalRubro.Arenito[1]);
+            foreach (var box in _map.Boxes)
+            {
+                // muralha em blocos de ~2 m com alturas diferentes (ruína)
+                bool alongX = box.HX > box.HZ;
+                float len = (alongX ? box.HX : box.HZ) * 2f;
+                int n = Mathf.Max(1, Mathf.RoundToInt(len / 2f));
+                for (int i = 0; i < n; i++)
+                {
+                    float t = (i + 0.5f) / n - 0.5f;
+                    float h = 2.2f + (float)rnd.NextDouble() * 2.6f;
+                    var c = new Vector3(box.X + (alongX ? t * len : 0), h / 2f, box.Z + (alongX ? 0 : t * len));
+                    var size = alongX ? new Vector3(len / n + 0.02f, h, box.HZ * 2f) : new Vector3(box.HX * 2f, h, len / n + 0.02f);
+                    b.Box(c, size, (i & 1) == 0 ? stoneA : stoneB, stoneB);
+                }
+            }
+            // pilares nas quatro passagens
+            float cx = MapDefinition.TempleX, cz = MapDefinition.TempleZ, half = MapDefinition.TempleHalf, g = MapDefinition.TempleGap / 2f + 0.6f;
+            foreach (var (px, pz) in new[] { (cx - g, cz - half), (cx + g, cz - half), (cx - g, cz + half), (cx + g, cz + half),
+                                             (cx - half, cz - g), (cx - half, cz + g), (cx + half, cz - g), (cx + half, cz + g) })
+                b.Cylinder(new Vector3(px, 0f, pz), 0.75f, 0.6f, 5.2f, 8, stoneB, KezorLook.Hex(KezorPalette.DunasSalRubro.Sal));
+            // trono do Tirano: degrau, assento e encosto de sal, virado para o oeste (a chegada)
+            float tx = cx + 3.5f;
+            var salt = KezorLook.Hex(KezorPalette.DunasSalRubro.Sal);
+            b.Box(new Vector3(tx, 0.25f, cz), new Vector3(4.2f, 0.5f, 5.5f), stoneA, stoneB);
+            b.Box(new Vector3(tx, 0.75f, cz), new Vector3(3.0f, 0.5f, 4.0f), salt);
+            b.Box(new Vector3(tx + 1.2f, 2.8f, cz), new Vector3(0.7f, 4.0f, 3.4f), salt);
+            b.Ring(new Vector3(cx, 0.04f, cz), 5.6f, 6.1f, 28, KezorLook.Glow(KezorLook.Hex(KezorPalette.DunasSalRubro.Brilho), 0.4f));
+        }
+    }
+}

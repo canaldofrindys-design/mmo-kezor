@@ -143,7 +143,7 @@ namespace Kezor.Core.Server
             {
                 case "INFO":
                     s.SentAscVersion = int.MinValue;
-                    return a.Unlocked ? $"OK Ascensão {a.Level} ({a.Points} pontos livres)" : $"OK a Ascensão libera no nível {AscensionTree.UnlockLevel}";
+                    return a.Unlocked ? $"OK Ascensão {a.Level} ({a.Points} pontos livres)" : $"OK a Ascensão libera no {AscensionTree.UnlockText}";
                 case "LEARN":
                 {
                     int id = Int(p, 2);
@@ -167,13 +167,52 @@ namespace Kezor.Core.Server
             }
         }
 
-        /// <summary>@ASC liberado;nível;exp;próximo;pontos;nó:rank,nó:rank</summary>
+        /// <summary>
+        /// Maestria de skills (design/gdd/master-skills.md): <c>MST INFO</c>, <c>MST LEARN &lt;skill&gt;</c> (um rank) e <c>MST RESET</c>
+        /// (devolve os pontos pelo mesmo preço da Árvore). O estado vai no <c>@ASC</c> (campos 7 e 8).
+        /// </summary>
+        private string MasteryCmd(Session s, Character c, string[] p)
+        {
+            var a = c.Ascension;
+            string sub = p.Length > 1 ? p[1].ToUpperInvariant() : "INFO";
+            switch (sub)
+            {
+                case "INFO":
+                    s.SentAscVersion = int.MinValue;
+                    if (!a.Unlocked) return $"OK a Maestria libera junto com a Ascensão, no {AscensionTree.UnlockText}";
+                    var known = SkillCatalog.All.Where(k => SkillMastery.Eligible(k, c.Class) && a.MasteryRank(k.Id) > 0)
+                                                .Select(k => $"{k.Name} {a.MasteryRank(k.Id)}/{SkillMastery.MaxRank}");
+                    return $"OK Maestria: {a.MasteryPoints} ponto(s) livre(s)" + (known.Any() ? " · " + string.Join(", ", known) : "");
+                case "LEARN":
+                {
+                    int id = Int(p, 2);
+                    if (!a.LearnMastery(c, id, out var err)) return "ERR " + err;
+                    var k = SkillCatalog.Find(id)!;
+                    int r = a.MasteryRank(id);
+                    return $"OK {k.Name} {r}/{SkillMastery.MaxRank}: {SkillMastery.Describe(k, r)}";
+                }
+                case "RESET":
+                {
+                    int spent = a.MasterySpent;
+                    if (spent == 0) return "ERR nenhum ponto de Maestria gasto";
+                    long cost = AscensionTree.ResetCost(spent);
+                    if (c.Gold < cost) return $"ERR ouro insuficiente ({cost:N0})";
+                    c.Gold -= cost;
+                    a.ResetMastery();
+                    return $"OK pontos de Maestria devolvidos por {cost} ouro";
+                }
+                default: return "ERR MST INFO | LEARN <skill> | RESET";
+            }
+        }
+
+        /// <summary>@ASC liberado;nível;exp;próximo;pontos;nó:rank,nó:rank;pontos de Maestria;skill:rank,skill:rank</summary>
         private void SendAscension(Session s, Character c)
         {
             var a = c.Ascension;
             s.SentAscVersion = a.Version;
             var nodes = string.Join(",", a.Ranks.Where(kv => kv.Value > 0).Select(kv => kv.Key + ":" + kv.Value));
-            s.Outbox.Add($"@ASC {(a.Unlocked ? 1 : 0)};{a.Level};{a.Exp};{AscensionTree.ExpToNext(a.Level)};{a.Points};{nodes}");
+            var mastery = string.Join(",", a.Mastery.Where(kv => kv.Value > 0).Select(kv => kv.Key + ":" + kv.Value));
+            s.Outbox.Add($"@ASC {(a.Unlocked ? 1 : 0)};{a.Level};{a.Exp};{AscensionTree.ExpToNext(a.Level)};{a.Points};{nodes};{a.MasteryPoints};{mastery}");
         }
 
         /// <summary>DROP &lt;slot&gt;: larga o item da mochila no chão, aos pés do herói (fica reservado ao dono por um tempo).</summary>
@@ -308,16 +347,20 @@ namespace Kezor.Core.Server
         private string Warp(Session s, Character c, string[] p)
         {
             if (p.Length < 2)
-                return "OK destinos: " + string.Join(" | ", _maps.Values.OrderBy(m => m.Id).Select(m => $"{m.WarpCode} ({m.Name}, nível {m.MinLevel}, {m.WarpCost} ouro)"));
+                return "OK destinos: " + string.Join(" | ", _maps.Values.Where(m => m.WarpCode != "").OrderBy(m => m.Id).Select(m => $"{m.WarpCode} ({m.Name}, nível {m.MinLevel}, {m.WarpCost} ouro)"));
             var arg = p[1].ToUpperInvariant();
-            var dest = _maps.Values.FirstOrDefault(m => m.WarpCode == arg || m.Id.ToString() == arg);
+            var dest = _maps.Values.FirstOrDefault(m => m.WarpCode != "" && (m.WarpCode == arg || m.Id.ToString() == arg));   // Fortaleza: só pelo portal
             if (dest == null) return "ERR destino desconhecido (WARP para listar)";
             if (c.IsDead) return "ERR você está caído";
+            if (c.Infamy > 0) return "ERR assassinos não podem usar o teleporte";   // PK: viagem restrita, os portais seguem abertos (party-and-pk.md §3.7)
             if (c.Level < dest.MinLevel) return $"ERR {dest.Name} exige nível {dest.MinLevel}";
+            if (!EventMapOpen(dest)) return dest.Id == MapDefinition.ArenaId ? $"ERR {dest.Name} só abre na hora da {ArenaName} (horas ímpares, :15; a entrada fecha quando a 1ª rodada começa)"
+                                                                         : $"ERR {dest.Name} só abre na hora da {VigilName} (horas pares, :45)";
             if (c.Gold < dest.WarpCost) return $"ERR ouro insuficiente ({dest.WarpCost})";
             if (_time - s.LastAttackTime < 5) return "ERR espere 5 s depois de lutar";
             c.Gold -= dest.WarpCost;
             Transfer(s, c, dest, dest.RespawnX + _rng.Range(-1.5f, 1.5f), dest.RespawnZ + _rng.Range(-1.5f, 1.5f));
+            if (ArenaSpectator(c)) return $"OK teleportado para {dest.Name} (a luta já começou: você assiste da arquibancada)";
             return $"OK teleportado para {dest.Name}" + (dest.WarpCost > 0 ? $" (-{dest.WarpCost} ouro)" : "");
         }
 
@@ -350,7 +393,7 @@ namespace Kezor.Core.Server
             var r = _forge.Mix(items, ref gold, c.Class);
             if (r.RecipeName == "") return "ERR " + r.Message;
             c.Gold = gold;
-            ChargeTax(tax);
+            ChargeTax(c, tax);
             foreach (var it in r.Consumed) c.Inventory.RemoveItem(it);
             foreach (var it in r.Outputs)
                 if (!c.Inventory.Contains(it) && !c.Inventory.TryAdd(it, out _)) LogLine($"ERRO Forja: {it.DisplayName} de {c.Name} não coube na mochila");
@@ -371,7 +414,7 @@ namespace Kezor.Core.Server
             if (c.Gold < cost) return $"ERR ouro insuficiente ({cost})";
             if (!c.Inventory.TryAdd(new Item(def) { Quantity = qty }, out _)) return "ERR inventário cheio";
             c.Gold -= cost;
-            ChargeTax(tax);
+            ChargeTax(c, tax);
             return tax > 0 ? $"OK comprou {def.Name} x{qty} por {cost} ouro (imposto {tax})" : $"OK comprou {def.Name} x{qty} por {cost} ouro";
         }
 
@@ -498,7 +541,7 @@ namespace Kezor.Core.Server
         // ------------------------------------------------------------ GM (testes)
         private string Gm(Session s, Character c, string[] p)
         {
-            if (p.Length < 2) return "ERR use GM <comando> (KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM|TP|ASC)";
+            if (p.Length < 2) return "ERR use GM <comando> (KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|HEAL|ITEM|TP|ASC)";
             string? mod;
             _gmIssuer = s;   // a moderação pelo Realm responde para esta sessão
             try { mod = GmModeration(s, c, p); }
@@ -518,6 +561,12 @@ namespace Kezor.Core.Server
                         c.Inventory.TryAdd(new Item(d), out _);
                     return "OK runas adicionadas";
                 case "EVENT": return "OK " + StartInvasionNow();
+                case "ARENA":
+                    if (!HasArena) return "ERR mundo sem Arena";
+                    if (ArenaActive) return "ERR a arena já está em andamento";
+                    if (!ArenaOpenForEntry) { WarnArena(ArenaEntrySeconds); return $"OK entrada da arena aberta por {ArenaEntrySeconds} s (GM ARENA de novo começa já)"; }
+                    _arenaPhase = ArenaPhase.Closed; StartArena(); return ArenaActive ? "OK arena começou" : "ERR arena cancelada (heróis insuficientes)";
+                case "VIGIL": if (_vigilActive) return "ERR a vigília já começou"; if (!HasVigil) return "ERR mundo sem Santuário"; StartVigil(); return "OK vigília iniciada";
                 case "RIFT": if (_riftActive) return "ERR a fenda já está aberta"; StartRift(); return "OK fenda aberta na Escarpa";
                 case "HEAL": c.Hp = c.MaxHp; c.Mp = c.MaxMp; return "OK";
                 case "SKILLS":
@@ -547,7 +596,7 @@ namespace Kezor.Core.Server
                     if (def.MaxStack > 1) it.Quantity = def.MaxStack;
                     return c.Inventory.TryAdd(it, out _) ? $"OK {it.DisplayName}" : "ERR inventário cheio";
                 }
-                default: return "ERR GM KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|HEAL|ITEM|TP|ASC";
+                default: return "ERR GM KICK|BAN|UNBAN|MUTE|UNMUTE|INFO|GOTO|BRING|AVISO|LEVEL|GOLD|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|HEAL|ITEM|TP|ASC";
             }
         }
 
@@ -581,6 +630,18 @@ namespace Kezor.Core.Server
                     if (_riftActive || !_maps.ContainsKey(MapDefinition.EscarpId)) { if (!o.IsWarning) LogLine("agenda: Fenda já aberta, horário pulado"); continue; }
                     if (o.IsWarning) SysAll($"[Evento] O gelo racha na Escarpa... a {RiftName} se abre em 30 segundos! (nível 80+, /warp ESCARPA)");
                     else StartRift();
+                }
+                else if (o.EventId == EventSchedule.Arena)
+                {
+                    if (ArenaActive || !HasArena) { if (!o.IsWarning) LogLine("agenda: Arena já em andamento, horário pulado"); continue; }
+                    if (o.IsWarning) WarnArena(Math.Max(1, (o.StartUtc - _opt.Clock.UtcNow).TotalSeconds));
+                    else if (ArenaOpenForEntry) { _arenaPhase = ArenaPhase.Closed; StartArena(); }
+                }
+                else if (o.EventId == EventSchedule.Vigil)
+                {
+                    if (_vigilActive || !HasVigil) { if (!o.IsWarning) LogLine("agenda: Vigília já aberta, horário pulado"); continue; }
+                    if (o.IsWarning) WarnVigil();
+                    else StartVigil();
                 }
             }
         }

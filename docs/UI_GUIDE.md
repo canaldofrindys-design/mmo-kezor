@@ -74,7 +74,7 @@ referência de 1600×900.
 - **Barra única na base** (convenção clássica do gênero, arte própria): chapa de carvão com friso de bronze rebitado e filete de brasa,
   orbes nos berços das pontas, 6 skills com recarga radial e as poções Q e W no centro, menu compacto dos dois lados e
   experiência segmentada embaixo.
-- **Barra de experiência**: segmentada em 10 partes, com a porcentagem.
+- **Barra de experiência**: segmentada em 20 partes de 5%, com a porcentagem e a dica detalhada.
 - **Minimapa**: redondo, com anel de bronze, marcador do norte e o nome do mapa.
 - **Quadro do alvo**: nome, nível, vida em número e barra; chefes ganham moldura âmbar.
 - **Buffs**: ícone com timer embaixo; as auras de estandarte aparecem com borda verde e sem timer.

@@ -68,8 +68,11 @@ namespace Kezor.Client
         private static Color TerrainSplat(float x, float z, float h, float slope, out Vector4 w)
         {
             float jit = Mathf.PerlinNoise(x * 0.9f + 5.1f, z * 0.9f + 2.3f);
-            if (_map.Id == MapDefinition.EscarpId) return FrostColor(x, z, h, slope, jit, out w);
-            if (_map.Id == MapDefinition.SwampId)
+            if (_map.Id == MapDefinition.EscarpId || _map.Id == MapDefinition.FrostPeakId) return FrostColor(x, z, h, slope, jit, out w);
+            if (_map.Id == MapDefinition.SaltDunesId) return DunesColor(x, z, h, slope, jit, out w);
+            if (_map.Id == MapDefinition.VigilId) return VigilColor(x, z, h, slope, jit, out w);
+            if (_map.Id == MapDefinition.ArenaId) return ArenaColor(x, z, h, slope, jit, out w);
+            if (_map.Id == MapDefinition.SwampId || _map.Id == MapDefinition.GloomMarshId)
             {   // pântano: lama (terra) com manchas de musgo (grama)
                 var sc = SwampColor(x, z, h, jit);
                 float moss = Smooth(0.45f, 0.65f, Mathf.PerlinNoise(x * 0.08f + 3f, z * 0.08f + 9f));

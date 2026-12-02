@@ -96,7 +96,7 @@ nos portões e cinco moradores com falas próprias. Todos ficam dentro da área 
   - o nível é pelo menos o mínimo do destino;
   - o ouro cobre o custo;
   - passaram 5 s desde o último ataque do próprio herói;
-  - o herói não tem PK (decidido em 2026-11-29, `party-and-pk.md` §3.7; ainda não está no código);
+  - o herói não tem PK (`party-and-pk.md` §3.7, no código desde 2026-12-02);
   - o destino não é a Fortaleza (mapa 5). Ela não tem `/warp`: entra-se só pelo portal do Vale (`castle-siege.md` §3.6).
 - **Custo:** o ouro é cobrado na hora. Voltar ao Vale é grátis.
 - **Este GDD é o dono das regras de viagem.** Os outros GDDs só pedem bloqueios, que entram nesta lista.
@@ -108,7 +108,9 @@ nos portões e cinco moradores com falas próprias. Todos ficam dentro da área 
     mesmo canal, e o mapa comum fica fechado até 21:10.
   - **Canal de origem:** ao entrar na instância, o servidor guarda o canal de origem e uma vaga nele até 21:15.
     Ao sair, o herói volta para essa vaga. Só quem volta depois das 21:15 (por exemplo, reconectando) e acha o canal
-    cheio vai para o canal com mais vagas.
+    cheio vai para o canal com mais vagas. No código: quem está na batalha ocupa a vaga do canal de origem; quem caiu dela tem a
+    vaga guardada até 21:15 (`GameServer.ChannelSlots.cs`); com o canal cheio, o PLAY responde "canal lotado: o Canal N tem mais
+    vagas", com N lido no quadro de ocupação dos canais do Realm (`ChannelBoard`).
   - **Saída às 21:10:** a nova dona e as aliadas vão para a Fortaleza comum do canal de origem. Os outros vão para a
     Fonte de Brasas do canal de origem.
   - **Login:** quem entra no jogo salvo no mapa 5 sem acesso naquela hora (fora da lista na batalha, ou não sendo da
@@ -165,6 +167,9 @@ Vale para portal, `/warp` e morte. O herói:
   2. Quando a onda 1 inteira morre, mais 8 Estilhaços.
   3. Quando a onda 2 morre, o Colosso da Geada Rubra (nível 115, 90 000 de vida, chefe).
 - **Contagem de dano:** quando um monstro da Fenda morre, o dano que cada jogador causou nele entra no placar do evento.
+- **Placar na tela** (2026-12-02): uma vez por segundo, quem está na Escarpa recebe a onda, o próprio lugar no placar, o próprio
+  dano, o tempo que falta e quantos estão no placar (`@EV RIFT`); a faixa do evento no HUD mostra isso. Só mostra: o prêmio é
+  decidido pelo servidor no fim.
 - **Vitória:** a morte do Colosso fecha a Fenda. Os 5 primeiros do placar que ainda estão online recebem o prêmio direto
   no inventário. Com o inventário cheio, o prêmio fica no chão aos pés do herói, reservado por 120 s, e some aos 300 s.
 - **Fim por tempo:** 600 s depois da abertura, os monstros somem, ninguém ganha prêmio e o placar é zerado.
@@ -187,6 +192,10 @@ A duração continua a mesma (Invasão 300 s, Fenda 600 s). Se o servidor ligar 
 
 **Choque com o cerco:** no sábado, a Invasão das 21:00 não acontece, porque é a hora da batalha do cerco (`castle-siege.md` §3.1).
 
+**Agenda dentro do jogo** (2026-12-02, proposta do Claude): `/eventos` (ou `/agenda`) mostra no chat o próximo horário de cada
+evento (Invasão, Fenda, Vigília, Arena) na hora de Brasília, com quanto falta, e a próxima batalha do cerco ("batalha agora"
+durante ela). Funciona também na tela de seleção. Assim o jogador não depende só do aviso de 30 a 60 s. Teste: `AgendaTests`.
+
 **Invasão só para níveis mais altos.** Proposta: nível mínimo 20, o mesmo do Pântano.
 - Herói abaixo do 20 não causa dano nos monstros da Invasão e não é alvo deles. Ele recebe uma mensagem ao tentar atacar.
 - Isso protege quem acabou de começar no Vale sem fechar o mapa inicial.
@@ -203,14 +212,19 @@ A duração continua a mesma (Invasão 300 s, Fenda 600 s). Se o servidor ligar 
 | Cidadela Partida | 300–400 | portal no Pântano Lúgubre |
 
 Cada mapa novo traz seus monstros e um chefe na faixa dele, como decidido em `monsters-and-drops.md`.
+
+**Implementado em 2026-12-02** (propostas do Claude, aguardando revisão de Alex): um GDD por mapa, com os números e a planta —
+[map-catacombs.md](map-catacombs.md), [map-frost-peak.md](map-frost-peak.md), [map-salt-dunes.md](map-salt-dunes.md),
+[map-gloom-marsh.md](map-gloom-marsh.md) e [map-broken-citadel.md](map-broken-citadel.md). Planta dos cinco em
+`production/qa/evidence/roteiro-120-400-plantas.png`.
 Os ids seguem a ordem: 5 é a Fortaleza de Cinzarrubra, e os mapas do roteiro usam 6 a 10, na ordem da tabela.
 Decidido na revisão cruzada: nenhum número acima do nível 120 é ajustado antes de cada mapa ter o seu GDD (`progression.md`).
 
 **Mapa 5, Fortaleza de Cinzarrubra (cerco):** design em `castle-siege.md` §3.3. Portal no Vale, ao lado dos outros dois
 portais do portão leste. Ele só abre para os 25 inscritos de cada aliança na hora da batalha e para a guilda dona e as
 aliadas fora dela. Fora da batalha, ela é um mapa comum em cada canal; na batalha, uma instância única com limite
-próprio de 100 (regras de viagem em §3.4). A Vigília da Chama e a
-Arena do Crepúsculo continuam como eventos planejados, também em horários fixos.
+próprio de 100 (regras de viagem em §3.4). A Vigília da Chama tem GDD próprio (`event-vigil.md`: Santuário da Vigília,
+mapa 11, horas pares às :45) e a Arena do Crepúsculo também (`event-arena.md`: PvP por rodadas, mapa 12, horas ímpares às :15).
 
 ## Formulas
 
@@ -294,18 +308,18 @@ Arena do Crepúsculo continuam como eventos planejados, também em horários fix
 - [x] Servidor ligado às 14:00:10 não começa a Invasão das 14:00; a próxima é às 15:00.
 - [x] Herói nível 19 ataca uma Cria: dano 0, mensagem de nível mínimo; a Cria não o escolhe como alvo. Herói nível 20 causa dano normal.
 - [x] Invasão com uma Cria viva aos 300 s: os monstros somem e sai "terminou sem vencedor".
-- [ ] Fenda vencida com 6 jogadores no placar e o 2º offline: o 1º recebe 3 M e 3 runas, o 3º e o 4º recebem 1,5 M e 2 runas, o 5º e o 6º recebem 700 000 e 1 runa; o 2º não recebe nada.
-- [ ] Prêmio da Fenda com mochila cheia: fica no chão aos pés do herói, outro jogador recebe "reservado para outro jogador" até 120 s, e o item some aos 300 s.
-- [ ] Fenda sem matar o Colosso em 600 s: os monstros somem e ninguém recebe prêmio.
+- [x] Fenda vencida com 6 jogadores no placar e o 2º offline: o 1º recebe 3 M e 3 runas, o 3º e o 4º recebem 1,5 M e 2 runas, o 5º e o 6º recebem 700 000 e 1 runa; o 2º não recebe nada. Teste: `RiftPrizeTests.SixOnTheBoard_SecondOffline_PrizesFollowTheOrderAndTheSecondGetsNothing`.
+- [x] Prêmio da Fenda com mochila cheia: fica no chão aos pés do herói, outro jogador recebe "reservado para outro jogador" até 120 s, e o item some aos 300 s. Teste: `RiftPrizeTests.FullBag_PrizeStaysOnTheGround_ReservedFor120s_AndGoneAt300s`.
+- [x] Fenda sem matar o Colosso em 600 s: os monstros somem e ninguém recebe prêmio. Teste: `RiftPrizeTests.ColossusAliveAfter600s_MonstersVanish_AndNobodyGetsAPrize`.
+- [x] Quem está na Escarpa vê a onda, o próprio lugar e o dano a cada segundo, e o placar fecha com a Fenda. Teste: `RiftPrizeTests.HeroAtTheEscarp_SeesHisPlaceAndDamageEverySecond_AndTheBoardClosesWithTheRift` (a faixa no HUD pede captura no Unity).
 - [x] Herói nível 19 no portal do Pântano (20): recusado com a mensagem; nível 20: atravessa e não volta antes de 2 s.
 - [x] Herói de pé dentro da área segura do Vale anda a no máximo 2,2 m/s; fora dela, na velocidade normal.
 
 **Unclear**:
-- ⚠️ INTENT UNKNOWN: o `docs/DESIGN.md` está desatualizado. Ele diz Vale de 160 × 160 (ou 260 m), muralha de raio 45 e área segura de 44.
-  O código tem 340 m, muralha a 52 m e área segura de 73,84 m. A Escarpa e a Fenda não estão na tabela de mapas do DESIGN.md.
-- ⚠️ INTENT UNKNOWN: o DESIGN.md fala em portal "sudeste" e "nordeste". No código os dois ficam a leste, lado a lado.
+- ✅ O `docs/DESIGN.md` foi alinhado ao código em 2026-12-02: Vale de 340 m, muralha a 52 m (a área segura é o miolo dentro dela) e
+  os dois portais a leste, lado a lado. A Escarpa já está na tabela de mapas.
 - ✅ DECIDIDO: o roteiro antigo do DESIGN.md (Catacumbas 40–70 ... Cidadela 200+) é substituído pelas faixas de 120 a 400 da seção 3.9.
-- ✅ DECIDIDO: os eventos passam a ter horários fixos do dia (seção 3.9). O código ainda usa relógio relativo.
+- ✅ DECIDIDO: os eventos passam a ter horários fixos do dia (seção 3.9). No código desde 2026-11-30 (`Core/Time/Schedule.cs`, story `mapas-e-portais/story-002`).
 - ✅ DECIDIDO: a Invasão fica só para níveis mais altos (proposta: 20+). O código ainda não tem nível mínimo.
 
 ---
@@ -316,8 +330,8 @@ Arena do Crepúsculo continuam como eventos planejados, também em horários fix
 - [ ] Autor confirma os horários, o nível 20 da Invasão e as faixas da seção 3.9.
 - [x] Código: agenda de horários fixos no lugar de `EventInterval` e `RiftInterval`, com teste usando relógio falso.
 - [x] Código: nível mínimo da Invasão (dano e aggro), com teste.
-- [ ] `docs/DESIGN.md` atualizado com o tamanho atual do Vale, a Escarpa e a Fenda.
-- [ ] Teste da Fenda com dois jogadores, conferindo a ordem do prêmio.
+- [x] `docs/DESIGN.md` atualizado com o tamanho atual do Vale, a Escarpa e a Fenda. (Vale de 340 m, Escarpa e Fenda na seção de mapas.)
+- [x] Teste da Fenda com dois jogadores, conferindo a ordem do prêmio. Teste: `RiftTests.RiftOpensOnTimerWithWavesThenColossusAndRewardsTopDamage`.
 
 ---
 
@@ -329,7 +343,7 @@ Respondidas por Alex Lima em 2026-11-29:
 3. ~~Invasão aberta a todos?~~ Só níveis mais altos. Proposta: 20+.
 
 Pendente:
-4. Atualizar o `docs/DESIGN.md` para o mapa atual. É trabalho mecânico e não precisa de decisão.
+4. ~~Atualizar o `docs/DESIGN.md` para o mapa atual.~~ Feito em 2026-12-02 (eventos fixos, Escarpa, Fortaleza, cerco, faixas 120–400).
 
 ## Version History
 

@@ -32,7 +32,9 @@ namespace Kezor.Tests
             public readonly List<RankingEntry> Rank = new List<RankingEntry>();
             public int StateSaves;
             public Character? Load(string name) => _chars.Load(name);
-            public void Save(Character c) => _chars.Save(c);
+            /// <summary>Ouro de cada herói na última gravação (o repositório em memória guarda o próprio objeto, que muda depois).</summary>
+            public readonly Dictionary<string, long> SavedGold = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            public void Save(Character c) { SavedGold[c.Name] = c.Gold; _chars.Save(c); }
             public void Delete(string name) => _chars.Delete(name);
             public string? LoadRealmState(string key) => State.LoadRealmState(key);
             public void SaveRealmState(string key, string json) { StateSaves++; State.SaveRealmState(key, json); }
@@ -44,12 +46,12 @@ namespace Kezor.Tests
         {
             public readonly FakeClock Clock;
             public readonly Repo Repo;
-            public readonly InMemoryGuildRepository Guilds;
+            public readonly IGuildRepository Guilds;
             public readonly GameServer W1, W2;
             public readonly Realm Realm;
             private readonly Dictionary<(GameServer, int), List<string>> _seen = new Dictionary<(GameServer, int), List<string>>();
 
-            public Setup(DateTimeOffset start, Repo? repo = null, InMemoryGuildRepository? guilds = null, bool _ = false)
+            public Setup(DateTimeOffset start, Repo? repo = null, IGuildRepository? guilds = null, bool _ = false)
             {
                 Clock = new FakeClock(start);
                 Repo = repo ?? new Repo();
@@ -104,10 +106,22 @@ namespace Kezor.Tests
             public Guild Guild(string name) => Realm.Guilds!.Guilds[name];
         }
 
-        /// <summary>Lobos é a dona (Ana líder, Lobos1 membro), imposto <paramref name="tax"/>; Ana no Canal 1 com o Capitão; Bia (sem guilda) no Canal 2.</summary>
-        private static (Setup T, Character Ana, Character Bia) Owner(int tax, DateTimeOffset at)
+        /// <summary>Guarda o ouro que o herói tinha gravado no instante em que o cofre de cada guilda foi gravado.</summary>
+        private sealed class WatchedGuilds : IGuildRepository
         {
-            var guilds = new InMemoryGuildRepository();
+            private readonly InMemoryGuildRepository _inner = new InMemoryGuildRepository();
+            public Repo? Heroes;
+            public string Hero = "";
+            public readonly List<(long Vault, long? HeroGoldOnDisk)> Saves = new List<(long, long?)>();
+            public IEnumerable<Guild> LoadAllGuilds() => _inner.LoadAllGuilds();
+            public void SaveGuild(Guild g) { Saves.Add((g.VaultGold, Heroes != null && Heroes.SavedGold.TryGetValue(Hero, out var gold) ? gold : (long?)null)); _inner.SaveGuild(g); }
+            public void DeleteGuild(string name) => _inner.DeleteGuild(name);
+        }
+
+        /// <summary>Lobos é a dona (Ana líder, Lobos1 membro), imposto <paramref name="tax"/>; Ana no Canal 1 com o Capitão; Bia (sem guilda) no Canal 2.</summary>
+        private static (Setup T, Character Ana, Character Bia) Owner(int tax, DateTimeOffset at, IGuildRepository? watched = null)
+        {
+            var guilds = watched ?? new InMemoryGuildRepository();
             var t0 = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
             var g = new Guild { Name = "Lobos", Created = t0 };
             g.AddMember("Ana", GuildRank.Leader, t0); g.AddMember("Lobos1", GuildRank.Member, t0);
@@ -162,6 +176,54 @@ namespace Kezor.Tests
             Assert.AreEqual(1_000_000 - 440, bia.Gold);
             Assert.AreEqual(40, t.Guild("Lobos").VaultGold);
             Assert.AreEqual(40, t.Guilds.LoadAllGuilds().Single(g => g.Name == "Lobos").VaultGold);
+        }
+
+        [Test]
+        public void TaxedPurchase_SavesTheBuyerBeforeTheOwnerVault_SoACrashNeverDuplicatesTheTax()
+        {
+            // Arrange: o cofre dos Lobos é gravado num repositório que olha o ouro da Bia já gravado naquele instante
+            var watched = new WatchedGuilds { Hero = "Bia" };
+            var (t, _, bia) = Owner(10, Brt(6, 10, 0), watched);
+            watched.Heroes = t.Repo;
+            watched.Saves.Clear();
+
+            // Act
+            t.Ask(t.W2, 1, $"BUY {ItemDatabase.HealthPotion.Id} 10");
+            t.Round(); t.Round();
+
+            // Assert: quando o cofre (com os 40 de imposto) foi gravado, a Bia já estava gravada sem os 440
+            var save = watched.Saves.Single(x => x.Vault == 40);
+            Assert.AreEqual(1_000_000 - 440, save.HeroGoldOnDisk,
+                "o herói tem de estar gravado antes do cofre: uma queda entre os dois não pode devolver o ouro ao herói e deixar o imposto no cofre");
+        }
+
+        [Test]
+        public void SingleServerWithoutRealm_TaxGoesToTheLocalOwnerVault_AfterTheBuyerIsSaved()
+        {
+            // Arrange: o servidor que o cliente sobe no editor (sem Realm, guildas locais); Lobos é a dona com 10%
+            var watched = new WatchedGuilds { Hero = "Bia" };
+            var t0 = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+            var lobos = new Guild { Name = "Lobos", Created = t0 };
+            lobos.AddMember("Ana", GuildRank.Leader, t0);
+            watched.SaveGuild(lobos);
+            var repo = new Repo();
+            repo.State.SaveRealmState(CastleState.Key, MiniJson.Write(new CastleState { Owner = "Lobos", TaxPercent = 10 }.ToJson(), pretty: false));
+            watched.Heroes = repo;
+            var w = new GameServer(new SystemRandom(4), repo,
+                new ServerOptions { AllowGm = true, EventFirstDelay = 99999, AutosaveSeconds = 0, Clock = new FakeClock(Brt(6, 10, 0)) }, null, watched);
+            StringAssert.StartsWith("OK", w.Handle(1, "CREATE Bia GUA"));
+            var bia = w.GetCharacter(1)!;
+            bia.Gold = 1_000_000;
+            watched.Saves.Clear();
+
+            // Act
+            var reply = w.Handle(1, $"BUY {ItemDatabase.HealthPotion.Id} 10");
+            w.Tick(0f);
+
+            // Assert: o imposto entrou no cofre local e o cofre só foi gravado depois da Bia sem os 440
+            Assert.AreEqual("OK comprou Poção Rubra x10 por 440 ouro (imposto 40)", reply);
+            Assert.AreEqual(40, watched.LoadAllGuilds().Single(g => g.Name == "Lobos").VaultGold);
+            Assert.AreEqual(1_000_000 - 440, watched.Saves.Single(x => x.Vault == 40).HeroGoldOnDisk);
         }
 
         [Test]

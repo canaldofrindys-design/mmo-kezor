@@ -31,10 +31,10 @@
 
 ## Acceptance Criteria
 
-- [ ] Existem `IRealm`, `IWorld`, `RealmBuilder` e os records `LoginRequest`/`LoginReply` em `Core/Server/Realm/`, compilando também no `Build/Core` (netstandard2.1, C# 9).
-- [ ] Com o `Realm` em teste, a mesma conta pede login pelo canal 1 e depois pelo canal 2: o segundo recebe `ERR` "esta conta já está conectada" e o primeiro continua dono.
-- [ ] Quando a sessão dona sai (`Logout`/desconexão), um novo login da conta passa.
-- [ ] `RealmBuilder.Build()` zera o estado `static` do Core e um teste chama `Build()` duas vezes seguidas sem herdar sessão da primeira.
+- [x] Existem `IRealm`, `IWorld`, `RealmBuilder` e os records `LoginRequest`/`LoginReply` em `Core/Server/Realm/`, compilando também no `Build/Core` (netstandard2.1, C# 9). Teste: `Core/Server/Realm/` e `dotnet build Build/Core`.
+- [x] Com o `Realm` em teste, a mesma conta pede login pelo canal 1 e depois pelo canal 2: o segundo recebe `ERR` "esta conta já está conectada" e o primeiro continua dono. Teste: `RealmTests.SameAccountIsRefusedOnAnotherChannel`.
+- [x] Quando a sessão dona sai (`Logout`/desconexão), um novo login da conta passa. Teste: `RealmTests.LogoutOfTheOwnerFreesTheAccount`.
+- [x] `RealmBuilder.Build()` zera o estado `static` do Core e um teste chama `Build()` duas vezes seguidas sem herdar sessão da primeira. Teste: `RealmTests.EachBuildStartsEmpty`.
 
 ---
 

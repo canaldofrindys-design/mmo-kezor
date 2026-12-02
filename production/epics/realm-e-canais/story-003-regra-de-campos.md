@@ -31,8 +31,8 @@
 
 ## Acceptance Criteria
 
-- [ ] Um teste EditMode, por reflexão, falha se um campo de `GameServer` tiver tipo do namespace `Realm` que não seja record, `IRealm` ou fila.
-- [ ] O teste lista o nome do campo e o tipo culpado na mensagem de falha.
+- [x] Um teste EditMode, por reflexão, falha se um campo de `GameServer` tiver tipo do namespace `Realm` que não seja record, `IRealm` ou fila. Teste: `RealmFieldRuleTests.GameServerHoldsNoMutableRealmReference`.
+- [x] O teste lista o nome do campo e o tipo culpado na mensagem de falha. Teste: `RealmFieldRuleTests.TheRuleCatchesAConcreteRealmField` (a mensagem traz campo e tipo, visto em 2026-12-02 com o `ChannelBoard`).
 
 ---
 

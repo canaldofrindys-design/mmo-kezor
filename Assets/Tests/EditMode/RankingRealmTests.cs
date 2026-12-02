@@ -92,6 +92,43 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void ArenaRanking_PointsSentByOneChannel_ShowInTheOther()
+        {
+            var t = new TwoChannels();
+            t.Hero(t.W1, 1, "Ana", 150);
+            t.Hero(t.W2, 1, "Bia", 150);
+
+            t.Realm.Post(new ArenaPointsSubmit(1, "Ana", (int)CharacterClass.Warden, t.W1.ArenaWeekNow, 17));
+            t.Round();
+            var reply = t.Ask(t.W2, 1, "RANKING ARENA");
+
+            Assert.AreEqual("OK você ainda não pontuou na Arena desta semana", reply);
+            StringAssert.StartsWith("@RANK ARENA|1;Ana;", t.LastRank(t.W2, 1));
+            StringAssert.Contains(";17;", t.LastRank(t.W2, 1));
+        }
+
+        [Test]
+        public void ArenaChampion_ComesFromTheRealm_ToBothChannels()
+        {
+            // Arrange: Ana (Canal 1) venceu a semana passada; Bia joga no Canal 2
+            var t = new TwoChannels();
+            t.Hero(t.W1, 1, "Ana", 150);
+            t.Hero(t.W2, 1, "Bia", 150);
+            t.Realm.Post(new ArenaPointsSubmit(1, "Ana", (int)CharacterClass.Warden, t.W1.ArenaWeekNow - 1, 30));
+            t.Round();
+
+            // Act: o Realm confere o campeão (uma vez por segundo)
+            t.Realm.AdvanceGuildTime(1.1);
+            t.Round(); t.Round();
+
+            // Assert
+            Assert.AreEqual("Ana", t.Realm.ArenaChampionNow);
+            Assert.AreEqual("Ana", t.W1.ArenaChampion);
+            Assert.AreEqual("Ana", t.W2.ArenaChampion);
+            Assert.Contains("@EV CHAMP;Ana", t.Lines(t.W2, 1));
+        }
+
+        [Test]
         public void Ranking_SumsHeroesFromBothChannels()
         {
             // Arrange: Ana nível 120 no Canal 1, Bia nível 130 no Canal 2

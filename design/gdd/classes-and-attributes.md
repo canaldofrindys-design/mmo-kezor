@@ -31,7 +31,7 @@ Fora: skills (ver combat-and-skills.md), experiência e renascimento (ver progre
 
 **Design Intent** (clarified):
 - Atributos iniciais, pontos por nível e fórmulas iguais aos do MU (decidido por Alex Lima).
-- O atributo **Comando** existe no MU para o Dark Lord. No Kezor, entra só para o Comandante (decidido por Alex Lima em 2026-11-29). Ainda não implementado. O desenho está na seção 3.4.
+- O atributo **Comando** existe no MU para o Dark Lord. No Kezor, entra só para o Comandante (decidido por Alex Lima em 2026-11-29). Implementado em 2026-12-02 (seção 3.4).
 - Todas as classes andam na mesma velocidade, 5,5 u/s, como no MU (decidido por Alex Lima em 2026-11-29; o código foi igualado no mesmo dia).
 - Não existe redistribuir pontos, como no MU (decidido por Alex Lima em 2026-11-29).
 
@@ -102,19 +102,29 @@ por nível, renascimento), grupo (bônus por classes diferentes), visual do her�
 **API Surface**: `ClassDefinition.Get`, `ClassDefinition.TryParse`, `ClassDefinition.MaskOf`, `Character.AddPoints`,
 `Character.MaxHp`, `MaxMp`, `MaxVigor`, `MaxShield`, `GetCombatStats`, comando de servidor de adicionar pontos (`GameServer.Commands`).
 
-### 3.4 Comando (planejado)
+### 3.4 Comando
 
-Desenho decidido por Claude a pedido de Alex Lima em 2026-11-29, seguindo o Dark Lord do MU. Ainda não implementado.
+Desenho decidido por Claude a pedido de Alex Lima em 2026-11-29, seguindo o Dark Lord do MU. Atributo, pontos, save e janela
+implementados em 2026-11-30 (story `classes-e-vitais/002`); requisitos e estandartes em 2026-12-02 (story `combate-e-skills/003`).
 
 - **Quem tem**: só o Comandante. É o 5º atributo (FOR, AGI, VIT, ENE e COM).
 - **Valor inicial**: 25, como no MU. Recebe pontos dos mesmos 7 por nível. Máximo de 32 767.
 - **Renascimento**: volta para 25, como os outros atributos.
-- **Estandartes**: os bônus passam a crescer com Comando e Energia. Fórmula proposta, adaptada do aumento de crítico do Dark
-  Lord no MU (`COM/25 + ENE/30`): Estandarte da Fúria = 15% + COM/25 % + ENE/30 % de dano. Muralha e Vento seguem a mesma
-  regra no seu bônus.
-- **Requisitos**: as skills do Comandante pedem o Comando da skill equivalente do MU, conferido no OpenMU na hora de implementar.
+- **Estandartes**: os bônus crescem com Comando e Energia. O bônus do MU para a skill equivalente (Aumento de Dano Crítico do
+  Dark Lord, conferido no OpenMU em 2026-12-02: `COM/25 + ENE/30` de dano crítico) entra assim, porque o Comando vai até 32 767 e
+  a soma direta daria auras de centenas de por cento:
+  - Fúria: `15% + (COM/25 + ENE/30) / 4`, até **+50%** de dano;
+  - Muralha: `20 + (COM/25 + ENE/30) / 2` de defesa (e metade disso em % de taxa de defesa), até **+100**;
+  - Vento: `20% + (COM/25 + ENE/30) / 10` de velocidade, até **+35%**.
+  O teto vale antes da Maestria (que soma até +60% sobre o valor). Exemplo: COM 1 500 e ENE 800 → Fúria +36%, Muralha +63,
+  Vento +28%. Antes era só a energia (Fúria e Muralha +1 a cada 50 de energia; Vento fixo).
+- **Requisitos** (conferidos no OpenMU, `SkillsInitializer` da Season 6): Estandarte da Fúria pede **comando 300** (Aumento de
+  Dano Crítico: energia 102, liderança 300, 50 de mana e 50 de AG, iguais aos da Fúria) e Ordem: Cerco de Ferro pede **comando 70**
+  (Grito de Fogo: 130 de dano, energia 150, liderança 70). Estocada de Lança (Força) e Ordem: Investida! (Explosão de Fogo) não
+  pedem liderança no MU. Muralha e Vento são do Kezor e não pedem Comando. Quem já aprendeu a Fúria continua com o livro, mas só
+  usa com comando 300.
 - **Itens**: cetros e equipamentos do Comandante pedem Comando onde o equivalente do MU pede.
-- **Guilda**: se o Comandante é líder, a guilda ganha `Comando ÷ 10` vagas além de `nível ÷ 10`, até 80 membros (regra do Dark Lord no MU, a conferir no OpenMU; ver `guilds-and-war.md` §3.5).
+- **Guilda**: se o Comandante é líder, a guilda ganha `Comando ÷ 10` vagas além de `nível ÷ 10`, até 80 membros (regra do Dark Lord no MU; no código; o OpenMU não traz essa regra, ver `guilds-and-war.md` §3.5).
 - **Fora por enquanto**: Corvo e Cavalo do Dark Lord (mascotes que usam Comando no MU). Entram junto com mascotes, se o autor quiser.
 - **Mudanças fora do Core**: janela Personagem (5º botão), protocolo (comando de adicionar pontos com COM) e o personagem salvo.
 
@@ -146,8 +156,8 @@ Desenho decidido por Claude a pedido de Alex Lima em 2026-11-29, seguindo o Dark
 |---|---|---|
 | SD máximo | `1,2·(FOR+AGI+VIT+ENE) + defesa + Nv²/30`, + % da Ascensão | ✅ MU |
 | Divisão do golpe no SD (PvP) | 90% SD, 10% vida | ✅ MU |
-| Recuperação de mana | 3,7% do máximo a cada 3 s | ⚠️ intervalo de 3 s a confirmar (MECANICAS_MU §2) |
-| Recuperação de AG | fração da classe + 2 (+3 na zona segura) a cada 3 s | ⚠️ intervalo a confirmar |
+| Recuperação de mana | 3,7% do máximo a cada 3 s | ✅ conferido no OpenMU em 2026-12-02 (`Stats.Regeneration.Interval` = 3 s; `CharacterClassInitialization`: mana 0,037, AG +2 e +3 na zona segura, Cavaleiro 0,05) |
+| Recuperação de AG | fração da classe + 2 (+3 na zona segura) a cada 3 s | ✅ idem |
 | Limite de atributo | 32 767 | ✅ MU |
 
 Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos gastos). Divisões são inteiras (arredondam para baixo).
@@ -189,7 +199,7 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 | Atributos iniciais e pontos por nível | tabela 3.1 | MU | ❌ |
 | Constantes de vida, mana, AG, dano, defesa | tabela 4 | MU | ❌ |
 | `MaxStatValue` | 32 767 | MU | ❌ |
-| `RecoveryInterval` | 3 s | MU (a confirmar) | ⚠️ |
+| `RecoveryInterval` | 3 s | MU (OpenMU `Regeneration.Interval`) | ✅ |
 | `MoveSpeed` | 5,5 para todas | MU (decidido) | ❌ |
 | `BasicRange` por classe | 1,9 a 8 u | Kezor | ⚠️ |
 | `CombatSeconds` | 5 s | Kezor | ⚠️ |
@@ -202,7 +212,7 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 - ✅ Sete classes com atributos, fórmulas e skills próprias, cobertas por `ClassTests` (12 testes, ex.: `EveryClassDealsDamageAtLevel100`), `CharacterTests` e `MuMechanicsTests`.
 
 **What's Missing**:
-- ❌ Atributo Comando do Comandante (sistema 26 do índice).
+- ✅ Atributo Comando do Comandante (sistema 26 do índice): no código desde 2026-12-02 (§3.4).
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode). Todos com teste em 2026-11-30 (`ClassCriteriaTests`):
 - [x] Guardião no nível 1 com os atributos iniciais (VIT 25, ENE 10): vida máxima 112 e mana máxima 20.
@@ -217,9 +227,9 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 - [x] Morto, o SD fica em 0 e não recarrega.
 
 **Definition of Done**:
-- [x] Atributo Comando implementado para o Comandante (atributo, pontos, save e janela; os efeitos ainda não).
-- [ ] `docs/MECANICAS_MU.md` §1–3 atualizado (colunas "hoje").
-- [ ] Intervalo de 3 s da recuperação conferido com o OpenMU.
+- [x] Atributo Comando implementado para o Comandante (atributo, pontos, save e janela; os efeitos entraram depois, story combate-e-skills 003).
+- [x] `docs/MECANICAS_MU.md` §1–3 atualizado (nota de estado em 2026-12-02; as colunas "hoje" ficam como o antes do PR).
+- [x] Intervalo de 3 s da recuperação conferido com o OpenMU (2026-12-02). Diferença que fica: no MU o herói **sentado** recupera vida (3% a cada 5 s) e mais mana; o Kezor não tem a ação de sentar, então a vida só volta por poção, opção ou bônus.
 
 ---
 
@@ -227,7 +237,7 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 
 1. ~~Velocidade de movimento por classe~~: **decidido**, igual para todas (Alex Lima, 2026-11-29).
 2. ~~Redistribuir pontos~~: **decidido**, não existe (Alex Lima, 2026-11-29).
-3. ~~Comando~~: **decidido**, desenho na seção 3.4 (Claude, a pedido de Alex Lima, 2026-11-29). Falta conferir no OpenMU os requisitos por skill e a fórmula dos estandartes.
+3. ~~Comando~~: **decidido**, desenho na seção 3.4 (Claude, a pedido de Alex Lima, 2026-11-29). Requisitos por skill e fórmula dos estandartes conferidos no OpenMU e aplicados em 2026-12-02 (§3.4).
 
 ## Version History
 

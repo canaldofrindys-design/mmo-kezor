@@ -94,7 +94,7 @@ direto e para cada alvo atingido por skill em área, em todos os mapas, inclusiv
 5. o resto é permitido. Além da exceção de grupo do passo 3, o cerco só tira o PK do abate (§3.5). Dentro da Fortaleza
    durante a batalha, buffs de grupo só atingem membros do mesmo lado.
 
-A proteção de aliança ainda não está no código, porque a aliança ainda não existe. Hoje as skills em área só atingem
+A proteção de aliança está no código (`DefaultPvpRules.CanAttack`: "não pode atacar uma guilda aliada"). Hoje as skills em área só atingem
 monstros como alvos secundários (`combat-and-skills.md`). Quando passarem a atingir heróis, cada herói passa por esta regra.
 
 Fora desses casos, o PvP é livre em todos os mapas. Atacar desmonta o atacante. Cada golpe que acerta registra o par
@@ -144,11 +144,11 @@ responde "convite expirado". Há teste em `ServerTests.PartyInviteExpiresAfter30
 
 **Morte comum não custa nada.** Fica como está: nem experiência nem ouro.
 
-**PK tem viagem restrita.** Proposta:
+**PK tem viagem restrita.** Implementado em 2026-12-02 (`GameServer.Warp`, teste `PkPenaltyTests.PkHero_CannotWarp_ButInnocentCan`):
 - Herói com PK (grau 1 ou mais) não usa `/warp`. A resposta é "assassinos não podem usar o teleporte".
 - Os portais continuam abertos, para o PK não ficar preso num mapa.
 
-**PK pode perder item ao morrer.** Proposta:
+**PK pode perder item ao morrer.** Implementado em 2026-12-02 (`PkPenalty`, `IPvpRules.CanLoseItem`, testes em `PkPenaltyTests`):
 - Ao morrer, um herói com PK tem chance de deixar cair **um** item no chão:
   - grau 1: 10%;
   - grau 2: 25%;
@@ -228,7 +228,7 @@ O Guardião leva 50/80 = 62,5% e o Arcanista 37,5%.
 - ✅ O grau cai após 3 h online e fica salvo.
 
 **Unclear**:
-- ✅ DECIDIDO: o PK passa a ter viagem restrita e chance de perder item ao morrer (seção 3.7). Ainda não está no código.
+- ✅ DECIDIDO e implementado (2026-12-02): o PK não usa `/warp` e tem chance de perder item ao morrer (seção 3.7).
 - ✅ DECIDIDO: a morte comum não custa nada.
 - ✅ DECIDIDO e aplicado: o convite vence em 30 s.
 
@@ -237,9 +237,9 @@ O Guardião leva 50/80 = 62,5% e o Arcanista 37,5%.
 **Definition of Done**:
 - [x] Autor decide as punições do PK e da morte comum.
 - [ ] Autor confirma as chances de 10/25/50% e o bloqueio de `/warp` para grau 1+.
-- [ ] Código: bloqueio de `/warp` e perda de item do PK, com testes.
-- [ ] Teste da divisão de experiência com 3 classes diferentes.
-- [ ] Teste da legítima defesa (60 s).
+- [x] Código: bloqueio de `/warp` e perda de item do PK, com testes (`PkPenaltyTests`, 2026-12-02).
+- [x] Teste da divisão de experiência com 3 classes diferentes: `PartyExpTests.ThreeDifferentClasses_Get230Percent_SplitByLevel` (falha sem o bônus de classes ou com divisão igual).
+- [x] Teste da legítima defesa (60 s): `MuMechanicsTests.SelfDefenseAndKillingMurderersGiveNoPk` e `SelfDefense_ExpiresAfter60Seconds_AndTheRevengeKillGivesPk` (este falha com o prazo maior).
 
 ---
 

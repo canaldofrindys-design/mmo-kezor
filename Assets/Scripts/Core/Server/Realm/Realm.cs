@@ -218,6 +218,7 @@ namespace Kezor.Core.Server.Realm
                 return;
             }
             _tokens.Remove(name);   // uso único
+            if (InSiegeTransit(name)) { Reply(new LoginReply(m.WorldId, m.SessionId, name, false, AlreadyConnected)); return; }   // herói na batalha do cerco (ADR-0015)
             if (_online.TryGetValue(name, out var old) && !(old.WorldId == m.WorldId && old.SessionId == m.SessionId))
             {   // o dono antigo derruba e salva o herói; só depois do LogoutNotice dele a conta passa para esta sessão
                 if (_takeover.TryGetValue(name, out var before))   // outro RESUME já esperava: esse perde

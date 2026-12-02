@@ -94,7 +94,15 @@
     "vila": "#ffb347",
     "pantano": "#9ac88a",
     "cripta": "#8fa6c8",
-    "escarpa": "#e05a5a"
+    "escarpa": "#e05a5a",
+    "catacumbas": "#c2a878",
+    "pico": "#9fd4f0",
+    "dunas": "#e8907a",
+    "lugubre": "#6fb8a0",
+    "cidadela": "#e07a3a",
+    "vigilia": "#f08a4a",
+    "arena": "#d07060",
+    "fortaleza": "#c8704e"
   },
   "cripta_vidro_negro": {
     "_regra": "Brilho frio do vidro negro da Cripta (tapete e gema do trono).",
@@ -104,6 +112,106 @@
       "#1c1c22",
       "#2a2c36"
     ]
+  },
+  "catacumbas_ossario": {
+    "_regra": "Osso velho, cera e chama fraca das velas das Catacumbas (tapete e gema do trono). Nada violeta nem dourado vivo (cores do refino).",
+    "brilho": "#b8925a",
+    "tapete": "#2a231c",
+    "trono": [
+      "#2b2620",
+      "#4a4136"
+    ]
+  },
+  "pico_geada_eterna": {
+    "_regra": "Gelo velho e azul-claro do cume do Pico (trono de gelo, brilho do cume e rochas do anel). Nada violeta nem dourado vivo (cores do refino).",
+    "brilho": "#8fd0f0",
+    "gelo": "#cfe8f5",
+    "rocha": [
+      "#4a5260",
+      "#6a7686"
+    ]
+  },
+  "dunas_sal_rubro": {
+    "_regra": "Areia avermelhada, crosta de sal clara e arenito do Templo de Sal das Dunas. Nada violeta nem dourado vivo (cores do refino).",
+    "areia": [
+      "#b0664a",
+      "#c8805e"
+    ],
+    "sal": "#f0dcd4",
+    "brilho": "#f0a090",
+    "arenito": [
+      "#8a5a44",
+      "#a87458"
+    ]
+  },
+  "pantano_lugubre": {
+    "_regra": "Água preta-azulada, lodo escuro e luz-fátua verde-fria do Pântano Lúgubre (ilha e altar do Afogador). Nada violeta nem dourado vivo (cores do refino).",
+    "agua": "#0e1618",
+    "lodo": [
+      "#23261e",
+      "#2e3126"
+    ],
+    "musgo": [
+      "#2c3a2a",
+      "#38452f"
+    ],
+    "fatua": "#7fe0c0",
+    "pedra": [
+      "#3a3f3c",
+      "#525853"
+    ]
+  },
+  "cidadela_partida": {
+    "_regra": "Pedra cinza-escura e basalto da Cidadela Partida, com brasa viva nas rachaduras (laranja do Kezor). Nada violeta nem dourado vivo (cores do refino).",
+    "pedra": [
+      "#3c3a3a",
+      "#4e4b49"
+    ],
+    "basalto": "#24211f",
+    "brasa": "#e0702a",
+    "tapete": "#2a1a14"
+  },
+  "santuario_vigilia": {
+    "_regra": "Pedra queimada do Santuário da Vigília, a Pira acesa no centro e brasas nos braseiros (laranja do Kezor). Nada violeta nem dourado vivo (cores do refino).",
+    "pedra": [
+      "#3a3230",
+      "#4a403b"
+    ],
+    "cinza": "#5c5450",
+    "chama": "#ff7a24",
+    "nucleo": "#ffc07a",
+    "ferro": "#2a2624"
+  },
+  "arena_crepusculo": {
+    "_regra": "Areia escura e pedra da Arena do Crepúsculo; o crepúsculo é um véu vinho-acinzentado (nunca violeta: é cor do refino). Tochas no laranja do Kezor.",
+    "areia": [
+      "#4a3a30",
+      "#5a4838"
+    ],
+    "pedra": [
+      "#3e3836",
+      "#55504a"
+    ],
+    "crepusculo": "#7a3a3a",
+    "tocha": "#f07a30",
+    "estandarte": "#6a2020"
+  },
+  "fortaleza_cinzarrubra": {
+    "_regra": "Fortaleza de Cinzarrubra (cerco): pedra de muralha cinza-avermelhada, chão de cinza e terra queimada, ferro das ameias e brasa contida nos braseiros (laranja do Kezor). As cores dos lados do cerco ficam nos ícones, nunca no cenário. Nada violeta nem dourado vivo (cores do refino).",
+    "muralha": [
+      "#3e3634",
+      "#524844",
+      "#665a54"
+    ],
+    "chao": [
+      "#2e2826",
+      "#3a3230"
+    ],
+    "cinza": "#5a504c",
+    "caminho": "#4a3e36",
+    "ferro": "#262220",
+    "brasa": "#e8682a",
+    "estandarte": "#5a1c18"
   },
   "heroi": {
     "metal": [
@@ -245,7 +353,7 @@
     ]
   },
   "interface": {
-    "_regra": "Igual ao docs/UI_GUIDE.md: carvão, ferro e bronze com um acento (brasa/âmbar).",
+    "_regra": "Igual ao docs/UI_GUIDE.md: carvão, ferro e bronze com um acento (brasa/âmbar). Brasão da guilda (art bible §4, cores sociais): campo em seis cores fechadas e a figura em ouro, prata ou carvão; nada das cores do refino.",
     "carvao": [
       "#0d0b0c",
       "#16120f",
@@ -286,7 +394,20 @@
     "grupo": "#8fd0ff",
     "pk": "#ff6a5a",
     "pk_alto": "#c8261c",
-    "comum": "#e8e2d0"
+    "comum": "#e8e2d0",
+    "brasao_campo": [
+      "#7a1e1a",
+      "#1e3a6e",
+      "#24502e",
+      "#2a2420",
+      "#6e4a1e",
+      "#4e5560"
+    ],
+    "brasao_carga": [
+      "#e8c27a",
+      "#d8d0c0",
+      "#0d0b0c"
+    ]
   },
   "reservado_itens": {
     "_regra": "Só no item e no corpo do herói pelo nível do item (guia de arte, Princípio 2). Nunca em cenário, monstro, skill ou interface fora do item.",
@@ -344,6 +465,78 @@
       "nevoa_inicio": 18,
       "nevoa_fim": 62,
       "nevoa_forca": 0.9
+    },
+    "catacumbas": {
+      "sol": "#9a8a70",
+      "ceu": "#5e564a",
+      "chao": "#1f1a15",
+      "nevoa": "#100d0a",
+      "nevoa_inicio": 12,
+      "nevoa_fim": 42,
+      "nevoa_forca": 0.95
+    },
+    "pico": {
+      "sol": "#dbe8fa",
+      "ceu": "#9fb2cc",
+      "chao": "#5a6070",
+      "nevoa": "#7d8ca6",
+      "nevoa_inicio": 16,
+      "nevoa_fim": 54,
+      "nevoa_forca": 0.92
+    },
+    "dunas": {
+      "sol": "#ffd2a8",
+      "ceu": "#d0a088",
+      "chao": "#6a4030",
+      "nevoa": "#b8907a",
+      "nevoa_inicio": 22,
+      "nevoa_fim": 70,
+      "nevoa_forca": 0.85
+    },
+    "lugubre": {
+      "sol": "#8fa8a0",
+      "ceu": "#4a5a5c",
+      "chao": "#1c201a",
+      "nevoa": "#2a3634",
+      "nevoa_inicio": 10,
+      "nevoa_fim": 44,
+      "nevoa_forca": 0.95
+    },
+    "cidadela": {
+      "sol": "#b09a88",
+      "ceu": "#5a4e48",
+      "chao": "#201a17",
+      "nevoa": "#16110f",
+      "nevoa_inicio": 14,
+      "nevoa_fim": 46,
+      "nevoa_forca": 0.95
+    },
+    "vigilia": {
+      "sol": "#d0a080",
+      "ceu": "#5a3a2c",
+      "chao": "#231814",
+      "nevoa": "#1c120e",
+      "nevoa_inicio": 18,
+      "nevoa_fim": 60,
+      "nevoa_forca": 0.9
+    },
+    "arena": {
+      "sol": "#d08a6a",
+      "ceu": "#4a2a2a",
+      "chao": "#1e1614",
+      "nevoa": "#24161a",
+      "nevoa_inicio": 20,
+      "nevoa_fim": 62,
+      "nevoa_forca": 0.85
+    },
+    "fortaleza": {
+      "sol": "#e0c2a8",
+      "ceu": "#6e6064",
+      "chao": "#2a2220",
+      "nevoa": "#3a302e",
+      "nevoa_inicio": 28,
+      "nevoa_fim": 90,
+      "nevoa_forca": 0.8
     }
   }
 }

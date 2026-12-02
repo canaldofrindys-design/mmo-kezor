@@ -102,6 +102,17 @@ namespace Kezor.Core.World
         public int LayoutVersion = 1;
         public long WarpCost;
         public string WarpCode = "";
+        /// <summary>Mapa de evento (Vigília): o /warp só entra enquanto o evento está aberto; fora dele, quem entra no jogo lá vai à vila.</summary>
+        public bool EventOnly;
+        /// <summary>Qual cena o cliente monta: o mapa de batalha 105 usa a arte do 5 (ADR-0015 Decisão 1). 0 = o próprio <see cref="Id"/>.</summary>
+        public int ArtMapId;
+        /// <summary>Id da arte (cena) do mapa: <see cref="ArtMapId"/> ou, sem ele, o <see cref="Id"/>.</summary>
+        public int ArtId => ArtMapId != 0 ? ArtMapId : Id;
+        /// <summary>
+        /// Bloqueio que muda durante o jogo (portões vivos do cerco). É da instância do <c>World</c> (cada um monta os seus mapas com
+        /// <see cref="CreateAll"/>), nunca do catálogo compartilhado; quem muda o resultado refaz o <c>Pathfinder</c> do mapa.
+        /// </summary>
+        public Func<float, float, bool>? ExtraBlocked;
 
         // Muralha quadrada com 4 portões (L, N, O, S) e obstáculos. O servidor usa para bloquear o movimento;
         // o cliente (WorldBuilder) usa os mesmos dados para posicionar muralha, torres, casas e peças.
@@ -198,7 +209,7 @@ namespace Kezor.Core.World
             }
             foreach (int i in index.Boxes[cell])
                 if (Boxes[i].Contains(x, z, BodyRadius)) return true;
-            return false;
+            return ExtraBlocked != null && ExtraBlocked(x, z);
         }
 
         /// <summary>
@@ -583,12 +594,16 @@ namespace Kezor.Core.World
             // Portais fora do portão leste, longe da muralha (o cliente desenha o arco de pedra com o vórtice da cor do destino)
             m.Portals.Add(new Portal { X = C + 92, Z = C - 12, TargetMap = SwampId, TargetX = 20, TargetZ = 70, Label = "Pântano de Turfa Negra (nível 20+)" });
             m.Portals.Add(new Portal { X = C + 92, Z = C + 12, TargetMap = CryptId, TargetX = 20, TargetZ = 60, Label = "Cripta de Vidro Negro (nível 45+)" });
+            m.Portals.Add(new Portal { X = FortressLayout.ValePortalX, Z = FortressLayout.ValePortalZ, TargetMap = FortressId,
+                                       TargetX = FortressLayout.ArrivalX, TargetZ = FortressLayout.ArrivalZ, Label = "Fortaleza de Cinzarrubra" });
             m.WarpCode = "VALE";
             m.LayoutVersion = 4;   // v4: cidade murada quadrada (104 m) num Vale de 340 m; posições salvas dentro de prédios vão para o lugar livre mais perto
             return m;
         }
 
-        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4;
+        public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8, GloomMarshId = 9, BrokenCitadelId = 10, VigilId = 11, ArenaId = 12;
+        /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
+        public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
         public static readonly float VaultChestX = ValeCenter + (float)Math.Cos(300 * Math.PI / 180) * 12.5f, VaultChestZ = ValeCenter + (float)Math.Sin(300 * Math.PI / 180) * 12.5f;
 
@@ -674,6 +689,7 @@ namespace Kezor.Core.World
             foreach (var (x, z) in new (float, float)[] { (52, 60), (54, 92), (66, 46), (66, 104), (88, 64), (88, 88), (110, 62), (110, 90), (126, 60), (126, 92), (38, 30), (38, 120) })
                 m.Obstacles.Add(new Obstacle(x, z, 1.2f));
             m.Portals.Add(new Portal { X = 10, Z = 75, TargetMap = SwampId, TargetX = 119, TargetZ = 70, Label = "Pântano" });
+            m.Portals.Add(new Portal { X = 140, Z = 138, TargetMap = CatacombsId, TargetX = 20, TargetZ = 65, Label = "Catacumbas de Ossário (nível 120+)" });
             return m;
         }
 
@@ -682,7 +698,274 @@ namespace Kezor.Core.World
         public static Dictionary<int, MapDefinition> CreateAll() => new Dictionary<int, MapDefinition>
         {
             { ValeId, Brasalume() }, { SwampId, Swamp() }, { CryptId, Crypt() }, { EscarpId, Escarpment() },
+            { FortressId, Fortress(FortressId) }, { FortressBattleId, Fortress(FortressBattleId) }, { CatacombsId, Catacombs() },
+            { FrostPeakId, FrostPeak() },
+            { SaltDunesId, SaltDunes() },
+            { GloomMarshId, GloomMarsh() },
+            { BrokenCitadelId, BrokenCitadel() },
+            { VigilId, VigilSanctum() },
+            { ArenaId, TwilightArena() },
         };
+
+        /// <summary>
+        /// Catacumbas de Ossário (nível 120-160; design/gdd/map-catacombs.md): masmorra de salões ligados por corredores, como a Cripta
+        /// (só se anda nos retângulos de chão; os corredores entram 1 m nos salões). A dificuldade cresce do átrio até o Salão do Trono.
+        /// Chega-se pelo portal leste da Escarpa ou por /warp.
+        /// </summary>
+        public static MapDefinition Catacombs()
+        {
+            var m = new MapDefinition { Id = CatacombsId, Name = "Catacumbas de Ossário", Size = 130, SafeRadius = -1, RespawnX = 18, RespawnZ = 65,
+                                        MinLevel = 120, WarpCost = 400_000, WarpCode = "CATACUMBAS" };
+            m.Floors.Add(new FloorRect(8, 55, 28, 75));      // átrio (chegada)
+            m.Floors.Add(new FloorRect(27, 61, 45, 69));     // corredor oeste
+            m.Floors.Add(new FloorRect(44, 48, 68, 82));     // Ossário dos Vigias
+            m.Floors.Add(new FloorRect(52, 81, 60, 99));     // corredor norte
+            m.Floors.Add(new FloorRect(40, 98, 72, 120));    // Galeria das Mortalhas
+            m.Floors.Add(new FloorRect(52, 31, 60, 49));     // corredor sul
+            m.Floors.Add(new FloorRect(40, 10, 72, 32));     // Fosso dos Carniceiros
+            m.Floors.Add(new FloorRect(67, 61, 87, 69));     // corredor leste
+            m.Floors.Add(new FloorRect(86, 46, 104, 84));    // Capela das Vozes
+            m.Floors.Add(new FloorRect(103, 61, 113, 69));   // corredor do trono
+            m.Floors.Add(new FloorRect(112, 50, 126, 80));   // Salão do Trono
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.BoneWarden, 56, 65, 9, 7);
+            G(MonsterCatalog.WanderingShroud, 56, 109, 10, 7);
+            G(MonsterCatalog.BoneButcher, 56, 21, 10, 6);
+            G(MonsterCatalog.OssuaryPriest, 95, 65, 8, 6);
+            G(MonsterCatalog.OssuaryArchcount, 121, 65, 2, 1);
+            // Pilares de ossos (obstáculos) nos cantos do Ossário, da Capela e do Salão do Trono
+            foreach (var (x, z) in new (float, float)[] { (48, 52), (64, 52), (48, 78), (64, 78), (90, 50), (100, 50), (90, 80), (100, 80), (116, 54), (122, 54), (116, 76), (122, 76) })
+                m.Obstacles.Add(new Obstacle(x, z, 1f));
+            m.Portals.Add(new Portal { X = 11, Z = 65, TargetMap = EscarpId, TargetX = 134, TargetZ = 134, Label = "Escarpa da Geada Rubra" });
+            // no fundo do Salão do Trono, fora do aggro do Arquiconde (map-frost-peak.md §3.1)
+            m.Portals.Add(new Portal { X = 125, Z = 79, TargetMap = FrostPeakId, TargetX = 22, TargetZ = 75, Label = "Pico da Geada Eterna (nível 160+)" });
+            return m;
+        }
+
+        /// <summary>Cume do Pico da Geada Eterna: o trono de gelo da Rainha, dentro do anel de rochas.</summary>
+        public const float PeakX = 122f, PeakZ = 75f, PeakRingRadius = 14f, PeakRockRadius = 3.5f;
+
+        /// <summary>
+        /// Pico da Geada Eterna (nível 160-200; design/gdd/map-frost-peak.md): encosta aberta e gelada que sobe do oeste até o cume.
+        /// Fendas fundas e agulhas de gelo como na Escarpa; no cume, um anel de 8 rochas com 8 passagens guarda a Rainha.
+        /// Chega-se pelo portal do Salão do Trono das Catacumbas ou por /warp.
+        /// </summary>
+        public static MapDefinition FrostPeak()
+        {
+            var m = new MapDefinition { Id = FrostPeakId, Name = "Pico da Geada Eterna", Size = 150, SafeRadius = -1, RespawnX = 18, RespawnZ = 75,
+                                        MinLevel = 160, WarpCost = 600_000, WarpCode = "PICO" };
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.BlizzardHarpy, 42, 40, 9, 6);
+            G(MonsterCatalog.BlizzardHarpy, 42, 110, 9, 6);
+            G(MonsterCatalog.PeakBrute, 72, 28, 9, 5);
+            G(MonsterCatalog.PeakBrute, 72, 122, 9, 5);
+            G(MonsterCatalog.FrostHermit, 98, 46, 8, 6);
+            G(MonsterCatalog.FrostHermit, 98, 104, 8, 6);
+            G(MonsterCatalog.HibernalKnight, 130, 36, 8, 6);
+            G(MonsterCatalog.HibernalKnight, 130, 114, 8, 6);
+            G(MonsterCatalog.EternalFrostQueen, PeakX, PeakZ, 2, 1);
+            // fendas fundas (grandes) e agulhas de gelo (pequenas), posições fixas; o cliente desenha as mesmas
+            foreach (var (x, z, r) in new (float, float, float)[] { (58, 75, 6f), (30, 52, 4f), (30, 98, 4f), (86, 75, 5f), (86, 18, 4.5f), (86, 132, 4.5f) })
+                m.Obstacles.Add(new Obstacle(x, z, r));
+            foreach (var (x, z) in new (float, float)[] { (50, 62), (50, 88), (66, 50), (66, 100), (84, 36), (84, 114), (110, 28), (110, 122), (142, 22), (142, 128) })
+                m.Obstacles.Add(new Obstacle(x, z, 1.2f));
+            // anel do cume: 8 rochas a 22,5° + 45°·k, com as passagens no meio de cada par
+            for (int k = 0; k < 8; k++)
+            {
+                double a = (22.5 + 45 * k) * Math.PI / 180;
+                m.Obstacles.Add(new Obstacle(PeakX + PeakRingRadius * (float)Math.Cos(a), PeakZ + PeakRingRadius * (float)Math.Sin(a), PeakRockRadius));
+            }
+            m.Portals.Add(new Portal { X = 10, Z = 75, TargetMap = CatacombsId, TargetX = 119, TargetZ = 79, Label = "Catacumbas de Ossário" });
+            // atrás do cume, fora do aggro da Rainha (map-salt-dunes.md §3.1)
+            m.Portals.Add(new Portal { X = 143, Z = 75, TargetMap = SaltDunesId, TargetX = 22, TargetZ = 80, Label = "Dunas de Sal Rubro (nível 200+)" });
+            return m;
+        }
+
+        /// <summary>Templo de Sal das Dunas: quadrado de muralhas com uma passagem no meio de cada lado; o Tirano no centro.</summary>
+        public const float TempleX = 132f, TempleZ = 80f, TempleHalf = 12f, TempleGap = 5f, TempleWall = 0.75f;
+
+        /// <summary>
+        /// Dunas de Sal Rubro (nível 200-250; design/gdd/map-salt-dunes.md): deserto aberto de areia avermelhada e crostas de sal, com
+        /// poços de sal (obstáculos grandes) e colunas de sal (pequenos). No leste, as ruínas do Templo de Sal (quatro muralhas com uma
+        /// passagem em cada lado) guardam o Tirano. Chega-se pelo portal atrás do cume do Pico ou por /warp.
+        /// </summary>
+        public static MapDefinition SaltDunes()
+        {
+            var m = new MapDefinition { Id = SaltDunesId, Name = "Dunas de Sal Rubro", Size = 160, SafeRadius = -1, RespawnX = 18, RespawnZ = 80,
+                                        MinLevel = 200, WarpCost = 900_000, WarpCode = "DUNAS" };
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.SaltScorpion, 44, 40, 10, 6);
+            G(MonsterCatalog.SaltScorpion, 44, 120, 10, 6);
+            G(MonsterCatalog.SaltGiant, 76, 26, 9, 5);
+            G(MonsterCatalog.SaltGiant, 76, 134, 9, 5);
+            G(MonsterCatalog.ParchedNomad, 100, 50, 9, 6);
+            G(MonsterCatalog.ParchedNomad, 100, 110, 9, 6);
+            G(MonsterCatalog.SandSeer, 140, 40, 8, 6);
+            G(MonsterCatalog.SandSeer, 140, 120, 8, 6);
+            G(MonsterCatalog.CrimsonSaltTyrant, TempleX, TempleZ, 2, 1);
+            // poços de sal (grandes) e colunas de sal (pequenas), posições fixas; o cliente desenha as mesmas
+            foreach (var (x, z, r) in new (float, float, float)[] { (60, 80, 6f), (34, 56, 4f), (34, 104, 4f), (90, 80, 5f), (110, 18, 4.5f), (110, 142, 4.5f) })
+                m.Obstacles.Add(new Obstacle(x, z, r));
+            foreach (var (x, z) in new (float, float)[] { (52, 64), (52, 96), (70, 52), (70, 108), (88, 36), (88, 124), (118, 30), (118, 130), (150, 22), (150, 138), (112, 70), (112, 90) })
+                m.Obstacles.Add(new Obstacle(x, z, 1.2f));
+            // Templo de Sal: cada lado em dois trechos, com a passagem de TempleGap no meio
+            float seg = (2 * TempleHalf - TempleGap) / 2f, off = TempleHalf - seg / 2f;
+            foreach (var s in new[] { -1f, 1f })
+            {
+                m.Boxes.Add(new ObstacleBox(TempleX - off, TempleZ + s * TempleHalf, seg / 2f, TempleWall, 0));   // sul e norte
+                m.Boxes.Add(new ObstacleBox(TempleX + off, TempleZ + s * TempleHalf, seg / 2f, TempleWall, 0));
+                m.Boxes.Add(new ObstacleBox(TempleX + s * TempleHalf, TempleZ - off, TempleWall, seg / 2f, 0));   // oeste e leste
+                m.Boxes.Add(new ObstacleBox(TempleX + s * TempleHalf, TempleZ + off, TempleWall, seg / 2f, 0));
+            }
+            m.Portals.Add(new Portal { X = 10, Z = 80, TargetMap = FrostPeakId, TargetX = 138, TargetZ = 75, Label = "Pico da Geada Eterna" });
+            // atrás do templo, fora do aggro do Tirano (map-gloom-marsh.md §3.1)
+            m.Portals.Add(new Portal { X = 152, Z = 80, TargetMap = GloomMarshId, TargetX = 22, TargetZ = 85, Label = "Pântano Lúgubre (nível 250+)" });
+            return m;
+        }
+
+        /// <summary>Ilha do Afogador no Pântano Lúgubre: anel de poças fundas com duas passagens (oeste e norte).</summary>
+        public const float IsleX = 145f, IsleZ = 85f, IsleRingRadius = 15f, IslePoolRadius = 4.5f;
+        /// <summary>Ângulos (graus) do anel da ilha sem poça: as duas passagens de terra firme.</summary>
+        public static readonly int[] IslePassages = { 90, 180 };
+
+        /// <summary>
+        /// Pântano Lúgubre (nível 250-300; design/gdd/map-gloom-marsh.md): brejo escuro e aberto, cheio de poças fundas, com névoa
+        /// fria e luzes-fátuas. No leste, a ilha do Afogador Ancestral, cercada por um anel de poças com só duas passagens (oeste e
+        /// norte). Chega-se pelo portal atrás do Templo de Sal das Dunas ou por /warp.
+        /// </summary>
+        public static MapDefinition GloomMarsh()
+        {
+            var m = new MapDefinition { Id = GloomMarshId, Name = "Pântano Lúgubre", Size = 170, SafeRadius = -1, RespawnX = 18, RespawnZ = 85,
+                                        MinLevel = 250, WarpCost = 1_400_000, WarpCode = "LUGUBRE" };
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.GloomLeech, 44, 45, 9, 6);
+            G(MonsterCatalog.GloomLeech, 44, 125, 9, 6);
+            G(MonsterCatalog.MireOgre, 78, 30, 9, 5);
+            G(MonsterCatalog.MireOgre, 78, 140, 9, 5);
+            G(MonsterCatalog.Lamenter, 104, 58, 9, 6);
+            G(MonsterCatalog.Lamenter, 104, 112, 9, 6);
+            G(MonsterCatalog.DrownedWarden, 140, 40, 8, 6);
+            G(MonsterCatalog.DrownedWarden, 140, 130, 8, 6);
+            G(MonsterCatalog.AncientDrowner, IsleX, IsleZ, 2, 1);
+            // poças fundas do brejo (posições fixas; o cliente desenha as mesmas)
+            foreach (var (x, z, r) in new (float, float, float)[] { (60, 85, 6f), (34, 62, 4.5f), (34, 108, 4.5f), (88, 85, 6.5f), (62, 20, 4f), (62, 150, 4f), (118, 25, 5f), (118, 145, 5f), (90, 60, 4f), (90, 110, 4f) })
+                m.Obstacles.Add(new Obstacle(x, z, r));
+            // anel da ilha: uma poça a cada 30°, menos nas passagens
+            for (int k = 0; k < 12; k++)
+            {
+                if (Array.IndexOf(IslePassages, k * 30) >= 0) continue;
+                double a = k * 30 * Math.PI / 180;
+                m.Obstacles.Add(new Obstacle(IsleX + IsleRingRadius * (float)Math.Cos(a), IsleZ + IsleRingRadius * (float)Math.Sin(a), IslePoolRadius));
+            }
+            m.Portals.Add(new Portal { X = 10, Z = 85, TargetMap = SaltDunesId, TargetX = 150, TargetZ = 86, Label = "Dunas de Sal Rubro" });
+            // no nordeste, longe da ilha (map-broken-citadel.md §3.1)
+            m.Portals.Add(new Portal { X = 152, Z = 155, TargetMap = BrokenCitadelId, TargetX = 20, TargetZ = 85, Label = "Cidadela Partida (nível 300+)" });
+            return m;
+        }
+
+        /// <summary>
+        /// Cidadela Partida (nível 300-400; design/gdd/map-broken-citadel.md): a última fortaleza do roteiro, em ruínas; masmorra de
+        /// salões e corredores como as Catacumbas (só se anda nos retângulos de chão). Do pátio de chegada, a Praça Partida abre para a
+        /// Muralha Norte, o Quartel Sul e o Salão dos Juízes; dali, o Santuário e o Trono do Rei Partido. Portal no Pântano Lúgubre ou /warp.
+        /// </summary>
+        public static MapDefinition BrokenCitadel()
+        {
+            var m = new MapDefinition { Id = BrokenCitadelId, Name = "Cidadela Partida", Size = 180, SafeRadius = -1, RespawnX = 18, RespawnZ = 85,
+                                        MinLevel = 300, WarpCost = 2_000_000, WarpCode = "CIDADELA" };
+            m.Floors.Add(new FloorRect(8, 75, 30, 95));       // pátio de chegada
+            m.Floors.Add(new FloorRect(29, 81, 49, 89));      // ponte oeste
+            m.Floors.Add(new FloorRect(48, 62, 80, 108));     // Praça Partida
+            m.Floors.Add(new FloorRect(60, 107, 68, 125));    // corredor norte
+            m.Floors.Add(new FloorRect(46, 124, 82, 150));    // Muralha Norte
+            m.Floors.Add(new FloorRect(60, 45, 68, 63));      // corredor sul
+            m.Floors.Add(new FloorRect(46, 20, 82, 46));      // Quartel Sul
+            m.Floors.Add(new FloorRect(79, 81, 101, 89));     // corredor leste
+            m.Floors.Add(new FloorRect(100, 60, 126, 110));   // Salão dos Juízes
+            m.Floors.Add(new FloorRect(125, 81, 137, 89));    // corredor do santuário
+            m.Floors.Add(new FloorRect(136, 58, 156, 112));   // Santuário da Ruptura
+            m.Floors.Add(new FloorRect(155, 81, 163, 89));    // corredor do trono
+            m.Floors.Add(new FloorRect(162, 70, 176, 100));   // Trono do Rei Partido
+            void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = x, Z = z, Radius = r, Count = n });
+            G(MonsterCatalog.BrokenSentinel, 64, 85, 10, 7);
+            G(MonsterCatalog.BlackEmberHound, 64, 137, 10, 7);
+            G(MonsterCatalog.CrackedColossus, 64, 33, 10, 6);
+            G(MonsterCatalog.FacelessJudge, 113, 85, 9, 6);
+            G(MonsterCatalog.RuptureHerald, 146, 85, 8, 6);
+            G(MonsterCatalog.BrokenKing, 170, 85, 2, 1);
+            // colunas partidas (obstáculos) nos cantos da Praça, dos Juízes, do Santuário e do Trono
+            foreach (var (x, z) in new (float, float)[] { (52, 66), (76, 66), (52, 104), (76, 104), (104, 64), (122, 64), (104, 106), (122, 106),
+                                                         (140, 62), (152, 62), (140, 108), (152, 108), (166, 74), (172, 74), (166, 96), (172, 96) })
+                m.Obstacles.Add(new Obstacle(x, z, 1.2f));
+            m.Portals.Add(new Portal { X = 11, Z = 85, TargetMap = GloomMarshId, TargetX = 146, TargetZ = 152, Label = "Pântano Lúgubre" });
+            return m;
+        }
+
+        /// <summary>Pira da Vigília: o centro do Santuário, que os monstros do evento atacam.</summary>
+        public const float PyreX = 40f, PyreZ = 40f, PyreRadius = 2.5f;
+        /// <summary>Portões do Santuário (norte, leste e sul), de onde saem as ondas. A chegada dos heróis é no oeste.</summary>
+        public static readonly (float x, float z)[] VigilGates = { (40, 72), (72, 40), (40, 8) };
+
+        /// <summary>Centro do fosso da Arena e raio de partida do crepúsculo (o círculo que fecha).</summary>
+        public const float ArenaX = 38f, ArenaZ = 32f, ArenaStartRadius = 20f;
+        /// <summary>Arquibancada (área segura, oeste): onde se chega, onde se espera entre rodadas e onde desperta quem cai.</summary>
+        public const float StandsX = 8f, StandsZ = 32f, StandsRadius = 5f;
+        /// <summary>Colunas de pedra no fosso (cobertura para quebrar a linha de visão).</summary>
+        public static readonly (float x, float z)[] ArenaPillars = { (31, 39), (45, 39), (31, 25), (45, 25), (38, 32) };
+
+        /// <summary>
+        /// Arena do Crepúsculo (evento PvP por rodadas, nível 100+; design/gdd/event-arena.md): fosso redondo de areia escura com cinco
+        /// colunas, arquibancada segura no oeste. Só abre na hora do evento (/warp ARENA, sem custo); o portal da arquibancada volta ao Vale.
+        /// </summary>
+        public static MapDefinition TwilightArena()
+        {
+            var m = new MapDefinition { Id = ArenaId, Name = "Arena do Crepúsculo", Size = 64, SafeX = StandsX, SafeZ = StandsZ, SafeRadius = StandsRadius,
+                                        RespawnX = StandsX + 1, RespawnZ = StandsZ, MinLevel = 100, WarpCost = 0, WarpCode = "ARENA", EventOnly = true };
+            foreach (var (x, z) in ArenaPillars) m.Obstacles.Add(new Obstacle(x, z, 1.3f));
+            m.Portals.Add(new Portal { X = 4, Z = StandsZ + 3.5f, TargetMap = ValeId, TargetX = ValeCenter - 4, TargetZ = ValeCenter - 9, Label = "Vale de Brasalume" });
+            return m;
+        }
+
+        /// <summary>
+        /// Santuário da Vigília (evento Vigília da Chama, nível 150+; design/gdd/event-vigil.md): pátio redondo de pedra queimada com a
+        /// Pira no centro e três portões. Só abre na hora do evento (/warp VIGILIA, sem custo); o portal do oeste volta ao Vale.
+        /// </summary>
+        public static MapDefinition VigilSanctum()
+        {
+            var m = new MapDefinition { Id = VigilId, Name = "Santuário da Vigília", Size = 80, SafeRadius = -1, RespawnX = 14, RespawnZ = 40,
+                                        MinLevel = 150, WarpCost = 0, WarpCode = "VIGILIA", EventOnly = true };
+            m.Obstacles.Add(new Obstacle(PyreX, PyreZ, PyreRadius));
+            foreach (var (x, z) in new (float, float)[] { (28, 28), (52, 28), (28, 52), (52, 52) })
+                m.Obstacles.Add(new Obstacle(x, z, 1f));   // braseiros
+            m.Portals.Add(new Portal { X = 6, Z = 40, TargetMap = ValeId, TargetX = ValeCenter + 4, TargetZ = ValeCenter - 9, Label = "Vale de Brasalume" });
+            return m;
+        }
+
+        /// <summary>
+        /// Fortaleza de Cinzarrubra (castle-siege.md §3.3), em cinza (greybox): três muralhas quadradas, uma dentro da outra, com o
+        /// vão do portão no lado sul de cada uma; a Torre do Selo no centro. O mapa 5 é a Fortaleza comum (portões abertos, volta ao Vale
+        /// pelo portal do sul); o 105 é o de batalha (<see cref="ArtMapId"/> = 5, sem portal: a saída é pelo Realm). Sem /warp.
+        /// </summary>
+        public static MapDefinition Fortress(int id)
+        {
+            const float C = FortressLayout.Center;
+            var m = new MapDefinition { Id = id, Name = "Fortaleza de Cinzarrubra", Size = FortressLayout.Size, SafeRadius = -1,
+                                        RespawnX = FortressLayout.ArrivalX, RespawnZ = FortressLayout.ArrivalZ };
+            if (id == FortressBattleId) m.ArtMapId = FortressId;
+            float t = FortressLayout.WallHalfThickness, g = FortressLayout.GateHalfWidth;
+            foreach (var h in FortressLayout.WallHalf)
+            {
+                m.Boxes.Add(new ObstacleBox(C, C + h, h + t, t, 0));            // norte
+                m.Boxes.Add(new ObstacleBox(C - h, C, t, h + t, 0));            // oeste
+                m.Boxes.Add(new ObstacleBox(C + h, C, t, h + t, 0));            // leste
+                float half = (h + t - g) / 2f;                                   // sul: dois trechos, com o vão do portão no meio
+                m.Boxes.Add(new ObstacleBox(C - g - half, C - h, half, t, 0));
+                m.Boxes.Add(new ObstacleBox(C + g + half, C - h, half, t, 0));
+            }
+            if (id == FortressId)
+                m.Portals.Add(new Portal { X = C, Z = FortressLayout.ExitPortalZ, TargetMap = ValeId, TargetX = FortressLayout.ValePortalX + 4, TargetZ = FortressLayout.ValePortalZ,
+                                           Label = "Vale de Brasalume" });
+            return m;
+        }
 
         /// <summary>Catálogo compartilhado (somente leitura) para o cliente desenhar e consultar.</summary>
         public static MapDefinition Get(int id) => (_all ??= CreateAll()).TryGetValue(id, out var m) ? m : (_all[ValeId]);

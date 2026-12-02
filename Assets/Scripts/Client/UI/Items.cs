@@ -383,7 +383,7 @@ namespace Kezor.Client.UI
                     if (it.Def.IsPotion) Send($"QUICK {to.Index} {it.Def.Id}");
                     else g.State.AddLog("err", "Só consumíveis vão nos atalhos Q W E R.");
                     break;
-                case (DragZone.Bag, DragZone.MyShop): _busy = true; g.Send($"SHOP ADD {from.Index} {g._shopPriceText.Trim()}", r => { Done(r); g.Send("SHOP MINE"); }); break;
+                case (DragZone.Bag, DragZone.MyShop): _busy = true; g.Send($"SHOP ADD {from.Index} {g.ShopPriceArgs}", r => { Done(r); g.Send("SHOP MINE"); }); break;
                 default: g.State.AddLog("err", "Não dá para colocar aí."); break;
             }
         }

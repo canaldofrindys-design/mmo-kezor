@@ -39,11 +39,32 @@ namespace Kezor.Core.Server.Realm
         /// <summary>Conta o tempo até a próxima gravação; grava só se mudou.</summary>
         private void AdvanceRankingTime(double dt)
         {
+            CheckArenaChampion(dt);
             _rankingSaveIn -= dt;
             if (_rankingSaveIn > 0) return;
             _rankingSaveIn = RankingSaveSeconds;
             SaveRanking();
         }
+
+        private string? _championSent;
+        private double _championCheckIn;
+
+        /// <summary>Uma vez por segundo: o campeão da semana mudou (virada de segunda 00:00 ou ranking novo)? Avisa todos os canais.</summary>
+        private void CheckArenaChampion(double dt)
+        {
+            _championCheckIn -= dt;
+            if (_championCheckIn > 0) return;
+            _championCheckIn = 1;
+            int week = Ranking.ArenaWeekOf(Kezor.Core.Time.ServerZone.ToLocal(Kezor.Core.Time.ServerZone.Resolve(), _clock.UtcNow));
+            var champ = _ranking.ArenaChampion(week) ?? "";
+            if (champ == _championSent) return;
+            _championSent = champ;
+            var msg = new ArenaChampionNotice(champ);
+            foreach (var w in _worlds.Values) w.Deliver(msg);
+        }
+
+        /// <summary>Campeão da Arena desta semana ("" = nenhum; testes).</summary>
+        public string ArenaChampionNow => _championSent ?? "";
 
         /// <summary>Grava o ranking se mudou (o <see cref="RealmHost"/> chama no desligamento, depois da última passada da caixa).</summary>
         public void SaveRanking()
@@ -59,7 +80,10 @@ namespace Kezor.Core.Server.Realm
             {
                 case RankingSubmit sub:
                     var row = sub.Row;
-                    _ranking.Update(row.Name, (CharacterClass)row.Class, row.Level, row.Rebirths, row.Experience, row.Command);
+                    _ranking.Update(row.Name, (CharacterClass)row.Class, row.Level, row.Rebirths, row.Experience, row.Command, row.Ascension);
+                    return true;
+                case ArenaPointsSubmit ap:
+                    _ranking.AddArena(ap.Hero, (CharacterClass)ap.Class, ap.Week, ap.Points);
                     return true;
                 case RankingRemove rm:
                     _ranking.Remove(rm.Hero);
@@ -67,7 +91,7 @@ namespace Kezor.Core.Server.Realm
                 case RankingQuery q:
                 {
                     IEnumerable<GuildRankingEntry> guilds = _guildSvc == null ? Array.Empty<GuildRankingEntry>() : _ranking.Guilds(_guildSvc.Guilds.Values);
-                    var text = _ranking.Answer(q.Kind, q.Hero, (CharacterClass)q.HeroClass, h => _guildSvc?.GuildOf(h)?.Name, guilds, out var line);
+                    var text = _ranking.Answer(q.Kind, q.Hero, (CharacterClass)q.HeroClass, h => _guildSvc?.GuildOf(h)?.Name, guilds, out var line, q.ArenaWeek);
                     if (line != null) Reply(new SessionLines(q.WorldId, q.SessionId, new[] { line }));
                     Reply(new GuildReply(q.WorldId, q.SessionId, text));
                     return true;

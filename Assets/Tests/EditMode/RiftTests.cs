@@ -81,6 +81,8 @@ namespace Kezor.Tests
             var a = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
             a.Gold = b.Gold = 10_000_000;
             gs.Handle(1, "GM LEVEL 300"); gs.Handle(2, "GM LEVEL 300");
+            // vida de sobra: uma onda inteira batendo no mesmo tick não pode matar ninguém (o teste dependia da sorte do sorteio)
+            StringAssert.StartsWith("OK", gs.Handle(1, "ADD VIT 600")); StringAssert.StartsWith("OK", gs.Handle(2, "ADD VIT 600"));
             StringAssert.StartsWith("OK", gs.Handle(1, "WARP ESCARPA")); StringAssert.StartsWith("OK", gs.Handle(2, "WARP ESCARPA"));
             foreach (var m in gs.Monsters.Values) if (m.MapId == MapDefinition.EscarpId) m.Hp = 0;   // sem distração
             var sa = gs.GetSession(1)!;

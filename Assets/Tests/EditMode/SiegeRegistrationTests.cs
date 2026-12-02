@@ -33,8 +33,10 @@ namespace Kezor.Tests
             public readonly InMemoryRealmStateRepository State = new InMemoryRealmStateRepository();
             public readonly List<RankingEntry> Rank = new List<RankingEntry>();
             public int StateSaves;
+            /// <summary>Insígnias no inventário de cada herói no momento em que foi gravado (o repositório em memória guarda o objeto vivo).</summary>
+            public readonly Dictionary<string, int> SavedInsignias = new Dictionary<string, int>();
             public Character? Load(string name) => _chars.Load(name);
-            public void Save(Character c) => _chars.Save(c);
+            public void Save(Character c) { SavedInsignias[c.Name] = Insignias(c); _chars.Save(c); }
             public void Delete(string name) => _chars.Delete(name);
             public string? LoadRealmState(string key) => State.LoadRealmState(key);
             public void SaveRealmState(string key, string json) { StateSaves++; State.SaveRealmState(key, json); }
@@ -42,8 +44,17 @@ namespace Kezor.Tests
             public void SaveRanking(IEnumerable<RankingEntry> entries) { }
         }
 
+        /// <summary>Guildas gravadas como JSON: o que está no "disco" é o que foi gravado, não o objeto vivo.</summary>
+        private sealed class JsonGuilds : IGuildRepository
+        {
+            private readonly Dictionary<string, string> _db = new Dictionary<string, string>();
+            public IEnumerable<Guild> LoadAllGuilds() => _db.Values.Select(j => GuildSave.FromJson((IDictionary<string, object?>)MiniJson.Read(j)!)).ToList();
+            public void SaveGuild(Guild g) => _db[g.Name] = MiniJson.Write(GuildSave.ToJson(g), pretty: false);
+            public void DeleteGuild(string name) => _db.Remove(name);
+        }
+
         /// <summary>Guilda principal de aliança com <paramref name="members"/> membros e uma aliada de 1 membro.</summary>
-        private static void Alliance(InMemoryGuildRepository repo, string name, string leader, int members, string ally, int insignias = 0, string week = "")
+        private static void Alliance(IGuildRepository repo, string name, string leader, int members, string ally, int insignias = 0, string week = "")
         {
             var t = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
             var g = new Guild { Name = name, Created = t, Alliance = name, SiegeWeek = week, SiegeInsignias = insignias };
@@ -290,6 +301,44 @@ namespace Kezor.Tests
             var again = new Setup(Brt(11, 11, 0), repo, guilds);
             CollectionAssert.AreEqual(new[] { "Lobos" }, again.W1.SiegeAttackers.Select(a => a.Guild).ToArray());
             Assert.AreEqual(saves, repo.StateSaves);
+        }
+
+        [Test]
+        public void SingleServerWithoutRealm_RegistersHandsInInsigniasAndAnnounces_WithTheSameRules()
+        {
+            // Arrange: o servidor que o próprio cliente sobe no editor não tem Realm; as guildas são locais. Domingo 10:00.
+            var guilds = new JsonGuilds();
+            Alliance(guilds, "Lobos", "Ana", 20, "Corvos");
+            var clock = new FakeClock(Brt(6, 10, 0));
+            var repo = new Repo();
+            var w = new GameServer(new SystemRandom(3), repo,
+                new ServerOptions { AllowGm = true, EventFirstDelay = 99999, AutosaveSeconds = 0, Clock = clock }, null, guilds);
+            var lines = new List<string>();
+            string Ask(string line) { var r = w.Handle(1, line); w.Tick(0f); var o = w.DrainOutbox(1); if (o != null) lines.AddRange(o); return r; }
+            StringAssert.StartsWith("OK", Ask("CREATE Ana GUA"));
+            StringAssert.StartsWith("OK", Ask("GM LEVEL 210"));
+            var ana = w.GetCharacter(1)!;
+            var cap = w.Maps[ana.MapId].Npcs.Single(n => n.Role == "siege");
+            ana.X = cap.X + 1f; ana.Z = cap.Z;
+
+            // Act + Assert: inscrição no domingo, Insígnias na terça (fora dela, recusa), anúncio na quinta 12:00
+            Assert.AreEqual("OK a guilda Lobos está inscrita no cerco de sábado", Ask("SIEGE REGISTER"));
+            Assert.AreEqual(Week, guilds.LoadAllGuilds().Single(g => g.Name == "Lobos").SiegeWeek, "a inscrição foi gravada");
+            ana.Inventory.TryAdd(new Item(ItemDatabase.FortressInsignia) { Quantity = 7 }, out _);
+            StringAssert.Contains("terça", Ask("SIEGE INSIGNIA 5"));
+            clock.Set(Brt(8, 9, 0));
+            Assert.AreEqual("OK 5 Insígnia(s) entregue(s); a guilda Lobos tem 5", Ask("SIEGE INSIGNIA 5"));
+            Assert.AreEqual(2, Insignias(ana));
+            Assert.AreEqual(5, guilds.LoadAllGuilds().Single(g => g.Name == "Lobos").SiegeInsignias, "a guilda foi gravada com as Insígnias");
+            Assert.AreEqual(2, repo.SavedInsignias["Ana"], "e o herói, sem elas");
+            Assert.IsFalse(w.IsSiegeLocked("Lobos"), "antes do anúncio ninguém está travado");
+
+            clock.Set(Brt(10, 12, 1));
+            Ask("SIEGE INFO"); w.Tick(1.1f);
+            var o2 = w.DrainOutbox(1); if (o2 != null) lines.AddRange(o2);
+            Assert.IsTrue(lines.Any(l => l.Contains("disputada por: Lobos")), "o anúncio sai no chat: " + string.Join(" / ", lines.Where(l => l.Contains("SYS")).TakeLast(3)));
+            Assert.IsTrue(w.IsSiegeLocked("Lobos"), "a atacante fica travada na semana do cerco");
+            Assert.AreEqual(GuildService.SiegeLockedText, Ask("GUILD DISBAND"), "e o comando de guilda respeita a trava");
         }
 
         [Test]

@@ -1,0 +1,115 @@
+# Ritmo de abates por faixa (medido no servidor)
+
+> **Pergunta**: `horas-por-faixa.md` e `primeira-runa.md` supõem **4 abates por minuto** sozinho ("15 s por monstro do próprio nível
+> com equipamento da faixa, sem medição ainda"). Quanto é de verdade? **Autor**: Claude (bloco autônomo de 2026-12-02).
+> **Ferramenta**: `Build/Ritmo` (`cd Build/Ritmo && dotnet run -c Release -- GUA 10 skill`).
+
+## Como foi medido
+
+Um herói sozinho num `GameServer` de verdade, sem rede, 10 minutos simulados por nível (ticks de 0,1 s), com as regras do código:
+
+| Item | Valor |
+|---|---|
+| Pontos | física 55% FOR e 25% AGI; arqueiro 55% AGI e 25% FOR; Lâmina 40% FOR e 35% ENE (híbrida); mágica até 30 de FOR (para o cajado), 55% ENE e 20% AGI; o resto em VIT |
+| Equipamento | em cada slot, o melhor que a classe e os atributos aceitam entre os que caem até o nível + 10 (`DropLevel`); refino +0 ou +7 (asas e joias sem refino). Sem montaria nem mascote |
+| Combate | todas as skills (`GM SKILLS`); em cada monstro, `ATTACK` e a skill de alvo mais forte da classe |
+| Monstro | o comum (sem chefe, sem mapa de evento) de nível mais alto até o nível + 5, a regra de `horas-por-faixa.md`; abate contado em toda morte desse monstro no mapa (a skill de área conta) |
+| Poções | mana sem limite; quando a vida cai a 1/3, cura metade, sem gastar tempo. Morte: 10 s perdidos e volta ao mesmo lugar |
+
+Os números são, portanto, um **teto** para quem fica parado batendo: o jogador de verdade gasta tempo com poção e anda, mas também
+recua e puxa um monstro por vez (o simulador não recua).
+
+## Resultado: abates por minuto (+0 / +7) e mortes em 10 min (†)
+
+| Nível | Mapa (monstro) | Guardião | Punho de Brasa | Lâmina | Arcanista | Patrulheiro |
+|---|---|---|---|---|---|---|
+| 15 | Vale (14) | 14,9 / 18,0 | 20,2 / 23,4 | 17,1 / 21,8 | 4,0 / 4,4 | 5,4 / 6,8 |
+| 35 | Pântano de Turfa (36) | 7,3 / 7,1 | 9,4 / 10,9 | 3,9 / 3,8 | 0,9 (4†) / 1,2 (1†) | 2,1 / 3,0 |
+| 60 | Cripta (58) | 3,4 / 4,3 | 8,0 / 9,1 | 2,3 / 2,9 | 1,2 (18†) / 2,4 (6†) | 1,2 / 1,8 |
+| 100 | Escarpa (98) | 1,8 / 2,4 | 5,9 (2†) / 6,9 | 0,8 (6†) / 1,6 (1†) | 0,7 (37†) / 6,6 (8†) | 0,2 (15†) / 0,8 (1†) |
+| 140 | Catacumbas (144) | 0,8 / 1,0 | 3,2 (7†) / 3,6 (5†) | 0,7 / 0,9 | 1,4 (8†) / 2,2 (3†) | 0,3 (1†) / 0,5 |
+| 180 | Pico (184) | 0,4 (3†) / 1,0 (1†) | 0,7 (13†) / 1,2 (5†) | 0,5 (5†) / 0,6 (5†) | 0,0 (42†) / 1,6 (20†) | 0,0 (24†) / 0,1 (13†) |
+| 225 | Dunas (230) | 0,9 (1†) / 1,2 (1†) | 1,0 (2†) / 0,8 (10†) | 0,4 (8†) / 0,6 (5†) | 0,8 (23†) / 1,0 (18†) | 0,1 (11†) / 0,4 (3†) |
+| 275 | Pântano Lúgubre (280) | 0,1 (28†) / 0,2 (18†) | 0,0 (48†) / 0,0 (39†) | 0,0 (33†) / 0,0 (42†) | 0,0 (52†) / 0,2 (42†) | 0,0 (35†) / 0,0 (36†) |
+| 350 | Cidadela (350) | 0,5 / 0,6 (2†) | 0,4 (17†) / 0,6 (14†) | 0,3 (9†) / 0,5 (3†) | 0,0 (32†) / 0,0 (27†) | 0,0 (33†) / 0,0 (29†) |
+
+Caçando 20 níveis abaixo (`OFFSET=-20`, +7) melhora no meio, mas não no fim: Guardião 6,4 no 100, 3,0 no 140, 2,2 no 225 e 0,4 no 350;
+Punho de Brasa 16,2 no 100 e 10,8 no 140, mas 15 mortes no 225; Arcanista 14,0 no 100 e 0,0 com 21 mortes no 350.
+
+## Por que: o dano do herói mal passa a defesa do monstro
+
+`DUMP=1` mostra o herói (Guardião +7) ao lado do monstro que ele caça:
+
+| Nível | Herói: vida, dano, defesa | Monstro: vida, dano, defesa | Dano por golpe (dano médio − defesa) | Golpes para matar |
+|---|---|---|---|---|
+| 15 | 245, 47–60, 98 | Aranha Tecelã 14: 330, 20–28, 10 | ≈ 43 | ≈ 8 |
+| 60 | 410, 104–138, 162 | Aranha de Obsidiana 58: 2 900, 100–124, 52 | ≈ 69 | ≈ 42 |
+| 100 | 760, 135–182, 197 | Ossada Congelada 98: 6 000, 200–245, 92 | ≈ 66 | ≈ 90 |
+| 140 | 1 180, 186–254, 213 | Carniceiro de Ossos 144: 13 800, 330–400, 145 | ≈ 75 | ≈ 180 |
+| 275 | 2 155, 286–398, 247 | Lamentadora 280: 28 100, 745–895, 260 | ≈ 82 | ≈ 340 |
+| 350 | 2 530, 374–522, 271 | Colosso Rachado 350: 42 000, 957–1 150, 326 | ≈ 122 | ≈ 340 |
+
+(Antes de skill, crítico e bônus das asas, que multiplicam o golpe por 1,2 a 2; a ordem de grandeza não muda.)
+
+A vida do monstro cresce ~140 por nível e a defesa ~0,9 por nível; o dano do herói cresce ~1 por nível. Do lado da defesa, a
+Lamentadora tira ~400 por golpe (depois da redução de 26%) de um herói com 2 155 de vida: três golpes juntos derrubam.
+
+## Leitura
+
+1. **Até o nível 60 a suposição de 4 por minuto vale** (ou sobra) para as classes de corpo a corpo. Arcanista e Patrulheiro ficam
+   abaixo porque o simulador não recua; isso é limitação da medição, não do jogo. Um recuo simples (afastar 7 m quando o monstro
+   chega a 3 m) foi testado e ficou pior: o monstro alcança e o herói passa o tempo andando. Medir essas classes no playtest.
+2. **Do 100 em diante o ritmo cai para 1 a 2 por minuto** com equipamento +7 da faixa, e **do 180 em diante o herói morre** com
+   frequência no monstro do próprio nível. Com isso, as horas de `horas-por-faixa.md` do 100 ao 400 ficam de 2 a 4 vezes maiores.
+3. **Entre as classes de corpo a corpo, o Punho de Brasa faz de 2 a 3 vezes o Guardião** do 35 ao 140 (7 pontos por nível e o ataque
+   mais rápido). A Lâmina, com metade dos pontos em ENE, fica abaixo do Guardião do 60 em diante. As duas diferenças são candidatas a
+   olhar no playtest de classes; a distribuição de pontos do simulador é uma só por classe, e jogador bom distribui melhor.
+4. A causa é a escala do monstro (vida e defesa), não a curva de experiência. A Escarpa (98) já existia antes do roteiro, então o
+   desvio começa no fim do jogo original e os mapas 6 a 10 o seguem.
+
+## Horas por faixa com o ritmo medido
+
+A mesma conta de `horas-por-faixa.md` (abates por faixa, taxa 1×), trocando os 4 por minuto pelo ritmo do Guardião +7 da tabela acima:
+
+| Faixa | Abates/min (Guardião +7) | Horas com 4/min | Horas com o ritmo medido |
+|---|---|---|---|
+| 1–20 | 18,0 | 1,6 | 0,4 |
+| 20–45 | 7,1 | 4,3 | 2,4 |
+| 45–80 | 4,3 | 8,0 | 7,4 |
+| 80–120 | 2,4 | 8,5 | 14 |
+| 120–160 | 1,0 | 7,8 | 31 |
+| 160–200 | 1,0 | 7,6 | 30 |
+| 200–250 | 1,2 | 9,4 | 31 |
+| 250–300 | 0,2 | 16,7 | 335 |
+| 300–400 | 0,6 | 161 | 1 074 |
+| **Ciclo** | | **225** | **≈ 1 530** |
+
+Até o 80 a conta original vale; do 120 em diante as faixas ficam 4 vezes mais longas, e o 250–300 (Pântano Lúgubre, onde o herói
+morre sem parar) vira o gargalo do jogo, à frente até do 300–400.
+
+## Recomendação
+
+- **Não mudei números de monstro neste bloco.** A Escarpa está num GDD aprovado (`maps-and-events.md`) e os mapas 6 a 10 são
+  proposta minha ainda sem a revisão de Alex; um corte de vida e defesa muda a sensação do jogo inteiro do 100 em diante e mexe nas
+  simulações já feitas da Vigília e da Fenda. Cortar só os mapas 6 a 10 (que são proposta minha) também não serve: o Vigia Ossudo (124) ficaria com menos vida que a
+  Ossada Congelada (98) da Escarpa, e a curva inverteria. É um ajuste de uma linha por monstro quando Alex decidir.
+- **Ajuste recomendado**, se o playtest confirmar: a Cripta (58) é a referência, porque ali o Guardião +7 precisa de ~40 golpes
+  básicos e faz 4 abates por minuto com skills. Com a defesa dos comuns ×0,7, a vida que dá os mesmos 40 golpes é
+  `vida = 40 × (dano médio do herói − defesa × 0,7)`:
+
+  | Monstro | Vida hoje | Vida para 40 golpes | Fator |
+  |---|---|---|---|
+  | Ossada Congelada (98, Escarpa) | 6 000 | ≈ 3 800 | ×0,6 |
+  | Carniceiro de Ossos (144, Catacumbas) | 13 800 | ≈ 4 700 | ×0,35 |
+  | Eremita da Geada (184, Pico) | 16 600 | ≈ 5 000 | ×0,3 |
+  | Nômade Ressequido (230, Dunas) | 22 100 | ≈ 6 500 | ×0,3 |
+  | Lamentadora (280, Pântano Lúgubre) | 28 100 | ≈ 6 400 | ×0,25 |
+  | Colosso Rachado (350, Cidadela) | 42 000 | ≈ 8 800 | ×0,2 |
+
+  Ou seja: **defesa ×0,7 em todos os comuns do 98 em diante, vida ×0,6 na Escarpa e de ×0,35 a ×0,2 nos mapas 6 a 10** (Tuning
+  Knobs de cada GDD de mapa). É um corte grande, por isso fica com Alex. As mortes do 180 em diante são o segundo botão (dano dos
+  monstros); medir de novo depois do corte de vida antes de mexer nele. Para conferir: `Build/Ritmo` (10 min de relógio para as 5
+  classes), meta de 3 ou mais por minuto no Guardião +7 até o 350 e menos de 1 morte em 10 min.
+- **No playtest**, o número a anotar é o mesmo: abates por minuto e mortes por hora num monstro do próprio nível, por classe. O comando `/ritmo` no chat dá esses números direto (abates por minuto, mortes por hora e experiência por hora desde a entrada; `/ritmo zerar` ao chegar no ponto de caça).
+- `primeira-runa.md` usa 4 por minuto; com 2 por minuto (o ritmo medido do 100 ao 225) a primeira Runa do Eclipse em 1 h cai de 70%
+  para 45%, e alguma runa continua caindo em 95 de cada 100 sessões de 1 h.

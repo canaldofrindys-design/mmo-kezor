@@ -117,7 +117,7 @@ namespace Kezor.Client
             foreach (var v in _views.Values) if (v != null) Destroy(v.gameObject);
             _views.Clear(); _diedAt.Clear(); _selectedTarget = 0; _pendingNpc = null;
             _worldRoot = WorldBuilder.Build(_map);
-            KezorLook.ApplyEnvironment(_cam, _map.Id);
+            KezorLook.ApplyEnvironment(_cam, _map.ArtId);
             _iso.OrbitCenter = _map.SafeRadius > 0 ? new Vector3(_map.SafeX, 3f, _map.SafeZ) : new Vector3(_map.RespawnX, 3f, _map.RespawnZ);
             foreach (var n in _map.Npcs)
             {
@@ -266,6 +266,7 @@ namespace Kezor.Client
             }
             if (InWorld && State.Entities.TryGetValue(State.MyId, out var meNow) && meNow.Name != "") _resumeHero = meNow.Name;
 
+            TickTransit();
             if (State.MapId != _builtMapId)
             {   // troca de mapa: mostra a tela de carregamento num quadro e monta o mapa no seguinte
                 var ui = UI.UiRoot.Instance;
@@ -277,7 +278,7 @@ namespace Kezor.Client
                 ProcessEvents();
                 SyncViews();
                 Footsteps();
-                HandleInput();
+                if (!InTransit) HandleInput();
             }
             else
             {
@@ -363,6 +364,7 @@ namespace Kezor.Client
                     EntityKind.Player => Models.Player(e.Name, (CharacterClass)e.TypeId, e.Appearance),
                     EntityKind.Monster => Models.Monster(e.TypeId, MonsterCatalog.Get(e.TypeId)?.Scale ?? 1f),
                     EntityKind.Banner => Models.Banner(e.TypeId, e.Radius),
+                    EntityKind.Structure => Models.Structure(e.TypeId),
                     _ => Models.Drop(ItemDatabase.Get(e.TypeId) ?? ItemDatabase.HealthPotion, e.Rarity),
                 };
                 var nv = EntityView.Create(rig, e.Id, e.Kind, GroundPos(e.X, e.Z));
@@ -779,9 +781,9 @@ namespace Kezor.Client
                 case "forge": _showForge = true; _showInv = true; _forgeSel.Clear(); _forgePreview = "Selecione os itens no inventário."; break;
                 case "vault": _showInv = true; Send("VAULT"); break;
                 case "guild": _showGuild = true; Send("GUILD INFO"); break;
-                case "siege":   // Capitão da Fortaleza: fala do cerco e mostra a fase (SIEGE REGISTER e SIEGE INSIGNIA pelo chat, castle-siege.md §3.1)
-                    State.AddLog("say", $"{n.Name}: A Fortaleza de Cinzarrubra cai para quem tiver coragem. Líderes de aliança se inscrevem comigo (/siege register); na terça, tragam as Insígnias (/siege insignia <n>).");
-                    Send("SIEGE INFO");
+                case "siege":   // Capitão da Fortaleza: fala do cerco e abre a janela (castle-siege.md §3.1)
+                    State.AddLog("say", $"{n.Name}: A Fortaleza de Cinzarrubra cai para quem tiver coragem. Líderes de aliança se inscrevem comigo; na terça, tragam as Insígnias.");
+                    OpenSiege();
                     break;
                 default: State.AddLog("say", $"{n.Name}: {(n.Greeting != "" ? n.Greeting : "As cinzas rondam o portão sul. Fique atento aos avisos de invasão!")}"); break;
             }
@@ -789,7 +791,7 @@ namespace Kezor.Client
 
         internal void CloseAll()
         {
-            _showChar = _showInv = _showShop = _showForge = _showParty = _showHelp = _showGuild = _showMyShop = _showRanking = _showWorldMap = _showOptions = _showAscension = false;
+            _showChar = _showInv = _showShop = _showForge = _showParty = _showHelp = _showGuild = _showMyShop = _showRanking = _showWorldMap = _showOptions = _showAscension = _showSiege = false;
             if (State.TradeOpen) Send("TRADE CANCEL");
             State.ShopVisible = false;
             if (State.VaultOpen) { Send("VCLOSE"); State.VaultOpen = false; }

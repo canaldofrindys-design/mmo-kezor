@@ -69,6 +69,19 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void MossSlime_IsPassive_AndIgnoresAHeroStandingNextToIt()
+        {
+            var gs = NewServer();
+            gs.Handle(1, "CREATE Vizinho GUA");
+            var c = gs.GetCharacter(1)!;
+            var slime = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.MossSlime && !m.IsDead);
+            c.X = slime.X + 1f; c.Z = slime.Z;
+            for (int i = 0; i < 50; i++) gs.Tick(0.1f);
+            Assert.AreNotEqual(MonsterState.Chase, slime.State, "o Lodo Musgoso só luta com quem bate nele");
+            Assert.AreEqual(c.MaxHp, c.Hp);
+        }
+
+        [Test]
         public void MonstersNeverWalkIntoTheVillage()
         {
             var gs = NewServer();

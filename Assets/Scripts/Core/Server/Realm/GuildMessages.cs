@@ -70,13 +70,19 @@ namespace Kezor.Core.Server.Realm
     // Ranking único no Realm (ADR-0016, Decisão 14). Story: production/epics/guildas-compartilhadas/story-002-ranking-no-realm.md
 
     /// <summary>Linha do ranking de um herói, como o canal a vê (classe pelo número do enum).</summary>
-    public sealed record RankingRow(string Name, int Class, int Level, int Rebirths, long Experience, int Command = 0)
+    public sealed record RankingRow(string Name, int Class, int Level, int Rebirths, long Experience, int Command = 0, int Ascension = 0)
     {
-        public static RankingRow Of(Characters.Character c) => new RankingRow(c.Name, (int)c.Class, c.Level, c.Rebirths, c.Experience, c.Stats.Command);
+        public static RankingRow Of(Characters.Character c) => new RankingRow(c.Name, (int)c.Class, c.Level, c.Rebirths, c.Experience, c.Stats.Command, c.Ascension.Level);
     }
 
     /// <summary>A linha do herói mudou (entrou, subiu de nível, renasceu, foi gravado). O Realm guarda a última.</summary>
     public sealed record RankingSubmit(int WorldId, RankingRow Row) : RealmRequest(WorldId, 0);
+
+    /// <summary>Pontos de uma Arena do Crepúsculo com prêmio, para o ranking semanal (event-arena.md §3.8).</summary>
+    /// <summary>Realm → todos os Worlds: o campeão da Arena desta semana mudou ("" = nenhum). event-arena.md §3.8.</summary>
+    public sealed record ArenaChampionNotice(string Hero) : RealmReply(0, 0);
+
+    public sealed record ArenaPointsSubmit(int WorldId, string Hero, int Class, int Week, int Points) : RealmRequest(WorldId, 0);
 
     /// <summary>Herói apagado: sai do ranking do Realm.</summary>
     public sealed record RankingRemove(int WorldId, string Hero) : RealmRequest(WorldId, 0);
@@ -85,7 +91,7 @@ namespace Kezor.Core.Server.Realm
     /// <c>RANKING [tipo]</c>: o Realm responde com <see cref="SessionLines"/> (<c>@RANK ...</c>) e depois <see cref="GuildReply"/>
     /// com a posição do herói. O canal manda antes os <see cref="RankingSubmit"/> de quem está online nele (mesma fila, em ordem).
     /// </summary>
-    public sealed record RankingQuery(int WorldId, int SessionId, string Hero, int HeroClass, string Kind) : RealmRequest(WorldId, SessionId);
+    public sealed record RankingQuery(int WorldId, int SessionId, string Hero, int HeroClass, string Kind, int ArenaWeek = 0) : RealmRequest(WorldId, SessionId);
 
     // Cofre da guilda (ADR-0016, Decisão 6). Story: production/epics/guildas-compartilhadas/story-004-cofre-da-guilda.md
 

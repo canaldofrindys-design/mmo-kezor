@@ -50,7 +50,7 @@ Aplica-se a dano mín/máx da arma e à defesa. Poder mágico % ganha +3 por ní
 
 **Opção adicional** (Runa Vital): cada ponto soma +4 (dano ou defesa), máx. 7 pontos (+28).
 
-**Ascendente** (opção excelente do MU): +25% do status base e 1 opção especial; 20% de chance de uma 2ª opção diferente.
+**Ascendente** (opção excelente do MU): +25% do status base e 1 opção especial; 0,1% de chance de uma 2ª opção diferente (máximo 2, como no MU).
 - Armas: Golpe Ascendente +10%, dano + nível/20, vida ao matar (vida/8), dano +2%, velocidade de ataque +7, mana ao matar (mana/8).
 - Armaduras: +4% de vida, +4% de mana, −4% de dano recebido, reflete 5%, +10% de taxa de defesa, +40% de ouro dos monstros.
 
@@ -95,16 +95,17 @@ Taxa = Σ(nível·4 + opção·3 + Sorte 5) + 8% por Aurora + 5% por Eclipse, m�
 
 Asas de classe saem pela classe de quem forja: Demoníacas (Guardião, Lâmina, Punho), Grifo (Patrulheiro, Comandante),
 Fada Celeste (Arcanista, Invocadora). Bônus das asas: dano +12/+32/+39/+46%, absorção 12/25/39/42%, defesa 8/16/28/40;
-por nível de runa +1% de dano e +0,5% de absorção. Absorção total máx. 80%.
+por nível de runa +2% de dano (Crepúsculo +1%, como no MU) e +0,5% de absorção. Absorção total máx. 80%. No MU a absorção
+das asas sobe +2% por nível, mas multiplica à parte; aqui ela soma na mesma redução das joias e do conjunto, então fica a metade.
 
 **Drops de item** (`Drops.Roll`, por abate): item 12% (chefe 100%) da lista com nível de drop ≤ nível do monstro + 5;
-refino 0 a min(nv/10, 6); Sorte 10%; Skill 30% (só itens com skill); opção 25% (1 a 2 pontos); Ascendente 0,1% (chefe 20%).
+refino 0 a min(nv/10, 6); Sorte 25%; Skill 50% (só itens com skill); opção 25% (1 a 3 pontos); Ascendente 0,1% (chefe 20%), que cai +0 e com skill (regras do MU, `design/balance/drops-mu.md`).
 Também: runa 2,5%, poção 9%, Pena 4% (nv 14+), orbe/pergaminho 1,5% (chefe 30%), joia 1,2% (chefe 25%); ouro 50% de chance, valor exp + 7.
 
 > **Dono das chances de drop:** `monsters-and-drops.md` (decidido: seguir o MU, valores do OpenMU). Os números acima são os
 > atuais do código e ficam aqui só como referência.
 
-**Custo que escala com o nível do item (revisão cruzada de 2026-11-29; Alex Lima aprovou; ainda não está no código):**
+**Custo que escala com o nível do item (revisão cruzada de 2026-11-29; Alex Lima aprovou; no código em `ForgeCost`, com teto no nível de drop 100):**
 - Hoje o ouro que entra cresce com a experiência, mas a forja e o conserto custam o mesmo em qualquer nível.
 - Novo fator: `fator = 1 + nível de drop do item ÷ 50`. Um item de nível de drop 100 custa o triplo de um item inicial.
 - O fator multiplica:
@@ -154,7 +155,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 | Custo de refino superior | `2 kk × (alvo − 9) × fator` | | ✅ (fator implementado em 2026-11-30, `ForgeCost`) |
 | Fator de custo | `1 + nível de drop do item ÷ 50` (refino superior, Arma do Vórtice: fator do item principal, o de maior nível de drop; conserto; item que não dropa conta como 100, o teto) | escala o ouro | ✅ implementado em 2026-11-30 (`ForgeCost`) |
 | Arma do Vórtice | `min(Σ(4·nv + 3·op + 5·Sorte) + 8·Aurora + 5·Eclipse, 80)` | | ✅ |
-| Ouro por monstro | `exp ganha + 7`, 50% de chance | economia | ⚠️ chance a confirmar |
+| Ouro por monstro | `exp ganha + 7`, 50% de chance | economia | ✅ OpenMU (grupo de ouro 0,5; `BaseMoneyDrop` 7), conferido em 2026-12-02 |
 
 **Clarifications**:
 - `docs/DESIGN.md` está desatualizado em três pontos: tabela de runas (diz Eclipse +6→+9 e "+6 cai para +5"; o código faz +0→+8 e cai 1 nível),
@@ -174,7 +175,7 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 - ✅ 2ª opção excelente nunca repete a 1ª.
 
 **Not Yet Handled**:
-- ⚠️ Queda de itens ao morrer como assassino (PK): **decidido** (10/25/50% por grau, `party-and-pk.md` §3.7). Ainda não está no código.
+- ✅ Queda de itens ao morrer como assassino (PK): 10/25/50% por grau, um item, vinculado não cai (`party-and-pk.md` §3.7, `PkPenalty`).
 
 **Unclear**:
 - ✅ `ResetToZero`: fica no código só como opção. O padrão é **destruir o item na falha**, como no MU (confirmado por Alex Lima em 2026-11-29).
@@ -193,10 +194,10 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 
 | Parameter | Current Value | Rationale | Needs Tuning? |
 |-----------|--------------|-----------|---------------|
-| `ItemChancePerMil` | 120 | dono: `monsters-and-drops.md` | ⚠️ conferir com o MU |
+| `ItemChancePerMil` | 120 | dono: `monsters-and-drops.md` | conferido: `design/balance/drops-mu.md` (decisão com Alex) |
 | `AscendedChancePerMil` | 1 (0,1%) | MU | ❌ |
-| `SecondExcellentPercent` | 20 | | ⚠️ a confirmar |
-| `RuneChancePerMil` | 25 | dono: `monsters-and-drops.md` | ⚠️ conferir com o MU |
+| `SecondExcellentPerMil` | 1 (0,1%) | | ✅ MU (OpenMU `ExcellentOptions`, `AddChance` 0,001) |
+| `RuneChancePerMil` | 25 | dono: `monsters-and-drops.md` | conferido: `design/balance/drops-mu.md` (decisão com Alex) |
 | `EclipseBaseRate` / `EclipseLuckBonus` | 50 / 25 | MU | ❌ |
 | `VitalRate` | 50 | MU | ❌ |
 | Forja `LuckBonus` / `MaxRate` | 25 / 75 | MU | ❌ |
@@ -229,18 +230,20 @@ A Runa da Muralha não entra como preço na loja pessoal. As runas aceitas lá s
 - [x] Refino superior de item com nível de drop 100 custa 3 × o de um item com nível de drop 0 (`ForgeCostTests`, 2026-11-30).
 
 **Definition of Done**:
-- [ ] Taxas "a confirmar" conferidas com o OpenMU.
-- [ ] `docs/DESIGN.md` atualizado onde diverge.
+- [x] Taxas "a confirmar" conferidas com o OpenMU (2026-12-02, `design/balance/drops-mu.md`; runas e janela de nível ficam para Alex).
+- [x] `docs/DESIGN.md` atualizado onde diverge (2026-12-02: asas, opções excelentes, runas).
 
 ---
 
 ## Open Questions and Follow-Up Work
 
-1. ~~`ResetToZero`~~: **decidido**, fica só como opção; o padrão é destruir.
-2. **Ouro por monstro**: a chance de 50% é a do MU? (marcado "a confirmar" em MECANICAS_MU §6)
+> Itens do nível 120+ (armas de três faixas e joias do roteiro): [items-high-tier.md](items-high-tier.md).
 
-- [ ] Atualizar `docs/DESIGN.md` (runas, Sorte na Forja, chance de Ascendente).
-- [ ] `/balance-check` no custo esperado de refino.
+1. ~~`ResetToZero`~~: **decidido**, fica só como opção; o padrão é destruir.
+2. ~~**Ouro por monstro**: a chance de 50% é a do MU?~~ Sim: no OpenMU o grupo de ouro tem chance 0,5 e soma 7 à experiência (2026-12-02, `design/balance/drops-mu.md`).
+
+- [x] Atualizar `docs/DESIGN.md` (runas, Sorte na Forja, chance de Ascendente): seção "Itens".
+- [x] `/balance-check` no custo esperado de refino: `design/balance/custo-de-refino.md` (as runas são o custo; a Sorte divide o +15 por 16).
 
 ## Version History
 

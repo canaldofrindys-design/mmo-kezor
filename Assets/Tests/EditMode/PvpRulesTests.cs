@@ -23,6 +23,10 @@ namespace Kezor.Tests
             public float AreaDamageScale(Character a, Character b) => 0.5f;
             public bool CountsAsPk(Character killer, Character victim) => false;
             public (int MapId, float X, float Z) RespawnPoint(Character dead) => (_ctx.Town.Id, WakeX, WakeZ);
+            public string CanAttackStructure(Character a, SiegeStructureState s) => "";
+            public bool IsSiegeAttacker(Character c) => false;
+            public bool CountsForWar(Character killer, Character victim) => true;
+            public bool CanLoseItem(Character dead, Character? killer) => false;
         }
 
         private static GameServer Server(bool arena) => new GameServer(new SystemRandom(7), options: new ServerOptions

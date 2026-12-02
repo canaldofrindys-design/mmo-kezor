@@ -207,6 +207,8 @@ namespace Kezor.Core.Items
 
         // Cerco (castle-siege.md §3.2; monsters-and-drops.md §3.1): entregue ao Capitão da Fortaleza para a inscrição da guilda
         public static readonly ItemDefinition RuneOfTheWall = Add(new ItemDefinition { Id = 1012, Name = "Runa da Muralha", Kind = ItemKind.Material, MaxStack = 50, Value = 100_000 });
+        /// <summary>Pedra da Vida (castle-siege.md §3.6; items-and-forge.md): feita na Forja, vira ponto de renascer do lado no cerco.</summary>
+        public static readonly ItemDefinition LifeStone = Add(new ItemDefinition { Id = 1013, Name = "Pedra da Vida", Kind = ItemKind.Material, MaxStack = 1, Value = 0, Bound = true });
         public static readonly ItemDefinition FortressInsignia = Add(new ItemDefinition { Id = 1011, Name = "Insígnia da Fortaleza", Kind = ItemKind.Material, MaxStack = 100, Value = 20_000 });
 
         // Asas (criadas na Forja Arcana): bônus de dano e absorção; aceitam runas como os equipamentos.
@@ -287,6 +289,65 @@ namespace Kezor.Core.Items
         public static readonly ItemDefinition CrimsonPeakLance = Add(new ItemDefinition { Id = 74, Name = "Lança do Pico Rubro", Kind = ItemKind.Lance, Slot = EquipSlot.RightHand, MinDamage = 60, MaxDamage = 80, ReqStrength = 148, BaseDurability = 70, AllowedClasses = C, DropLevel = 78, Tier = 3 });
         public static readonly ItemDefinition FrostboundCodex = Add(new ItemDefinition { Id = 75, Name = "Códice da Geada Eterna", Kind = ItemKind.Tome, Slot = EquipSlot.RightHand, MinDamage = 21, MaxDamage = 31, MagicPowerPercent = 58, ReqStrength = 12, ReqEnergy = 160, BaseDurability = 64, AllowedClasses = I, DropLevel = 78, Tier = 3 });
         public static readonly ItemDefinition RimeEmberFists = Add(new ItemDefinition { Id = 76, Name = "Punhos de Brasa Gélida", Kind = ItemKind.Gauntlet, Slot = EquipSlot.RightHand, MinDamage = 45, MaxDamage = 61, ReqStrength = 122, ReqAgility = 122, BaseDurability = 68, AllowedClasses = P, DropLevel = 78, Tier = 3 });
+
+        // ---------------------------------------------------------------- Armas do roteiro 120–400 (design/gdd/items-high-tier.md)
+        // Uma por classe em cada faixa, escaladas das armas da Geada Rubra (tier 3) por HighTierWeapon. Os chefes da faixa
+        // sempre deixam uma da sua faixa; os monstros comuns as soltam pela regra geral (nível de drop ≤ nível + 5).
+        public static readonly ItemDefinition OssuaryGreatsword = HighTierWeapon(CrimsonFrostGreatsword, 77, "Montante do Ossário", 4);
+        public static readonly ItemDefinition FuneralCandleStaff = HighTierWeapon(WinterCrownStaff, 78, "Cajado da Vela Funérea", 4);
+        public static readonly ItemDefinition RibcageBow = HighTierWeapon(GlacialGaleBow, 79, "Arco de Costela Ossária", 4);
+        public static readonly ItemDefinition ArchcountBlade = HighTierWeapon(RimeCrystalSword, 80, "Lâmina do Arquiconde", 4);
+        public static readonly ItemDefinition SkullThroneLance = HighTierWeapon(CrimsonPeakLance, 81, "Lança do Trono de Crânios", 4);
+        public static readonly ItemDefinition WaxRequiem = HighTierWeapon(FrostboundCodex, 82, "Réquiem de Cera", 4);
+        public static readonly ItemDefinition MoltenBoneFists = HighTierWeapon(RimeEmberFists, 83, "Punhos de Osso Fundido", 4);
+
+        public static readonly ItemDefinition CrimsonSaltBlade = HighTierWeapon(CrimsonFrostGreatsword, 84, "Espadão do Sal Rubro", 5);
+        public static readonly ItemDefinition MirageScepter = HighTierWeapon(WinterCrownStaff, 85, "Cetro da Miragem", 5);
+        public static readonly ItemDefinition RedDuneBow = HighTierWeapon(GlacialGaleBow, 86, "Arco das Dunas Rubras", 5);
+        public static readonly ItemDefinition SaltSeerSaber = HighTierWeapon(RimeCrystalSword, 87, "Sabre do Vidente de Sal", 5);
+        public static readonly ItemDefinition TyrantHalberd = HighTierWeapon(CrimsonPeakLance, 88, "Alabarda do Tirano", 5);
+        public static readonly ItemDefinition SandsCanticle = HighTierWeapon(FrostboundCodex, 89, "Cântico das Areias", 5);
+        public static readonly ItemDefinition SaltCrystalFists = HighTierWeapon(RimeEmberFists, 90, "Manoplas de Cristal de Sal", 5);
+
+        public static readonly ItemDefinition RuptureGreatsword = HighTierWeapon(CrimsonFrostGreatsword, 91, "Montante da Ruptura", 6);
+        public static readonly ItemDefinition BrokenKingStaff = HighTierWeapon(WinterCrownStaff, 92, "Cajado do Rei Partido", 6);
+        public static readonly ItemDefinition BrokenWallBow = HighTierWeapon(GlacialGaleBow, 93, "Arco da Muralha Partida", 6);
+        public static readonly ItemDefinition FacelessJudgeBlade = HighTierWeapon(RimeCrystalSword, 94, "Lâmina do Juiz Sem Rosto", 6);
+        public static readonly ItemDefinition HeraldLance = HighTierWeapon(CrimsonPeakLance, 95, "Lança do Arauto", 6);
+        public static readonly ItemDefinition BrokenCrownCodex = HighTierWeapon(FrostboundCodex, 96, "Códice da Coroa Partida", 6);
+        public static readonly ItemDefinition BlackEmberFists = HighTierWeapon(RimeEmberFists, 97, "Punhos da Brasa Negra", 6);
+
+        // Escudos do roteiro (Guardião): defesa e FOR na mesma faixa das armas (items-high-tier.md §3.2)
+        public static readonly ItemDefinition OssuaryPavise = Add(new ItemDefinition { Id = 122, Name = "Pavês de Ossos", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 32, ReqStrength = 200, BaseDurability = 52, AllowedClasses = W, DropLevel = 140, Tier = 4 });
+        public static readonly ItemDefinition CrimsonSaltShield = Add(new ItemDefinition { Id = 123, Name = "Escudo do Sal Rubro", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 44, ReqStrength = 290, BaseDurability = 58, AllowedClasses = W, DropLevel = 210, Tier = 5 });
+        public static readonly ItemDefinition BrokenBulwark = Add(new ItemDefinition { Id = 124, Name = "Baluarte Partido", Kind = ItemKind.Shield, Slot = EquipSlot.LeftHand, Defense = 60, ReqStrength = 400, BaseDurability = 64, AllowedClasses = W, DropLevel = 310, Tier = 6 });
+
+        // Joias do roteiro: anel das Catacumbas e do Pico, amuleto das Dunas e do Pântano Lúgubre, anel só do Rei Partido.
+        public static readonly ItemDefinition OssuaryRing = Add(new ItemDefinition { Id = 608, Name = "Anel do Ossário", Kind = ItemKind.Ring, Slot = EquipSlot.Ring1, JewelHp = 220, JewelResistPercent = 9, ReqLevel = 130, BaseDurability = 100, DropLevel = 150, Value = 4_000_000, Tier = 4 });
+        public static readonly ItemDefinition SaltMirageAmulet = Add(new ItemDefinition { Id = 609, Name = "Amuleto da Miragem de Sal", Kind = ItemKind.Amulet, Slot = EquipSlot.Amulet, JewelHp = 300, JewelMp = 120, JewelDamagePercent = 12, ReqLevel = 210, BaseDurability = 100, DropLevel = 230, Value = 9_000_000, Tier = 5 });
+        public static readonly ItemDefinition BrokenKingSeal = Add(new ItemDefinition { Id = 610, Name = "Selo do Rei Partido", Kind = ItemKind.Ring, Slot = EquipSlot.Ring1, JewelHp = 400, JewelResistPercent = 12, JewelDamagePercent = 8, ReqLevel = 300, BaseDurability = 100, DropLevel = 999, Value = 20_000_000, Tier = 6 });
+
+        /// <summary>Nível de drop de cada faixa de armas do roteiro (tier 4 = Catacumbas e Pico, 5 = Dunas e Pântano Lúgubre, 6 = Cidadela).</summary>
+        public static int HighTierDropLevel(int tier) => tier switch { 4 => 140, 5 => 210, 6 => 310, _ => 0 };
+
+        /// <summary>
+        /// Arma do roteiro escalada de uma arma da Geada Rubra (tier 3, nível de drop 78): dano e requisitos × (nível de drop + 40) /
+        /// (78 + 40), poder mágico +12 por faixa (+8 na espada do Lâmina, que é meio mágica), durabilidade +6 por faixa. Mesmo tipo,
+        /// classe e skill. Ex.: Montante do Ossário (tier 4, nível 140) = 64–86 × 180/118 = 97–131, FOR 150 → 228.
+        /// </summary>
+        private static ItemDefinition HighTierWeapon(ItemDefinition t3, int id, string name, int tier)
+        {
+            int dl = HighTierDropLevel(tier), num = dl + 40, den = t3.DropLevel + 40, steps = tier - t3.Tier;
+            int Sc(int v) => v * num / den;
+            int mp = t3.MagicPowerPercent == 0 ? 0 : t3.MagicPowerPercent + (t3.MagicPowerPercent >= 50 ? 12 : 8) * steps;
+            return Add(new ItemDefinition
+            {
+                Id = id, Name = name, Kind = t3.Kind, Slot = t3.Slot, AllowedClasses = t3.AllowedClasses,
+                MinDamage = Sc(t3.MinDamage), MaxDamage = Sc(t3.MaxDamage), MagicPowerPercent = mp,
+                ReqStrength = Sc(t3.ReqStrength), ReqAgility = Sc(t3.ReqAgility), ReqEnergy = Sc(t3.ReqEnergy),
+                BaseDurability = t3.BaseDurability + 6 * steps, DropLevel = dl, Tier = tier,
+            });
+        }
         // Poções fortes (caem de monstros nível 70+; a Tália também vende)
         public static readonly ItemDefinition SupremeHealthPotion = Add(new ItemDefinition { Id = 2003, Name = "Poção Rubra Suprema", Kind = ItemKind.Potion, Potion = PotionType.Health, PotionTier = 3, PotionAmount = 700, MaxStack = 50, ShopPrice = 1_500, DropLevel = 70, Value = 300 });
         public static readonly ItemDefinition GreaterManaPotion = Add(new ItemDefinition { Id = 2004, Name = "Poção Cerúlea Maior", Kind = ItemKind.Potion, Potion = PotionType.Mana, PotionTier = 2, PotionAmount = 220, MaxStack = 50, ShopPrice = 400, DropLevel = 40, Value = 90 });

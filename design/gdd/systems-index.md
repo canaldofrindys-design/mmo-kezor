@@ -32,13 +32,13 @@ só apresenta o estado.
 | 5 | Itens e banco de itens | Economy | MVP | Implemented · Approved | [items-and-forge.md](items-and-forge.md) | — |
 | 6 | Runas e Forja Arcana (refino, Arma do Vórtice) | Economy | MVP | Implemented · Approved | [items-and-forge.md](items-and-forge.md) | 5 |
 | 7 | Asas (forja e bônus) | Economy | Vertical Slice | Implemented | [items-and-forge.md](items-and-forge.md) | 5, 6 |
-| 8 | Conjuntos de armadura | Economy | Vertical Slice | Implemented | — | 5 |
-| 9 | Joias, montarias e mascotes | Economy | Alpha | Implemented | — | 5 |
+| 8 | Conjuntos de armadura | Economy | Vertical Slice | Implemented | [sets-and-accessories.md](sets-and-accessories.md) §3.1 (documentado do código em 2026-12-02) | 5 |
+| 9 | Joias, montarias e mascotes | Economy | Alpha | Implemented | [sets-and-accessories.md](sets-and-accessories.md) §3.2–3.4 (documentado do código em 2026-12-02) | 5 |
 | 10 | Inventário em grade e baú da conta | Economy | MVP | Implemented · Approved | [inventory-and-vault.md](inventory-and-vault.md) | 5, 20, 21 |
 | 11 | Drops e ouro | Economy | MVP | Implemented · Approved | [monsters-and-drops.md](monsters-and-drops.md) | 5, 12 |
 | 12 | Monstros e IA (A*) | Gameplay | MVP | Implemented · Approved | [monsters-and-drops.md](monsters-and-drops.md) | 2, 13 |
 | 13 | Mapas e portais (Vale, Pântano, Cripta, Escarpa) | Core | MVP | Implemented · Approved | [maps-and-events.md](maps-and-events.md) | 1 |
-| 14 | Eventos (Invasão das Cinzas, Fenda da Geada Rubra) (inferred: Fenda não está no DESIGN.md) | Gameplay | Vertical Slice | Implemented | [maps-and-events.md](maps-and-events.md) | 12, 13 |
+| 14 | Eventos (Invasão das Cinzas, Fenda da Geada Rubra) | Gameplay | Vertical Slice | Implemented | [maps-and-events.md](maps-and-events.md) | 12, 13 |
 | 15 | Grupo (party) e divisão de experiência | Progression | Vertical Slice | Implemented | [party-and-pk.md](party-and-pk.md) | 1, 4, 12, 13 |
 | 16 | PK e infâmia | Gameplay | Alpha | Implemented | [party-and-pk.md](party-and-pk.md) | 13, 18 |
 | 17 | Troca, loja pessoal e lojas de NPC | Economy | Alpha | Implemented | [social-economy.md](social-economy.md) | 5, 10, 13, 29 |
@@ -51,9 +51,9 @@ só apresenta o estado.
 | 24 | Visual do herói: equipamento, brilho de runa, VFX de skill | UI | Vertical Slice | Implemented | — | 5, 2 |
 | 25 | Mundo visual: vila, noite, ambiente, áudio | Audio | Vertical Slice | Implemented | — (`docs/ESTILO_REFERENCIA.md`, `docs/SONS_LICENCAS.md`) | 13 |
 | 26 | Atributo Comando (só Comandante, decidido) | Gameplay | Alpha | Implemented (Classes 002, In Review) | [classes-and-attributes.md](classes-and-attributes.md) §3.4 | 1, 2 |
-| 27 | Mapas e eventos do roteiro (Catacumbas, Pico, Dunas, Pântano Lúgubre, Cidadela, Vigília, Arena) | Gameplay | Full Vision | Not Started | faixas 120–400 em [maps-and-events.md](maps-and-events.md) §3.9 | 12, 13, 14 |
-| 28 | Skills de mestre (além da Ascensão, decidido) | Progression | Full Vision | Not Started | — | 2, 4 |
-| 29 | Cerco ao castelo (Fortaleza de Cinzarrubra, mecânica do MU, 10 min) | Meta | Full Vision | Designed | [castle-siege.md](castle-siege.md) | 2, 6, 11, 13, 15, 16, 18, 20, 22, 30 |
+| 27 | Mapas e eventos do roteiro (Catacumbas, Pico, Dunas, Pântano Lúgubre, Cidadela, Vigília, Arena) | Gameplay | Full Vision | In Progress (os 5 mapas do roteiro e os 2 eventos implementados, um épico por mapa/evento; faltam as capturas no Unity e a revisão de Alex) | faixas 120–400 em [maps-and-events.md](maps-and-events.md) §3.9; [map-catacombs.md](map-catacombs.md), [map-frost-peak.md](map-frost-peak.md), [map-salt-dunes.md](map-salt-dunes.md), [map-gloom-marsh.md](map-gloom-marsh.md), [map-broken-citadel.md](map-broken-citadel.md), [event-vigil.md](event-vigil.md), [event-arena.md](event-arena.md); itens das faixas em [items-high-tier.md](items-high-tier.md) | 12, 13, 14 |
+| 28 | Skills de mestre (além da Ascensão, decidido) | Progression | Full Vision | In Progress (Maestria de skills implementada no servidor e na janela da Ascensão; proposta aguardando Alex) | [master-skills.md](master-skills.md) | 2, 4 |
+| 29 | Cerco ao castelo (Fortaleza de Cinzarrubra, mecânica do MU, 10 min) | Meta | Full Vision | Implemented (cerco-ao-castelo 001–011, In Review; capturas e layout com Alex) | [castle-siege.md](castle-siege.md) | 2, 6, 11, 13, 15, 16, 18, 20, 22, 30 |
 | 30 | Aliança de guildas (até 3) e cofre da guilda | Meta | Full Vision | Implemented (Guildas compartilhadas 004–005, In Review; travas do cerco esperam o sistema 29) | [guilds-and-war.md](guilds-and-war.md) §3.6–3.7 | 18 |
 
 ---

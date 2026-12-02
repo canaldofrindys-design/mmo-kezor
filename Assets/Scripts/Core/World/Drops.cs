@@ -22,10 +22,19 @@ namespace Kezor.Core.World
         public const int ItemChancePerMil = 120;
         public const int RuneChancePerMil = 25;
         public const int PotionChancePerMil = 90;
+        /// <summary>
+        /// Opções do item que cai, como no MU (regras do OpenMU, <c>DefaultDropGenerator</c> e <c>GameConfigurationInitializerBase</c>):
+        /// sorte 25%, skill 50% (só arma ou escudo com skill), opção adicional 25% com nível 1 a 3 (+4 a +12).
+        /// Comparação completa em design/balance/drops-mu.md.
+        /// </summary>
+        public const int LuckChancePercent = 25, SkillChancePercent = 50, OptionChancePercent = 25, MaxDroppedOption = 3;
         /// <summary>Item excelente (Ascendente): 0,1% dos itens que caem (MU), chefe 20%.</summary>
         public const int AscendedChancePerMil = 1;
-        /// <summary>Chance de o item excelente vir com uma 2ª opção.</summary>
-        public const int SecondExcellentPercent = 20;
+        /// <summary>
+        /// Chance, em "por mil", de o item excelente vir com uma 2ª opção: 0,1% e no máximo 2 opções, como no MU (OpenMU,
+        /// <c>ExcellentOptions</c>: <c>AddChance = 0.001</c>, <c>MaximumOptionsPerItem = 2</c>; a 1ª opção sai sempre).
+        /// </summary>
+        public const int SecondExcellentPerMil = 1;
         /// <summary>Ouro (zen) cai em metade das mortes: experiência ganha + 7 (MU).</summary>
         public const int ZenChancePercent = 50, ZenBase = 7;
 
@@ -35,7 +44,7 @@ namespace Kezor.Core.World
             var pool = def.IsWeapon ? Item.WeaponExcellent : Item.ArmorExcellent;
             var first = pool[rng.Next(0, pool.Length)];
             var opts = first;
-            if (rng.Roll(SecondExcellentPercent))
+            if (rng.RollPerMil(SecondExcellentPerMil))
             {
                 var second = pool[rng.Next(0, pool.Length)];
                 if (second == first) second = pool[(Array.IndexOf(pool, first) + 1) % pool.Length];
@@ -81,11 +90,15 @@ namespace Kezor.Core.World
                     int maxLvl = Math.Min(m.Level / 10, 6);
                     var it = new Item(def, rng.Next(0, maxLvl + 1))
                     {
-                        Luck = rng.Roll(10),
-                        Skill = def.WeaponSkill != 0 && rng.Roll(30)   // MU: só armas/escudos que têm skill
+                        Luck = rng.Roll(LuckChancePercent),
+                        Skill = def.WeaponSkill != 0 && rng.Roll(SkillChancePercent)   // MU: só armas/escudos que têm skill
                     };
-                    if (rng.Roll(25)) it.AdditionalOption = rng.Next(1, 3);
-                    if (rng.RollPerMil(m.Boss ? 200 : AscendedChancePerMil)) it.Ascended = RollExcellent(def, rng);
+                    if (rng.Roll(OptionChancePercent)) it.AdditionalOption = rng.Next(1, MaxDroppedOption + 1);
+                    if (rng.RollPerMil(m.Boss ? 200 : AscendedChancePerMil))
+                    {   // MU (OpenMU): o excelente cai sem refino e sempre com a skill da arma
+                        it.Ascended = RollExcellent(def, rng);
+                        it = new Item(def, 0) { Luck = it.Luck, Skill = def.WeaponSkill != 0, Ascended = it.Ascended, AdditionalOption = it.AdditionalOption };
+                    }
                     drops.Add(it);
                 }
             }

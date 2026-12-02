@@ -83,7 +83,7 @@ namespace Kezor.Tests
         [Test]
         public void EveryMapHasAnAmbienceWithFogInOrder()
         {
-            foreach (var name in new[] { "vale_noite", "vale_dia", "pantano", "cripta", "escarpa" })
+            foreach (var name in new[] { "vale_noite", "vale_dia", "pantano", "cripta", "escarpa", "catacumbas", "pico", "dunas", "lugubre", "cidadela", "vigilia", "arena", "fortaleza" })
             {
                 Assert.IsTrue(KezorPalette.Ambiences.TryGetValue(name, out var a), name);
                 Assert.Less(a!.FogStart, a.FogEnd, name);

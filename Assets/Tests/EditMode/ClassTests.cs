@@ -149,7 +149,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var com = Hero(gs, 1, CharacterClass.Commander, 50);
-            com.Stats.Energy = 200; com.Stats.Strength = 200;         // o estandarte pede energia 102 e gasta 50 de AG (como no MU)
+            com.Stats.Energy = 200; com.Stats.Strength = 200; com.Stats.Command = 300;   // o estandarte pede energia 102, comando 300 e gasta 50 de AG (como no MU)
             com.Vigor = com.MaxVigor;
             var golem = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.BasaltGolem && !m.IsDead);
             com.X = golem.X + 1.5f; com.Z = golem.Z;
@@ -165,7 +165,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var cmd = Hero(gs, 1, CharacterClass.Commander);
-            cmd.Stats.Energy = 200; cmd.Stats.Strength = 200;
+            cmd.Stats.Energy = 200; cmd.Stats.Strength = 200; cmd.Stats.Command = 300;
             cmd.Vigor = cmd.MaxVigor;
             var ally = Hero(gs, 2, CharacterClass.Ranger);
             var other = Hero(gs, 3, CharacterClass.Warden);
@@ -173,7 +173,7 @@ namespace Kezor.Tests
             ally.X = cmd.X + 3; ally.Z = cmd.Z; other.X = cmd.X - 3; other.Z = cmd.Z;
             StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 17 0"));
             gs.Tick(0.05f);
-            int expected = 15 + cmd.Stats.Energy / 50;
+            int expected = 15 + (300 / 25 + 200 / 30) / 4;   // 19: o bônus do MU (COM/25 + ENE/30) dividido por 4
             Assert.AreEqual(expected, cmd.AuraDamagePercent);
             Assert.AreEqual(expected, ally.AuraDamagePercent);
             Assert.AreEqual(0, other.AuraDamagePercent, "fora do grupo não ganha");
@@ -182,7 +182,7 @@ namespace Kezor.Tests
             for (int i = 0; i < 14; i++) gs.Tick(0.05f);
             StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 20 0")); gs.Tick(0.05f);   // estandarte do vento
             float walk = cmd.Def.MoveSpeed;
-            Assert.AreEqual(walk * 1.2f, cmd.MoveSpeed, 0.01f);
+            Assert.AreEqual(walk * 1.21f, cmd.MoveSpeed, 0.01f);   // 20% + 18/10
             // aparece no snapshot para quem está perto
             var view = new ClientState();
             for (int k = 0; k < 3; k++) gs.Tick(0.05f);   // snapshot a cada 3 ticks (ADR-0014)
@@ -251,6 +251,28 @@ namespace Kezor.Tests
             for (int i = 0; i < 70; i++) { gs.Tick(0.05f); inv.Hp = inv.MaxHp; gs.Handle(1, "STOP"); }
             Assert.Less(wolf.Hp, hpAfterHit, "a chaga causa dano ao longo do tempo");
             Assert.IsTrue(wolf.DamageBy.ContainsKey(inv.Id));
+        }
+
+        [Test]
+        public void CurseOfAHeroWhoLeft_Kills_AndTheKillGoesToTheTopDamagerStillInTheGame()
+        {
+            // Arrange: o lobo tem a chaga de quem saiu do jogo; quem mais o feriu continua no jogo
+            var gs = NewServer();
+            var gua = Hero(gs, 1, CharacterClass.Warden);
+            var inv = Hero(gs, 2, CharacterClass.Invoker);
+            var wolf = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.AshWolf && !m.IsDead);
+            gua.X = wolf.X + 30; gua.Z = wolf.Z;   // longe: quem derruba é a chaga
+            wolf.DamageBy[gua.Id] = 500;
+            wolf.Hp = 5; wolf.DotPerSecond = 50; wolf.DotOwner = inv.Id; wolf.DotNext = 0; wolf.DotUntil = double.MaxValue;
+            gs.Disconnect(2);
+            long exp = gua.Experience;
+
+            // Act
+            for (int i = 0; i < 15 && !wolf.IsDead; i++) gs.Tick(0.1f);
+
+            // Assert: morreu e a experiência foi para quem mais feriu
+            Assert.IsTrue(wolf.IsDead);
+            Assert.Greater(gua.Experience, exp, "o abate vale para quem mais feriu e ainda está no jogo");
         }
 
         [Test]

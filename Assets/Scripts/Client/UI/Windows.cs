@@ -30,6 +30,26 @@ namespace Kezor.Client.UI
         public virtual void Refresh() { }
         public virtual void Opened() { }
 
+        // ---------- preço da loja pessoal (ouro + runas, social-economy.md §3.6)
+        /// <summary>Runas do anúncio no texto do protocolo ("AURORA:2,ECLIPSE:1"); "" sem runas.</summary>
+        protected string RunesOf(int slot) => S.ShopRunes.TryGetValue(slot, out var r) ? r : "";
+        /// <summary>"100 000 ouro + 2 Runa da Aurora".</summary>
+        protected static string PriceLabel(long gold, string runes)
+        {
+            string r = RunePrice.TryParse(runes, out var p, out _) ? p.Describe() : "";
+            string g = gold > 0 || r.Length == 0 ? $"{gold:N0} ouro" : "";
+            return g.Length > 0 && r.Length > 0 ? g + " + " + r : g + r;
+        }
+        /// <summary>A mochila tem as runas que o preço pede (o servidor confere de novo).</summary>
+        protected bool HasRunes(string runes)
+        {
+            if (runes.Length == 0) return true;
+            if (!RunePrice.TryParse(runes, out var p, out _)) return false;
+            for (int i = 0; i < RunePrice.Accepted.Length; i++)
+                if (S.Inventory.Count(it => it != null && it.Def == RunePrice.Accepted[i].Def) < p.Count(i)) return false;
+            return true;
+        }
+
         // ---------- ajudantes de layout
         protected static VisualElement Row(VisualElement parent, string cls = "") { var r = Kz.El("win-row " + cls, parent, pick: true); return r; }
         protected static TextField Field(VisualElement parent, int max, float width, string placeholder = "")
@@ -73,6 +93,7 @@ namespace Kezor.Client.UI
             Add(new PartyWindow(ui));
             Add(new GuildWindow(ui));
             Add(new RankingWindow(ui));
+            Add(new SiegeWindow(ui));
             Add(new MyShopWindow(ui));
             Add(new ShopViewWindow(ui));
             Add(new MapWindow(ui));
@@ -488,7 +509,7 @@ namespace Kezor.Client.UI
             if (S.GuildName == "")
             {
                 Kz.Text("Você não está numa guilda.", "kz-text", _content);
-                Kz.Text($"<b>Fundar uma guilda</b>: fale com o Hadrik, o Arauto das Guildas, na praça. Requer nível {Guild.CreateMinLevel} e {Guild.CreateCost:N0} de ouro.", "kz-text-2", _content);
+                Kz.Text($"<b>Fundar uma guilda</b>: fale com o Hadrik, o Arauto das Guildas, na praça. Requer nível {Guild.CreateMinLevel}{(Guild.CreateCost > 0 ? $" e {Guild.CreateCost:N0} de ouro" : "")}; para entrar, nível {Guild.JoinMinLevel}.", "kz-text-2", _content);
                 var r = Row(_content);
                 var f = Field(r, 14, 200, "nome da guilda");
                 Kz.Btn("Fundar", () => G.Send($"GUILD CREATE {f.value.Trim()}"), "kz-btn kz-btn--primary", r);
@@ -557,7 +578,7 @@ namespace Kezor.Client.UI
 
         public RankingWindow(UiRoot ui) : base(ui, "ranking", "Ranking de Brasalume", 640, new Vector2(420, 120))
         {
-            var tabs = new List<(string, string)> { ("GERAL", "Geral"), ("GUILDAS", "Guildas") };
+            var tabs = new List<(string, string)> { ("GERAL", "Geral"), ("GUILDAS", "Guildas"), ("ARENA", "Arena") };
             foreach (var d in ClassDefinition.All) tabs.Add((d.Code, d.DisplayName.Split(' ')[0]));
             for (int row = 0; row * 5 < tabs.Count; row++)
             {
@@ -582,7 +603,7 @@ namespace Kezor.Client.UI
             if (S.RankVersion == _seen) return;
             _seen = S.RankVersion;
             _table.Clear();
-            bool guilds = S.RankKind == "GUILDAS";
+            bool guilds = S.RankKind == "GUILDAS", arena = S.RankKind == "ARENA";
             void Line(string[] cells, bool head, bool me = false)
             {
                 var r = Kz.El("win-trow" + (head ? " win-trow--head" : "") + (me ? " win-trow--me" : ""), _table);
@@ -590,10 +611,17 @@ namespace Kezor.Client.UI
                 for (int i = 0; i < cells.Length && i < w.Length; i++) { var l = Kz.Text(cells[i], "kz-text win-tcell", r); l.style.width = w[i]; }
             }
             if (guilds) Line(new[] { "#", "Guilda", "Pontos", "Membros", "V / D / E" }, true);
+            else if (arena) Line(new[] { "#", "Herói", "Classe", "Pontos", "" }, true);
             else Line(new[] { "#", "Herói", "Classe", "Nível", "Renasc." }, true);
             foreach (var row in S.RankRows)
             {
-                if (guilds && row.Length >= 7) Line(new[] { row[0], $"<color=#8fd0ff>{row[1]}</color>", row[2], row[3], $"{row[4]} / {row[5]} / {row[6]}" }, false, row[1] == S.GuildName);
+                if (arena && row.Length >= 5)
+                {   // @RANK ARENA|pos;nome;classe;pontos;guilda (semana atual, event-arena.md §3.8)
+                    int.TryParse(row[2], out var acls);
+                    string guild = row[4] != "" ? $"  <size=11><color=#8fd0ff>‹{row[4]}›</color></size>" : "";
+                    Line(new[] { row[0], row[1] + guild, $"<color=#c9b27a>{ClassDefinition.Get((CharacterClass)acls).DisplayName}</color>", row[3], "" }, false, row[1] == S.Me.Name);
+                }
+                else if (guilds && row.Length >= 7) Line(new[] { row[0], $"<color=#8fd0ff>{row[1]}</color>", row[2], row[3], $"{row[4]} / {row[5]} / {row[6]}" }, false, row[1] == S.GuildName);
                 else if (row.Length >= 6)
                 {
                     int.TryParse(row[2], out var cls);
@@ -601,14 +629,15 @@ namespace Kezor.Client.UI
                     Line(new[] { row[0], row[1] + guild, $"<color=#c9b27a>{ClassDefinition.Get((CharacterClass)cls).DisplayName}</color>", row[3], row[4] }, false, row[1] == S.Me.Name);
                 }
             }
-            if (S.RankRows.Count == 0) Kz.Text("<color=#7d7366>Ninguém neste ranking ainda.</color>", "kz-text", _table);
+            if (S.RankRows.Count == 0) Kz.Text(arena ? "<color=#7d7366>Ninguém pontuou na Arena desta semana (só conta Arena com 4 ou mais lutadores).</color>"
+                                                     : "<color=#7d7366>Ninguém neste ranking ainda.</color>", "kz-text", _table);
         }
     }
 
     // ====================================================================== lojas pessoais
     public sealed class MyShopWindow : GameWindow
     {
-        private readonly TextField _title, _price;
+        private readonly TextField _title, _price, _runes;
         private readonly VisualElement _list;
         private readonly Button _open, _close;
         private string _sig = "";
@@ -618,8 +647,10 @@ namespace Kezor.Client.UI
             Kz.Text("Só dentro da vila; com a loja aberta você fica parado. Arraste itens da mochila para cá (ou duplo clique) para vender pelo preço abaixo.", "kz-text-2", Body);
             var r1 = Row(Body); Kz.Text("Nome", "kz-text win-label", r1); _title = Field(r1, 24, 250, "nome da barraca");
             var r2 = Row(Body); Kz.Text("Preço", "kz-text win-label", r2); _price = Field(r2, 12, 140); Kz.Text("ouro", "kz-text-2", r2);
+            var r3 = Row(Body); Kz.Text("Runas", "kz-text win-label", r3); _runes = Field(r3, 40, 250, "ex.: 2 aurora 1 eclipse (opcional)");
             _title.RegisterValueChangedCallback(e => G._shopTitleText = e.newValue);
             _price.RegisterValueChangedCallback(e => G._shopPriceText = e.newValue);
+            _runes.RegisterValueChangedCallback(e => G._shopRunesText = e.newValue);
             _list = Kz.El("win-droparea", Body, pick: true);
             _list.userData = new DropTag(DragZone.MyShop);
             userData = new DropTag(DragZone.MyShop);
@@ -630,14 +661,14 @@ namespace Kezor.Client.UI
 
         public override bool Wanted => G._showMyShop;
         public override void Close() => G._showMyShop = false;
-        public override void Opened() { _title.value = G._shopTitleText; _price.value = G._shopPriceText; }
+        public override void Opened() { _title.value = G._shopTitleText; _price.value = G._shopPriceText; _runes.value = G._shopRunesText; }
 
         public override void Refresh()
         {
             bool mine = S.ShopOwner == S.Me.Name;
             bool open = mine && S.ShopIsOpen;
             _open.Show(!open); _close.Show(open);
-            string sig = mine ? string.Join(",", S.ShopListings.Select(l => l.slot + ":" + l.price)) : "";
+            string sig = mine ? string.Join(",", S.ShopListings.Select(l => l.slot + ":" + l.price + ":" + RunesOf(l.slot))) : "";
             if (sig == _sig) return;
             _sig = sig;
             _list.Clear();
@@ -648,7 +679,7 @@ namespace Kezor.Client.UI
                     var r = Row(_list, "win-list-row");
                     var it = item; int sl = slot;
                     var s = ItemSlot(r, () => it, false, "win-cell win-cell--small"); ItemIcons.Fill(s, it, G);
-                    Kz.Text($"<color={G.ItemColor(it)}>{it.DisplayName}</color>\n<color=#e8c27a>{price:N0} ouro</color>", "kz-text win-grow", r);
+                    Kz.Text($"<color={G.ItemColor(it)}>{it.DisplayName}</color>\n<color=#e8c27a>{PriceLabel(price, RunesOf(sl))}</color>", "kz-text win-grow", r);
                     Kz.Btn("Tirar", () => { G.Send($"SHOP REMOVE {sl}"); G.Send("SHOP MINE"); }, "kz-btn kz-btn--small", r);
                 }
         }
@@ -675,7 +706,7 @@ namespace Kezor.Client.UI
             Title.Set($"Loja de {S.ShopOwner}");
             _title.Set(S.ShopIsOpen ? S.ShopTitle : $"{S.ShopTitle}  <color=#ff6a5a>(fechada)</color>");
             _gold.Set($"Seu ouro: {S.Me.Gold:N0}");
-            string sig = S.ShopOwner + S.ShopIsOpen + S.Me.Gold + string.Join(",", S.ShopListings.Select(l => l.slot + ":" + l.price));
+            string sig = S.ShopOwner + S.ShopIsOpen + S.Me.Gold + S.InventoryVersion + string.Join(",", S.ShopListings.Select(l => l.slot + ":" + l.price + ":" + RunesOf(l.slot)));
             if (sig == _sig) return;
             _sig = sig;
             _list.Clear();
@@ -684,9 +715,10 @@ namespace Kezor.Client.UI
                 var r = Row(_list, "win-list-row");
                 var it = item; int sl = slot; long pr = price;
                 var s = ItemSlot(r, () => it, true, "win-cell win-cell--small"); ItemIcons.Fill(s, it, G);
-                Kz.Text($"<color={G.ItemColor(it)}>{it.DisplayName}</color>\n<color=#e8c27a>{price:N0} ouro</color>", "kz-text win-grow", r);
-                var b = Kz.Btn("Comprar", () => G.Send($"SHOP BUY {S.ShopOwner} {sl} {pr}"), "kz-btn kz-btn--small", r);
-                b.SetEnabled(S.ShopIsOpen && S.Me.Gold >= price);
+                string runes = RunesOf(sl);
+                Kz.Text($"<color={G.ItemColor(it)}>{it.DisplayName}</color>\n<color=#e8c27a>{PriceLabel(price, runes)}</color>", "kz-text win-grow", r);
+                var b = Kz.Btn("Comprar", () => G.Send($"SHOP BUY {S.ShopOwner} {sl} {pr}" + (runes.Length > 0 ? " " + runes : "")), "kz-btn kz-btn--small", r);
+                b.SetEnabled(S.ShopIsOpen && S.Me.Gold >= price && HasRunes(runes));
             }
             if (S.ShopListings.Count == 0) Kz.Text("<color=#7d7366>Nada à venda.</color>", "kz-text", _list);
         }
@@ -893,7 +925,7 @@ namespace Kezor.Client.UI
             Section("Mundo",
                 "• A vila de Brasalume é área segura. Fora dela há PvP (nível 6+) e monstros mais fortes longe da vila.\n" +
                 "• A Invasão das Cinzas ataca o portão sul toda hora cheia (horário de Brasília, nível 20+): derrote o Arauto para ganhar runas.\n" +
-                "• Grupo (P) divide experiência. Chat: Enter. /p texto = grupo, /g texto = guilda, /w Nome texto = sussurro, /online = quem está jogando.\n" +
+                "• Grupo (P) divide experiência. Chat: Enter. /p texto = grupo, /g texto = guilda, /w Nome texto = sussurro, /online = quem está jogando, /eventos = horários dos eventos, /ritmo = abates e mortes por minuto.\n" +
                 "• Opções (O) ▸ Conexão: trocar de personagem ou de servidor. No servidor deste PC, a sua conta tem comandos GM (/gm level 50).");
             Kz.Btn("Entendi", Close, "kz-btn kz-btn--primary", Body);
         }

@@ -18,9 +18,11 @@ using Kezor.Server.Data;
 //                 .json da pasta data são copiados para o banco automaticamente (nada é apagado).
 //   --gen-cert    <arquivo.pfx> [--force]: gera o certificado do TLS e imprime o pin SPKI (ADR-0012), depois sai.
 //   --channels    55901,55902: um canal por porta no mesmo processo (experimental; padrão: só a porta).
+//   --siege-world off: não sobe o World da batalha do cerco (canal 0, sem porta; padrão: ligado).
 //   --max-per-ip  conexões do mesmo IP (padrão 10; 0 = sem limite). Para o soak de bots.
 //   --cert        <arquivo.pfx>: liga o TLS (ou KEZOR_CERT). --allow-plaintext: texto puro só para teste local.
 //   --gm-account  conta com comandos GM (pode repetir). --gm libera GM para todo mundo (só para teste).
+//   --relogio     "AAAA-MM-DD HH:MM" (hora de Brasília): relógio de TESTE que começa nessa hora (ver o cerco ou um evento sem esperar).
 //   Também lê variáveis de ambiente: KEZOR_PORT, KEZOR_DATA, KEZOR_DB, KEZOR_NAME, KEZOR_GM_ACCOUNTS (separadas por vírgula).
 //   Todo jogador entra com conta (REGISTER/AUTH), escolhe o herói (CHARS/PLAY) e joga no mesmo mundo.
 // No console: ajuda | online | status | salvar | backup | aviso <texto> | info <nome> | expulsar <nome> [motivo] | banir <conta> <dias|perm> [motivo]
@@ -70,6 +72,19 @@ if (slice) Log("MODO FATIA (Vertical Slice) ligado");
 // queda; o teste de conservação (Persistência 009) usa 2 s para pegar quedas no meio do salvamento.
 if (float.TryParse(Arg("--autosave", Env("KEZOR_AUTOSAVE", "")), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var autosave) && autosave > 0)
 { options.AutosaveSeconds = autosave; Log($"Salvamento automático a cada {autosave:0.#} s"); }
+// --relogio "AAAA-MM-DD HH:MM" (hora de Brasília): relógio de TESTE que começa nessa hora e anda junto com o real, para ver o cerco
+// ou um evento sem esperar (ex.: --relogio "2026-12-05 20:58" = sábado 2 min antes da batalha). Nunca num servidor aberto.
+Kezor.Core.Time.IClock clock = new Kezor.Core.Time.SystemClock();
+var relogio = Arg("--relogio", Env("KEZOR_RELOGIO", ""));
+if (relogio != "")
+{
+    if (!DateTime.TryParseExact(relogio, new[] { "yyyy-MM-dd HH:mm", "yyyy-MM-ddTHH:mm", "yyyy-MM-dd HH:mm:ss" }, System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var start))
+    { Console.Error.WriteLine("--relogio: use \"AAAA-MM-DD HH:MM\" (hora de Brasília)"); return 1; }
+    clock = Kezor.Core.Time.OffsetClock.StartingAt(start, Kezor.Core.Time.ServerZone.Resolve(), clock);
+    options.Clock = clock;
+    Log($"AVISO: relógio de TESTE ligado: agora é {start:yyyy-MM-dd HH:mm} em Brasília (--relogio). Não use num servidor aberto.");
+}
 for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "--gm-account") options.GmAccounts.Add(args[i + 1]);
 foreach (var a in Env("KEZOR_GM_ACCOUNTS", "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) options.GmAccounts.Add(a);
 // ADR-0012 (Login seguro 007): o servidor dedicado escuta em todos os endereços, então --gm (GM para todo mundo) só liga junto com
@@ -127,8 +142,8 @@ if (Array.IndexOf(args, "--audit") >= 0)
     return 0;
 }
 // Canais (realm-e-canais story 005): --channels 55901,55902 (ou KEZOR_CHANNELS) sobe um World por porta no mesmo Realm.
-// Sem a flag, só a porta de sempre. Os canais extras são EXPERIMENTAIS até guildas e ranking serem compartilhados (ADR-0016):
-// hoje cada canal carrega as guildas na partida e não vê o que outro canal muda.
+// Sem a flag, só a porta de sempre. Guildas, ranking, baú e cerco são do Realm (ADR-0016), então valem para todos os canais.
+// O Canal 2 está no StreamingAssets/servers.json; com o servidor de um canal só, ele aparece desligado na lista.
 var ports = new System.Collections.Generic.List<int>();
 foreach (var part in Arg("--channels", Env("KEZOR_CHANNELS", "")).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
     if (int.TryParse(part, out var cp) && cp > 0 && cp < 65536 && !ports.Contains(cp)) ports.Add(cp);
@@ -154,12 +169,13 @@ if (!Arg("--writer", Env("KEZOR_WRITER", "on")).Equals("off", StringComparison.O
     Log("Gravador do banco ligado (as gravações saem da thread do jogo).");
 }
 else if (writer == null) Log("AVISO: gravador desligado (--writer off): os canais gravam direto no banco.");
-// sem o gravador e com vários canais: o repositório atende um de cada vez
-ICharacterRepository sharedRepo = writerRepo != null ? writerRepo : ports.Count > 1 ? new SynchronizedRepository(repo) : repo;
+bool siegeWorld = !Arg("--siege-world", Env("KEZOR_SIEGE_WORLD", "on")).Equals("off", StringComparison.OrdinalIgnoreCase);
+// sem o gravador e com vários canais (o World do cerco conta): o repositório atende um de cada vez
+ICharacterRepository sharedRepo = writerRepo != null ? writerRepo : ports.Count > 1 || siegeWorld ? new SynchronizedRepository(repo) : repo;
 ServerOptions OptionsFor(int ch)
 {
     var o = new ServerOptions { AllowGm = options.AllowGm, RequireAccounts = true, ServerName = name, Channel = ch, MaxPlayers = max, Log = ports.Count > 1 ? (t => Log($"[canal {ch}] {t}")) : Log,
-        ExperienceRate = expRate, RuneDropRate = options.RuneDropRate, SliceStart = options.SliceStart, AutosaveSeconds = options.AutosaveSeconds };
+        ExperienceRate = expRate, RuneDropRate = options.RuneDropRate, SliceStart = options.SliceStart, AutosaveSeconds = options.AutosaveSeconds, Clock = clock };
     foreach (var g in options.GmAccounts) o.GmAccounts.Add(g);
     return o;
 }
@@ -265,12 +281,21 @@ int ConnectionsAll() { int n = 0; foreach (var h in nets) n += h.ConnectionCount
 // Hash de senha em threads próprias (ADR-0012, Login seguro 005): o tick não para quando muita gente entra junto.
 var channelList = new System.Collections.Generic.List<Kezor.Core.Server.Realm.RealmChannel>();
 for (int i = 0; i < games.Count; i++) channelList.Add(new Kezor.Core.Server.Realm.RealmChannel(games[i], nets[i]) { OnTick = i == 0 ? OnTick : null });
-var realmHost = new Kezor.Core.Server.Realm.RealmHost(channelList, new Kezor.Core.Server.Security.PasswordWorker(options.PasswordIterations)) { Log = Log };
+// World da batalha do cerco (ADR-0015, cerco story 007): canal 0, só o mapa 105, sem porta. Os heróis chegam pelo portal do Vale
+// de qualquer canal e a conexão continua lá; sábado 21:00 o Realm manda os lados. --siege-world off desliga (sem batalha).
+if (siegeWorld)
+{
+    var so = OptionsFor(GameServer.SiegeWorldId);
+    so.Log = t => Log($"[cerco] {t}");
+    so.World = new WorldOptions { MapIds = new[] { Kezor.Core.World.MapDefinition.FortressBattleId }, Events = false };
+    channelList.Add(new Kezor.Core.Server.Realm.RealmChannel(new GameServer(repo: sharedRepo, options: so)));
+}
+var realmHost = new Kezor.Core.Server.Realm.RealmHost(channelList, new Kezor.Core.Server.Security.PasswordWorker(options.PasswordIterations), clock) { Log = Log };
 int exitCode = 0;
 realmHost.RealmCrashed = e => { exitCode = 1; RequestStop("erro no Realm"); };   // ADR-0010: sem o Realm ninguém entra; desliga salvando
 try { realmHost.Start(); }
 catch (Exception e) { Log($"ERRO: não foi possível abrir a porta {string.Join(", ", ports)}: {e.Message}"); return 1; }
-if (ports.Count > 1) Log($"AVISO: {ports.Count} canais (portas {string.Join(", ", ports)}). Experimental: guildas e ranking ainda não são compartilhados entre canais (ADR-0016).");
+if (ports.Count > 1) Log($"{ports.Count} canais (portas {string.Join(", ", ports)}) no mesmo Realm: contas, guildas, ranking, baú e cerco valem para todos (ADR-0010, ADR-0016).");
 Log($"Kezor {Protocol.GameVersion}: servidor \"{name}\" canal {channel} ouvindo na porta {port}" +
     (gm ? " (comandos GM para todos)" : options.GmAccounts.Count > 0 ? " (GM: " + string.Join(", ", options.GmAccounts) + ")" : "") + $". Saves em {data}.");
 

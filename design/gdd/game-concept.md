@@ -94,14 +94,14 @@ Clicar no monstro (ataque contínuo), usar skills nos atalhos 1–0, beber poç�
 Limpar uma área, subir de nível, distribuir pontos, voltar à vila para vender, guardar no baú ou refinar.
 
 ### Session-Level (30-120 minutes)
-Trocar de mapa por faixa de nível, fazer grupo, participar da Invasão das Cinzas (toda hora cheia, nível 20+) ou da Fenda da Geada Rubra (a cada 2 h).
+Trocar de mapa por faixa de nível, fazer grupo, participar da Invasão das Cinzas (toda hora cheia, nível 20+), da Fenda da Geada Rubra (a cada 2 h), da Arena do Crepúsculo (horas ímpares às :15, nível 100+, PvP por rodadas) ou da Vigília da Chama (horas pares às :45, nível 150+, defesa em grupo).
 
 ### Long-Term Progression
-Nível 400 → renascimento (até 50) → Árvore da Ascensão (permanente, até 200). Equipamento de +0 a +15, asas de 4 níveis,
-conjuntos, ranking.
+Nível 400 → renascimento (até 50) → Árvore da Ascensão e Maestria de skills (permanentes, até 200). Equipamento de +0 a +15,
+asas de 4 níveis, conjuntos, ranking.
 
 ### Retention Hooks
-Drops raros (Ascendente 0,1%), chefes com drop garantido, ranking, guilda e guerra, cerco ao castelo aos sábados, refino de alto risco.
+Drops raros (Ascendente 0,1%), chefes com drop garantido (e drop especial nos chefes do roteiro), ranking geral, de guildas e da Arena da semana, guilda e guerra, cerco ao castelo aos sábados, refino de alto risco, Maestria das skills depois do 400.
 
 ## Game Pillars
 

@@ -556,6 +556,23 @@ Label { padding: 0; margin: 0; }
 .asc-branches { flex-direction: row; justify-content: center; }
 .asc-branch { width: 440px; margin: 0 12px; padding: 12px 0 18px 0; align-items: center; background-color: rgba(12, 10, 9, 0.88); border-width: 1px; border-color: rgba(138, 106, 62, 0.5); }
 .asc-branch__title { font-size: 19px; margin-bottom: 2px; }
+/* Maestria de skills (master-skills.md): lista de skills da classe na janela da Ascensão */
+.mst-panel { width: 1360px; padding: 14px 18px 18px 18px; background-color: rgba(12, 10, 9, 0.88); border-width: 1px; border-color: rgba(138, 106, 62, 0.5); }
+.mst-title { font-size: 19px; color: #c9a8ff; margin-bottom: 2px; }
+.mst-help { margin-bottom: 12px; }
+.mst-grid { flex-direction: row; flex-wrap: wrap; }
+.mst-row { width: 432px; height: 58px; margin: 0 8px 8px 0; padding: 0 10px; flex-direction: row; align-items: center; background-color: rgba(26, 20, 16, 0.95); border-width: 2px; border-color: rgba(110, 96, 82, 0.8); border-radius: 4px; }
+.mst-row__icon { width: 40px; height: 40px; margin-right: 10px; }
+.mst-row__text { flex-grow: 1; flex-shrink: 1; }
+.mst-row__name { font-size: 14px; color: #efe6d4; }
+.mst-row__effect { font-size: 11px; white-space: normal; }
+.mst-row__rank { width: 52px; font-size: 15px; -unity-text-align: middle-right; color: #b9ad97; }
+.mst-row__cost { width: 44px; -unity-text-align: middle-right; }
+.mst-row--learned { border-color: #e8b04a; }
+.mst-row--learned .mst-row__rank { color: #ffd36a; }
+.mst-row--available { border-color: #ff8a2a; }
+.mst-row--available:hover { background-color: rgba(60, 36, 20, 0.95); }
+.mst-row--locked { opacity: 0.45; }
 .asc-branch__spent { margin-bottom: 14px; }
 .asc-grid { position: relative; }
 .asc-link { position: absolute; width: 4px; background-color: rgba(90, 74, 58, 0.6); }

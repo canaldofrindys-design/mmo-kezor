@@ -18,9 +18,12 @@ namespace Kezor.Client
 
         public static float Height(float x, float z)
         {
-            if (_map.Id == MapDefinition.SwampId) return SwampHeight(x, z);
-            if (_map.Id == MapDefinition.CryptId) return 0f;
-            if (_map.Id == MapDefinition.EscarpId) return FrostHeight(x, z);
+            if (_map.Id == MapDefinition.SwampId || _map.Id == MapDefinition.GloomMarshId) return SwampHeight(x, z);
+            if (_map.Floors.Count > 0 || _map.ArtId == MapDefinition.FortressId) return 0f;   // masmorras (Cripta, Catacumbas) e Fortaleza: chão plano
+            if (_map.Id == MapDefinition.EscarpId || _map.Id == MapDefinition.FrostPeakId) return FrostHeight(x, z);
+            if (_map.Id == MapDefinition.SaltDunesId) return DunesHeight(x, z);
+            if (_map.Id == MapDefinition.VigilId) return VigilHeight(x, z);
+            if (_map.Id == MapDefinition.ArenaId) return ArenaHeight(x, z);
             float h = (Mathf.PerlinNoise(x * 0.045f + 11.3f, z * 0.045f + 7.1f) - 0.5f) * 3.2f
                     + (Mathf.PerlinNoise(x * 0.16f + 3.7f, z * 0.16f + 1.9f) - 0.5f) * 0.7f;
             float dTown = TownDist(x, z);
@@ -67,11 +70,19 @@ namespace Kezor.Client
             _map = map;
             LocalLights.Clear();
             var root = new GameObject("Mundo — " + map.Name);
-            switch (map.Id)
+            switch (map.ArtId)
             {
-                case MapDefinition.SwampId: BuildSwamp(root.transform); break;
-                case MapDefinition.CryptId: BuildCrypt(root.transform); break;
-                case MapDefinition.EscarpId: BuildEscarpment(root.transform); break;
+                case MapDefinition.FortressId: BuildFortress(root.transform); break;
+                case MapDefinition.SwampId:
+                case MapDefinition.GloomMarshId: BuildSwamp(root.transform); break;
+                case MapDefinition.CryptId: BuildCrypt(root.transform, DungeonLook.Crypt); break;
+                case MapDefinition.CatacombsId: BuildCrypt(root.transform, DungeonLook.Catacombs); break;
+                case MapDefinition.BrokenCitadelId: BuildCrypt(root.transform, DungeonLook.Citadel); break;
+                case MapDefinition.EscarpId:
+                case MapDefinition.FrostPeakId: BuildEscarpment(root.transform); break;
+                case MapDefinition.SaltDunesId: BuildDunes(root.transform); break;
+                case MapDefinition.VigilId: BuildVigil(root.transform); break;
+                case MapDefinition.ArenaId: BuildArena(root.transform); break;
                 default:
                     BuildTerrain(root.transform);
                     BuildTown(root.transform);
@@ -80,7 +91,7 @@ namespace Kezor.Client
                     break;
             }
             BuildPortals(root.transform);
-            if (map.Id != MapDefinition.CryptId && map.Id != MapDefinition.EscarpId) GroundScatter.Build(root.transform, map);   // grama, flores, pedrinhas, poças
+            if (map.Floors.Count == 0 && map.Id != MapDefinition.EscarpId && map.Id != MapDefinition.FrostPeakId && map.Id != MapDefinition.SaltDunesId && map.Id != MapDefinition.GloomMarshId && map.Id != MapDefinition.VigilId && map.Id != MapDefinition.ArenaId && map.ArtId != MapDefinition.FortressId) GroundScatter.Build(root.transform, map);   // grama, flores, pedrinhas, poças
             AmbientFx.Build(root.transform, map);                                            // vagalumes, poeira
             if (map.Id == MapDefinition.ValeId) TownAmbience.Build(root.transform, map);    // fonte, forja, mercado, grilos, coruja
             return root;

@@ -68,6 +68,45 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void RangerHeal_HealsTheMostWoundedPartyMemberInRange_FiveplusEnergyOverFive()
+        {
+            // Arrange: Patrulheiro com a Cura e energia 100, em grupo com um Guardião ferido ao lado
+            var gs = NewServer();
+            var r = Hero(gs, 1, "PAT", 20);
+            var w = Hero(gs, 2, "GUA", 20);
+            gs.Handle(1, "GM SKILLS");
+            r.Stats.Energy = 100;
+            StringAssert.StartsWith("OK", gs.Handle(1, $"PARTY INVITE {w.Name}"));
+            StringAssert.StartsWith("OK", gs.Handle(2, "PARTY ACCEPT"));
+            w.X = r.X + 2; w.Z = r.Z;
+            w.Hp = w.MaxHp / 2;
+            int before = w.Hp, mine = r.Hp;
+
+            // Act
+            StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 47 0"));
+
+            // Assert: 5 + 100/5 = 25 no aliado mais ferido; o Patrulheiro (cheio) não muda
+            Assert.AreEqual(before + 25, w.Hp);
+            Assert.AreEqual(mine, r.Hp);
+            Assert.AreEqual(SkillKind.Heal, SkillCatalog.Find(47)!.Kind);
+            Assert.AreEqual(8, SkillCatalog.Find(47)!.BookDropLevel, "orbe de drop 8, como no MU");
+        }
+
+        [Test]
+        public void CheapBooks_AreBoughtFromTalia_AndExpensiveOnesAreNot()
+        {
+            // Arrange: herói na vila com ouro; um pergaminho de drop até ShopDropLevel e um acima
+            var gs = NewServer();
+            var c = Hero(gs, 1, "ARC");
+            c.Gold = 10_000_000;
+            var cheap = SkillCatalog.All.First(s => s.BookDropLevel > 0 && s.BookDropLevel <= SkillCatalog.ShopDropLevel);
+            var dear = SkillCatalog.All.First(s => s.BookDropLevel > SkillCatalog.ShopDropLevel);
+            // Act / Assert
+            StringAssert.StartsWith("OK", gs.Handle(1, $"BUY {BookOf(cheap.Id).Id}"));
+            StringAssert.StartsWith("ERR", gs.Handle(1, $"BUY {BookOf(dear.Id).Id}"));
+        }
+
+        [Test]
         public void NewHeroOnlyKnowsTheClassSkillsAndTheyAreOnTheBar()
         {
             var gs = NewServer();

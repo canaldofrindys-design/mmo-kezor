@@ -7,7 +7,7 @@ using static Kezor.Core.Server.Protocol;
 
 namespace Kezor.Core.Net
 {
-    public enum EntityKind { Player, Monster, Drop, Banner }
+    public enum EntityKind { Player, Monster, Drop, Banner, Structure }
 
     public sealed class EntityState
     {
@@ -29,6 +29,10 @@ namespace Kezor.Core.Net
         public string Shop = "";
         /// <summary>Monster: id do dono quando é um eco invocado (0 = inimigo). Banner: TypeId = tipo da aura, Radius = raio.</summary>
         public int OwnerId;
+        /// <summary>Lado na batalha do cerco (heróis e estruturas; −1 = fora dela). As cores chegam em <c>@SIEGE SIDES</c>.</summary>
+        public int Side = -1;
+        /// <summary>Player: líder da guilda principal do lado (coroa na cor do lado).</summary>
+        public bool SideLeader;
         public float Radius;
         public Appearance Appearance = new Appearance();
         public int ItemLevel; public ItemRarity Rarity;
@@ -118,12 +122,22 @@ namespace Kezor.Core.Net
         public bool AtWar => WarA != "";
         public bool ShopIsOpen, ShopVisible;
         public readonly List<(int slot, long price, Item item)> ShopListings = new List<(int, long, Item)>();
+        /// <summary>Preço em runas de cada anúncio da vitrine, por espaço, no texto do protocolo ("AURORA:2,ECLIPSE:1").</summary>
+        public readonly Dictionary<int, string> ShopRunes = new Dictionary<int, string>();
         public readonly List<(string name, int rank, bool online)> GuildMembers = new List<(string, int, bool)>();
         /// <summary>Mapa atual (vem no @WELCOME e no @ME).</summary>
         public int MapId = 1;
         /// <summary>Muda quando o mapa muda (o cliente reconstrói o mundo).</summary>
         public int MapVersion;
         public bool EventRunning; public string EventName = "";
+        /// <summary>Vigília da Chama (<c>@EV VIGIL;chama;máx;onda;ondas;ativo</c>): estado da Pira para a barra do HUD no Santuário.</summary>
+        public int VigilFlame, VigilFlameMax, VigilWave, VigilWaves; public bool VigilActive;
+        /// <summary>Placar da Fenda para quem está na Escarpa (<c>@EV RIFT;onda;lugar;dano;segundos;noPlacar</c>; onda 0 = fechada).</summary>
+        public int RiftWave, RiftPlace, RiftSecondsLeft, RiftBoard; public long RiftDamage;
+        /// <summary>Arena do Crepúsculo (<c>@EV ARENA;rodada;rodadas;vivos;lutadores;raio;segundos;meus pontos;ativa</c>).</summary>
+        public int ArenaRound, ArenaRounds, ArenaAlive, ArenaFighters, ArenaSecondsLeft, ArenaPoints; public float ArenaRadius; public bool ArenaActive;
+        /// <summary>Na Arena só assistindo (entrou depois do início ou saiu e voltou); campo 9 do <c>@EV ARENA</c>.</summary>
+        public bool ArenaSpectator;
 
         public void AddLog(string channel, string text)
         {
@@ -169,6 +183,7 @@ namespace Kezor.Core.Net
                 {
                     var w = body.Split(' ');
                     MyId = PI(w[0]);
+                    WelcomeCount++; TransitPending = false;
                     int map = w.Length > 1 ? PI(w[1]) : 1;
                     // só o "!" do @S apaga entidades (ADR-0014 Decisão 7); aqui o mapa novo só sobe a versão
                     if (map != MapId) { MapId = map; VaultOpen = false; MapVersion++; }
@@ -177,6 +192,7 @@ namespace Kezor.Core.Net
                 case "@VAULT": ParseVault(body); break;
                 case "@TRADE": ParseTrade(body); break;
                 case "@GUILD": ParseGuild(body); break;
+                case "@SIEGE": ParseSiege(body); break;
                 case "@ALLY": ParseAlly(body); break;
                 case "@PSHOP": ParseShop(body); break;
                 case "@RANK":
@@ -261,6 +277,8 @@ namespace Kezor.Core.Net
                     e.WeaponId = PI(f[8]);
                     if (f[9] != e.Look) { e.Look = f[9]; e.Appearance = Appearance.Parse(f[9]); }
                     e.Guild = f[10]; e.Shop = f[11]; e.Rebirths = f.Length > 12 ? PI(f[12]) : 0;
+                    e.Side = f.Length > 13 ? PI(f[13]) : -1;   // lado na batalha do cerco (−1 = fora dela)
+                    e.SideLeader = f.Length > 14 && f[14] == "1";   // líder do lado (coroa)
                     break;
                 case "M":   // +;M;id;def;dono
                 {
@@ -271,6 +289,11 @@ namespace Kezor.Core.Net
                 }
                 case "B":   // +;B;id;tipo;dono;raio;valor
                     e.Kind = EntityKind.Banner; e.TypeId = PI(f[3]); e.Name = f[4]; e.Radius = PF(f[5]); e.Level = PI(f[6]);
+                    break;
+                case "S":   // +;S;id;tipo;lado;nível (estrutura do cerco: portão, estátua, torre; vida no "~")
+                    e.Kind = EntityKind.Structure; e.TypeId = PI(f[3]); e.OwnerId = PI(f[4]); e.Level = f.Length > 5 ? PI(f[5]) : 0;
+                    e.Name = e.TypeId == 0 ? "Portão da Fortaleza" : e.TypeId == 1 ? "Estátua Guardiã" : e.TypeId == 2 ? "Torre de Guarda" : "Pedra da Vida";
+                    e.Side = e.OwnerId;
                     break;
                 case "D":   // +;D;id;item;nível;raridade;nome
                     e.Kind = EntityKind.Drop; e.TypeId = PI(f[3]); e.ItemLevel = PI(f[4]); e.Rarity = (ItemRarity)PI(f[5]); e.Name = f[6];
@@ -324,6 +347,9 @@ namespace Kezor.Core.Net
         // ----- Árvore da Ascensão (@ASC liberado;nível;exp;próximo;pontos;nó:rank,...) -----
         public bool AscUnlocked; public int AscLevel, AscPoints; public long AscExp, AscNext;
         public readonly Dictionary<int, int> AscRanks = new Dictionary<int, int>();
+        /// <summary>Maestria de skills (campos 7 e 8 do @ASC): pontos livres e rank por skill.</summary>
+        public int MasteryPoints;
+        public readonly Dictionary<int, int> MasteryRanks = new Dictionary<int, int>();
         public int AscVersion;
 
         private void ParseAscension(string body)
@@ -337,6 +363,14 @@ namespace Kezor.Core.Net
                 {
                     var kv = e.Split(':');
                     if (kv.Length == 2) AscRanks[PI(kv[0])] = PI(kv[1]);
+                }
+            MasteryPoints = f.Length > 6 ? PI(f[6]) : 0;
+            MasteryRanks.Clear();
+            if (f.Length > 7 && f[7].Length > 0)
+                foreach (var e in f[7].Split(','))
+                {
+                    var kv = e.Split(':');
+                    if (kv.Length == 2) MasteryRanks[PI(kv[0])] = PI(kv[1]);
                 }
             AscVersion++;
         }
@@ -399,14 +433,65 @@ namespace Kezor.Core.Net
         {
             var p = body.Split(ListSep);
             ShopOwner = p[0]; ShopTitle = p.Length > 1 ? p[1] : ""; ShopIsOpen = p.Length > 2 && p[2] == "1";
-            ShopListings.Clear();
+            ShopListings.Clear(); ShopRunes.Clear();
             for (int i = 3; i < p.Length; i++)
             {
                 var f = p[i].Split(Sep);
-                var it = ParseItem(f, 2);
-                if (it != null) ShopListings.Add((PI(f[0]), PL(f[1]), it));
+                if (f.Length < 3) continue;
+                var it = ParseItem(f, 3);
+                if (it == null) continue;
+                ShopListings.Add((PI(f[0]), PL(f[1]), it));
+                if (f[2].Length > 0) ShopRunes[PI(f[0])] = f[2];
             }
             ShopVisible = true;
+        }
+
+        /// <summary>Lados da batalha do cerco: id → (cor, guilda principal). Vazio fora da batalha.</summary>
+        /// <summary>
+        /// <c>@EV TRANSIT;cerco|volta</c>: o herói saiu do mapa e está indo para (ou voltando da) batalha do cerco. O cliente mostra a
+        /// tela de carregamento e não manda comandos de mundo até o próximo <c>@WELCOME</c> (ADR-0015 Decisão 13).
+        /// </summary>
+        public bool TransitPending;
+        /// <summary>"cerco" (indo) ou "volta".</summary>
+        public string TransitKind = "";
+        /// <summary>Campeão da Arena desta semana ("" = nenhum): título sobre o nome dele (<c>@EV CHAMP;nome</c>, event-arena.md §3.8).</summary>
+        public string ArenaChampion = "";
+        /// <summary>Quantos <c>@WELCOME</c> chegaram (a tela de trânsito fecha no próximo, mesmo sem trocar de mapa).</summary>
+        public int WelcomeCount;
+
+        public readonly Dictionary<int, (int Color, string Guild)> SiegeSides = new Dictionary<int, (int, string)>();
+        /// <summary>Estado da batalha (<c>@SIEGE STATE</c>): lado defensor, escudo, selo, tempo e placar.</summary>
+        public int SiegeDefender = -1, SiegeSealSide = -1, SiegeSealSeconds, SiegeSecondsLeft;
+        public bool SiegeShield;
+        public readonly Dictionary<int, int> SiegeKills = new Dictionary<int, int>();
+
+        /// <summary><c>@SIEGE SIDES id:cor:guilda|…</c> e <c>@SIEGE STATE defensor;escudo;ladoDoSelo;sSelo;sFaltam;lado:abates,…</c>.</summary>
+        private void ParseSiege(string body)
+        {
+            int sp = body.IndexOf(' ');
+            string kind = sp < 0 ? body : body.Substring(0, sp), rest = sp < 0 ? "" : body.Substring(sp + 1);
+            if (kind == "SIDES")
+            {
+                SiegeSides.Clear();
+                foreach (var part in rest.Split('|'))
+                {
+                    var f = part.Split(':');
+                    if (f.Length >= 3) SiegeSides[PI(f[0])] = (PI(f[1]), f[2]);
+                }
+            }
+            else if (kind == "STATE")
+            {
+                var f = rest.Split(';');
+                if (f.Length < 5) return;
+                SiegeDefender = PI(f[0]); SiegeShield = f[1] == "1"; SiegeSealSide = PI(f[2]); SiegeSealSeconds = PI(f[3]); SiegeSecondsLeft = PI(f[4]);
+                SiegeKills.Clear();
+                if (f.Length > 5)
+                    foreach (var kv in f[5].Split(','))
+                    {
+                        var p = kv.Split(':');
+                        if (p.Length == 2) SiegeKills[PI(p[0])] = PI(p[1]);
+                    }
+            }
         }
 
         private void ParseGuild(string body)
@@ -465,6 +550,8 @@ namespace Kezor.Core.Net
             switch (type)
             {
                 case "SYS": AddLog("sys", rest); break;
+                case "TRANSIT": TransitPending = true; TransitKind = f[0]; break;
+                case "CHAMP": ArenaChampion = f[0]; break;   // tela de carregamento até o próximo @WELCOME
                 case "CHAT": AddLog(f[0], $"{f[1]}: {(f.Length > 2 ? f[2] : "")}"); break;
                 case "INVITE": PendingInvite = f[0]; AddLog("sys", $"{f[0]} convidou você para um grupo (tecla P para aceitar)."); break;
                 case "PARTY":
@@ -478,6 +565,19 @@ namespace Kezor.Core.Net
                         }
                     break;
                 case "EVENT": EventRunning = f[0] == "1"; EventName = f.Length > 1 ? f[1] : ""; break;
+                case "ARENA":
+                    if (f.Length < 8) break;
+                    ArenaRound = PI(f[0]); ArenaRounds = PI(f[1]); ArenaAlive = PI(f[2]); ArenaFighters = PI(f[3]); ArenaRadius = PF(f[4]);
+                    ArenaSecondsLeft = PI(f[5]); ArenaPoints = PI(f[6]); ArenaActive = f[7] == "1"; ArenaSpectator = f.Length > 8 && f[8] == "1";
+                    break;
+                case "RIFT":
+                    if (f.Length < 5) break;
+                    RiftWave = PI(f[0]); RiftPlace = PI(f[1]); RiftDamage = PL(f[2]); RiftSecondsLeft = PI(f[3]); RiftBoard = PI(f[4]);
+                    break;
+                case "VIGIL":
+                    if (f.Length < 5) break;
+                    VigilFlame = PI(f[0]); VigilFlameMax = PI(f[1]); VigilWave = PI(f[2]); VigilWaves = PI(f[3]); VigilActive = f[4] == "1";
+                    break;
                 case "TRADEREQ": TradeInviteFrom = f[0]; AddLog("sys", $"{f[0]} quer trocar com você."); break;
                 case "WAR":
                     WarA = f[0]; WarB = f[1]; WarScoreA = PI(f[2]); WarScoreB = PI(f[3]); WarEndsLocal = LocalTime + PF(f[4]); WarInviteFrom = "";

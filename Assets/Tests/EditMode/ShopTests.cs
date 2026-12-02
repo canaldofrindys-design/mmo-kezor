@@ -55,6 +55,59 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void RunePrice_ReadsFriendlyTextAndProtocol_InAFixedOrder()
+        {
+            Assert.IsTrue(RunePrice.TryParse("1 eclipse 2 aurora", out var a, out _));
+            Assert.AreEqual("AURORA:2,ECLIPSE:1", a.ToProtocol());
+            Assert.IsTrue(RunePrice.TryParse("AURORA:2,ECLIPSE:1", out var b, out _));
+            Assert.AreEqual(a.ToProtocol(), b.ToProtocol());
+            Assert.IsTrue(RunePrice.TryParse("3 vórtice", out var c, out _));
+            Assert.AreEqual("VORTICE:3", c.ToProtocol());
+            Assert.IsFalse(RunePrice.TryParse("2 ouro", out _, out _));
+            Assert.IsFalse(RunePrice.TryParse($"{RunePrice.MaxPerKind + 1} vital", out _, out _));
+        }
+
+        [Test]
+        public void ListingWithRunes_MovesGoldAndRunesAtOnce_AndRefusesWithoutTheRunes()
+        {
+            // Arrange: espada por 100 000 + 2 Auroras + 1 Eclipse
+            var (gs, s, b, sword) = Market();
+            StringAssert.StartsWith("OK", gs.Handle(1, $"SHOP ADD {sword} 100000 2 aurora 1 eclipse"));
+            gs.Handle(1, "SHOP OPEN Troco por runas");
+            var view = new ClientState();
+            gs.Handle(2, "SHOP VIEW Vendedor");
+            foreach (var l in gs.DrainOutbox(2)!) view.Process(l);
+            Assert.AreEqual("AURORA:2,ECLIPSE:1", view.ShopRunes[sword], "a vitrine mostra as runas");
+            Assert.AreEqual(ItemDatabase.StormBlade, view.ShopListings.Single().item.Def);
+
+            // Act / Assert: sem runas não compra; preço sem as runas é recusado
+            b.Inventory.TryAdd(new Item(ItemDatabase.RuneOfDawn), out _);
+            StringAssert.Contains("faltam runas", gs.Handle(2, $"SHOP BUY Vendedor {sword} 100000 AURORA:2,ECLIPSE:1"));
+            b.Inventory.TryAdd(new Item(ItemDatabase.RuneOfDawn), out _);
+            b.Inventory.TryAdd(new Item(ItemDatabase.RuneOfEclipse), out _);
+            StringAssert.Contains("preço mudou", gs.Handle(2, $"SHOP BUY Vendedor {sword} 100000"));
+            long sg = s.Gold;
+            StringAssert.StartsWith("OK", gs.Handle(2, $"SHOP BUY Vendedor {sword} 100000 AURORA:2,ECLIPSE:1"));
+
+            Assert.AreEqual(1, Count(b, ItemDatabase.StormBlade));
+            Assert.AreEqual(0, Count(b, ItemDatabase.RuneOfDawn) + Count(b, ItemDatabase.RuneOfEclipse));
+            Assert.AreEqual(2, Count(s, ItemDatabase.RuneOfDawn));
+            Assert.AreEqual(1, Count(s, ItemDatabase.RuneOfEclipse));
+            Assert.AreEqual(900_000, b.Gold);
+            Assert.AreEqual(sg + 100_000, s.Gold);
+        }
+
+        [Test]
+        public void GoldOnline_SumsTheGoldOfEveryHeroOnline()
+        {
+            var (gs, s, b, _) = Market();
+            s.Gold = 1_500; b.Gold = 2_500;
+            var (heroes, gold) = gs.GoldOnline();
+            Assert.AreEqual(2, heroes);
+            Assert.AreEqual(4_000, gold);
+        }
+
+        [Test]
         public void ListedItemThatChangesIsUnlisted()
         {
             var (gs, s, b, sword) = Market();   // espada +7

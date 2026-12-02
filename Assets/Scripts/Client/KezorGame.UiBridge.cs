@@ -115,7 +115,7 @@ namespace Kezor.Client
             if (t == "/dia" || t == "/noite")
             {   // só visual, neste PC: troca a luz do Vale entre dia e noite de luar
                 KezorLook.Day = t == "/dia";
-                KezorLook.ApplyEnvironment(_cam, _map.Id);
+                KezorLook.ApplyEnvironment(_cam, _map.ArtId);
                 return;
             }
             if (t.StartsWith("/g ")) { Send("GSAY " + t.Substring(3)); return; }

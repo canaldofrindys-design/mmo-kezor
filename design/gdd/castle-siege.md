@@ -1,6 +1,6 @@
 # Cerco ao castelo — Design Document
 
-> **Design novo** (não existe no código). Regras adaptadas do Castle Siege do MU Online, conforme o guia oficial da Webzen,
+> **Implementado** (épico `cerco-ao-castelo`, stories 001 a 011, 2026-11-30 a 2026-12-02). Regras adaptadas do Castle Siege do MU Online, conforme o guia oficial da Webzen,
 > por decisão de Alex Lima em 2026-11-29 ("crie a mesma mecânica do castelo do MU", com batalha de 10 minutos).
 > Nomes, mapa e itens são originais do Kezor. Os números do MU servem de partida e estão marcados como `MU` em Tuning Knobs.
 
@@ -190,6 +190,8 @@ Valores das estruturas (MU, ajustar após playtest):
 
 - **Imposto:** o Senhor escolhe o imposto da loja da Tália e da forja do Bram, de 0% a 10% (sugestão Kezor; o MU não fixa o teto no guia).
   - O imposto cai no cofre da guilda (`guilds-and-war.md` §3.7).
+  - Quem paga é gravado antes de o imposto chegar ao cofre. Se o servidor cair entre as duas gravações, o imposto some (dreno);
+    ele nunca volta ao herói ficando também no cofre.
   - Ele só pode ser mudado de 2 h depois do cerco até o próximo.
   - Durante a batalha, não há imposto.
   - Quando o castelo troca de dona, o imposto da nova dona começa em **0%**; ela não herda a taxa da anterior (decidido por Alex Lima em 2026-11-29).
@@ -274,23 +276,23 @@ Movida para `guilds-and-war.md` §3.6.
 
 ## Acceptance Criteria
 
-- [ ] Só uma aliança com líder 200+, 20 membros e uma aliada consegue se inscrever, e só na janela de inscrição.
-- [ ] As 3 maiores pela fórmula viram atacantes, e o anúncio sai na quinta às 12:00.
-- [ ] Na batalha, o escudo da Torre só desliga com as 4 estátuas destruídas.
-- [ ] O selo conclui em 30 s com dois pedestais ocupados e falha se o líder morrer ou um pedestal esvaziar.
-- [ ] O selo concluído inverte os lados e restaura as estátuas.
-- [ ] Às 21:10, a guilda com o selo vira dona e o servidor anuncia.
-- [ ] Matar alguém de outro lado na Fortaleza durante a batalha não dá PK; o mesmo abate fora da Fortaleza dá.
-- [ ] Ninguém atinge o próprio lado, nem com skill em área.
-- [ ] Sair, expulsar, dissolver e mudar de aliança são recusados de quinta 12:00 até sábado 21:10.
-- [ ] A estátua não recupera vida com herói atacante a até 15 m, e estátua destruída não volta até a inversão.
-- [ ] Com um selo em andamento, nenhum outro selo começa.
-- [ ] Às 21:00, a Fortaleza comum de todos os canais fica vazia e fechada até 21:10.
-- [ ] O selo não começa com o escudo ligado; na inversão, atacantes dentro do escudo vão para o próprio ponto de renascer.
-- [ ] Às 21:10, cada herói volta para a vaga guardada no canal de origem; quem volta depois das 21:15 com o canal cheio vai para o canal com mais vagas.
-- [ ] O imposto aparece no preço da loja e da forja e vai para o cofre do dono.
-- [ ] O estado do castelo sobrevive ao reinício do servidor.
-- [ ] O cerco cabe no orçamento com 100 jogadores no mapa (teste de carga): no cliente, 16,6 ms por quadro no PC de referência (ADR-0007, Decisão 8); no servidor, o tick de 33 ms do `World` 0 (ADR-0014, Decisão 2).
+- [x] Só uma aliança com líder 200+, 20 membros e uma aliada consegue se inscrever, e só na janela de inscrição. (`SiegeRegistrationTests.Register_OnlyTheAllianceLeaderWithLevelAndMembers_DuringRegistration`)
+- [x] As 3 maiores pela fórmula viram atacantes, e o anúncio sai na quinta às 12:00. (`Announcement_OnThursdayNoon_PicksTheTopThree_SavesTheWeek_AndTellsBothChannels`)
+- [x] Na batalha, o escudo da Torre só desliga com as 4 estátuas destruídas. (`SiegeBattleTests.Seal_NeedsShieldDownAndBothSidePedestals_ThenInvertsTheSides`)
+- [x] O selo conclui em 30 s com dois pedestais ocupados e falha se o líder morrer ou um pedestal esvaziar. (`SiegeBattleTests.Seal_FailsWhenTheSealerMoves_APedestalEmpties_OrTheSealerFalls, TimeUp_SealOfTheLastTickCounts_TwentyNineSecondsDoesNot`)
+- [x] O selo concluído inverte os lados e restaura as estátuas. (`SiegeBattleTests.Seal_NeedsShieldDownAndBothSidePedestals_ThenInvertsTheSides`)
+- [x] Às 21:10, a guilda com o selo vira dona e o servidor anuncia. (`Result_GivesTheCastleToTheSealer_WithTaxZero_AndKeepsTheLevels`)
+- [x] Matar alguém de outro lado na Fortaleza durante a batalha não dá PK; o mesmo abate fora da Fortaleza dá. (`SiegeBattleTests.Sides_AreAlliances_NoFriendlyFire_AreaScaled_NoPkNoWar`)
+- [x] Ninguém atinge o próprio lado, nem com skill em área. (`SiegeBattleTests.Sides_AreAlliances_NoFriendlyFire_AreaScaled_NoPkNoWar`)
+- [x] Sair, expulsar, dissolver e mudar de aliança são recusados de quinta 12:00 até sábado 21:10. (`GuildSiegeLockTests`)
+- [x] A estátua não recupera vida com herói atacante a até 15 m, e estátua destruída não volta até a inversão. (`Statue_RegensWithoutAttackerIn15m_AndStaysDownWhenDestroyed`)
+- [x] Com um selo em andamento, nenhum outro selo começa. (`SiegeBattleTests ("um selo por vez")`)
+- [x] Às 21:00, a Fortaleza comum de todos os canais fica vazia e fechada até 21:10. (`At2100_TheCommonFortressIsEvacuatedToTheEmberFont`)
+- [x] O selo não começa com o escudo ligado; na inversão, atacantes dentro do escudo vão para o próprio ponto de renascer. (`SiegeBattleTests.Seal_NeedsShieldDownAndBothSidePedestals_ThenInvertsTheSides`)
+- [x] Às 21:10, cada herói volta para a vaga guardada no canal de origem; quem volta depois das 21:15 com o canal cheio vai para o canal com mais vagas. Testes: `SiegeTransitTests.HeroInTheBattle_KeepsHisSlotOnTheOriginChannel_AndANewLoginGoesToTheChannelWithMostRoom`, `DroppedFromTheBattle_SlotIsHeldUntil2115_AndHeComesBackToHisChannel`, `DroppedFromTheBattle_ComingBackAfter2115_WithTheChannelFull_GoesToTheChannelWithMostRoom` e `ChannelBoardTests` (2026-12-02).
+- [x] O imposto aparece no preço da loja e da forja e vai para o cofre do dono. (`ShopPurchase_PaysTheTaxOnTop_AndItGoesToTheOwnerVault, Forge_PaysTheTaxOnTheRecipeCost`)
+- [x] O estado do castelo sobrevive ao reinício do servidor. (`SiegeStateTests.Attach_LoadsTheCastleAndEveryChannelGetsPhaseAndCastle`)
+- [ ] O cerco cabe no orçamento com 100 jogadores no mapa (teste de carga): no cliente, 16,6 ms por quadro no PC de referência (ADR-0007, Decisão 8); no servidor, o tick de 33 ms do `World` 0 (ADR-0014, Decisão 2). Parte do servidor coberta por `SiegeLoadTests.SiegeWith100Heroes_TickAndBandwidthStayInBudget` (p99 do tick e banda); falta a medição do cliente no Unity.
 
 ## Open Questions and Follow-Up Work
 
@@ -298,7 +300,7 @@ Respondidas por Alex Lima em 2026-11-29:
 1. ~~10 minutos cabem?~~ A batalha fica em 10 minutos. A vida de portões e estátuas é ajustada no playtest até a batalha caber.
 2. ~~Guerra por abates continua?~~ Sim. O MU tem a guerra de guildas por pontos separada do Cerco, então os dois modos ficam.
 3. ~~Aliança de guildas?~~ Aprovada (§3.9).
-4. **Mapa e arte:** o mapa da Fortaleza precisa de concepção na art bible (seções 5–9 ainda vazias) e de layout com o `/team-level`.
+4. **Mapa e arte:** ~~concepção na art bible~~ feita em 2026-12-02 (art bible §4 e §6, grupo `fortaleza_cinzarrubra` e ambiente `fortaleza` na paleta; cena e estruturas vestidas). Falta só aprovar o layout no editor com Alex (`/team-level`) e a captura.
 5. **Ordem de implementação sugerida:** aliança → mapa e estruturas → selo e inversão → ciclo semanal → imposto e cofre.
 
 ## Version History

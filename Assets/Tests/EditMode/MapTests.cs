@@ -25,7 +25,7 @@ namespace Kezor.Tests
         public void MapsAreConsistent()
         {
             var maps = MapDefinition.CreateAll();
-            Assert.AreEqual(4, maps.Count);
+            Assert.AreEqual(13, maps.Count);   // Vale, Pântano, Cripta, Escarpa, Catacumbas (6), Pico (7), Dunas (8), Lúgubre (9), Cidadela (10), Santuário da Vigília (11), Arena do Crepúsculo (12) e a Fortaleza comum (5) e de batalha (105)
             Assert.AreEqual(80, maps[MapDefinition.EscarpId].MinLevel);
             Assert.AreEqual(20, maps[MapDefinition.SwampId].MinLevel);
             Assert.AreEqual(45, maps[MapDefinition.CryptId].MinLevel);
@@ -39,9 +39,11 @@ namespace Kezor.Tests
                     Assert.IsFalse(m.IsBlocked(p.X, p.Z), $"{m.Name}: portal bloqueado");
                     Assert.IsFalse(dest.IsBlocked(p.TargetX, p.TargetZ), $"{dest.Name}: destino do portal bloqueado");
                     Assert.IsTrue(dest.Portals.All(q => MathK.Dist(q.X, q.Z, p.TargetX, p.TargetZ) > q.Radius + 1), "chegaria em cima de outro portal");
-                    Assert.IsTrue(dest.Portals.Any(q => q.TargetMap == m.Id), $"{dest.Name} sem portal de volta para {m.Name}");
+                    if (!m.EventOnly)   // mapa de evento (Vigília): entra-se só por /warp no horário; o portal dele é só a saída
+                        Assert.IsTrue(dest.Portals.Any(q => q.TargetMap == m.Id), $"{dest.Name} sem portal de volta para {m.Name}");
                 }
-                Assert.IsNotEmpty(m.WarpCode);
+                if (m.ArtId == MapDefinition.FortressId) Assert.IsEmpty(m.WarpCode, "Fortaleza: só pelo portal do Vale");
+                else Assert.IsNotEmpty(m.WarpCode);
             }
             // Monstros novos de cada mapa estão na faixa de nível do mapa
             Assert.IsTrue(maps[MapDefinition.SwampId].Spawns.All(g => g.Monster.Level >= 20 && g.Monster.Level <= 45));

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Kezor.Core;
@@ -45,6 +46,25 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void AscensionLevel_AddsOneHundredToTheScore_AndSurvivesTheSave()
+        {
+            // Arrange: dois heróis no 400 com 50 renascimentos; só um tem Ascensão
+            var r = new Ranking();
+            r.Update("Topo", CharacterClass.Warden, 400, 50, 1000, 0, ascension: 0);
+            r.Update("Ascendido", CharacterClass.Arcanist, 400, 50, 10, 0, ascension: 3);
+
+            // Act
+            var top = r.Top();
+            var back = Ranking.FromJson(Ranking.ToJson(top[0]));
+
+            // Assert: 400 × 50 + 400 + 100 × 3, e o Ascendido passa à frente mesmo com menos experiência
+            Assert.AreEqual("Ascendido", top[0].Name);
+            Assert.AreEqual(400L * 50 + 400 + 300, top[0].Score);
+            Assert.AreEqual(3, back.Ascension);
+            Assert.IsTrue(r.Update("Ascendido", CharacterClass.Arcanist, 400, 50, 10, 0, ascension: 4), "subir a Ascensão muda a linha");
+        }
+
+        [Test]
         public void RankingIsSavedAndRebuilt()
         {
             var dir = Path.Combine(Path.GetTempPath(), "kezor-rank-" + System.Guid.NewGuid().ToString("N"));
@@ -67,9 +87,20 @@ namespace Kezor.Tests
             finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         }
 
-        private static (GameServer gs, Character a1, Character a2, Character b1) TwoGuilds()
+        /// <summary>Guarda cada guilda como o JSON que iria para o disco (sem tocar em arquivo).</summary>
+        private sealed class JsonGuildRepo : IGuildRepository
         {
-            var gs = NewServer();
+            private readonly Dictionary<string, string> _json = new Dictionary<string, string>();
+            public IEnumerable<Guild> LoadAllGuilds() => _json.Keys.Select(Load).ToList();
+            public void SaveGuild(Guild g) => _json[g.Name] = MiniJson.Write(GuildSave.ToJson(g));
+            public void DeleteGuild(string name) => _json.Remove(name);
+            public Guild Load(string name) => GuildSave.FromJson((IDictionary<string, object?>)MiniJson.Read(_json[name])!);
+        }
+
+        private static (GameServer gs, Character a1, Character a2, Character b1) TwoGuilds(IGuildRepository? guilds = null)
+        {
+            var gs = guilds == null ? NewServer()
+                : new GameServer(new SystemRandom(6), null, new ServerOptions { AllowGm = true, EventFirstDelay = 99999, AutosaveSeconds = 0, PasswordIterations = 2000 }, guilds: guilds);
             var a1 = Make(gs, 1, "Aldo", "GUA", 120); var a2 = Make(gs, 2, "Aria", "ARC", 120); var b1 = Make(gs, 3, "Bruno", "PAT", 120);
             var hadrik = gs.Map.Npcs.Single(n => n.Role == "guild");
             foreach (var c in new[] { a1, b1 }) { c.X = hadrik.X + 1; c.Z = hadrik.Z; c.Gold = 1_000_000; }
@@ -82,7 +113,8 @@ namespace Kezor.Tests
         [Test]
         public void WarCountsKillsWithoutInfamyAndRecordsTheWinner()
         {
-            var (gs, a1, a2, b1) = TwoGuilds();
+            var repo = new JsonGuildRepo();
+            var (gs, a1, a2, b1) = TwoGuilds(repo);
             gs.WarDuration = 30f;
             StringAssert.StartsWith("ERR", gs.Handle(2, "GUILD WAR Breu"));          // só o líder declara
             StringAssert.StartsWith("OK", gs.Handle(1, "GUILD WAR Breu"));
@@ -112,6 +144,9 @@ namespace Kezor.Tests
             Assert.IsNull(gs.WarOf("Alvorada"));
             Assert.AreEqual(1, gs.Guilds["Alvorada"].Wins);
             Assert.AreEqual(1, gs.Guilds["Breu"].Losses);
+            // O resultado vai para o arquivo da guilda e volta igual
+            Assert.AreEqual(1, repo.Load("Alvorada").Wins, "vitória salva");
+            Assert.AreEqual(1, repo.Load("Breu").Losses, "derrota salva");
             // A vitória pesa no ranking de guildas
             gs.Handle(1, "RANKING GUILDAS");
             var rv = new ClientState();

@@ -2,6 +2,12 @@
 # Uso: duplo clique em Iniciar-Servidor.bat. A janela que abrir E o servidor: deixe aberta enquanto jogam.
 # Para desligar: digite "sair" na janela (salva todo mundo) ou feche a janela.
 # Depois: abra o jogo, escolha o servidor Kezor na lista (o endereco ja vem no jogo) e entre com a sua conta.
+# Com -DoisCanais (Iniciar-Servidor-2canais.bat) liga o Canal 1 (55901) e o Canal 2 (55902) no mesmo servidor.
+# Com -TesteCerco (Iniciar-Servidor-TesteCerco.bat) o relogio do servidor comeca no sabado desta semana as 20:58 (Brasilia), 2 min antes
+# da batalha do cerco, e anda normal dai em diante. So para teste: os saves ficam numa pasta separada.
+# Com -Relogio "AAAA-MM-DD HH:MM" o relogio comeca na hora dada (mesma pasta de teste). Ex.: domingo para inscrever as guildas,
+# terca para as Insignias, e depois -TesteCerco para a batalha da mesma semana.
+param([switch]$DoisCanais, [switch]$TesteCerco, [string]$Relogio = '')
 
 $ErrorActionPreference = 'Continue'
 $Projeto = Split-Path -Parent $PSScriptRoot
@@ -35,8 +41,11 @@ else {
 }
 
 # 3. Porta livre? (o jogo com "Servidor deste PC" aberto ja usa a mesma porta)
-$ocupada = Get-NetTCPConnection -LocalPort $Porta -State Listen -ErrorAction SilentlyContinue
-if ($ocupada) { Falha "A porta $Porta ja esta em uso (outro servidor ja esta ligado). Feche o outro e rode de novo." }
+$Portas = @($Porta); if ($DoisCanais) { $Portas += ($Porta + 1) }
+foreach ($p in $Portas) {
+    $ocupada = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
+    if ($ocupada) { Falha "A porta $p ja esta em uso (outro servidor ja esta ligado). Feche o outro e rode de novo." }
+}
 
 # 4. Monta o servidor (so recompila o que mudou)
 Passo "Montando o servidor"
@@ -60,5 +69,16 @@ Write-Host "  Saves em $Dados"
 Write-Host "  Para desligar com seguranca, digite: sair"
 $serv = @("$Porta", '--data', $Dados, '--name', "Servidor de $env:USERNAME")
 if ($gm -ne '') { $serv += @('--gm-account', $gm) }
+if ($DoisCanais) { $serv += @('--channels', ($Portas -join ',')); Write-Host "  Canais: $($Portas -join ', ')" }
+if ($TesteCerco) {
+    $hoje = Get-Date
+    $dias = (([int][DayOfWeek]::Saturday) - [int]$hoje.DayOfWeek + 7) % 7
+    $Relogio = $hoje.Date.AddDays($dias).ToString('yyyy-MM-dd') + ' 20:58'
+}
+if ($Relogio -ne '') {
+    $serv[2] = Join-Path $Unity 'servidor-teste-cerco'
+    $serv += @('--relogio', $Relogio)
+    Write-Host "  TESTE: o relogio do servidor comeca em $Relogio (Brasilia). Saves em $($serv[2])" -ForegroundColor Yellow
+}
 & (Join-Path $Saida 'Kezor.Server.exe') @serv
 Read-Host "Servidor desligado. Aperte Enter para fechar"

@@ -14,14 +14,14 @@ goal: "Fechar a Vertical Slice com veredito e pôr o Realm de pé com um canal, 
 start: "2026-12-01"
 end: "2026-12-14"
 generated: "2026-11-30"
-updated: "2026-12-01"
+updated: "2026-12-02"
 
 stories:
   - id: "items-6"
     name: "Brilho do refino visível no herói e para outros"
     file: "production/epics/itens-runas-forja/story-006-brilho-no-heroi.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: "Alex Lima"
     estimate_days: 0.3
     blocker: ""

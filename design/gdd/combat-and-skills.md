@@ -60,7 +60,7 @@ Invocadora luta com ecos e chagas, o Comandante finca estandartes para o grupo. 
 
 **Aquisição de skill** (`SkillSource`):
 - **Innate**: a classe já nasce sabendo.
-- **Book**: orbe (Guardião, Patrulheiro) ou pergaminho (demais). Usar o item ensina para sempre. Cai de monstros com nível ≥ nível de drop − 5 (1,5%; chefe 30%). Os de drop até 20 devem ser vendidos na loja (`ShopDropLevel`). ⚠️ Hoje o catálogo da Tália (`social-economy.md` §3.3) não tem orbes nem pergaminhos: falta pôr no catálogo ou corrigir este valor.
+- **Book**: orbe (Guardião, Patrulheiro) ou pergaminho (demais). Usar o item ensina para sempre. Cai de monstros com nível ≥ nível de drop − 5 (1,5%; chefe 30%). Os de drop até 20 são vendidos na loja da Tália (`ShopDropLevel`, `social-economy.md` §3.3; teste `SkillSystemTests.CheapBooks_AreBoughtFromTalia_AndExpensiveOnesAreNot`).
 - **Weapon**: arma/escudo com a opção Skill dá a skill enquanto equipado (espada/manoplas, machado, lança, escudo, arco, Lâmina do Vórtice).
 - Requisitos (nível, FOR, AGI, ENE totais) valem para aprender **e** para usar.
 
@@ -72,6 +72,10 @@ Skills próprias do Kezor gastam 6 de AG (`KezorAgCost`).
 **Combo do Guardião** (nível 10+): 3 skills de combo em até 3 s, com pelo menos 2 diferentes → golpe extra de (FOR+AGI+ENE)/2.
 
 **Fluxo de Brasa** (Punho, nível 10+): 5 acertos no mesmo alvo, no máximo 1,5 s entre eles → golpe extra de (FOR+AGI)×0,8.
+
+**Cura**: Patrulheiro, orbe de drop 8 (loja 800), mana 20, energia 52: cura 5 + ENE/5 de vida (MU, OpenMU `HealEffectInitializer`)
+no aliado do grupo mais ferido (em proporção) a até 6 m, ou no próprio herói. No MU o jogador clica no alvo; no Kezor a skill escolhe
+sozinha, porque o clique num herói é ataque (`SkillKind.Heal`, teste `SkillSystemTests.RangerHeal_...`).
 
 **Buffs e auras**: Casca do Bosque (2 + ENE/8 de defesa, 60 s, grupo em 8 m), Fúria do Bosque (3 + ENE/7 de dano fixo, 60 s, grupo),
 estandartes do Comandante (aura de 6 m, um de cada tipo, não somam), Lâmina Ressonante, Passo da Chama, Postura de Escudo.
@@ -126,11 +130,11 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 | Multiplicador de skill | Guardião 200% + ENE/10%, Lâmina 200%, Comandante 200% + ENE/20%, Punho 50% + ENE/10%, demais 100% | skills por classe | ✅ MU |
 | Combo do Guardião | `(FOR + AGI + ENE) / 2` | golpe extra | ✅ MU |
 | Fluxo de Brasa | `(FOR + AGI) × 0,8` | golpe extra do Punho | Kezor (sem equivalente) |
-| Intervalo de golpe | `max(0,2; 0,8 × 50/(50 + velocidade))` s | velocidade de ataque | ⚠️ a confirmar (MU não publica) |
+| Intervalo de golpe | `max(0,2; 0,8 × 50/(50 + velocidade))` s | velocidade de ataque | ✅ do Kezor: o OpenMU não limita o golpe no servidor (`HitAction` não confere tempo; há só um plug-in opcional de detecção, `SpeedHackDetectPlugIn`), porque no MU a velocidade vira animação no cliente. Como aqui o servidor decide o ritmo, a fórmula fica (conferido em 2026-12-02) |
 | Velocidade de ataque | `AGI / divisor da classe` (+7 da opção excelente) | ritmo | ✅ MU (divisores em MECANICAS_MU §3) |
 | AG máximo | fórmula por classe (dono: `classes-and-attributes.md` §4) + Ascensão | custo das skills | ✅ MU |
-| Recuperação de AG | a cada 3 s: 2 (+3 na zona segura) + 5% do máx (Guardião) ou 3% (demais) | ritmo de skills | ⚠️ intervalo de 3 s a confirmar |
-| Recuperação de mana | 3,7% do máx a cada 3 s (dono: `classes-and-attributes.md` §4) | ritmo de magia | ⚠️ intervalo de 3 s a confirmar |
+| Recuperação de AG | a cada 3 s: 2 (+3 na zona segura) + 5% do máx (Guardião) ou 3% (demais) | ritmo de skills | ✅ 3 s conferido no OpenMU (2026-12-02) |
+| Recuperação de mana | 3,7% do máx a cada 3 s (dono: `classes-and-attributes.md` §4) | ritmo de magia | ✅ 3 s conferido no OpenMU (2026-12-02) |
 | Vida | não volta sozinha (poções, opções, descanso) | | ✅ MU |
 | Escudo SD máx | `1,2·(FOR+AGI+VIT+ENE) + defesa + Nv²/30` (+ Ascensão %) (dono: `classes-and-attributes.md` §4) | PvP | ✅ MU |
 | Escudo em PvP | 90% no SD, 10% na vida | só golpes de jogador | ✅ MU |
@@ -155,8 +159,8 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 - ✅ SD só absorve golpe de jogador; monstros batem direto na vida.
 
 **Not Yet Handled**:
-- ⚠️ Cura do Patrulheiro: falta alvo aliado.
-- ⚠️ Atributo Comando: decidido que entra, só para o Comandante, como no MU (decidido por Alex Lima em 2026-11-29). Até lá as skills dele que pedem Comando usam outros requisitos.
+- ✅ Cura do Patrulheiro com alvo aliado (2026-12-02): o mais ferido do grupo a até 6 m.
+- ✅ Atributo Comando: só do Comandante, como no MU (decidido por Alex Lima em 2026-11-29). Implementado em 2026-12-02: Fúria pede comando 300, Cerco de Ferro 70, e os estandartes crescem com o Comando (`classes-and-attributes.md` §3.4).
 
 **Unclear**:
 - ⚠️ Skills de mestre (árvore 400+ do MU): a Ascensão **não** as substitui; elas entram depois (decidido por Alex Lima em 2026-11-29).
@@ -179,13 +183,13 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 | `MinHitPerMil` | 30 (3%) | MU | ❌ |
 | `KezorAgCost` | 6 | skills sem equivalente no MU | ⚠️ valor do Kezor |
 | `ShopDropLevel` | 20 | MU: lojas vendem os básicos | ❌ |
-| Chance de orbe/pergaminho | 1,5% (chefe 30%) | | ⚠️ a confirmar com o MU |
+| Chance de orbe/pergaminho | 1,5% (chefe 30%) | MU: não há chance própria; orbes e pergaminhos entram na mesma lista do drop de item (OpenMU `DefaultDropGenerator.GetPossibleList`, `DropsFromMonsters`) | ✏️ valor do Kezor: sorteio separado, porque a lista de item do Kezor só tem peças que levam runa (`drops-mu.md`) |
 | `ComboTracker.Window` | 3 s | | ❌ |
 | `EmberFlow.Gap` / `Needed` | 1,5 s / 5 | Kezor | ⚠️ |
 | `ShieldRatioPercent` | 90 | MU | ❌ |
 | `ShieldDelaySeconds` / `ShieldRegenPerSecond` | 6 s / 10% | MU | ❌ |
 | `ManaRecovery` | 3,7% | MU | ❌ |
-| Intervalo mínimo de golpe | 0,2 s | | ⚠️ a confirmar |
+| Intervalo mínimo de golpe | 0,2 s | | ✅ do Kezor (ver Intervalo de golpe) |
 
 **Balance Concerns Identified**:
 - ⚠️ As classes deixaram de ser equilibradas entre si de propósito (como no MU). O teste `NewClassesAreBalancedAgainstTheOriginalThree`
@@ -205,8 +209,8 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 - ✅ Vitais do MU (AG, mana, SD).
 
 **What's Missing**:
-- ❌ Atributo Comando e as skills que dependem dele.
-- ❌ Cura com alvo aliado.
+- ✅ Atributo Comando e as skills que dependem dele (2026-12-02).
+- ✅ Cura com alvo aliado (2026-12-02).
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode). Os 8 de fórmula têm teste desde 2026-11-30 (`CombatCriteriaTests`); os 5 de servidor estão na story combate-e-skills 002:
 - [x] Com TA 1 000 e TD 500, a chance de acerto é 50%; com TA ≤ TD, é 3%.
@@ -224,8 +228,8 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 - [x] O eco some quando a dona sai, morre ou troca de mapa.
 
 **Definition of Done**:
-- [ ] Todos os números marcados "a confirmar" conferidos com o OpenMU.
-- [ ] `docs/DESIGN.md` atualizado onde diverge do código.
+- [x] Todos os números marcados "a confirmar" conferidos com o OpenMU (2026-12-02; o que o MU não tem ficou marcado como valor do Kezor).
+- [x] `docs/DESIGN.md` atualizado onde diverge do código (2026-12-02).
 
 ---
 
@@ -236,9 +240,9 @@ somem se a dona sair, morrer ou trocar de mapa; o abate conta para a dona.
 2. ~~Skills de mestre~~: **decidido**, entram no futuro, além da Ascensão (decidido por Alex Lima em 2026-11-29). Falta definir: como convivem com a Ascensão.
 
 ### Flagged Follow-Up Work
-- [ ] Atualizar `docs/DESIGN.md` (custo de vigor, fórmula do combo).
-- [ ] Conferir intervalo de golpe e intervalo de 3 s do AG.
-- [ ] Criar ADR: "Kezor.Core sem UnityEngine e servidor autoritativo".
+- [x] Atualizar `docs/DESIGN.md` (custo de vigor, fórmula do combo): seções "HUD v4" e "Combate".
+- [x] Intervalo de 3 s do AG e da mana conferido no OpenMU (2026-12-02). O intervalo de golpe é do Kezor (linha "Intervalo de golpe" acima: o MU não o limita no servidor).
+- [x] Criar ADR: "Kezor.Core sem UnityEngine e servidor autoritativo" (ADR-0001 e ADR-0002).
 
 ---
 

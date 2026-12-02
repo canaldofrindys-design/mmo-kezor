@@ -151,8 +151,14 @@ namespace Kezor.Core.Items
         public static readonly AscendedOption[] WeaponExcellent = { AscendedOption.SurgeChance, AscendedOption.DamagePerLevel, AscendedOption.DamagePercent, AscendedOption.AttackSpeed, AscendedOption.LifeOnKill, AscendedOption.ManaOnKill };
         public static readonly AscendedOption[] ArmorExcellent = { AscendedOption.MaxHpPlus, AscendedOption.MaxMpPlus, AscendedOption.DamageReduction, AscendedOption.Reflect, AscendedOption.DefenseRate, AscendedOption.ZenBonus };
 
-        /// <summary>Asas: bônus de dano e absorção com o nível de runa.</summary>
-        public int WingDamage => Def.IsWings ? Def.WingDamagePercent + Level : 0;
+        /// <summary>
+        /// Asas: bônus de dano e absorção com o nível de runa. Dano como no MU (OpenMU, <c>WingsInitializerBase</c>): +2% por nível nas
+        /// asas de tier 1, 3 e 4 e +1% nas de tier 2. A absorção sobe +1% a cada 2 níveis: no MU ela é +2% por nível, mas lá multiplica à
+        /// parte; aqui soma na mesma redução de dano (limite de 80%), então fica a metade (design/gdd/items-and-forge.md).
+        /// </summary>
+        public int WingDamage => Def.IsWings ? Def.WingDamagePercent + Level * WingDamagePerLevel(Def.Tier) : 0;
+        /// <summary>Dano por nível de runa das asas de cada tier (MU: 2, 1, 2; as de classe seguem as de 3º).</summary>
+        public static int WingDamagePerLevel(int tier) => tier == 2 ? 1 : 2;
         public int WingAbsorb => Def.IsWings ? Def.WingAbsorbPercent + Level / 2 : 0;
 
         public string DisplayName

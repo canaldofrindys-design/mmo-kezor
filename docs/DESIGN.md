@@ -35,7 +35,7 @@ equipados. Cada skill tem a sua mana e o seu AG. A lista completa, com números 
 [`MECANICAS_MU.md`, seção 10](MECANICAS_MU.md#10-skills).
 
 **Estandartes** (Comandante): objetos no chão (`B` no snapshot), um de cada tipo por Comandante; a aura vale para o dono e o grupo
-dentro do raio de 6 m (não soma dois estandartes do mesmo tipo: vale o maior).
+dentro do raio de 6 m (não soma dois estandartes do mesmo tipo: vale o maior). O valor cresce com o Comando e a energia, `(COM/25 + ENE/30)` como no MU: Fúria 15% + ¼ disso (até +50%), Muralha 20 + ½ (até +100 de defesa), Vento 20% + 1/10 (até +35%). A Fúria pede comando 300 e a Ordem: Cerco de Ferro, comando 70 (`design/gdd/classes-and-attributes.md` §3.4).
 **Ecos** (Invocadora): monstros aliados controlados pelo servidor (A*), força = 1 + ENE/110 + nível/100; atacam o alvo da dona,
 não podem ser alvo, e somem ao acabar o tempo, se a dona sair, morrer ou trocar de mapa. O abate conta para a dona.
 **Skills sem alvo** (buff, estandarte, eco) pedidas no meio do golpe automático entram numa fila e saem no próximo intervalo, sem parar o ataque.
@@ -52,10 +52,16 @@ Dano = base × %skill + fixo − defesa − redução%; piso = max(1, nível/10)
 
 ## Itens
 - Bônus por nível de refino: +3 por nível até +9; depois +4, +5 … +9 por nível (**+15 = +66**).
-- Opção adicional (Runa Vital): +4 por ponto, máx. +28. **Ascendente**: +25% do status base + uma opção especial
-  (+10% Golpe Ascendente, dano + nível/20, HP ao abater, +10% taxa de defesa, −4% dano recebido, +4% HP).
+- Opção adicional (Runa Vital): +4 por ponto, máx. +28. **Ascendente** (as opções excelentes do MU): +25% do status base
+  + uma opção sorteada entre as 6 da arma (+10% Golpe Ascendente, dano + nível/20, +2% de dano, +7 de velocidade, vida ao abater,
+  mana ao abater) ou as 6 da armadura (+4% de vida, +4% de mana, −4% de dano recebido, 5% de reflexo, +10% de taxa de defesa,
+  +40% de ouro dos monstros). Uma 2ª opção sai em 1 de cada 1000 itens (máximo 2, como no MU).
 - Requisito de FOR/AGI cresce 3% por nível. Durabilidade < 20% = status pela metade; 0 = item não conta.
 - Conjuntos: Couro (todas), Escamas (Guardião/Patrulheiro), Véu (Arcanista), Placas Rúnicas (Guardião).
+- **Itens do roteiro (120–400)**: três faixas de armas, uma por classe (Ossário, nível de drop 140; Sal Rubro, 210; Cidadela Partida,
+  310), escaladas das armas da Geada Rubra por `(nível de drop + 40) / 118`; um escudo do Guardião por faixa; Anel do Ossário,
+  Amuleto da Miragem de Sal e o Selo do Rei Partido (só do Rei). Cada chefe do roteiro sempre deixa uma arma da sua faixa.
+  Detalhes em `design/gdd/items-high-tier.md`.
 
 ### Runas
 | Runa | Uso | Sucesso | Falha |
@@ -87,7 +93,7 @@ Falha destrói o item; runas sempre consumidas. Chance de levar +9 a +15 sem Sor
 
 As asas de classe saem conforme a classe de quem forja e só essa classe veste: **Asas Demoníacas** (Guardião, Lâmina
 Arcana, Punho de Brasa), **Asas do Grifo** (Patrulheiro, Comandante) e **Asas da Fada Celeste** (Arcanista,
-Invocadora). Defesa 40, +46% de dano e 42% de absorção.
+Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, toda asa ganha +2% de dano (as do Crepúsculo, +1%) e +0,5% de absorção.
 
 ## Equipamento visível, asas, montarias e mascotes
 - O herói aparece com o que veste: arma, escudo, elmo, armadura, calças, luvas, botas, asas, montaria e mascote.
@@ -95,9 +101,9 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção.
 - **Brilho de runa**: +7 brilho azulado, +9 dourado com faíscas, +11 alaranjado, +13 violeta, +15 ciano intenso
   (a arma brilha mais; armaduras e asas brilham pela metade; armadura +11 ou mais solta faíscas pelo corpo).
   Qualquer peça **Ascendente** acende uma aura verde nos pés.
-- **Asas** (slot próprio, aceitam runas): dano +12/+32/+39% e absorção 12/25/39% (valores do MU; +1% de dano e +0,5% de absorção por nível de runa)
+- **Asas** (slot próprio, aceitam runas): dano +12/+32/+39% e absorção 12/25/39% (valores do MU; por nível de runa +2% de dano, +1% nas do Crepúsculo, e +0,5% de absorção)
   e defesa 8/16/28. Absorção total limitada a 80%.
-- **Montarias** (loja da Tália; **R** monta/desmonta): Lagarto de Basalto (nível 20, +35% de velocidade, 1,5 kk) e
+- **Montarias** (loja da Tália; **X** monta/desmonta): Lagarto de Basalto (nível 20, +35% de velocidade, 1,5 kk) e
   Lobo de Brasas (nível 50, +60%, 6 kk). O servidor move o herói, então a velocidade não pode ser forjada pelo cliente.
   Atacar, usar skill, cair ou tirar a montaria desmonta.
 - **Mascotes** (loja da Tália): Diabrete de Cinza (nível 10, 300 k) recolhe os itens do dono num raio de 6 m e dá +10% de ouro;
@@ -110,8 +116,8 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção.
 - **Armas épicas** (caem do Golem de Basalto e do Arauto): Fendente Rubro (Guardião), Cetro da Aurora Velada (Arcanista)
   e Arco Sussurro de Brasa (Patrulheiro), com faíscas próprias e rastro no golpe.
 
-## Mapa: Vale de Brasalume (160 × 160)
-- **Vila de Brasalume v2** (centro do Vale de 260 m; área segura de raio 44): muralha de raio 45 com quatro portões em arco
+## Mapa: Vale de Brasalume (340 × 340)
+- **Vila de Brasalume v2** (centro do Vale de 340 m; a área segura é o miolo dentro da muralha): muralha a 52 m do centro com quatro portões em arco
   (vão de ~8 m) entre torres redondas.
   - Praça da Fonte de Brasas, onde o herói renasce, com raio de 11 m. Uma rua circular a 20 m e quatro ruas retas até os portões.
   - Distritos:
@@ -139,12 +145,27 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção.
 | Ossada Errante | 22 | 620 | sudoeste, nordeste | agressiva |
 | Golem de Basalto | 35 | 1500 | cantos queimados | agressivo, lento, forte |
 
-Drops por abate: item 12% (refino até +min(nv/10, 6), Sorte 10%, Skill 30% em armas, opção 25%, Ascendente 0,1%, chefe 20%) · runa 2,5% · poção 9% · ouro com 50% de chance (exp ganha + 7).
+Drops por abate: item 12% (refino até +min(nv/10, 6), Sorte 25%, Skill 50% em armas, opção 25% de +4 a +12, Ascendente 0,1% sem refino e com skill, chefe 20%; como no MU, `design/balance/drops-mu.md`) · runa 2,5% · poção 9% · ouro com 50% de chance (exp ganha + 7).
 Grupo: até 5 no raio de 25 u; bônus do MU de 160/180/200/220% (2 a 5 membros) ou 230/270/300% com classes todas diferentes (3+), dividido por nível.
 
-## Evento: Invasão das Cinzas
-A cada 15 min (primeira aos 3–4 min) com aviso 30 s antes: o **Arauto das Cinzas** (nv 30, 6000 HP) e 8 **Crias das Cinzas** surgem
-no portão sul. O Arauto deixa 3 runas garantidas e item com 20% de chance de Ascendente. Some após 5 min se ninguém vencer.
+## Eventos (horários fixos de Brasília)
+- **Invasão das Cinzas**: toda hora cheia (00:00 a 23:00), aviso 30 s antes, só para **nível 20+** (abaixo disso o herói não fere
+  nem é alvo dos monstros dela). O **Arauto das Cinzas** (nv 30, 6000 HP) e 8 **Crias das Cinzas** surgem no portão sul. O Arauto
+  deixa 3 runas garantidas e item com 20% de chance de Ascendente. Some após 5 min se ninguém vencer. No sábado, a das 21:00 não
+  acontece (é a hora do cerco).
+- **Fenda da Geada Rubra**: a cada 2 h na meia hora ímpar (01:30, 03:30, ..., 23:30), 10 min, no centro da Escarpa: Estilhaços da
+  Fenda (95) e o chefe **Colosso da Geada Rubra** (115).
+- **Vigília da Chama**: a cada 2 h às :45 das horas pares (00:45, 02:45, ..., 22:45), até 10 min, **nível 150+**, no Santuário da
+  Vigília (`/warp VIGILIA`, de graça, só do aviso até o fim). Quatro ondas de 12 marcham dos três portões até a Pira (cada monstro que
+  chega tira 4 de 100 de chama); a 5ª traz o **Devorador de Brasas** (240). Derrubá-lo com a Pira acesa premia os 5 primeiros em dano
+  (runas e ouro proporcional à chama). Detalhes em `design/gdd/event-vigil.md`.
+- **Arena do Crepúsculo**: a cada 2 h às :15 das horas ímpares (01:15, ..., 23:15), **nível 100+**, `/warp ARENA` de graça nos 60 s
+  antes do início. Três rodadas de todos contra todos (grupo e guilda não protegem, sem PK): o crepúsculo fecha o fosso de 20 m a
+  4 m e queima 8% da vida por segundo de quem fica fora. Abate +2, último de pé +3. Com 4 heróis ou mais, o pódio leva runas e
+  ouro (2,5 M / 1,2 M / 600 k). Quem chega depois do início assiste da arquibancada; os pontos das Arenas com prêmio somam no
+  ranking da semana (`RANKING ARENA`, semana a partir de segunda 00:00). Detalhes em `design/gdd/event-arena.md`.
+- Se o servidor ligar no meio de um horário, o evento daquele horário não acontece. Para testar: `GM EVENT`, `GM RIFT`, `GM VIGIL`, `GM ARENA` (abre a entrada; de novo, começa).
+(Detalhes em `design/gdd/maps-and-events.md` §3.7–3.9; conjuntos, joias, montarias e mascotes em `design/gdd/sets-and-accessories.md`.)
 
 ## Conjuntos de armadura (bônus com as 5 peças)
 | Conjunto | Classes | Bônus |
@@ -168,8 +189,15 @@ partículas: **Lâmina Astral Partida** (violeta), **Haste do Juramento Solar** 
 | Mapa | Nível | Como chegar | Destaques |
 |---|---|---|---|
 | Vale de Brasalume | 1+ | (vila, renascer) | vila murada, baú, loja, forja, evento |
-| Pântano de Turfa Negra | 20–45 | portal sudeste do Vale ou `/warp PANTANO` (30 k) | poças de turfa intransponíveis, névoa verde; Rastejante da Turfa (24), Bruxa do Junco (30), Carniçal Afogado (36), Mariposa Fátua (42) |
-| Cripta de Vidro Negro | 45–80 | portal nordeste do Vale ou `/warp CRIPTA` (120 k) | salões e corredores; Sentinela de Vidro (50), Aranha de Obsidiana (58), Espectro Vítreo (66); chefe **Soberano de Vidro Negro** (78, volta a cada 4 min, sempre deixa arma épica ou asas) |
+| Pântano de Turfa Negra | 20–45 | portal leste do Vale (o mais ao sul dos dois) ou `/warp PANTANO` (30 k) | poças de turfa intransponíveis, névoa verde; Rastejante da Turfa (24), Bruxa do Junco (30), Carniçal Afogado (36), Mariposa Fátua (42) |
+| Cripta de Vidro Negro | 45–80 | portal leste do Vale (o mais ao norte dos dois) ou `/warp CRIPTA` (120 k) | salões e corredores; Sentinela de Vidro (50), Aranha de Obsidiana (58), Espectro Vítreo (66); chefe **Soberano de Vidro Negro** (78, volta a cada 4 min, sempre deixa arma épica ou asas) |
+| Escarpa da Geada Rubra | 80–120 | portal leste do Pântano ou `/warp ESCARPA` (250 k) | planalto gelado com fendas e agulhas de gelo; Lince da Geada (82), Vigia de Gelo Rubro (90), Ossada Congelada (98), Serpe de Geada (106); no centro abre a Fenda |
+| Catacumbas de Ossário | 120–160 | portal nordeste da Escarpa ou `/warp CATACUMBAS` (400 k) | masmorra de cinco salões, ossos e velas; Vigia Ossudo (124), Mortalha Errante (134), Carniceiro de Ossos (144), Sacerdote Ossário (152); chefe **Arquiconde de Ossário** (158, volta a cada 5 min, 4 runas e drop especial) |
+| Pico da Geada Eterna | 160–200 | portal no Salão do Trono das Catacumbas ou `/warp PICO` (600 k) | encosta gelada e aberta que sobe até o cume; Harpia da Nevasca (164), Brutamontes do Pico (174), Eremita da Geada (184), Cavaleiro Hibernal (194); chefe **Rainha da Geada Eterna** (198, volta a cada 5 min) no anel de rochas do cume |
+| Dunas de Sal Rubro | 200–250 | portal atrás do cume do Pico ou `/warp DUNAS` (900 k) | deserto de areia avermelhada e sal, com poços de sal e colunas de cristal; Escorpião de Sal (206), Gigante de Sal (218), Nômade Ressequido (230), Vidente das Areias (242); chefe **Tirano de Sal Rubro** (248, volta a cada 5 min) no Templo de Sal |
+| Pântano Lúgubre | 250–300 | portal atrás do Templo de Sal das Dunas ou `/warp LUGUBRE` (1,4 M) | brejo escuro de poças fundas e luzes-fátuas; Sanguessuga Lúgubre (256), Ogro do Lodo (268), Lamentadora (280), Guardião Afogado (292); chefe **Afogador Ancestral** (298, volta a cada 5 min) na ilha de duas passagens |
+| Cidadela Partida | 300–400 | portal no nordeste do Pântano Lúgubre ou `/warp CIDADELA` (2 M) | fortaleza em ruínas, masmorra de sete salões com brasa nas rachaduras; Sentinela Partida (310), Cão de Brasa Negra (330), Colosso Rachado (350), Juiz Sem Rosto (370), Arauto da Ruptura (388); chefe **Rei Partido** (398, volta a cada 5 min) |
+| Fortaleza de Cinzarrubra | — | portal oeste do Vale, fora da muralha (só a guilda dona e as aliadas; sem `/warp`; fechada na batalha) | castelo do cerco com 3 muralhas e 3 portões, 4 estátuas guardiãs no pátio interno e 4 torres de guarda fora dos dois primeiros portões; pedra cinza-avermelhada e braseiros; na batalha de sábado vira a instância única do cerco (mapa 105) |
 
 Voltar ao Vale por `/warp VALE` é grátis. Morrer em qualquer mapa leva à vila.
 
@@ -184,7 +212,10 @@ Até 5 personagens por conta. Senha guardada só como hash PBKDF2-SHA256. Entrar
 ## Multiplayer
 - Todos os jogadores do canal dividem o mesmo mundo: se veem (snapshot a 10 Hz dentro do raio de visão), conversam,
   fazem grupo, trocam, montam guilda e lutam PvP fora da vila.
-- Chat: normal (perto), `/p` grupo, `/g` guilda, `/w Nome texto` sussurro (qualquer mapa), `/online` lista quem está jogando.
+- PK (como no MU): matar um inocente sobe um grau (até 3, 3 h online por grau). Com PK o herói não usa `/warp` (os portais seguem
+  abertos) e, ao morrer, tem 10/25/50% (por grau) de deixar cair um item do equipamento ou da mochila, sem dono; vinculado não cai,
+  e guerra de guildas e cerco não fazem cair (`design/gdd/party-and-pk.md` §3.7).
+- Chat: normal (perto), `/p` grupo, `/g` guilda, `/w Nome texto` sussurro (qualquer mapa), `/online` lista quem está jogando, `/eventos` (ou `/agenda`) mostra o próximo horário de cada evento e do cerco, `/ritmo` mostra abates, mortes e experiência por minuto e por hora desde a entrada no jogo (`/ritmo zerar` recomeça a contagem; serve ao playtest de `design/balance/ritmo-de-abates.md`).
 - `SELECT` volta para a seleção de personagem sem desconectar (salva, sai do grupo, cancela troca/loja, avisa os outros).
 - `PING` a cada 10 s; o servidor derruba conexões mudas por 60 s e salva o herói (a conta fica livre para entrar de novo).
 - GM por conta (`--gm-account` no dedicado; no "Servidor deste PC" a conta do dono).
@@ -194,26 +225,40 @@ Até 4 m de distância, até 12 itens e ouro de cada lado. Passo 1: travar; pass
 Itens vinculados não são trocados. A troca é cancelada se alguém se afastar, mudar de mapa ou cair.
 
 ## Guildas
-Fundar com Hadrik, o Arauto das Guildas (nível 50, 500 000 de ouro). Até 30 membros. Cargos: **Líder** (tudo), **Oficial**
+Fundar com Hadrik, o Arauto das Guildas (nível 100, sem custo em ouro, como no MU); entrar pede nível 6. O limite de membros é o nível do líder ÷ 10 (o Comandante soma Comando ÷ 10), até 80.
+Aliança de até 3 guildas (chat `/a`) e cofre da guilda (qualquer membro deposita; só o líder saca, até 50 000 000 por vez).
+Guildas, guerra, aliança, cofre e ranking valem para todos os canais (são do Realm). Cargos: **Líder** (tudo), **Oficial**
 (convida e expulsa membros), **Membro**. Se o líder sair, a liderança passa a um oficial. Chat de guilda: `/g`. O nome da guilda
 aparece acima do herói.
 
 ## Loja pessoal
-Só dentro da vila. Até 16 itens com preço em ouro; o herói fica parado com uma placa com o nome da loja. Compradores a até 6 m
+Só dentro da vila. Até 16 itens com preço em ouro e, se quiser, em runas (Aurora, Eclipse, Vital e Cristal do Vórtice, como as
+joias do MU: "100 000 + 2 aurora"); o herói fica parado com uma placa com o nome da loja. Compradores a até 6 m
 abrem a vitrine e compram; o servidor só vende se o item e o preço forem os anunciados.
 
 ## Ranking
-Pontuação de herói = 400 × renascimentos + nível (desempate pela experiência). Rankings: geral, por classe e de guildas
+Pontuação de herói = 400 × renascimentos + nível + 100 × nível de Ascensão (desempate pela experiência). Rankings: geral, por classe e de guildas
 (soma dos membros + 1000 por vitória em guerra). Tecla K.
 
 ## Guerra de guildas
 O líder declara; o líder da outra guilda tem 2 minutos para aceitar. Dura 10 minutos. Cada abate entre as duas guildas fora da vila
 vale 1 ponto e não dá infâmia. Vence quem fizer mais pontos (empate conta como empate); o resultado fica no histórico da guilda.
 
+## Cerco à Fortaleza de Cinzarrubra
+Semana do cerco (horário de Brasília): inscrição de domingo a segunda com o **Capitão Varek** (líder de aliança, nível 200 e 20
+membros); terça, Insígnias da Fortaleza; quinta 12:00 o anúncio das 3 atacantes e as travas de guilda; sexta e sábado a dona
+melhora portões e estátuas (Runas da Muralha e ouro) e cada aliança marca a lista de 25. **Sábado 21:00–21:10** a batalha: cada
+aliança é um lado (escudo azul para quem defende, espadas vermelha, âmbar e violeta para os atacantes, coroa para os líderes).
+Quem está na lista entra pelo portal do Vale numa instância única (até 100). Derrubados os portões e as estátuas, o escudo cai; o
+selador fica 30 s parado no pedestal central com os dois laterais ocupados pelo lado dele e o castelo muda de mãos (os lados se
+invertem). Às 21:10 vence quem segura o castelo. A dona cobra de 0 a 10% de imposto nas lojas de NPC. Pedra da Vida (forjada):
+ponto de renascer e cura do lado. Detalhes em `design/gdd/castle-siege.md`.
+
 ## Roteiro de conteúdo (próximos mapas, todos originais)
-- **Catacumbas de Ossário** (masmorra subterrânea, nv 40–70), **Pico da Geada Eterna** (gelo, nv 60–100),
-  **Dunas de Sal Rubro** (deserto, nv 90–140), **Pântano Lúgubre** (nv 130–180), **Cidadela Partida** (cidade em ruínas no céu, 200+).
-- Eventos: **Vigília da Chama** (defender a Fonte em ondas), **Arena do Crepúsculo** (PvP por rodadas), cerco entre guildas.
+Faixas do 120 ao 400, sem sobreposição (`design/gdd/maps-and-events.md` §3.9); cada mapa ganha o seu GDD antes dos números:
+- **Catacumbas de Ossário** (120–160, pronto: `design/gdd/map-catacombs.md`), **Pico da Geada Eterna** (160–200, pronto: `design/gdd/map-frost-peak.md`), **Dunas de Sal Rubro** (200–250, pronto: `design/gdd/map-salt-dunes.md`),
+  **Pântano Lúgubre** (250–300, pronto: `design/gdd/map-gloom-marsh.md`), **Cidadela Partida** (300–400, pronto: `design/gdd/map-broken-citadel.md`). Ids 6 a 10, nessa ordem.
+- Eventos: **Vigília da Chama** (pronto: defender a Pira do Santuário em ondas, `design/gdd/event-vigil.md`), **Arena do Crepúsculo** (pronto: PvP por rodadas, `design/gdd/event-arena.md`), em horários fixos.
 
 
 ## Inventário em grade (itens por tamanho)
@@ -249,9 +294,9 @@ Saves antigos são reempacotados ao carregar; o que não couber na mochila vai p
   8 botões quadrados de menu, Escudo e Cristal de Mana; experiência em 20 segmentos de 5% com dica detalhada.
 
 ## Árvore da Ascensão (nível 400)
-- **Liberação**: ao chegar ao nível 400 pela primeira vez. É **permanente**: renascer não apaga o nível de Ascensão, os pontos
-  nem os nós, e os bônus continuam valendo no nível 1. A experiência de Ascensão só entra enquanto o herói está no 400.
-  No 400, toda a experiência de abates vira Ascensão.
+- **Liberação**: no nível 400 **depois do último renascimento** (50). Antes disso, no 400 a experiência para, como no MU
+  ("nível máximo: renasça para continuar"). Liberada, no 400 toda a experiência de abates vira Ascensão. Quem já tinha Ascensão
+  pela regra antiga mantém níveis, pontos e nós, mas só volta a ganhar com 50 renascimentos.
 - **Curva própria**: próximo nível = 50 M + 5 M × nível atual. Máximo 200. **1 ponto por nível.**
 - **Três ramos por classe**, cada um com 15 nós em 5 linhas × 3 colunas (ranks 5; última linha rank 3):
   - **Bastião** (comum): vida %, defesa, taxa de defesa, redução de dano, vigor, escudo;
@@ -263,6 +308,13 @@ Saves antigos são reempacotados ao carregar; o que não couber na mochila vai p
 - **Protocolo**: `ASC INFO`, `ASC LEARN <nó>`, `ASC RESET` (redistribui por 500 mil de ouro por ponto gasto, mínimo 1 milhão).
   O servidor manda `@ASC liberado;nível;exp;próximo;pontos;nó:rank,...` quando algo muda. Tudo é salvo no personagem.
 - **Janela**: tecla A (ou o botão com a runa no menu), em tela cheia, com os três ramos lado a lado.
+
+## Maestria de skills (skills de mestre)
+- Cada nível de Ascensão dá também **1 ponto de Maestria** (bolso separado da Árvore). Cada skill da classe que o herói conhece
+  sobe de rank 1 a 20; o rank custa 1, 2, 3 ou 4 pontos (sobe a cada 5), então uma skill no 20 custa 50.
+- Por rank: **+2% de dano** (e na chaga), **−1% de mana**, **+3% de efeito e duração** em buffs, estandartes, ecos e lentidão.
+- `MST INFO`, `MST LEARN <skill>`, `MST RESET` (mesmo preço da Árvore). Aba "Maestria" na janela da Ascensão. Detalhes em
+  `design/gdd/master-skills.md`.
 
 ## Login com lista de servidores
 - Fluxo: **servidor → conta → seleção em fileira**. O fundo é a vila à noite, com a câmera passeando baixo e devagar.

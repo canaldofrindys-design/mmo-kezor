@@ -1,22 +1,36 @@
+using Kezor.Core.Visual;
 using UnityEngine;
 using Kezor.Core.World;
 
 namespace Kezor.Client
 {
     /// <summary>
-    /// Escarpa da Geada Rubra (mapa 4): planalto de neve com fendas fundas (obstáculos grandes do servidor), agulhas de
-    /// gelo (obstáculos pequenos), rochas e árvores mortas cobertas de geada, e a marca da Fenda no centro.
-    /// As posições de colisão vêm do <see cref="MapDefinition.Escarpment"/>; aqui só se desenha.
+    /// Escarpa da Geada Rubra (mapa 4) e Pico da Geada Eterna (mapa 7): planalto de neve com fendas fundas (obstáculos grandes do
+    /// servidor), agulhas de gelo (obstáculos pequenos), rochas e árvores mortas cobertas de geada. A Escarpa tem a marca da Fenda no
+    /// centro; o Pico sobe até o cume, com o anel de rochas e o trono de gelo da Rainha (map-frost-peak.md §3.3).
+    /// As posições de colisão vêm do <see cref="MapDefinition.Escarpment"/> e do <see cref="MapDefinition.FrostPeak"/>; aqui só se desenha.
     /// </summary>
     public static partial class WorldBuilder
     {
+        private static bool IsPeak => _map.Id == MapDefinition.FrostPeakId;
+
+        /// <summary>Rocha do anel do cume do Pico (penhasco, não fenda).</summary>
+        private static bool IsPeakRock(Obstacle o) =>
+            IsPeak && Mathf.Abs(Vector2.Distance(new Vector2(o.X, o.Z), new Vector2(MapDefinition.PeakX, MapDefinition.PeakZ)) - MapDefinition.PeakRingRadius) < 0.5f;
+
         private static float FrostHeight(float x, float z)
         {
             float h = (Mathf.PerlinNoise(x * 0.05f + 21.1f, z * 0.05f + 3.7f) - 0.5f) * 2.0f
                     + (Mathf.PerlinNoise(x * 0.18f + 6.3f, z * 0.18f + 8.9f) - 0.5f) * 0.45f;
+            if (IsPeak)
+            {   // a encosta sobe até o cume; dentro do anel, um platô
+                float ds = Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.PeakX, MapDefinition.PeakZ));
+                h += 6.5f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(1f - (ds - 10f) / 100f));
+                if (ds < 10f) h = Mathf.Lerp(6.5f, h, ds / 10f);
+            }
             foreach (var o in _map.Obstacles)
             {
-                if (o.R < 2f) continue;                                  // agulhas não afundam o chão
+                if (o.R < 2f || IsPeakRock(o)) continue;                 // agulhas e rochas do cume não afundam o chão
                 float d = Vector2.Distance(new Vector2(x, z), new Vector2(o.X, o.Z));
                 if (d < o.R + 2f) h = Mathf.Lerp(h, -3.2f, Mathf.SmoothStep(0, 1, 1f - (d - o.R * 0.55f) / (o.R * 0.45f + 2f)));
             }
@@ -33,9 +47,12 @@ namespace Kezor.Client
             float rocky = Mathf.Max(Mathf.InverseLerp(4f, 8f, h), Mathf.InverseLerp(0.5f, 0.8f, slope));
             float icy = Mathf.Max(Mathf.InverseLerp(-0.8f, -2.4f, h), Smooth(0.62f, 0.78f, Mathf.PerlinNoise(x * 0.07f + 9f, z * 0.07f + 2f)) * 0.6f);
             // geada rubra: manchas avermelhadas perto da Fenda
-            float rift = Mathf.Clamp01(1f - Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.RiftX, MapDefinition.RiftZ)) / 16f);
+            float rift = IsPeak ? 0f : Mathf.Clamp01(1f - Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.RiftX, MapDefinition.RiftZ)) / 16f);
+            // Pico: gelo velho azul-claro no platô do cume
+            float summit = IsPeak ? Mathf.Clamp01(1f - Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.PeakX, MapDefinition.PeakZ)) / 12f) : 0f;
             var c = Color.Lerp(snow, ice, icy);
             c = Color.Lerp(c, KezorLook.Hex("#b0707a"), rift * 0.45f);
+            c = Color.Lerp(c, KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo), summit * 0.6f);
             c = Color.Lerp(c, rock, rocky);
             w = new Vector4(0, 0, 0.25f * (1f - rocky), 0.35f + rocky * 0.65f);
             return c;
@@ -48,6 +65,14 @@ namespace Kezor.Client
             var rnd = new System.Random(4040);
             foreach (var o in _map.Obstacles)
             {
+                if (IsPeakRock(o))
+                {   // rocha do anel do cume: penhasco de pedra com capa de gelo
+                    float ry0 = Height(o.X, o.Z) - 0.3f;
+                    var rockA = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Rocha[0]); var rockB = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Rocha[1]);
+                    b.Ico(new Vector3(o.X, ry0 + 2.2f, o.Z), new Vector3(o.R * 0.95f, 3.2f, o.R * 0.95f), rockA, 0.22f, (int)(o.X * 7 + o.Z), rockB);
+                    b.Ico(new Vector3(o.X, ry0 + 4.9f, o.Z), new Vector3(o.R * 0.6f, 1.1f, o.R * 0.6f), KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo), 0.15f, (int)(o.X + o.Z * 5));
+                    continue;
+                }
                 if (o.R >= 2f)
                 {   // fenda: fundo escuro com brilho azul lá embaixo
                     b.Cylinder(new Vector3(o.X, -3.0f, o.Z), o.R + 1f, o.R + 1f, 0.05f, 14, KezorLook.Hex("#0c1420"));
@@ -65,7 +90,10 @@ namespace Kezor.Client
                 }
                 b.ResetMatrix();
             }
-            // marca da Fenda: anel de gelo rubro e cristais em volta do centro
+            if (IsPeak) BuildPeakThrone(b);
+            // marca da Fenda (só na Escarpa): anel de gelo rubro e cristais em volta do centro
+            if (!IsPeak)
+            {
             float ry = Height(MapDefinition.RiftX, MapDefinition.RiftZ) + 0.04f;
             b.Ring(new Vector3(MapDefinition.RiftX, ry, MapDefinition.RiftZ), 3.2f, 3.8f, 24, KezorLook.Glow(KezorLook.Hex("#ff4a5a"), 0.5f));
             b.Ring(new Vector3(MapDefinition.RiftX, ry, MapDefinition.RiftZ), 0.8f, 1.2f, 16, KezorLook.Glow(KezorLook.Hex("#ff8a8a"), 0.7f));
@@ -75,7 +103,8 @@ namespace Kezor.Client
                 float x = MapDefinition.RiftX + Mathf.Cos(a) * 9.5f, z = MapDefinition.RiftZ + Mathf.Sin(a) * 9.5f;
                 b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.45f, 1.8f, KezorLook.Glow(KezorLook.Hex("#e0505e"), 0.25f));
             }
-            KezorLook.MakeObject("Escarpa (gelo)", b.ToMesh("frost"), parent, occluder: true);
+            }
+            KezorLook.MakeObject(IsPeak ? "Pico (gelo)" : "Escarpa (gelo)", b.ToMesh("frost"), parent, occluder: true);
 
             // rochas e árvores mortas cobertas de geada (modelos do Blender com tom frio)
             var batch = new StaticBatch();
@@ -85,7 +114,8 @@ namespace Kezor.Client
             {
                 float x = (float)rnd.NextDouble() * _map.Size, z = (float)rnd.NextDouble() * _map.Size;
                 if (NearPortal(x, z, 5f) || Vector2.Distance(new Vector2(x, z), new Vector2(_map.RespawnX, _map.RespawnZ)) < 6f) continue;
-                if (Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.RiftX, MapDefinition.RiftZ)) < 13f) continue;
+                if (!IsPeak && Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.RiftX, MapDefinition.RiftZ)) < 13f) continue;
+                if (IsPeak && Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.PeakX, MapDefinition.PeakZ)) < MapDefinition.PeakRingRadius + 4f) continue;
                 bool blocked = false;
                 foreach (var o in _map.Obstacles) if (Vector2.Distance(new Vector2(x, z), new Vector2(o.X, o.Z)) < o.R + 1.5f) { blocked = true; break; }
                 if (blocked) continue;
@@ -105,8 +135,30 @@ namespace Kezor.Client
                     proc.Ico(p, new Vector3(1.1f, 0.45f, 1.1f) * s, KezorLook.Hex("#d5dee8"), 0.15f, k);
                 }
             }
-            batch.Build("Escarpa (Blender)", parent, occluder: true);
-            if (proc.VertexCount > 0) KezorLook.MakeObject("Escarpa (neve)", proc.ToMesh("snow"), parent, occluder: true);
+            batch.Build(IsPeak ? "Pico (Blender)" : "Escarpa (Blender)", parent, occluder: true);
+            if (proc.VertexCount > 0) KezorLook.MakeObject(IsPeak ? "Pico (neve)" : "Escarpa (neve)", proc.ToMesh("snow"), parent, occluder: true);
+        }
+
+        /// <summary>Trono de gelo da Rainha no cume do Pico, com degraus e cristais de brilho azul-claro em volta.</summary>
+        private static void BuildPeakThrone(MeshBuilder b)
+        {
+            float tx = MapDefinition.PeakX + 3.5f, tz = MapDefinition.PeakZ, y = Height(tx, tz);
+            var ice = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo);
+            var deep = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Rocha[1]);
+            var glow = KezorLook.Glow(KezorLook.Hex(KezorPalette.PicoGeadaEterna.Brilho), 0.4f);
+            b.Box(new Vector3(tx, y + 0.25f, tz), new Vector3(4.2f, 0.5f, 5.5f), deep, ice);           // degrau
+            b.Box(new Vector3(tx, y + 0.75f, tz), new Vector3(3.0f, 0.5f, 4.0f), ice);                 // assento
+            b.Box(new Vector3(tx + 1.2f, y + 3.0f, tz), new Vector3(0.7f, 4.4f, 3.4f), ice);           // encosto
+            for (int k = -1; k <= 1; k++)                                                               // pontas de gelo no encosto
+                b.Cone(new Vector3(tx + 1.2f, y + 5.2f, tz + k * 1.1f), 0.45f, 1.6f + (k == 0 ? 1.0f : 0f), 5, ice);
+            float cy = Height(MapDefinition.PeakX, MapDefinition.PeakZ) + 0.04f;
+            b.Ring(new Vector3(MapDefinition.PeakX, cy, MapDefinition.PeakZ), 5.6f, 6.1f, 28, glow);
+            for (int k = 0; k < 6; k++)
+            {
+                float a = k * Mathf.PI * 2 / 6f + 0.3f;
+                float x = MapDefinition.PeakX + Mathf.Cos(a) * 8.5f, z = MapDefinition.PeakZ + Mathf.Sin(a) * 8.5f;
+                b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.4f, 1.7f, glow);
+            }
         }
     }
 }

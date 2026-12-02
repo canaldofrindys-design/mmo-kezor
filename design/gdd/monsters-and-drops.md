@@ -93,10 +93,10 @@ zen soma +40% por opção, e o mascote Coletor soma o seu bônus.
 | Drop | Chance | Regra |
 |---|---|---|
 | Item de equipamento | 12% (chefe 100%) | Qualquer item com nível de drop ≤ nível do monstro + 5; refino +0 a +min(nível/10, 6) |
-| — Sorte | 10% do item | |
-| — Skill | 30% do item | Só armas e escudos que têm skill (MU) |
-| — Opção adicional | 25% do item | +1 ou +2 |
-| — Ascendente (excelente) | 0,1% do item (chefe 20%) | 1 opção, 20% de chance de 2 (MU) |
+| — Sorte | 25% do item | MU (OpenMU) |
+| — Skill | 50% do item | Só armas e escudos que têm skill (MU) |
+| — Opção adicional | 25% do item | nível 1 a 3 (+4 a +12), MU |
+| — Ascendente (excelente) | 0,1% do item (chefe 20%) | 1 opção, 20% de chance de 2; cai +0 e com a skill da arma (MU) |
 | Runa | 2,5% | Cristal do Vórtice (peso 2), Runa Vital, Runa do Eclipse, Runa da Aurora |
 | Runas garantidas | chefes de evento | Arauto 3, Soberano 2, Colosso 4 |
 | Poção | 9% | 1 a 3; tipo pelo nível do monstro (20+ e 70+ dão poções maiores) |
@@ -109,7 +109,7 @@ zen soma +40% por opção, e o mascote Coletor soma o seu bônus.
 
 **Este GDD é o dono das chances de drop.** `items-and-forge.md` e `combat-and-skills.md` citam os números só como referência.
 
-**Drops do cerco ao castelo (revisão cruzada de 2026-11-29; proposta, ainda não está no código):**
+**Drops do cerco ao castelo (revisão cruzada de 2026-11-29; no código em `DropSystem.Roll`, depois dos outros drops):**
 
 | Item | Chance | Quem deixa cair |
 |---|---|---|
@@ -138,7 +138,7 @@ Os dois itens estão definidos em `items-and-forge.md` §3.4 e são usados em `c
 
 | Formula | Expression | Purpose | Verified? |
 |---|---|---|---|
-| Ouro por morte | `exp do dono + 7`, 50% das mortes; × (1 + 40%·opções de zen) | sumidouro/fonte de ouro | ⚠️ fórmula do MU; a chance de 50% a confirmar no OpenMU |
+| Ouro por morte | `exp do dono + 7`, 50% das mortes; × (1 + 40%·opções de zen) | sumidouro/fonte de ouro | ✅ MU; 50% conferido no OpenMU em 2026-12-02 |
 | Ascendente | 1 ‰ dos itens que caem (chefe 200 ‰) | raridade | ✅ MU |
 | Refino do item que cai | `0 .. min(NvM/10, 6)` | qualidade do drop | Kezor `[inferred]` |
 | Pool de drop | nível de drop ≤ `NvM + 5` | faixa de item por mapa | Kezor |
@@ -148,7 +148,7 @@ Os dois itens estão definidos em `items-and-forge.md` §3.4 e são usados em `c
 Variáveis: NvM = nível do monstro; ‰ = por mil.
 
 **Clarifications**:
-- `MonsterDefinition.Experience` e `GoldDropMax` existem nos dados mas **não são usados**: a experiência vem da fórmula do MU (progression.md) e o ouro da regra acima.
+- `MonsterDefinition` não tem experiência nem ouro máximo: a experiência vem da fórmula do MU (progression.md) e o ouro da regra acima. Os campos `Experience` e `GoldDropMax`, que não eram usados, saíram dos dados em 2026-12-02.
 
 ---
 
@@ -202,31 +202,31 @@ Variáveis: NvM = nível do monstro; ‰ = por mil.
 - ✅ IA com A*, coleira e zona segura, coberta por `MonsterAiTests` (3 testes). Experiência e dano de monstro em `MuMechanicsTests`.
 
 **What's Missing**:
-- ❌ Monstros para os níveis 120 a 400.
-- ❌ Testes da tabela de drop e da reserva de itens no chão.
+- ✅ Monstros para os níveis 120 a 400: os mapas do roteiro (`maps-and-events.md` §3.9).
+- ✅ Testes da tabela de drop (`DropRulesTests`, `ItemCriteriaTests`) e da reserva de itens no chão (`GroundItemTests`, 2026-12-02).
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode):
-- [ ] Monstro agressivo pega o herói mais perto a até 6 u; o Lodo Musgoso não ataca quem não bate nele.
-- [ ] Monstro que passa de 16 u da origem volta, enche a vida e zera o dano recebido.
-- [ ] Monstro nunca entra na zona segura; se o alvo entra, ele volta.
-- [ ] A morte vai para quem causou mais dano, não para o último golpe.
-- [ ] Com semente fixa, `DropSystem.Roll` só sorteia itens com nível de drop ≤ nível do monstro + 5 e refino ≤ min(nível ÷ 10, 6).
-- [ ] Chefe sempre deixa ouro, um item e o drop especial dele.
-- [ ] Item no chão fica reservado ao dono e ao grupo dele por 30 s e some aos 90 s; outro jogador recebe "reservado para outro jogador".
-- [ ] Monstro de evento não renasce; monstro comum renasce no tempo da tabela.
+- [x] Monstro agressivo pega o herói mais perto a até 6 u (`ServerTests.AggressiveMonstersChaseButNeverEnterTown`); o Lodo Musgoso não ataca quem não bate nele.
+- [x] Monstro que passa de 16 u da origem volta, enche a vida e zera o dano recebido.
+- [x] Monstro nunca entra na zona segura; se o alvo entra, ele volta (`MonsterAiTests`).
+- [x] A morte vai para quem causou mais dano, não para o último golpe (`DropRulesTests.KillBelongsToTheTopDamager_NotTheLastHit`).
+- [x] Com semente fixa, `DropSystem.Roll` só sorteia itens com nível de drop ≤ nível do monstro + 5 e refino ≤ min(nível ÷ 10, 6).
+- [x] Chefe sempre deixa ouro, um item e o drop especial dele (`DropRulesTests.Boss_AlwaysDropsAnItem_AndItsSpecialDrop`; o ouro garantido é o `m.Def.Boss ||` de `OnMonsterKilled`).
+- [x] Item no chão fica reservado ao dono e ao grupo dele por 30 s e some aos 90 s; outro jogador recebe "reservado para outro jogador".
+- [x] Monstro de evento não renasce; monstro comum renasce no tempo da tabela (`ServerTests.MonstersRespawn`, `InvasionEventSpawnsBossAndEnds`).
 - [x] Monstro nível 80+ deixa a Insígnia com 3‰ (implementado em 2026-12-02, cerco story 002) e a Runa da Muralha com 1‰ (implementado em 2026-12-02, cerco story 006).
 
 **Definition of Done**:
-- [ ] Chances de drop do MU extraídas do OpenMU e aplicadas em `DropSystem`.
-- [ ] `Experience` e `GoldDropMax` removidos dos dados ou usados.
-- [ ] Teste de `DropSystem.Roll` com semente fixa.
+- [x] Chances de drop do MU extraídas do OpenMU (`design/balance/drops-mu.md`); as opções do item aplicadas, as taxas que mudam o ritmo ficam com Alex.
+- [x] `Experience` e `GoldDropMax` removidos dos dados (2026-12-02).
+- [x] Teste de `DropSystem.Roll` com semente fixa (`DropRulesTests`).
 
 ---
 
 ## Open Questions and Follow-Up Work
 
 Respondidas por Alex Lima em 2026-11-29:
-1. ~~Chances do Kezor ou do MU?~~ Seguir o MU. Pendente: extrair as tabelas do OpenMU e ajustar `DropSystem`.
+1. ~~Chances do Kezor ou do MU?~~ Seguir o MU. Feito em 2026-12-02 (`design/balance/drops-mu.md`): sorte 25%, skill 50%, opção 1 a 3 e excelente +0 com skill vieram do OpenMU; as chances por morte já batiam com o MU. Ficam para Alex duas diferenças de propósito: a faixa de itens que cai (o MU só dá itens até 12 níveis abaixo do monstro, e as tabelas do Kezor têm buracos de 70 a 100 níveis) e as runas (2,5% aqui, 0,1% no grupo de joias do OpenMU).
 2. ~~15 s de reserva e 90 s no chão?~~ Reserva de 30 s, some aos 90 s. Aplicado em `GameServer.ReservedSeconds`.
 3. ~~Monstros acima do 115?~~ Chegam com os mapas do roteiro (sistema 27).
 

@@ -44,6 +44,7 @@ Resolução de golpe no servidor, catálogo de 48 skills, permissão de ataque h
 |---|---|---|---|---|
 | 001 | [Testes das fórmulas de combate do GDD](story-001-criterios-que-faltam-teste.md) | Logic | In Review | `TR-combat-001`, `TR-combat-007` |
 | 002 | [Testes de combate no servidor: custo, requisito, estandarte, área e eco](story-002-criterios-de-servidor.md) | Logic | In Review | `TR-combat-002`, `TR-combat-005`, `TR-combat-008`, `TR-combat-009` |
+| 003 | [Efeitos do Comando: requisitos das skills e estandartes](story-003-efeitos-do-comando.md) | Logic | In Review | `TR-combat-005`, `TR-combat-008` |
 
 ## Definition of Done
 

@@ -29,6 +29,8 @@ namespace Kezor.Core.Characters
         public int Mp { get; set; }
         /// <summary>Contador de abates de jogadores (PvP). Exibido como nome em vermelho.</summary>
         public int Infamy { get; set; }
+        /// <summary>Ritmo da caçada desta entrada no jogo (só na memória; comando RITMO).</summary>
+        public HuntTally Hunt { get; } = new HuntTally();
 
         // Posição no mapa (plano XZ, unidades do mundo)
         public float X { get; set; }
@@ -249,6 +251,9 @@ namespace Kezor.Core.Characters
             return false;
         }
 
+        /// <summary>Mana que a skill gasta para este herói: a Maestria corta 1% por rank (design/gdd/master-skills.md).</summary>
+        public int ManaCostOf(SkillDefinition s) => s.ManaCost - s.ManaCost * SkillMastery.ManaCutPercent(Ascension.MasteryRank(s.Id)) / 100;
+
         /// <summary>O herói tem a skill agora: da classe, aprendida ou da arma equipada (requisitos à parte).</summary>
         public bool HasSkill(SkillDefinition s)
         {
@@ -341,10 +346,18 @@ namespace Kezor.Core.Characters
         public static long ExpToNext(int level) => TotalExpForLevel(level + 1) - TotalExpForLevel(level);
 
         /// <summary>Concede experiência e retorna quantos níveis foram ganhos.</summary>
+        /// <summary>No 400 com menos de 50 renascimentos: abates não dão experiência nem Ascensão ("renasça para continuar").</summary>
+        public bool AtMaxLevelWithoutGain => Level >= MaxLevel && Rebirths < MaxRebirths;
+
         public int GainExperience(long amount)
         {
             if (amount <= 0) return 0;
-            if (Level >= MaxLevel) { Ascension.Unlocked = true; Ascension.Gain(amount); return 0; }   // no 400 a experiência vira Ascensão
+            Hunt.Exp += amount;
+            if (Level >= MaxLevel)
+            {   // no 400: com o último renascimento a experiência vira Ascensão; antes disso para, como no MU (progression.md)
+                if (!AtMaxLevelWithoutGain) { Ascension.Unlocked = true; Ascension.Gain(amount); }
+                return 0;
+            }
             Experience += amount;
             int gained = 0;
             while (Level < MaxLevel && Experience >= ExpToNext(Level))
@@ -353,7 +366,7 @@ namespace Kezor.Core.Characters
                 Level++; gained++;
                 FreePoints += Def.PointsPerLevel;
             }
-            if (Level >= MaxLevel) { Experience = 0; if (!Ascension.Unlocked) { Ascension.Unlocked = true; Ascension.Touch(); } }
+            if (Level >= MaxLevel) { Experience = 0; if (!Ascension.Unlocked && Rebirths >= MaxRebirths) { Ascension.Unlocked = true; Ascension.Touch(); } }
             if (gained > 0) { Hp = MaxHp; Mp = MaxMp; }
             return gained;
         }

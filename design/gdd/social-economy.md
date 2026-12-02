@@ -54,15 +54,16 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 
 ### 3.2 Loja pessoal (`SHOP`)
 
-- **Montar:** `SHOP ADD <slot> <preço>` anuncia um item da mochila.
-  - Preço de 1 a 2 000 000 000.
+- **Montar:** `SHOP ADD <slot> <ouro> [runas]` anuncia um item da mochila. As runas vão em texto livre ("2 aurora 1 eclipse")
+  ou no formato do protocolo ("AURORA:2,ECLIPSE:1").
+  - Ouro de 0 a 2 000 000 000; com 0 de ouro o preço precisa ter runas. Até 50 de cada runa (`RunePrice.MaxPerKind`).
   - Itens vinculados não entram.
   - No máximo 16 anúncios (`ShopMaxListings`).
 - **Abrir:** `SHOP OPEN <nome>` só funciona na área segura da vila, fora de troca e com pelo menos 1 anúncio.
   - O nome tem até 24 caracteres (o padrão é "Loja de X").
   - O herói desmonta e para. O nome da loja vai no snapshot como placa.
-- **Comprar:** `SHOP VIEW <dono>` mostra a vitrine para quem está a até 6 m. `SHOP BUY <dono> <slot> <preço>` exige o preço
-  igual ao anunciado. Se o dono mudou o preço, o comprador precisa abrir a vitrine de novo.
+- **Comprar:** `SHOP VIEW <dono>` mostra a vitrine para quem está a até 6 m. `SHOP BUY <dono> <slot> <ouro> [runas]` exige o preço
+  (ouro e runas, no formato do protocolo) igual ao anunciado. Se o dono mudou o preço, o comprador precisa abrir a vitrine de novo.
 - **Validação:** o servidor confere o item no espaço, o ouro e a mochila do comprador. A compra é atômica, os dois são salvos
   e a venda vai para o log. O dono recebe a mensagem.
 - **Fechamento:** a loja fecha sozinha quando tudo é vendido ou quando o dono sai da vila, morre ou desconecta. Um anúncio
@@ -80,6 +81,7 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 | Couro | elmo 300, armadura 500, calças 400, luvas 250, botas 250 |
 | Montarias e companheiros | Diabrete de Cinza 300 000, Lume Guardião 800 000, Lagarto de Basalto 1 500 000, Lobo de Brasas 6 000 000 |
 | Anéis e amuleto | Pulso Vivo 90 000, Maré Arcana 90 000, Basalto 120 000, Amuleto do Lume 350 000 |
+| Orbes e pergaminhos | os de nível de drop até 20 (`SkillCatalog.ShopDropLevel`), pelo preço do livro (`BookPrice`); os outros só caem de monstros |
 
 **Preço de venda ao NPC (`SellPrice`):**
 - item da loja sem refino: ¼ do preço × quantidade;
@@ -91,7 +93,7 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 
 ### 3.4 Ranking (`RANKING`)
 
-- **Pontuação individual:** hoje `400 × renascimentos + nível`. Decidido (falta o código): `400 × renascimentos + nível + 100 × nível de Ascensão` (`progression.md` §3.1). O desempate é pela experiência e depois pelo nome. Este GDD é o dono da fórmula.
+- **Pontuação individual:** `400 × renascimentos + nível + 100 × nível de Ascensão` (`progression.md` §3.1; no código desde 2026-12-02, `RankingEntry.Score`, teste `RankingWarTests.AscensionLevel_AddsOneHundredToTheScore_AndSurvivesTheSave`). O desempate é pela experiência e depois pelo nome. Este GDD é o dono da fórmula.
 - **Listas:**
   - geral, top 10;
   - por classe (`GUA`, `ARC`, `PAT`, `LAM`, `COM`, `INV`, `PUN`), top 10;
@@ -99,13 +101,14 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 - **Atualização:** ao subir de nível, ao salvar e, para quem está online, a cada consulta. O ranking é salvo quando muda.
 - **Personagem apagado:** desde 2026-11-29 sai do ranking. Antes, ele ficava lá para sempre (corrigido; teste em
   `CharacterSelectTests.DeleteNeedsTheExactNameAndFreesTheSlot`).
+- **Arena** (`RANKING ARENA`): pontos da Arena do Crepúsculo na semana; regras em `event-arena.md` §3.8.
 
 ### 3.5 Fluxo do ouro
 
 | Entra no jogo | Sai do jogo |
 |---|---|
 | ouro inicial (20 000) | `/warp` (30 k a 250 k) |
-| ouro de monstros e chefes | fundar guilda (valor do MU, a conferir) |
+| ouro de monstros e chefes | — (fundar guilda não cobra, como no MU; `guilds-and-war.md` §3.1) |
 | venda ao NPC | compra no NPC (montarias até 6 M) |
 | prêmio da Fenda (7,4 M por vitória) | forja (custo × fator de nível do item, decidido) |
 | — | renascimento `1 M × (R + 1)` (1,275 bilhão para os 50) |
@@ -114,7 +117,7 @@ inteiro pode ser comerciante. O ranking é a vitrine pública do esforço (pilar
 | — | conserto |
 | — | imposto do castelo (planejado, vai para o dono, não sai do jogo) |
 
-A troca e a loja pessoal só movem ouro entre jogadores.
+A troca e a loja pessoal só movem ouro e runas entre jogadores.
 
 ### 3.6 Decisões de 2026-11-29 (Alex Lima)
 
@@ -127,11 +130,15 @@ também confere. Isso evita a trapaça de trocar o item anunciado no meio de uma
 - No cliente, o segundo clique em "Vender" no mesmo item em até 10 s confirma (`KezorGame.SellSlot`).
 - Teste: `ShopTests.SellingValuableItemNeedsConfirmation`.
 
-**A loja pessoal aceita runas como preço, igual ao MU.** Ainda não está no código. Proposta:
+**A loja pessoal aceita runas como preço, igual ao MU.** No código desde 2026-12-02 (`RunePrice`, `GameServer.Shop`, testes
+`ShopTests.ListingWithRunes_MovesGoldAndRunesAtOnce_AndRefusesWithoutTheRunes` e `RunePrice_ReadsFriendlyTextAndProtocol_InAFixedOrder`):
 - Cada anúncio tem um preço em ouro e, opcionalmente, um preço em runas. Por exemplo: "2 Runas da Aurora + 1 Runa do Eclipse + 500 000".
 - As runas aceitas são as joias do Kezor que fazem papel de moeda no MU: Aurora (Bless), Eclipse (Soul), Vital (Life) e Cristal do Vórtice (Chaos).
 - Na compra, o servidor confere e move ouro e runas de uma vez, como hoje.
-- O protocolo `SHOP ADD <slot> <ouro> [runa:qtd,...]` e a vitrine `@PSHOP` ganham o campo das runas. A janela da loja no cliente mostra os ícones.
+- O protocolo `SHOP ADD <slot> <ouro> [runas]` e a vitrine `@PSHOP` (`slot;ouro;runas;item...`) têm o campo das runas. A janela
+  "Minha loja" ganhou o campo "Runas"; a vitrine mostra o preço por extenso e só libera "Comprar" com as runas na mochila.
+- Na compra, o servidor tira as runas da mochila do comprador e põe na do vendedor junto com o ouro, tudo ou nada: se o item não
+  cabe no comprador ou as runas não cabem no vendedor, nada muda.
 
 ## Formulas
 
@@ -139,8 +146,8 @@ também confere. Isso evita a trapaça de trocar o item anunciado no meio de uma
 |---|---|
 | Venda ao NPC (item da loja, sem refino) | `max(1, ShopPrice × qtd ÷ 4)` |
 | Venda ao NPC (outros) | `200 + refino² × 150 (+5 000 se Ascendente)`; runa 50 000; poção 5 por unidade |
-| Conserto | `Σ (MaxDur − Dur) × (20 + refino × 15)` × `(1 + nível de drop ÷ 50)` (fator decidido, falta o código) |
-| Pontuação do herói | `400 × Rebirths + Level` (+ `100 × Ascensão`, decidido) |
+| Conserto | `Σ (MaxDur − Dur) × (20 + refino × 15)` × `(1 + nível de drop ÷ 50)` (`ForgeCost.Scale`) |
+| Pontuação do herói | `400 × Rebirths + Level + 100 × Ascensão` |
 | Pontuação da guilda | `Σ Score(membros) + 1 000 × Wins` |
 
 **Exemplo:** um +9 Ascendente vendido ao NPC rende `200 + 81 × 150 + 5 000 = 17 350`.
@@ -198,16 +205,16 @@ também confere. Isso evita a trapaça de trocar o item anunciado no meio de uma
 **Unclear**:
 - ✅ DECIDIDO e aplicado: venda de item +7 ou Ascendente ao NPC pede confirmação.
 - ✅ DECIDIDO e aplicado: loja aberta não troca.
-- ✅ DECIDIDO: a loja pessoal aceita runas como preço (§3.6). Ainda não está no código.
-- ⚠️ Não há medição da economia (ouro total, inflação). Com o prêmio da Fenda de 7,4 M e montarias de 6 M, vale medir no playtest.
+- ✅ DECIDIDO e implementado (2026-12-02): a loja pessoal aceita runas como preço (§3.6).
+- ✅ A economia é medida: o log tem o ouro dos heróis online a cada autosave e o `EconomyAudit` soma o banco inteiro (ouro total, inflação). Com o prêmio da Fenda de 7,4 M e montarias de 6 M, vale medir no playtest.
 
 ---
 
 **Definition of Done**:
 - [x] Autor decide as perguntas abaixo.
-- [ ] Código: preço em runas na loja pessoal (servidor, protocolo e janela), com teste.
-- [ ] Teste da troca com mochila cheia (1 por 1).
-- [ ] Relatório de ouro em circulação no log do servidor.
+- [x] Código: preço em runas na loja pessoal (servidor, protocolo e janela), com teste (2026-12-02).
+- [x] Teste da troca com mochila cheia: `TradeTests.FullInventoryCancelsWithoutChanges`.
+- [x] Relatório de ouro em circulação no log do servidor: linha "economia:" a cada ciclo de autosave (`GameServer.GoldOnline`, 2026-12-02); o baú entra no `EconomyAudit`.
 
 ---
 

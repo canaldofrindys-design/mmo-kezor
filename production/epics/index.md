@@ -18,4 +18,12 @@ Engine: Unity 6000.6.7f1
 | Inventário em grade e baú da conta | Core | inventario-e-bau | design/gdd/inventory-and-vault.md | 4 (4 In Review) | Ready |
 | Mapas, portais e área segura | Core | mapas-e-portais | design/gdd/maps-and-events.md | 3 (3 In Review) | Ready |
 | Guildas, aliança, cofre e ranking compartilhados | Feature | guildas-compartilhadas | design/gdd/guilds-and-war.md | 6 (5 In Review, 1 Blocked) | In Review |
-| Cerco ao castelo (Fortaleza de Cinzarrubra) | Feature | cerco-ao-castelo | design/gdd/castle-siege.md | 11 (11 Ready) | In Progress |
+| Cerco ao castelo (Fortaleza de Cinzarrubra) | Feature | cerco-ao-castelo | design/gdd/castle-siege.md | 11 (11 Complete; 005, 010 e 011 esperam captura ou aprovação de Alex no Unity) | In Review |
+| Catacumbas de Ossário (mapa 6, 120–160) | Core | catacumbas-de-ossario | design/gdd/map-catacombs.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Pico da Geada Eterna (mapa 7, 160–200) | Core | pico-da-geada-eterna | design/gdd/map-frost-peak.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Dunas de Sal Rubro (mapa 8, 200–250) | Core | dunas-de-sal-rubro | design/gdd/map-salt-dunes.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Pântano Lúgubre (mapa 9, 250–300) | Core | pantano-lugubre | design/gdd/map-gloom-marsh.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Cidadela Partida (mapa 10, 300–400) | Core | cidadela-partida | design/gdd/map-broken-citadel.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Vigília da Chama (evento, Santuário, 150+) | Core | vigilia-da-chama | design/gdd/event-vigil.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Arena do Crepúsculo (evento PvP, 100+) | Core | arena-do-crepusculo | design/gdd/event-arena.md | 2 (2 Complete; captura no Unity com Alex) | In Review |
+| Maestria de skills (skills de mestre) | Core | maestria-de-skills | design/gdd/master-skills.md | 2 (2 Complete; captura no Unity com Alex) | In Review |

@@ -1,0 +1,148 @@
+// Conservação de itens e ouro (ADR-0004, "o servidor valida tudo"): nenhuma sequência de comandos que só MOVE coisas (troca, baú,
+// loja pessoal, chão, equipar) pode criar um item, duplicar uma pilha ou aumentar o ouro somado dos dois heróis. O total pode cair
+// (item que some do chão depois de 90 s), nunca subir; e o mesmo objeto de item nunca está em dois lugares ao mesmo tempo.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Kezor.Core;
+using Kezor.Core.Characters;
+using Kezor.Core.Items;
+using Kezor.Core.Server;
+using NUnit.Framework;
+
+namespace Kezor.Tests
+{
+    public class ItemConservationFuzzTests
+    {
+        private static readonly string[] Amounts = { "1", "2", "5", "20", "100", "5000", "999999", "0", "-1", "-5000", "2147483647", "9223372036854775807", "abc" };
+        private static readonly string[] SlotNames = { "RightHand", "LeftHand", "Helm", "Armor", "Ring1", "Pet", "x" };
+
+        // Uma linha com a forma certa de cada comando que move coisas, com casas e ids de verdade na maior parte das vezes.
+        private static string Line(Random rng, GameServer gs, Character me, Character other)
+        {
+            string Inv() => rng.Next(6) == 0 ? Amounts[rng.Next(Amounts.Length)] : (me.Inventory.Items().Select(x => x.slot).DefaultIfEmpty(0).ElementAt(rng.Next(Math.Max(1, me.Inventory.Items().Count())))).ToString();
+            string Vlt() => rng.Next(6) == 0 ? Amounts[rng.Next(Amounts.Length)] : (me.Vault.Items.Items().Select(x => x.slot).DefaultIfEmpty(0).ElementAt(rng.Next(Math.Max(1, me.Vault.Items.Items().Count())))).ToString();
+            string Oth() => (other.Inventory.Items().Select(x => x.slot).DefaultIfEmpty(0).ElementAt(rng.Next(Math.Max(1, other.Inventory.Items().Count())))).ToString();
+            string Amt() => Amounts[rng.Next(Amounts.Length)];
+            string Cell() => rng.Next(64).ToString();
+            string Opt() => rng.Next(2) == 0 ? "" : " " + Amt();
+            switch (rng.Next(26))
+            {
+                case 0: return "TRADE " + other.Name;
+                case 1: return "TRADE ACCEPT";
+                case 2: case 3: return "TRADE ADD " + Inv();
+                case 4: return "TRADE REMOVE " + Inv();
+                case 5: return "TRADE GOLD " + Amt();
+                case 6: return "TRADE LOCK";
+                case 7: return "TRADE CONFIRM";
+                case 8: return rng.Next(2) == 0 ? "TRADE CANCEL" : "TRADE DECLINE";
+                case 9: return "VAULT";
+                case 10: return "VPUT " + Inv() + Opt() + (rng.Next(3) == 0 ? " " + Cell() : "");
+                case 11: return "VTAKE " + Vlt() + Opt() + (rng.Next(3) == 0 ? " " + Cell() : "");
+                case 12: return "VMOVE " + Vlt() + " " + Cell();
+                case 13: return "IMOVE " + Inv() + " " + Cell();
+                case 14: return "VGOLDIN " + Amt();
+                case 15: return "VGOLDOUT " + Amt();
+                case 16: return "EQUIP " + Inv();
+                case 17: return "UNEQUIP " + SlotNames[rng.Next(SlotNames.Length)];
+                case 18: return "DROP " + Inv() + Opt();
+                case 19: return gs.GroundItems.Count > 0 ? "PICK " + gs.GroundItems.Keys.ElementAt(rng.Next(gs.GroundItems.Count)) : "PICK " + Amt();
+                case 20: return "SHOP ADD " + Inv() + " " + Amt();
+                case 21: return "SHOP OPEN Barraca";
+                case 22: return rng.Next(2) == 0 ? "SHOP CLOSE" : "SHOP REMOVE " + Inv();
+                case 23: case 24: return $"SHOP BUY {other.Name} {Oth()} {Amt()}";
+                default: return rng.Next(3) == 0 ? "VCLOSE" : "USE " + Inv();
+            }
+        }
+
+        [Test]
+        public void MovingCommandsOnly_NeverCreateItemsOrGold_AndNoItemIsInTwoPlacesAtOnce()
+            => Run(new GameServer(new SystemRandom(21), options: new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }), relog: false, lines: 30000);
+
+        [Test]
+        public void MovingCommandsWithQuitsAndRelogsOnDisk_NeverCreateItemsOrGold()
+        {
+            // O herói sai do jogo (queda ou troca de personagem) no meio de troca, loja e baú e volta lido do disco
+            var dir = Path.Combine(Path.GetTempPath(), "kezor-conserva-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var repo = new JsonFileRepository(dir);
+                Run(new GameServer(new SystemRandom(22), repo, new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 }, repo), relog: true, lines: 20000);
+            }
+            finally { try { Directory.Delete(dir, true); } catch { } }
+        }
+
+        private static void Run(GameServer gs, bool relog, int lines)
+        {
+            // Arrange: dois heróis na vila, com ouro, pilhas, runa, arma e elmo
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ana GUA"));
+            StringAssert.StartsWith("OK", gs.Handle(2, "CREATE Beto GUA"));
+            var heroes = new[] { gs.GetCharacter(1)!, gs.GetCharacter(2)! };
+            foreach (var c in heroes)
+            {
+                c.Gold = 100_000; c.Vault.AddGold(50_000, out _);
+                var stack = new Item(ItemDatabase.HealthPotion) { Quantity = 20 };
+                c.Inventory.TryAdd(stack, out _);
+                c.Inventory.TryAdd(new Item(ItemDatabase.RuneOfDawn), out _);
+                c.Inventory.TryAdd(new Item(ItemDatabase.WarAxe, 3), out _);
+                c.Inventory.TryAdd(new Item(ItemDatabase.ScaleHelm, 2), out _);
+                c.Vault.Items.TryAdd(new Item(ItemDatabase.ManaPotion) { Quantity = 10 }, out _);
+            }
+            var keeper = gs.Maps[heroes[0].MapId].Npcs.First(n => n.Role == "vault");
+            void Place() { heroes[0].X = keeper.X + 1; heroes[0].Z = keeper.Z; heroes[1].X = keeper.X + 1.5f; heroes[1].Z = keeper.Z + 0.5f; }
+            Place();
+            var (gold0, items0) = Totals(gs, heroes);
+            var rng = new Random(2026);
+            var log = new List<string>();
+
+            // Act + Assert: linhas sorteadas, os dois ao lado da guardiã do baú; depois de cada uma, nada subiu
+            string[] names = { "Ana", "Beto" };
+            for (int i = 0; i < lines; i++)
+            {
+                int sid = 1 + rng.Next(2);
+                var line = relog && rng.Next(25) == 0 ? (rng.Next(2) == 0 ? "QUIT" : "SELECT") : Line(rng, gs, heroes[sid - 1], heroes[2 - sid]);
+                log.Add($"{sid}: {line}");
+                try
+                {
+                    if (line == "QUIT") gs.Disconnect(sid); else gs.Handle(sid, line);
+                    gs.Tick(0.05f);
+                    if (gs.GetCharacter(sid) == null) StringAssert.StartsWith("OK", gs.Handle(sid, "LOGIN " + names[sid - 1]), "volta ao jogo");
+                }
+                catch (Exception e) when (!(e is AssertionException)) { Assert.Fail($"{e.GetType().Name} em '{line}': {e.Message}"); }
+                heroes = new[] { gs.GetCharacter(1)!, gs.GetCharacter(2)! };
+                Place();
+                var (gold, items) = Totals(gs, heroes);
+                string Last() => string.Join("\n", log.Skip(Math.Max(0, log.Count - 12)));
+                if (gold > gold0) Assert.Fail($"o ouro subiu de {gold0} para {gold} depois de:\n{Last()}");
+                foreach (var kv in items)
+                    if (kv.Value > (items0.TryGetValue(kv.Key, out var before) ? before : 0))
+                        Assert.Fail($"item {kv.Key} subiu de {(items0.TryGetValue(kv.Key, out var b) ? b : 0)} para {kv.Value} depois de:\n{Last()}");
+                gold0 = gold; items0 = items;   // o que sumiu do chão não volta a contar
+            }
+        }
+
+        // Ouro dos heróis e dos baús; itens por definição (pilha conta a quantidade) no inventário, baú, equipamento e chão.
+        private static (long gold, Dictionary<int, int> items) Totals(GameServer gs, Character[] heroes)
+        {
+            long gold = 0;
+            var items = new Dictionary<int, int>();
+            var seen = new HashSet<Item>(ReferenceEqualityComparer.Instance);
+            void Count(Item it, string where)
+            {
+                if (!seen.Add(it)) Assert.Fail($"o mesmo item ({it.Def.Name}) está em dois lugares ({where})");
+                items[it.Def.Id] = (items.TryGetValue(it.Def.Id, out var n) ? n : 0) + it.Quantity;
+            }
+            foreach (var c in heroes)
+            {
+                gold += c.Gold + c.Vault.Gold;
+                foreach (var (_, it) in c.Inventory.Items()) Count(it, $"inventário de {c.Name}");
+                foreach (var (_, it) in c.Vault.Items.Items()) Count(it, $"baú de {c.Name}");
+                foreach (var it in c.Equipment.Values) Count(it, $"equipamento de {c.Name}");
+            }
+            foreach (var g in gs.GroundItems.Values) Count(g.Item, "chão");
+            return (gold, items);
+        }
+    }
+}

@@ -241,6 +241,43 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void ChannelDiesWithWithdrawReserved_WithoutRescue_GoldReturnsToTheVault()
+        {
+            var t = new TwoChannels();
+            var (ana, _) = t.Guild();
+            t.Ask(t.W2, 1, "GUILD DEPOSIT 90000");
+            t.W1.SaveAll();
+            long saved = t.Chars.GoldOf("Ana");
+
+            Assert.AreSame(GameServer.Deferred, t.W1.Handle(1, "GUILD WITHDRAW 50000"));
+            t.Realm.Pump();                         // o Realm reserva; o processo do Canal 1 morre sem mandar o resgate
+            t.Realm.Post(new WorldStopped(1));
+            t.Realm.Pump();
+
+            Assert.AreEqual(90000, t.Realm.Guilds!.Guilds["Lobos"].VaultGold, "a reserva voltou ao cofre na memória");
+            Assert.AreEqual(90000, t.GuildRepo.VaultOf("Lobos"), "e no disco");
+            Assert.AreEqual(saved, t.Chars.GoldOf("Ana"), "o herói fica com o último save, sem o saque");
+            Assert.AreEqual(0, t.Realm.OpenGoldOps);
+        }
+
+        [Test]
+        public void WithdrawCancelledByTheChannel_GoldReturnsToTheVault_AndALateCommitIsIgnored()
+        {   // o canal ainda não manda o cancelamento (o herói não tem teto de ouro), mas o Realm já o trata (ADR-0016)
+            var t = new TwoChannels();
+            var (ana, _) = t.Guild();
+            t.Ask(t.W2, 1, "GUILD DEPOSIT 90000");
+
+            Assert.AreSame(GameServer.Deferred, t.W1.Handle(1, "GUILD WITHDRAW 50000"));
+            t.Realm.Pump();                         // reservado: o cofre mostra 40 000
+            Assert.AreEqual(40000, t.Realm.Guilds!.Guilds["Lobos"].VaultGold);
+            t.Realm.Post(new GuildGoldCancel(1, 1));
+            t.Realm.Post(new GuildGoldCommit(1, 1, "Ana", new object()));
+            t.Realm.Pump();
+
+            Assert.AreEqual(90000, t.Realm.Guilds.Guilds["Lobos"].VaultGold, "o cancelamento devolve, e o commit atrasado não tira de novo");
+        }
+
+        [Test]
         public void ChannelStopsAfterWithdrawCommitted_HeroKeepsTheGold()
         {
             var t = new TwoChannels();

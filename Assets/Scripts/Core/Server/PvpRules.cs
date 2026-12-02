@@ -42,6 +42,17 @@ namespace Kezor.Core.Server
         bool CountsAsPk(Character killer, Character victim);
         /// <summary>Onde o herói caído desperta.</summary>
         (int MapId, float X, float Z) RespawnPoint(Character dead);
+        /// <summary>"" = pode bater na estrutura do cerco; senão, o motivo (a batalha recusa o próprio lado defensor).</summary>
+        string CanAttackStructure(Character attacker, SiegeStructureState structure);
+        /// <summary>O herói é de lado atacante (trava a recuperação da estátua a 15 m; alvo das torres).</summary>
+        bool IsSiegeAttacker(Character c);
+        /// <summary>O abate conta ponto numa guerra por abates entre as guildas (a batalha do cerco não conta).</summary>
+        bool CountsForWar(Character killer, Character victim);
+        /// <summary>
+        /// A morte pode fazer o PK perder item (party-and-pk.md §3.7). <paramref name="killer"/> é null quando foi um monstro.
+        /// Não vale na guerra de guildas nem na batalha do cerco.
+        /// </summary>
+        bool CanLoseItem(Character dead, Character? killer);
     }
 
     /// <summary>
@@ -72,8 +83,18 @@ namespace Kezor.Core.Server
 
         public float AreaDamageScale(Character attacker, Character target) => 0f;
 
+        /// <summary>Fora da batalha não há lados: qualquer herói bate (as estruturas só existem no mapa 105).</summary>
+        public string CanAttackStructure(Character attacker, SiegeStructureState structure) => "";
+
+        public bool IsSiegeAttacker(Character c) => false;
+
+        public bool CountsForWar(Character killer, Character victim) => true;
+
         public bool CountsAsPk(Character killer, Character victim) =>
             !_ctx.AtWar(killer, victim) && !victim.IsMurderer && !_ctx.SelfDefense(victim, killer);
+
+        /// <summary>Qualquer morte do PK (monstro ou herói), menos por guerra de guildas.</summary>
+        public bool CanLoseItem(Character dead, Character? killer) => killer == null || !_ctx.AtWar(killer, dead);
 
         public (int MapId, float X, float Z) RespawnPoint(Character dead)
         {

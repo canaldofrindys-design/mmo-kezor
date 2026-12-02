@@ -107,7 +107,7 @@ Nada de outro jogo é copiado peça por peça.
 
 O mundo fica dessaturado para que heróis, refino e itens sejam as coisas mais saturadas da tela.
 
-**Temperatura por mapa:** Vale neutro-quente (noite fria); Pântano verde-oliva frio; Cripta azul-acinzentada com tocha (vidro negro, nunca violeta: o violeta é do +13); Escarpa da Geada Rubra branco-azulada e gelada, com o vermelho só na Fenda (corrigido em 2026-12-01: o texto antigo dizia ocre, mas o mapa e o GDD são de geada). Planejados: Catacumbas mais fria e escura que a Cripta; Pico da Geada branco-azulado; Dunas ocre quente; Pântano Lúgubre oliva quase preto; Cidadela pedra fria com estandartes; Vigília da Chama brasa intensa; Arena neutra, fundo escuro para os heróis brilharem.
+**Temperatura por mapa:** Vale neutro-quente (noite fria); Pântano verde-oliva frio; Cripta azul-acinzentada com tocha (vidro negro, nunca violeta: o violeta é do +13); Escarpa da Geada Rubra branco-azulada e gelada, com o vermelho só na Fenda (corrigido em 2026-12-01: o texto antigo dizia ocre, mas o mapa e o GDD são de geada). Faixas do roteiro (construídas em 2026-12-01 e 2026-12-02, grupos próprios em `design/art/paleta.json`): Catacumbas de Ossário mais fria e escura que a Cripta, osso velho e cera (`catacumbas_ossario`); Pico da Geada Eterna branco-azulado, sem o vermelho da Fenda (`pico_geada_eterna`); Dunas de Sal Rubro ocre-avermelhada e quente, a única quente do roteiro (`dunas_sal_rubro`); Pântano Lúgubre preto-azulado com luz-fátua verde-fria (`pantano_lugubre`); Cidadela Partida pedra cinza-fria com brasa nas rachaduras (`cidadela_partida`). Cerco: Fortaleza de Cinzarrubra em tarde de cinza, pedra cinza-avermelhada e brasa contida (`fortaleza_cinzarrubra`). Eventos: Santuário da Vigília em brasa intensa em volta da Pira (`santuario_vigilia`); Arena do Crepúsculo neutra e escura, com o véu do crepúsculo vinho, nunca violeta (`arena_crepusculo`).
 
 **Interface:** carvão, ferro e bronze com um único acento (brasa/âmbar = foco e ação), como no `docs/UI_GUIDE.md`. Cores de raridade e de runa só aparecem em itens. A interface é mais quente e metálica que o mundo.
 
@@ -167,6 +167,22 @@ apagados.
 (turfa, junco e água negra), Cripta (pedra fria e vidro negro), Escarpa (gelo e rocha com veios vermelhos). Ruínas usam a mesma
 pedra da vila, mais gasta: o mundo é um só.
 
+**Faixas do roteiro (120 a 400) e mapas de evento** (atualizado em 2026-12-02; detalhes de cada cena no §3.3 do GDD do mapa):
+
+| Mapa | Material dominante | Marco visível de longe | Luz |
+|---|---|---|---|
+| Catacumbas de Ossário (6) | Lajes de pedra fria, osso amarelado, cera escorrida | Trono do Arquiconde com gema de brilho de cera | Velas fracas como únicas luzes; mais escuro que a Cripta |
+| Pico da Geada Eterna (7) | Neve, gelo velho azul-claro, rocha fria | Trono de gelo da Rainha no cume, com brilho azul-claro | Dia branco e frio, neve caindo forte |
+| Dunas de Sal Rubro (8) | Areia avermelhada, crosta e colunas de sal, arenito | Muralhas quebradas do Templo de Sal | Sol baixo e quente; poeira de areia no vento |
+| Pântano Lúgubre (9) | Água preta-azulada, lodo, musgo escuro, pedra úmida | Ilha do Afogador cercada de poças | Escuro; luzes-fátuas verde-frias que somem de perto |
+| Cidadela Partida (10) | Pedra cinza-escura e basalto, entulho | Trono de basalto com gema de brasa | Tochas e rachaduras de brasa nas colunas partidas |
+| Santuário da Vigília (evento) | Pedra queimada, ferro, cinza | A Pira acesa no centro | A Pira e os braseiros; o resto em sombra |
+| Fortaleza de Cinzarrubra (5 e 105, cerco) | Pedra de muralha cinza-avermelhada, chão de cinza e terra queimada, ferro nas ameias e nos portões | Três muralhas com torreões e a Torre do Selo no centro | Tarde de cinza, sol de lado; braseiros nos vãos dos portões e brasa contida no anel do escudo |
+| Arena do Crepúsculo (evento) | Areia escura e pedra, estandartes vermelho-ferro | O fosso circular e o anel do crepúsculo | Tochas na arquibancada; o fosso fica neutro para os heróis brilharem |
+
+Em todos, o que não tem modelo próprio reaproveita modelos existentes com tinta da paleta do mapa até a fase de arte no Blender.
+Nenhum destes mapas usa violeta, dourado vivo nem ciano saturado: são as cores do refino (`reservado_itens`).
+
 **Textura:** nenhuma textura pintada nem PBR. Cor por vértice da paleta, AO assada no Blender e o ruído de detalhe do shader
 (`DetailTextures`). Variação de cor entre faces vizinhas de no máximo um degrau da rampa, para a peça não parecer xadrez. Fonte
 de luz (tocha, janela, braseiro) é a única coisa clara do cenário, e é emissiva pelo alfa da cor (alfa < 0,5).
@@ -179,6 +195,11 @@ de luz (tocha, janela, braseiro) é a única coisa clara do cenário, e é emiss
 | Vale e Pântano | Média, em grupos | Grupos de 3 a 7 objetos com clareiras entre eles; nada solto e isolado no meio do caminho |
 | Cripta | Baixa | Paredes, pilares e tochas; o vazio e o escuro fazem o clima |
 | Escarpa | Baixa | Agulhas de gelo e fendas como obstáculo; o horizonte aberto é o cenário |
+| Catacumbas e Cidadela | Baixa | Como a Cripta: paredes, colunas e luzes locais; entulho e ossos só junto das paredes, nunca no meio do corredor |
+| Pico e Dunas | Baixa a média | Obstáculos grandes e espaçados (rochas do anel, colunas de sal) com horizonte aberto; detalhe pequeno em grupos |
+| Pântano Lúgubre | Média, em grupos | Como o Pântano: árvores mortas e juncos em grupos; as poças fundas ficam visíveis (o passo para nelas) |
+| Fortaleza | Baixa | Pátios livres para a batalha; entulho só encostado do lado de fora da muralha externa, longe do caminho dos portões; as cores dos lados ficam nos ícones, nunca no cenário |
+| Santuário e Arena | Baixa no centro | O centro (Pira, fosso) fica limpo para o combate em massa; braseiros, estandartes e arquibancada só na borda |
 
 **Contar história pelo ambiente:** brasa contida perto de quem protege (vila, acampamento), cinza e ruína onde a Invasão passou,
 ossos e armas perto dos ninhos de monstro. Todo mapa tem pelo menos um marco visível de longe (fonte da praça, trono, fenda).

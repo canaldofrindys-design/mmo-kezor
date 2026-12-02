@@ -63,17 +63,17 @@ Ver o herói renascer cada vez mais forte e carregar para sempre o que conquisto
 com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50.
 
 **Árvore da Ascensão** (`AscensionTree`, `Ascension`):
-- **Hoje (código):** libera ao chegar ao 400 pela primeira vez, e no 400 toda a experiência de abates vira Ascensão.
-  **Decidido:** libera só no 400 com R = 50 (ver as decisões abaixo). Permanente: renascer não apaga nível, pontos nem nós.
+- Libera só no 400 com R = 50 (decisão abaixo, no código desde 2026-12-02: `Character.AtMaxLevelWithoutGain`,
+  `AscensionTree.UnlockRebirths`). No 400, toda a experiência de abates vira Ascensão. Permanente.
 - Abaixo do 400 a Ascensão não recebe experiência.
 - Próximo nível = `50 M + 5 M × nível atual`. Máx. 200. 1 ponto por nível.
 - 3 ramos por classe (Bastião, Fúria e o ramo da classe), cada um com 15 nós em 5 linhas × 3 colunas; ranks 5 (última linha 3).
 - Cada nó pede o de cima; a linha N pede 5·N pontos gastos no ramo. 45 nós e 207 ranks por classe.
 - Reset: `max(1 M, 500 mil × pontos gastos)` de ouro.
 
-**Ranking** (hoje, código): pontuação = `400 × renascimentos + nível` (desempate pela experiência); geral, por classe e de guildas. A fórmula decidida está abaixo.
+**Ranking**: pontuação = `400 × renascimentos + nível + 100 × nível de Ascensão` (desempate pela experiência); geral, por classe e de guildas.
 
-**Decisões da revisão cruzada (Alex Lima aprovou as recomendações em 2026-11-29; ainda não estão no código):**
+**Decisões da revisão cruzada (Alex Lima aprovou as recomendações em 2026-11-29; no código desde 2026-12-02, menos o que diz "congelados"):**
 - **Objetivo do fim de jogo:** o Renascimento vem primeiro. O herói renasce até o máximo (50). A Ascensão é a etapa
   seguinte: libera só no nível 400 **depois do último renascimento** (R = 50), não mais no primeiro 400. Assim, os dois
   sistemas deixam de disputar a mesma experiência.
@@ -108,12 +108,12 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 |---------|-----------|---------|-----------|
 | Exp total | `10·(N+8)·(N−1)²` (+ `1000·(N−247)·(N−256)²` se N > 256) | curva de nível | ✅ MU |
 | Exp por monstro | `(M+25)·M/3`, × `(M+10)/Nv` se Nv > M+10, + `(M−64)·(M/4)` se M ≥ 65; × 100–150% | ganho | ✅ MU |
-| Bônus de grupo | 160/180/200/220%; classes diferentes 230/270/300% | grupo | ⚠️ a confirmar (MECANICAS_MU §5) |
+| Bônus de grupo | 160/180/200/220%; classes diferentes 230/270/300% | grupo | ⚠️ tabela do MU clássico; o OpenMU troca por `1,05^(n−1)` configurável (`PartyExperienceBonus`, lido em 2026-12-02), então não serve de conferência. Fica a tabela clássica |
 | Custo de renascimento | `1 M × (R + 1)` | sumidouro de ouro | Kezor (servidor privado) |
 | Pontos do renascimento | `500 × R` | | Kezor |
 | Exp da Ascensão | `50 M + 5 M × nível` | curva própria | Kezor |
 | Reset da Ascensão | `max(1 M, 500 k × gastos)` | | Kezor |
-| Ranking | `400 × R + nível + 100 × nível de Ascensão` (dono: `social-economy.md` §3.4) | | Kezor (decidido; código: `400 × R + nível`) |
+| Ranking | `400 × R + nível + 100 × nível de Ascensão` (dono: `social-economy.md` §3.4) | | Kezor (decidido e no código desde 2026-12-02) |
 
 **Clarifications**:
 - `docs/DESIGN.md` ainda descreve o grupo como "+15% por membro no raio de 25 u". O código usa a tabela do MU acima. Este documento segue o código.
@@ -129,7 +129,7 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 - ✅ Requisitos de skill reavaliados após renascimento.
 
 **Unclear**:
-- ⚠️ Ranking: hoje a Ascensão não conta na pontuação. **Decidido: deve contar**, com peso 100 por nível (revisão cruzada de 2026-11-29). Falta implementar.
+- ✅ Ranking: a Ascensão conta com peso 100 por nível (decidido na revisão cruzada de 2026-11-29; no código desde 2026-12-02).
 
 ---
 
@@ -163,24 +163,25 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 - ✅ Tabela do MU, experiência por monstro, grupo, renascimento, Ascensão e ranking, cobertos por `CharacterTests`, `AscensionTests`, `MuMechanicsTests`, `RankingWarTests`.
 
 **What's Missing**:
-- ❌ Skills de mestre do MU (decidido: entram, além da Ascensão).
-- ❌ Nível de Ascensão na pontuação do ranking.
+- ❌ Skills de mestre do MU (decidido: entram, além da Ascensão). Proposta em `master-skills.md` (Maestria de skills: 1 ponto por
+  nível de Ascensão, ranks por skill).
+- ✅ Nível de Ascensão na pontuação do ranking (`RankingEntry.Score`, 2026-12-02).
 
 **Critérios testáveis** (design-review 2026-11-29; cada um vira um teste de EditMode):
-- [ ] Experiência total do nível 2 = 10·10·1 = 100; do nível 300 inclui a parcela `1000·(N−247)·(N−256)²`.
-- [ ] Monstro nível 10 dá `(35·10)/3` = 116 de base; com o herói nível 30 (passa em mais de 10), × 20/30.
-- [ ] O sorteio final fica entre 100% e 150% da base, × a taxa do servidor.
-- [ ] Grupo de 3 com classes comuns aplica 180%; grupo de 3 com 3 classes diferentes aplica 230%.
-- [ ] Renascer no 400 com R = 0 custa 1 000 000 e deixa o herói no nível 1 com os atributos base e 500 × R pontos livres (R já somado).
-- [ ] Renascer é recusado abaixo do 400, com R = 50 ou sem ouro, e nada muda.
-- [ ] (Decidido, a implementar) No 400 com R < 50, abates não dão experiência nem Ascensão.
-- [ ] (Decidido, a implementar) No 400 com R = 50, a experiência de abates vai para a Ascensão; o próximo nível custa 50 M + 5 M × nível.
-- [ ] Renascer não muda o nível, os pontos nem os nós da Ascensão.
-- [ ] (Decidido, a implementar) A pontuação do ranking é `400 × R + nível + 100 × nível de Ascensão`.
+- [x] Experiência total do nível 2 = 10·10·1 = 100; do nível 300 inclui a parcela `1000·(N−247)·(N−256)²`.
+- [x] Monstro nível 10 dá `(35·10)/3` = 116 de base; com o herói nível 30 (passa em mais de 10), × 20/30.
+- [x] O sorteio final fica entre 100% e 150% da base, × a taxa do servidor (`MuMechanicsTests.MonsterExperienceUsesTheMuFormula`, `ServerExperienceRateMultiplies`).
+- [x] Grupo de 3 com classes comuns aplica 180%; grupo de 3 com 3 classes diferentes aplica 230%.
+- [x] Renascer no 400 com R = 0 custa 1 000 000 e deixa o herói no nível 1 com os atributos base e 500 × R pontos livres (R já somado).
+- [x] Renascer é recusado abaixo do 400, com R = 50 ou sem ouro, e nada muda (`AscensionTests.Rebirth_IsRefused...`).
+- [x] No 400 com R < 50, abates não dão experiência nem Ascensão (`AscensionTests.At400BeforeTheLastRebirth_...`).
+- [x] No 400 com R = 50, a experiência de abates vai para a Ascensão; o próximo nível custa 50 M + 5 M × nível (`AscensionTests.UnlocksAtLevel400WithTheLastRebirth_...`).
+- [x] Renascer não muda o nível, os pontos nem os nós da Ascensão (`AscensionTests.Rebirth_KeepsAscension...`).
+- [x] A pontuação do ranking é `400 × R + nível + 100 × nível de Ascensão`.
 
 **Definition of Done**:
-- [ ] Bônus de grupo conferido com o OpenMU.
-- [ ] `docs/DESIGN.md` atualizado (grupo).
+- [x] Bônus de grupo conferido com o OpenMU (2026-12-02: o OpenMU usa `1,05^(n−1)` configurável; fica a tabela clássica, ver Tuning).
+- [x] `docs/DESIGN.md` atualizado (grupo).
 
 ---
 
@@ -189,7 +190,8 @@ com os atributos base da classe e `500 × renascimentos` pontos livres. Máx. 50
 1. ~~Ascensão vs. skills de mestre~~: **decidido**, não substitui (decidido por Alex Lima em 2026-11-29).
 2. ~~Ranking~~: **decidido**, a Ascensão conta com peso 100: `400 × R + nível + 100 × Ascensão` (2026-11-29).
 3. ~~Renascimento × Ascensão~~: **decidido**, Renascimento primeiro e Ascensão depois do R = 50 (2026-11-29).
-4. Pendente: meta de horas por faixa de nível, a definir com os GDDs dos mapas do roteiro.
+4. **Proposta** (2026-12-02): meta de horas por faixa em `design/balance/horas-por-faixa.md`: 6 a 10 h por faixa do 1 ao 300 a 1×,
+   o 300–400 como no MU (≈ 160 h a 1×) e taxa de lançamento 10×. Aguarda Alex.
 
 ## Version History
 

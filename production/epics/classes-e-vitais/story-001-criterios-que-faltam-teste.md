@@ -31,8 +31,8 @@
 
 ## Acceptance Criteria
 
-- [ ] Os 10 critérios testáveis do GDD §8 têm teste EditMode.
-- [ ] Se um teste falhar, é bug: vira story nova.
+- [x] Os 10 critérios testáveis do GDD §8 têm teste EditMode. Todos marcados no GDD §8 com o teste de cada um (conferido em 2026-12-02).
+- [x] Se um teste falhar, é bug: vira story nova. Nenhum falhou.
 
 ---
 

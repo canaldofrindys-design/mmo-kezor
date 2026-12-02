@@ -1,4 +1,5 @@
 using Kezor.Core.World;
+using Kezor.Core.Visual;
 using UnityEngine;
 
 namespace Kezor.Client
@@ -24,6 +25,28 @@ namespace Kezor.Client
                 case MapDefinition.EscarpId:   // neve caindo em volta da câmera
                     fx._follow = Cloud(go.transform, "Neve", KezorLook.Hex("#e8f0ff"), 160, new Vector3(40, 6, 40), 0.06f, 0.5f, false);
                     { var snow = fx._follow.main; snow.gravityModifier = 0.04f; }
+                    break;
+                case MapDefinition.FrostPeakId:   // nevasca do Pico: mais neve e mais rápida que na Escarpa
+                    fx._follow = Cloud(go.transform, "Nevasca", KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo), 240, new Vector3(40, 7, 40), 0.06f, 0.9f, false);
+                    { var snow = fx._follow.main; snow.gravityModifier = 0.07f; }
+                    break;
+                case MapDefinition.BrokenCitadelId:   // fagulhas de brasa subindo das rachaduras
+                    fx._follow = Cloud(go.transform, "Fagulhas", KezorLook.Hex(KezorPalette.CidadelaPartida.Brasa), 50, new Vector3(34, 4, 34), 0.05f, 0.3f, true);
+                    break;
+                case MapDefinition.ArenaId:   // poeira da areia do fosso, contra o sol baixo
+                    fx._follow = Cloud(go.transform, "Poeira", KezorLook.Hex(KezorPalette.ArenaCrepusculo.Areia[1]), 40, new Vector3(30, 3, 30), 0.05f, 0.35f, false);
+                    break;
+                case MapDefinition.VigilId:   // brasas da Pira subindo pelo pátio
+                    fx._follow = Cloud(go.transform, "Brasas", KezorLook.Hex(KezorPalette.SantuarioVigilia.Chama), 70, new Vector3(36, 5, 36), 0.06f, 0.45f, true);
+                    break;
+                case MapDefinition.GloomMarshId:   // luzes-fátuas frias, poucas e lentas
+                    fx._follow = Cloud(go.transform, "Fátuas", KezorLook.Hex(KezorPalette.PantanoLugubre.Fatua), 40, new Vector3(46, 3, 46), 0.08f, 0.35f, true);
+                    break;
+                case MapDefinition.SaltDunesId:   // areia e sal levados pelo vento quente
+                    fx._follow = Cloud(go.transform, "Areia", KezorLook.Hex(KezorPalette.DunasSalRubro.Areia[1]), 90, new Vector3(44, 3, 44), 0.05f, 1.1f, false);
+                    break;
+                case MapDefinition.CatacombsId:   // pó de osso e cinza de vela
+                    fx._follow = Cloud(go.transform, "Poeira", KezorLook.Hex(KezorPalette.CatacumbasOssario.Brilho), 36, new Vector3(34, 4, 34), 0.05f, 0.22f, false);
                     break;
                 case MapDefinition.CryptId:
                     fx._follow = Cloud(go.transform, "Poeira", KezorLook.Hex("#a8a0ff"), 40, new Vector3(34, 4, 34), 0.05f, 0.25f, false);
