@@ -193,6 +193,9 @@ namespace Kezor.Client
 
         private float _move, _fly, _glide;
 
+        /// <summary>Herói voando com asas (fora da zona segura): não toca som de passo no chão.</summary>
+        public bool Airborne => _fly > 0.5f;
+
         /// <summary>
         /// Herói, NPC e humanoides (estilo MMO clássico): respiração parado, corrida com o tronco inclinado e braços em
         /// contraposição, golpe em três tempos (prepara, corta, volta) com giro do tronco e avanço; com asas, voo baixo:
