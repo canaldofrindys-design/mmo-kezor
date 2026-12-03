@@ -67,6 +67,10 @@ namespace Kezor.Client.UI
         private readonly VisualElement _refusal;
         private readonly Label _refusalText;
         private int _refusalSeen = -1;
+        // próximo evento
+        private readonly VisualElement _next;
+        private readonly Label _nextText;
+        private int _nextSecs = -1; private bool _nextRunning;
         private readonly Label _eventText;
         private readonly VisualElement _guide;
         private readonly Label _guideTitle, _guideText;
@@ -117,6 +121,11 @@ namespace Kezor.Client.UI
             // ---------------- recusa do servidor (interaction-patterns, "Erro do servidor"): acima da barra, no centro, sem pegar clique
             _refusal = Kz.El("hud-refusal hud-refusal--hidden", hud);
             _refusalText = Kz.Text("", "hud-refusal__text", _refusal);
+
+            // ---------------- próximo evento (hud.md item 19): contagem embaixo do minimapa nos últimos 10 min
+            _next = Kz.El("hud-next", hud, pick: true);
+            _nextText = Kz.Text("", "hud-next__text", _next);
+            Tip(_next, () => $"<b>{S.NextEventName}</b> começa às {S.NextEventClock} (horário de Brasília).\n<color=#7d7366>Todos os horários: digite /eventos no chat.</color>");
 
             // ---------------- guia da primeira hora (design/gdd/first-hour-guide.md), embaixo do minimapa
             _guide = Kz.El("kz-panel hud-guide", hud);
@@ -355,6 +364,7 @@ namespace Kezor.Client.UI
             TickChat();
             TickToasts();
             TickRefusal();
+            TickNextEvent();
             foreach (var kv in _menuBtns) kv.Value.SetClass("hud-menu__btn--on", G.IsOpen(kv.Key));
             _minimap.Show(G.MinimapOn);
             bool vigil = S.MapId == MapDefinition.VigilId && S.VigilActive;
@@ -363,10 +373,10 @@ namespace Kezor.Client.UI
             _guide.Show(S.GuideStep > 0);
             if (S.GuideStep > 0) { _guideTitle.Set($"Guia  {S.GuideStep}/{S.GuideTotal}"); _guideText.Set(S.GuideText); }
             _eventRibbon.Show(S.EventRunning || vigil || arena);
-            if (arena) _eventText.Set($"⚔  Rodada {S.ArenaRound}/{S.ArenaRounds}  ·  de pé {S.ArenaAlive}/{S.ArenaFighters}  ·  {(S.ArenaSpectator ? "assistindo da arquibancada" : $"seus pontos {S.ArenaPoints}")}  ·  {S.ArenaSecondsLeft} s");
-            else if (vigil) _eventText.Set($"🔥  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");
-            else if (rift) _eventText.Set($"⚔  Fenda: {(S.RiftWave >= 3 ? "Colosso" : $"onda {S.RiftWave}/2")}  ·  {(S.RiftPlace > 0 ? $"você em {S.RiftPlace}º de {S.RiftBoard} ({S.RiftDamage:N0} de dano)" : "fira os inimigos da fenda para entrar no placar")}  ·  {S.RiftSecondsLeft} s");
-            else if (S.EventRunning) _eventText.Set($"⚔  {S.EventName} em andamento — {EventHint(S.EventName)}");
+            if (arena) _eventText.Set($"◆  Rodada {S.ArenaRound}/{S.ArenaRounds}  ·  de pé {S.ArenaAlive}/{S.ArenaFighters}  ·  {(S.ArenaSpectator ? "assistindo da arquibancada" : $"seus pontos {S.ArenaPoints}")}  ·  {S.ArenaSecondsLeft} s");
+            else if (vigil) _eventText.Set($"◆  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");
+            else if (rift) _eventText.Set($"◆  Fenda: {(S.RiftWave >= 3 ? "Colosso" : $"onda {S.RiftWave}/2")}  ·  {(S.RiftPlace > 0 ? $"você em {S.RiftPlace}º de {S.RiftBoard} ({S.RiftDamage:N0} de dano)" : "fira os inimigos da fenda para entrar no placar")}  ·  {S.RiftSecondsLeft} s");
+            else if (S.EventRunning) _eventText.Set($"◆  {S.EventName} em andamento — {EventHint(S.EventName)}");
         }
 
         /// <summary>Onde ir em cada evento (o nome vem do servidor no <c>@EV EVENT</c>).</summary>
@@ -615,6 +625,18 @@ namespace Kezor.Client.UI
             for (int i = 0; i < _chatLines.Count; i++) { var lbl = _chatLines[i]; bool on = i < lines.Count; lbl.Show(on); if (on) lbl.Set(lines[i]); }
         }
 
+        private void TickNextEvent()
+        {
+            string text = "";
+            int secs = (int)Math.Ceiling(S.NextEventSecondsLeft);
+            if (secs != _nextSecs || S.EventRunning != _nextRunning)
+            {   // só remonta o texto quando o segundo muda (sem string nova a cada quadro)
+                _nextSecs = secs; _nextRunning = S.EventRunning;
+                text = S.NextEventCountdown(); _nextText.Set(text); _next.Show(text.Length > 0);
+            }
+            _next.SetClass("hud-next--soon", secs > 0 && secs <= 60);   // último minuto: brasa
+        }
+
         private void TickRefusal()
         {
             var rf = S.Refusals;
@@ -629,7 +651,7 @@ namespace Kezor.Client.UI
             _lastLevel = me.Level;
             if (_lastMap >= 0 && S.MapId != _lastMap) Toast(G.Map.Name, "level", 2.6f);
             _lastMap = S.MapId;
-            if (S.EventRunning && !_lastEvent) Toast($"⚔ {S.EventName}: {EventHint(S.EventName)}", "event", 5f);   // aviso que pede ação: 5 s (accessibility-requirements)
+            if (S.EventRunning && !_lastEvent) Toast($"◆ {S.EventName}: {EventHint(S.EventName)}", "event", 5f);   // aviso que pede ação: 5 s (accessibility-requirements)
             if (!S.EventRunning && _lastEvent) Toast("O evento terminou.", "", 3f);
             _lastEvent = S.EventRunning;
             if (!string.IsNullOrEmpty(S.PendingInvite) && S.PendingInvite != _lastInvite) Toast($"{S.PendingInvite} convidou você para um grupo  (P)", "", 5f);

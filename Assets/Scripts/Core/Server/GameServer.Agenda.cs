@@ -41,6 +41,26 @@ namespace Kezor.Core.Server
             return "OK eventos (hora de Brasília): " + string.Join(" | ", parts);
         }
 
+        /// <summary>
+        /// <c>@EV NEXT;Invasão;2760;15:00</c>: o evento da agenda que começa primeiro, quantos segundos faltam e a hora de Brasília
+        /// (ADR-0013 Decisão 9: o cliente não calcula agenda, só conta para baixo). Vai na entrada no mundo e a cada evento que
+        /// começa. Sem evento na agenda: <c>@EV NEXT;;0;</c>.
+        /// </summary>
+        internal string NextEventLine()
+        {
+            var now = _opt.Clock.UtcNow;
+            string best = ""; DateTimeOffset? at = null;
+            foreach (var (id, name) in AgendaOrder)
+            {
+                var next = _schedule.NextStart(id, now);
+                if (next != null && (at == null || next.Value < at.Value)) { at = next; best = name; }
+            }
+            if (at == null) return "@EV NEXT;;0;";
+            int secs = (int)Math.Ceiling(Math.Max(0, (at.Value - now).TotalSeconds));
+            return "@EV NEXT;" + best + ";" + secs.ToString(CultureInfo.InvariantCulture) + ";" +
+                   ServerZone.ToLocal(_schedule.Siege.Zone, at.Value).ToString("HH:mm", CultureInfo.InvariantCulture);
+        }
+
         /// <summary>"em 46 min", "em 2 h 5 min" ou "em 4 d 9 h" (arredondado para cima no minuto).</summary>
         internal static string Until(TimeSpan t)
         {

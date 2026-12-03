@@ -45,6 +45,9 @@ Fontes de licença livre **SIL OFL 1.1**, incluídas em `Assets/Resources/Fonts`
 - **Cinzel** (títulos de janela, nome do jogo, nomes de classe, chefes): 16–22 px; logotipo de 64–96 px.
 - **Inter** (texto, números, botões, chat): corpo 14 px, secundário 12 px, legendas 11 px, números de dano 18–30 px.
 
+Símbolos no texto só os que a Inter tem (sem fonte reserva, o resto vira quadrado): ◆ ◇ ★ ● • ✓ ✗ ▲ ▼ ▶ › → ×. Nada de
+emoji (🔥) nem ⚔ ✔ ▸ ✦; para um desenho que a fonte não tem, use um glifo de `UI/Art`.
+
 Regras: títulos em CAIXA ALTA só no logotipo; números alinhados à direita nas tabelas; nunca use menos de 11 px na
 referência de 1600×900.
 

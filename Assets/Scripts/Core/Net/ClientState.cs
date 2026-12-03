@@ -130,6 +130,27 @@ namespace Kezor.Core.Net
         /// <summary>Muda quando o mapa muda (o cliente reconstrói o mundo).</summary>
         public int MapVersion;
         public bool EventRunning; public string EventName = "";
+        /// <summary>Próximo evento da agenda (<c>@EV NEXT</c>, ADR-0013 Decisão 9): nome, quando começa no tempo local do cliente e a
+        /// hora de Brasília que o servidor mandou. Nome vazio: não há evento na agenda.</summary>
+        public string NextEventName = "", NextEventClock = "";
+        public double NextEventAtLocal;
+        /// <summary>A HUD só mostra a contagem nos últimos 10 minutos (design/ux/hud.md, item 19).</summary>
+        public const double NextEventShowSeconds = 600;
+
+        /// <summary>Segundos até o próximo evento começar (0 se já passou ou não há).</summary>
+        public double NextEventSecondsLeft => NextEventName.Length == 0 ? 0 : Math.Max(0, NextEventAtLocal - LocalTime);
+
+        /// <summary>
+        /// Texto da contagem na HUD, "Invasão em 4:32", ou vazio quando não mostra: sem evento, faltando mais de 10 min, já na hora
+        /// ou com um evento em andamento (aí vale a faixa do evento).
+        /// </summary>
+        public string NextEventCountdown()
+        {
+            double left = NextEventSecondsLeft;
+            if (EventRunning || left <= 0 || left > NextEventShowSeconds) return "";
+            int secs = (int)Math.Ceiling(left);
+            return $"{NextEventName} em {secs / 60}:{secs % 60:00}";
+        }
         /// <summary>Vigília da Chama (<c>@EV VIGIL;chama;máx;onda;ondas;ativo</c>): estado da Pira para a barra do HUD no Santuário.</summary>
         public int VigilFlame, VigilFlameMax, VigilWave, VigilWaves; public bool VigilActive;
         /// <summary>Guia da primeira hora (<c>@EV GUIA;passo;total;texto</c>): passo 0 = sem guia (concluído ou herói antigo).</summary>
@@ -570,6 +591,10 @@ namespace Kezor.Core.Net
                         }
                     break;
                 case "EVENT": EventRunning = f[0] == "1"; EventName = f.Length > 1 ? f[1] : ""; break;
+                case "NEXT":
+                    if (f.Length < 2) break;
+                    NextEventName = f[0]; NextEventAtLocal = LocalTime + PF(f[1]); NextEventClock = f.Length > 2 ? f[2] : "";
+                    break;
                 case "ARENA":
                     if (f.Length < 8) break;
                     ArenaRound = PI(f[0]); ArenaRounds = PI(f[1]); ArenaAlive = PI(f[2]); ArenaFighters = PI(f[3]); ArenaRadius = PF(f[4]);
