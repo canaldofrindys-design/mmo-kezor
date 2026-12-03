@@ -159,7 +159,7 @@ namespace Kezor.Client.UI
             if (s.AtWar)
             {
                 double left = Math.Max(0, s.WarEndsLocal - s.LocalTime);
-                _warText.Set($"⚔ Guerra  <color=#8fd0ff>{s.WarA}</color>  <b>{s.WarScoreA}  ×  {s.WarScoreB}</b>  <color=#ff8a7a>{s.WarB}</color>    {(int)left / 60:00}:{(int)left % 60:00}");
+                _warText.Set($"◆ Guerra  <color=#8fd0ff>{s.WarA}</color>  <b>{s.WarScoreA}  ×  {s.WarScoreB}</b>  <color=#ff8a7a>{s.WarB}</color>    {(int)left / 60:00}:{(int)left % 60:00}");
             }
         }
     }
@@ -342,7 +342,7 @@ namespace Kezor.Client.UI
         public override void Close() => G.Send("TRADE CANCEL");
         public override void Opened() => G._showInv = true;
 
-        private static string St(bool locked, bool confirmed) => confirmed ? "<color=#6dff9e>✔ confirmou</color>" : locked ? "<color=#ffd36a>travou</color>" : "<color=#7d7366>montando a oferta</color>";
+        private static string St(bool locked, bool confirmed) => confirmed ? "<color=#6dff9e>✓ confirmou</color>" : locked ? "<color=#ffd36a>travou</color>" : "<color=#7d7366>montando a oferta</color>";
 
         public override void Refresh()
         {
@@ -926,7 +926,7 @@ namespace Kezor.Client.UI
                 "• A vila de Brasalume é área segura. Fora dela há PvP (nível 6+) e monstros mais fortes longe da vila.\n" +
                 "• A Invasão das Cinzas ataca o portão sul toda hora cheia (horário de Brasília, nível 20+): derrote o Arauto para ganhar runas.\n" +
                 "• Grupo (P) divide experiência. Chat: Enter. /p texto = grupo, /g texto = guilda, /w Nome texto = sussurro, /online = quem está jogando, /eventos = horários dos eventos, /ritmo = abates e mortes por minuto.\n" +
-                "• Opções (O) ▸ Conexão: trocar de personagem ou de servidor. No servidor deste PC, a sua conta tem comandos GM (/gm level 50).");
+                "• Opções (O) › Conexão: trocar de personagem ou de servidor. No servidor deste PC, a sua conta tem comandos GM (/gm level 50).");
             Kz.Btn("Entendi", Close, "kz-btn kz-btn--primary", Body);
         }
 

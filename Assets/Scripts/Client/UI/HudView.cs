@@ -373,10 +373,10 @@ namespace Kezor.Client.UI
             _guide.Show(S.GuideStep > 0);
             if (S.GuideStep > 0) { _guideTitle.Set($"Guia  {S.GuideStep}/{S.GuideTotal}"); _guideText.Set(S.GuideText); }
             _eventRibbon.Show(S.EventRunning || vigil || arena);
-            if (arena) _eventText.Set($"⚔  Rodada {S.ArenaRound}/{S.ArenaRounds}  ·  de pé {S.ArenaAlive}/{S.ArenaFighters}  ·  {(S.ArenaSpectator ? "assistindo da arquibancada" : $"seus pontos {S.ArenaPoints}")}  ·  {S.ArenaSecondsLeft} s");
-            else if (vigil) _eventText.Set($"🔥  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");
-            else if (rift) _eventText.Set($"⚔  Fenda: {(S.RiftWave >= 3 ? "Colosso" : $"onda {S.RiftWave}/2")}  ·  {(S.RiftPlace > 0 ? $"você em {S.RiftPlace}º de {S.RiftBoard} ({S.RiftDamage:N0} de dano)" : "fira os inimigos da fenda para entrar no placar")}  ·  {S.RiftSecondsLeft} s");
-            else if (S.EventRunning) _eventText.Set($"⚔  {S.EventName} em andamento — {EventHint(S.EventName)}");
+            if (arena) _eventText.Set($"◆  Rodada {S.ArenaRound}/{S.ArenaRounds}  ·  de pé {S.ArenaAlive}/{S.ArenaFighters}  ·  {(S.ArenaSpectator ? "assistindo da arquibancada" : $"seus pontos {S.ArenaPoints}")}  ·  {S.ArenaSecondsLeft} s");
+            else if (vigil) _eventText.Set($"◆  Pira {S.VigilFlame}/{S.VigilFlameMax}  ·  Onda {S.VigilWave}/{S.VigilWaves}");
+            else if (rift) _eventText.Set($"◆  Fenda: {(S.RiftWave >= 3 ? "Colosso" : $"onda {S.RiftWave}/2")}  ·  {(S.RiftPlace > 0 ? $"você em {S.RiftPlace}º de {S.RiftBoard} ({S.RiftDamage:N0} de dano)" : "fira os inimigos da fenda para entrar no placar")}  ·  {S.RiftSecondsLeft} s");
+            else if (S.EventRunning) _eventText.Set($"◆  {S.EventName} em andamento — {EventHint(S.EventName)}");
         }
 
         /// <summary>Onde ir em cada evento (o nome vem do servidor no <c>@EV EVENT</c>).</summary>
@@ -651,7 +651,7 @@ namespace Kezor.Client.UI
             _lastLevel = me.Level;
             if (_lastMap >= 0 && S.MapId != _lastMap) Toast(G.Map.Name, "level", 2.6f);
             _lastMap = S.MapId;
-            if (S.EventRunning && !_lastEvent) Toast($"⚔ {S.EventName}: {EventHint(S.EventName)}", "event", 5f);   // aviso que pede ação: 5 s (accessibility-requirements)
+            if (S.EventRunning && !_lastEvent) Toast($"◆ {S.EventName}: {EventHint(S.EventName)}", "event", 5f);   // aviso que pede ação: 5 s (accessibility-requirements)
             if (!S.EventRunning && _lastEvent) Toast("O evento terminou.", "", 3f);
             _lastEvent = S.EventRunning;
             if (!string.IsNullOrEmpty(S.PendingInvite) && S.PendingInvite != _lastInvite) Toast($"{S.PendingInvite} convidou você para um grupo  (P)", "", 5f);
