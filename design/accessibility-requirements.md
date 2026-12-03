@@ -98,14 +98,14 @@ que todo sinal de jogo tenha um segundo canal além da cor: número, forma, íco
 | Brilho de refino do item (no herói e no ícone) | Cor e camada do brilho da runa (ex.: violeta no +13) | Nível de refino e risco corrido (pilar 2) | O "+N" escrito no nome do item, na dica e no ícone do inventário. No herói, a camada de brilho e os anéis no chão mudam de forma, não só de cor | Resolved — o +N já aparece no canto do ícone na mochila e no equipamento (`ItemIcons.Fill`, `GridView.Refresh`, classe `kz-slot__lvl`), conferido em 2026-11-30 |
 | Nome do herói com PK | Nome vermelho | Assassino, pode atacar | Caveira ao lado do nome (`party-and-pk.md`, art bible §4) | Resolved |
 | Nome do herói em grupo | Nome em `#8fd0ff` | Membro do seu grupo | Ícone de elo ao lado do nome (`party-and-pk.md` §UI) | Resolved |
-| Raridade do item | Cor do nome e da moldura | Comum, excelente, set etc. | Rótulo de texto na dica ("Excelente", "Set") e moldura com forma própria por raridade | Open |
+| Raridade do item | Cor do nome e da moldura | Comum, excelente, set etc. | Rótulo de texto na dica ("Ascendente", "Épico", "Refinado", "Raro"; `ItemReadout.RarityName`) e moldura com forma própria por raridade | Partial — o nome da raridade sai na dica desde 2026-12-03; falta a moldura com forma própria no ícone |
 | Lados do cerco | Escudo azul; espadas vermelha, âmbar e violeta; coroa na cor do lado | Defensor, cada aliança atacante, líderes | Escudo contra espada já difere pela forma. As três espadas precisam de uma marca de forma (1, 2 ou 3 riscos) ou do nome da aliança na dica | Open |
 | Orbes de vida e mana | Vermelho e azul | Qual orbe é qual | Posição fixa (vida à esquerda, mana à direita) e o número escrito em cada orbe | Resolved |
 | Destino ao arrastar item na mochila | Área verde (cabe) ou vermelha (não cabe) (`UI_GUIDE`) | Se o item cabe ali | Contorno contínuo quando cabe e tracejado com "✗" quando não cabe | Open |
-| Comparação na dica do item | Verde se melhora, vermelho se piora (`UI_GUIDE`) | Se o item é melhor que o equipado | Seta ▲ ou ▼ antes do número | Open |
+| Comparação na dica do item | Verde se melhora, vermelho se piora (`UI_GUIDE`) | Se o item é melhor que o equipado | Seta ▲ ou ▼ antes do número | Resolved — `ItemReadout.Delta` na dica (2026-12-03) |
 | Guilda no nome do herói | ‹Guilda› em vermelho (inimiga na guerra) ou azul (`WorldLabels`) | Guilda inimiga na guerra de guildas | Ícone de espadas cruzadas antes da guilda inimiga | Open |
 | Alvo selecionado / foco | Aro âmbar | O que está selecionado | Aro de 2 px com brilho: muda espessura e brilho, não só a cor (`UI_GUIDE` estados) | Resolved |
-| Requisito não atendido (item, skill) | Texto vermelho | Não pode usar | Ícone de cadeado ou "✗" antes da linha do requisito | Open |
+| Requisito não atendido (item, skill) | Texto vermelho | Não pode usar | Ícone de cadeado ou "✗" antes da linha do requisito | Resolved na dica de item — "✗" antes do requisito, da classe e da durabilidade baixa (`ItemReadout.Requirement`, 2026-12-03). A dica de skill ainda usa só a cor |
 | Frio e dessaturação no mundo | Paleta fria = perigo (art bible §2) | Área de perigo | Nome do mapa e nível sugerido no aviso de entrada | Resolved |
 
 ---
@@ -249,6 +249,7 @@ legível e a escala da interface vale para ele. Não há chat de voz.
 |------|---------|------|-------|-----------------|--------|
 | 2026-11-30 | Alex Lima + ux-designer | Revisão de documento | GDDs, art bible, `docs/UI_GUIDE.md`, `InputK.cs` | Nível escolhido. 7 sinais só de cor abertos (raridade, espadas do cerco, requisito não atendido, +N no ícone, destino ao arrastar, comparação na dica, guilda inimiga). 36 usos fixos de `KeyCode`. Volume (4 controles), escala de 80% a 140%, bloom e Ajuda já existem | Open |
 | 2026-11-30 | Claude (Vertical Slice) | Correção | `Items.cs`, `GridView.cs`, `Kezor.uss` | O +N no ícone do inventário já existia (canto superior direito, âmbar). Linha marcada Resolved. Restam 6 sinais só de cor abertos | Resolved |
+| 2026-12-03 | Claude | Correção | `Items.cs` (`ItemTooltip`), `Core/Items/ItemReadout.cs` | Dica de item: comparação com ▲/▼, requisito que falta com "✗", nome da raridade escrito (inclui "Raro"). Comparação Resolved, requisito Resolved na dica de item, raridade Partial (falta a moldura). Restam abertos: raridade (moldura), espadas do cerco, destino ao arrastar, guilda inimiga | Partial |
 
 ---
 
