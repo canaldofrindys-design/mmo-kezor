@@ -40,3 +40,9 @@ Licença CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
 Cópias no GitHub usadas para baixar: github.com/zuujis-cc0 (`opengameart-sound-effect`, `-8`, que só reúne itens CC0),
 github.com/Boyquotes (`kenney-impact-sounds-for-godot`, `kenney-rpg-audio-for-godot`).
+
+## Sons sintetizados no projeto (sem gravação de terceiros)
+
+| Som | Como é feito | Onde entra no jogo |
+|---|---|---|
+| `ui_error` | `Tools/Sons/som_recusa.py`: dois toques graves de senoide com estalo de ruído, gerados com numpy | recusa do servidor na HUD ("mana insuficiente", "mochila cheia") |
