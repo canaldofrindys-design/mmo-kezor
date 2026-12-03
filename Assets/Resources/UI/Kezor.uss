@@ -136,6 +136,9 @@ Label { padding: 0; margin: 0; }
 .kz-bar--exp .kz-bar__fill { -unity-background-image-tint-color: var(--exp); }
 .kz-bar--ally .kz-bar__fill { -unity-background-image-tint-color: #4fbf4f; }
 .kz-bar--echo .kz-bar__fill { -unity-background-image-tint-color: #5ec8f0; }
+/* Preenchimento animado (alvo e experiência): 300 ms ease-out, interaction-patterns "Animation Standards". KzBar.Snap
+   tira a classe por um quadro quando o alvo muda. */
+.kz-bar--anim .kz-bar__fill { transition-property: width; transition-duration: 0.3s; transition-timing-function: ease-out; }
 
 /* ------------------------------------------------------------------ HUD */
 .hud-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }

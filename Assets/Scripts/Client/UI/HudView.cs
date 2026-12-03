@@ -29,6 +29,7 @@ namespace Kezor.Client.UI
         private readonly VisualElement _buffs, _party, _target;
         private readonly Label _targetName, _targetSub;
         private readonly KzBar _targetBar;
+        private int _targetShownId;
         private readonly List<(VisualElement root, VisualElement icon, Label time)> _buffPool = new List<(VisualElement, VisualElement, Label)>();
         private readonly List<(VisualElement root, Label name, KzBar bar)> _partyPool = new List<(VisualElement, Label, KzBar)>();
         // minimapa
@@ -59,6 +60,8 @@ namespace Kezor.Client.UI
         private readonly VisualElement _toasts, _tip;
         private readonly Label _tipText;
         private VisualElement? _tipOwner;
+        private readonly Kezor.Core.Visual.HoverDelay _tipDelay = new Kezor.Core.Visual.HoverDelay();
+        private Vector2 _tipAt;
         private readonly VisualElement _eventRibbon;
         // recusa visível (RefusalFeed): linha curta acima da barra de skills
         private readonly VisualElement _refusal;
@@ -105,6 +108,7 @@ namespace Kezor.Client.UI
             _targetName = Kz.Text("", "hud-target__name", _target);
             _targetSub = Kz.Text("", "hud-target__sub", _target);
             _targetBar = _target.Put(new KzBar("kz-bar--hp", true));
+            _targetBar.AddToClassList(KzBar.AnimClass);
 
             _eventRibbon = Kz.El("hud-toast hud-toast--event", hud);
             _eventRibbon.style.position = Position.Absolute; _eventRibbon.style.top = 96; _eventRibbon.style.left = Length.Percent(50); _eventRibbon.style.translate = new Translate(Length.Percent(-50), 0);
@@ -133,7 +137,7 @@ namespace Kezor.Client.UI
             //                  menu quadrado · Escudo · cristal de Mana; experiência em 20 segmentos por cima
             var bottom = Kz.El("hud4", hud);
             var exp = Kz.El("hud4-exp", bottom, pick: true);
-            for (int i = 0; i < _expSeg.Length; i++) { _expSeg[i] = exp.Put(new KzBar("kz-bar--exp")); _expSeg[i].AddToClassList("hud4-exp__seg"); }
+            for (int i = 0; i < _expSeg.Length; i++) { _expSeg[i] = exp.Put(new KzBar("kz-bar--exp")); _expSeg[i].AddToClassList("hud4-exp__seg"); _expSeg[i].AddToClassList(KzBar.AnimClass); }
             _expText = Kz.Text("", "hud4-exp__text", exp);
             Tip(exp, ExpTip);
 
@@ -279,11 +283,20 @@ namespace Kezor.Client.UI
         }
 
         // ------------------------------------------------------------------ tooltip simples
+        /// <summary>Dica de um elemento da HUD: a primeira espera 250 ms com o ponteiro parado; a seguinte, logo depois, abre na hora (<see cref="HoverDelay"/>).</summary>
         public void Tip(VisualElement owner, Func<string> text)
         {
-            owner.RegisterCallback<PointerEnterEvent>(e => { _tipOwner = owner; ShowTip(text(), e.position); });
-            owner.RegisterCallback<PointerMoveEvent>(e => { if (_tipOwner == owner) ShowTip(text(), e.position); });
-            owner.RegisterCallback<PointerLeaveEvent>(_ => { if (_tipOwner == owner) { _tipOwner = null; _tip.Show(false); } });
+            owner.RegisterCallback<PointerEnterEvent>(e => { _tipOwner = owner; _tipAt = e.position; TryTip(owner, text); });
+            owner.RegisterCallback<PointerMoveEvent>(e => { if (_tipOwner != owner) return; _tipAt = e.position; if (_tip.resolvedStyle.display == DisplayStyle.Flex) ShowTip(text(), e.position); });
+            owner.RegisterCallback<PointerLeaveEvent>(_ => { if (_tipOwner == owner) HideTip(); });
+        }
+
+        private void TryTip(VisualElement owner, Func<string> text)
+        {
+            if (_tipOwner != owner) return;
+            float now = Time.unscaledTime;
+            if (_tipDelay.Ready(owner, now)) ShowTip(text(), _tipAt);
+            else owner.schedule.Execute(() => TryTip(owner, text)).StartingIn((long)(_tipDelay.Remaining(now) * 1000) + 10);
         }
 
         public void ShowTip(string text, Vector2 at)
@@ -298,7 +311,7 @@ namespace Kezor.Client.UI
             _tip.style.left = x; _tip.style.top = y;
         }
 
-        public void HideTip() { _tipOwner = null; _tip.Show(false); }
+        public void HideTip() { _tipOwner = null; _tipDelay.Leave(Time.unscaledTime); _tip.Show(false); }
 
         private string SkillTip(int slot)
         {
@@ -433,8 +446,9 @@ namespace Kezor.Client.UI
         {
             int id = G.SelectedTarget != 0 ? G.SelectedTarget : G.HoverId;
             if (id == 0 || id == S.MyId || !S.Entities.TryGetValue(id, out var e) || (e.Kind != EntityKind.Monster && e.Kind != EntityKind.Player))
-            { _target.Show(false); return; }
+            { _target.Show(false); _targetShownId = 0; return; }
             _target.Show(true);
+            if (id != _targetShownId) { _targetShownId = id; _targetBar.Snap(); }   // alvo novo: a barra pula, não escorre
             bool boss = false; string sub;
             if (e.Kind == EntityKind.Monster)
             {
@@ -615,7 +629,7 @@ namespace Kezor.Client.UI
             _lastLevel = me.Level;
             if (_lastMap >= 0 && S.MapId != _lastMap) Toast(G.Map.Name, "level", 2.6f);
             _lastMap = S.MapId;
-            if (S.EventRunning && !_lastEvent) Toast($"⚔ {S.EventName}: {EventHint(S.EventName)}", "event", 4f);
+            if (S.EventRunning && !_lastEvent) Toast($"⚔ {S.EventName}: {EventHint(S.EventName)}", "event", 5f);   // aviso que pede ação: 5 s (accessibility-requirements)
             if (!S.EventRunning && _lastEvent) Toast("O evento terminou.", "", 3f);
             _lastEvent = S.EventRunning;
             if (!string.IsNullOrEmpty(S.PendingInvite) && S.PendingInvite != _lastInvite) Toast($"{S.PendingInvite} convidou você para um grupo  (P)", "", 5f);

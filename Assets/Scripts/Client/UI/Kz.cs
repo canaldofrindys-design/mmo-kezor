@@ -181,6 +181,22 @@ namespace Kezor.Client.UI
             v = Mathf.Clamp01(v);
             if (Mathf.Abs(v - _v) > 0.001f) { _v = v; _fill.style.width = Length.Percent(v * 100f); }
             if (text != null) Label.Set(text);
+            if (_snapping) { _snapping = false; schedule.Execute(() => AddToClassList(AnimClass)).StartingIn(60); }
+        }
+
+        /// <summary>Classe USS que liga o preenchimento animado (300 ms, ease-out; ver <c>Kezor.uss</c>).</summary>
+        public const string AnimClass = "kz-bar--anim";
+        private bool _snapping;
+
+        /// <summary>
+        /// O próximo <see cref="Set"/> pula a animação: trocar de alvo não deve "escorrer" a barra do anterior até a do novo.
+        /// Exemplo: <c>if (id != _lastTarget) _targetBar.Snap(); _targetBar.Set(hp);</c>
+        /// </summary>
+        public void Snap()
+        {
+            if (!ClassListContains(AnimClass)) return;
+            RemoveFromClassList(AnimClass);
+            _snapping = true;
         }
     }
 
