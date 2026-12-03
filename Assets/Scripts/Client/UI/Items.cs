@@ -68,8 +68,8 @@ namespace Kezor.Client.UI
     }
 
     /// <summary>
-    /// Tooltip rico de item: nome na cor da raridade, tipo, atributos, requisitos (vermelho se faltar), opções Ascendentes,
-    /// bônus do conjunto com quantas peças você usa e comparação com o equipado no mesmo slot.
+    /// Tooltip rico de item: nome na cor da raridade e o nome da raridade escrito, tipo, atributos, requisitos (vermelho e "✗" se faltar), opções Ascendentes,
+    /// bônus do conjunto com quantas peças você usa e comparação com o equipado no mesmo slot (▲ melhora, ▼ piora).
     /// </summary>
     public static class ItemTooltip
     {
@@ -87,7 +87,7 @@ namespace Kezor.Client.UI
         {
             var me = g.State.Me;
             var lines = new List<string>();
-            string rarity = it.Rarity == ItemRarity.Ascended ? "Ascendente" : it.Def.Epic ? "Épico" : it.Level >= 7 ? "Refinado" : "";
+            string rarity = ItemReadout.RarityName(it);   // nome sempre escrito: a cor não é o único sinal
             lines.Add($"<size=16><b><color={g.ItemColor(it)}>{it.DisplayName}</color></b></size>");
             lines.Add($"<color=#b9ad97>{KindName(it.Def)}{(rarity != "" ? $"  ·  <color={Kz.Hex(ItemIcons.RarityColor(it) ?? Color.white)}>{rarity}</color>" : "")}{(it.Def.IsUpgradable && it.Level > 0 ? $"  ·  runa +{it.Level}" : "")}</color>");
             var stats = new List<string>();
@@ -118,7 +118,7 @@ namespace Kezor.Client.UI
             if (it.Def.BaseDurability > 0)
             {
                 bool low = it.Durability * 5 < it.MaxDurability;
-                lines.Add($"<color={(low ? "#ff6a5a" : "#7d7366")}>Durabilidade {it.Durability}/{it.MaxDurability}{(low ? "  (eficiência pela metade)" : "")}</color>");
+                lines.Add($"<color={(low ? "#ff6a5a" : "#7d7366")}>{(low ? ItemReadout.Missing + " " : "")}Durabilidade {it.Durability}/{it.MaxDurability}{(low ? "  (eficiência pela metade)" : "")}</color>");
             }
             var opts = new List<string>();
             if (it.Luck) opts.Add("Sorte: +5% de crítico e +25% de sucesso na Runa do Eclipse");
@@ -130,12 +130,12 @@ namespace Kezor.Client.UI
             if (it.Def.Epic) lines.Add("<color=#ff8a3a>◆ Arma épica: rastro e faíscas no golpe</color>");
 
             var req = new List<string>();
-            void Req(string label, int need, int have) { if (need > 0) req.Add($"<color={(have >= need ? "#7d7366" : "#ff6a5a")}>{label} {need}</color>"); }
+            void Req(string label, int need, int have) { if (need > 0) req.Add($"<color={(have >= need ? "#7d7366" : "#ff6a5a")}>{ItemReadout.Requirement(label, need, have)}</color>"); }
             Req("Nível", it.Def.ReqLevel, me.Level);
             Req("Força", it.RequiredStrength, me.Str);
             Req("Agilidade", it.RequiredAgility, me.Agi);
             Req("Energia", it.Def.ReqEnergy, me.Ene);
-            if ((it.Def.Slot != EquipSlot.None || it.Def.IsSkillBook) && (it.Def.AllowedClasses & Kezor.Core.Characters.ClassDefinition.MaskOf(me.Class)) == 0) req.Add("<color=#ff6a5a>Sua classe não pode usar</color>");
+            if ((it.Def.Slot != EquipSlot.None || it.Def.IsSkillBook) && (it.Def.AllowedClasses & Kezor.Core.Characters.ClassDefinition.MaskOf(me.Class)) == 0) req.Add($"<color=#ff6a5a>{ItemReadout.Missing} Sua classe não pode usar</color>");
             if (req.Count > 0) { lines.Add(""); lines.Add("Requer: " + string.Join("  ·  ", req)); }
 
             if (it.Def.Set != ArmorSet.None)
@@ -151,7 +151,7 @@ namespace Kezor.Client.UI
             if (compare && it.Def.Slot != EquipSlot.None && g.State.Equipment.TryGetValue(it.Def.Slot, out var eq) && !ReferenceEquals(eq, it))
             {
                 var diff = new List<string>();
-                void D(string label, int a, int b, string unit = "") { if (a != b) diff.Add($"{label} <color={(a > b ? "#8fe08f" : "#ff6a5a")}>{(a > b ? "+" : "")}{a - b}{unit}</color>"); }
+                void D(string label, int a, int b, string unit = "") { if (a != b) diff.Add($"{label} <color={(a > b ? "#8fe08f" : "#ff6a5a")}>{ItemReadout.Delta(a, b, unit)}</color>"); }
                 D("Dano mín.", it.MinDamage, eq.MinDamage); D("Dano máx.", it.MaxDamage, eq.MaxDamage);
                 D("Defesa", it.Defense, eq.Defense); D("Poder mágico", it.MagicPowerPercent, eq.MagicPowerPercent, "%");
                 D("Dano das asas", it.WingDamage, eq.WingDamage, "%"); D("Absorção", it.WingAbsorb, eq.WingAbsorb, "%");

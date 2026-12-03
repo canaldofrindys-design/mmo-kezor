@@ -79,8 +79,9 @@ referência de 1600×900.
 - **Quadro do alvo**: nome, nível, vida em número e barra; chefes ganham moldura âmbar.
 - **Buffs**: ícone com timer embaixo; as auras de estandarte aparecem com borda verde e sem timer.
 - **Toasts**: faixa hexagonal no alto da tela para eventos (nível, invasão, guerra, convites).
-- **Tooltip de item**: nome na cor da raridade, nível de runa, opções, bônus de conjunto e comparação com o equipado
-  (verde se melhora, vermelho se piora).
+- **Tooltip de item**: nome na cor da raridade e o nome da raridade escrito, nível de runa, opções, bônus de conjunto e
+  comparação com o equipado (▲ verde se melhora, ▼ vermelho se piora); requisito que falta em vermelho com "✗". A cor
+  nunca é o único sinal (`ItemReadout`).
 
 ## Arte
 Toda a arte da interface é desenhada em código (`UiArtBaker`, menu **Kezor ▸ Gerar arte da UI**) e gravada em
