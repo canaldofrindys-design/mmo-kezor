@@ -69,3 +69,9 @@ A base dos sons é o "Oculus Audio Pack 01" by Oculus VR, LLC, licensed under CC
 (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), com sons cortados, em camadas e remixados.
 O resto vem de pacotes CC0 de Kenney, lentikula e outros autores do OpenGameArt. A lista completa, com onde cada som
 é usado, está em [SONS_LICENCAS.md](SONS_LICENCAS.md). Nenhum arquivo de áudio de outro jogo é usado.
+
+## Interface
+
+| Uso no jogo | Fonte | Licença |
+|---|---|---|
+| HUD gótica: console com orbes, slots, trilhos e anel do minimapa (`Assets/Resources/UI/Gothic`) | Imagens geradas pelo dono do projeto com IA de imagem, a partir de prompts originais que não citam outros jogos; recortes e camadas feitos no projeto | do projeto |
