@@ -295,11 +295,11 @@ Loja própria (B), Loja de outro jogador, Mapa (M), Opções (O), Ajuda (H ou F1
 
 **Specification**:
 - Faixa hexagonal no alto da tela; no máximo 3 visíveis, a mais antiga sai quando entra a quarta.
-- Duração padrão 3,2 s; mapa 2,6 s; evento 4 s; convite e guerra 5 s. Entra e sai com fade de 400 ms.
+- Duração padrão 3,2 s; mapa 2,6 s; evento, convite e guerra 5 s. Entra e sai com fade de 400 ms.
 - O texto é a mensagem inteira; o tipo muda a moldura e a cor.
 
 **Accessibility**: aviso que pede ação (evento, convite, guerra) fica **pelo menos 5 s** e também vai para o chat
-(regra do `accessibility-requirements.md`). Hoje o aviso de evento dura 4 s: subir para 5 s (ver Gaps).
+(regra do `accessibility-requirements.md`). O aviso de evento passou de 4 s para 5 s em 2026-12-03.
 
 **When to Use**: algo aconteceu e o jogador só precisa saber.
 **When NOT to Use**: algo que exige resposta (Faixa de pergunta) ou que precisa ficar visível (Placar de evento).
@@ -606,8 +606,8 @@ onde fica para ler depois.
 | Botão hover entrar / sair | 80 / 60 | ease-out / ease-in | Brilho de brasa embaixo |
 | Janela abrir / fechar | 0 | — | Hoje aparece e some na hora, com som. Manter: o jogo é de reação rápida |
 | Aviso entrar / sair | 400 | ease-out / ease-in | Fade por classe USS (`hud-toast--hidden`) |
-| Dica aparecer | 0 após 250 de espera | — | Proposta; hoje aparece no hover |
-| Preenchimento de barra | 300 | ease-out | Experiência e vida do alvo |
+| Dica aparecer | 0 após 250 de espera | — | A primeira dica espera 250 ms com o ponteiro parado; logo depois de uma dica (0,5 s), a próxima abre na hora (`HoverDelay`). Vale para a dica de item e as dicas da HUD |
+| Preenchimento de barra | 300 | ease-out | Experiência e vida do alvo (classe `kz-bar--anim`); trocar de alvo pula a animação (`KzBar.Snap`) |
 | Orbe | contínuo | — | Onda do líquido; não é sinal de jogo |
 | Número de dano | ver `Effects.cs` | ease-out | Sobe e some |
 
@@ -643,9 +643,9 @@ Regra: nenhum som carrega informação sozinho (`accessibility-requirements.md`)
 | ~~Recusa só no chat~~ | Resolvido em 2026-12-03: linha de recusa acima da barra com `ui_error` (`RefusalFeed`) | Erro do servidor | Feito |
 | Tela de remapear teclas | Compromisso de acessibilidade; não existe | Novo: Captura de tecla | Alta |
 | Sinal sem cor: guilda inimiga, espadas do cerco, raridade, comparação, destino ao arrastar, sem mana | Audit de cor | Placa de nome, Dica de item, Casa da grade, Atalho de skill | Alta |
-| Aviso de evento dura 4 s | Regra de 5 s | Aviso (toast) | Baixa |
+| ~~Aviso de evento dura 4 s~~ | Resolvido em 2026-12-03: 5 s | Aviso (toast) | Feito |
 | Ctrl de ataque forçado alternável | Compromisso de acessibilidade | Novo: Modo alternar com ícone na HUD | Média |
-| Pulso na orbe com vida baixa | Aviso sem som | Orbe de vida e mana | Baixa |
+| ~~Pulso na orbe com vida baixa~~ | Já existia: borda de brasa pulsando abaixo de 25% de vida (`HudCrystal.Warn`), conferido em 2026-12-03 | Orbe de vida e mana | Feito |
 | Lista vazia sem texto em algumas janelas | — | Lista vazia | Baixa |
 | Escala da interface 80–140% → 75–150% | Compromisso de acessibilidade | Slider | Baixa |
 
@@ -657,6 +657,6 @@ Regra: nenhum som carrega informação sozinho (`accessibility-requirements.md`)
 |----------|-------|----------|-----------|
 | A Forja deve ganhar Confirmação em dois cliques no refino +10 ou mais, onde o item pode quebrar? | Alex | Antes da UX spec da Forja | — |
 | Esc deve fechar só a janela da frente em vez de todas? | Alex | Antes da UX spec da HUD | — |
-| A dica deve esperar 250 ms antes de aparecer, ou aparecer na hora como hoje? | Alex | `/ux-design hud` | — |
+| A dica deve esperar 250 ms antes de aparecer, ou aparecer na hora como hoje? | Alex | `/ux-design hud` | Recomendação aplicada (Claude, 2026-12-03): espera 250 ms só a primeira; com uma dica aberta ou fechada há menos de 0,5 s, a próxima abre na hora. Não pisca ao passar o mouse a caminho do mundo e varrer a mochila continua rápido. Alex pode mudar (`HoverDelay.Seconds`) |
 | Experiência em 10 partes (`UI_GUIDE`) ou 20 partes de 5% (dica do código)? Um dos dois está desatualizado | Alex | `/ux-design hud` | — |
 | Quantos Avisos ao mesmo tempo no cerco, com 100 heróis? Hoje são 3 | Alex | Primeiro teste do cerco | — |

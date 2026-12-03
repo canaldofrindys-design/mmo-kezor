@@ -35,6 +35,9 @@ namespace Kezor.Client.UI
         private bool _wasInWorld;
         private VisualElement _itemTip = null!;
         private Label _itemTipText = null!;
+        private readonly Kezor.Core.Visual.HoverDelay _itemDelay = new Kezor.Core.Visual.HoverDelay();
+        private Kezor.Core.Items.Item? _itemTipFor; private Vector2 _itemTipAt; private bool _itemTipCompare;
+        private IVisualElementScheduledItem? _itemTipRetry;
 
         private UIDocument _doc = null!;
         private PanelSettings _settings = null!;
@@ -171,9 +174,19 @@ namespace Kezor.Client.UI
         public void ShowTransit(Kezor.Core.World.MapDefinition map, bool back) => Loading.ShowTransit(map, back);
         public void LoadingDone() => Loading.Done();
 
-        /// <summary>Tooltip rico de item perto do ponteiro (fica dentro da tela).</summary>
+        /// <summary>Tooltip rico de item perto do ponteiro (fica dentro da tela). A primeira dica espera 250 ms com o ponteiro
+        /// parado; passando de um item a outro logo depois, abre na hora (<see cref="Kezor.Core.Visual.HoverDelay"/>).</summary>
         public void ShowItemTip(Kezor.Core.Items.Item it, Vector2 at, bool compare)
         {
+            _itemTipFor = it; _itemTipAt = at; _itemTipCompare = compare;
+            float now = Time.unscaledTime;
+            if (!_itemDelay.Ready(it, now))
+            {
+                if (_itemTipRetry == null)
+                    _itemTipRetry = Root.schedule.Execute(() => { _itemTipRetry = null; if (_itemTipFor != null) ShowItemTip(_itemTipFor, _itemTipAt, _itemTipCompare); })
+                                        .StartingIn((long)(_itemDelay.Remaining(now) * 1000) + 10);
+                return;
+            }
             _itemTipText.Set(ItemTooltip.Build(it, Game, compare));
             _itemTip.Show(true);
             _itemTip.BringToFront();
@@ -185,7 +198,13 @@ namespace Kezor.Client.UI
             _itemTip.style.left = Mathf.Max(4, x); _itemTip.style.top = Mathf.Max(4, y);
         }
 
-        public void HideItemTip() => _itemTip.Show(false);
+        public void HideItemTip()
+        {
+            _itemTipFor = null;
+            _itemTipRetry?.Pause(); _itemTipRetry = null;
+            _itemDelay.Leave(Time.unscaledTime);
+            _itemTip.Show(false);
+        }
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
     }
