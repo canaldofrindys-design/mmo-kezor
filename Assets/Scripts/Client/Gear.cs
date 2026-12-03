@@ -308,13 +308,15 @@ namespace Kezor.Client
         }
 
         private static readonly Dictionary<string, HashSet<long>?> _hideCache = new Dictionary<string, HashSet<long>?>();
+        private static readonly HashSet<string> _hideMissing = new HashSet<string>();
 
         private static long HideKey(int x, int y, int z) => ((long)(x + 4096) << 26) | ((long)(y + 4096) << 13) | (long)(z + 4096);
 
         /// <summary>Vértices do corpo cobertos pela peça (Resources/Equip/Hide/&lt;Set&gt;_&lt;Peça&gt;_&lt;Modelo&gt;.txt, mm no Blender).</summary>
         private static HashSet<long>? HideList(string piece, string model)
         {
-            string key = piece + "_" + model;
+            // o arquivo usa só o nome do modelo (GuardiaoRunicoBase), sem a pasta de Resources/Models ("Classes/")
+            string key = piece + "_" + HideModelName(model);
             if (_hideCache.TryGetValue(key, out var hs)) return hs;
             hs = null;
             var ta = Resources.Load<TextAsset>("Equip/Hide/" + key);
@@ -332,6 +334,9 @@ namespace Kezor.Client
             return hs;
         }
 
+        /// <summary>Nome do modelo nas listas de pele escondida: "Classes/GuardiaoRunicoBase" vira "GuardiaoRunicoBase".</summary>
+        internal static string HideModelName(string model) => model.Substring(model.LastIndexOf('/') + 1);
+
         /// <summary>
         /// Esconde a pele que fica por baixo das peças equipadas (sets com lista no Resources/Equip/Hide): tira da malha do
         /// corpo e da cabeça os triângulos com os três vértices cobertos, para nada atravessar a armadura ao animar.
@@ -341,6 +346,7 @@ namespace Kezor.Client
             var all = new HashSet<long>();
             foreach (var pc in pieces)
                 if (HideList(pc, model) is HashSet<long> h) all.UnionWith(h);
+                else if (_hideMissing.Add(pc + "_" + model)) Debug.LogWarning($"[Kezor] sem lista de pele escondida: Equip/Hide/{pc}_{HideModelName(model)}");
             if (all.Count == 0 || rig.LegL == null || rig.ArmL == null) return;
             var body = rig.Body;
             float s = body.InverseTransformPoint(rig.LegL.position).y / 0.92f;
