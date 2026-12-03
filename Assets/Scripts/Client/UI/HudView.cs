@@ -67,6 +67,10 @@ namespace Kezor.Client.UI
         private readonly VisualElement _refusal;
         private readonly Label _refusalText;
         private int _refusalSeen = -1;
+        // próximo evento
+        private readonly VisualElement _next;
+        private readonly Label _nextText;
+        private int _nextSecs = -1; private bool _nextRunning;
         private readonly Label _eventText;
         private readonly VisualElement _guide;
         private readonly Label _guideTitle, _guideText;
@@ -117,6 +121,11 @@ namespace Kezor.Client.UI
             // ---------------- recusa do servidor (interaction-patterns, "Erro do servidor"): acima da barra, no centro, sem pegar clique
             _refusal = Kz.El("hud-refusal hud-refusal--hidden", hud);
             _refusalText = Kz.Text("", "hud-refusal__text", _refusal);
+
+            // ---------------- próximo evento (hud.md item 19): contagem embaixo do minimapa nos últimos 10 min
+            _next = Kz.El("hud-next", hud, pick: true);
+            _nextText = Kz.Text("", "hud-next__text", _next);
+            Tip(_next, () => $"<b>{S.NextEventName}</b> começa às {S.NextEventClock} (horário de Brasília).\n<color=#7d7366>Todos os horários: digite /eventos no chat.</color>");
 
             // ---------------- guia da primeira hora (design/gdd/first-hour-guide.md), embaixo do minimapa
             _guide = Kz.El("kz-panel hud-guide", hud);
@@ -355,6 +364,7 @@ namespace Kezor.Client.UI
             TickChat();
             TickToasts();
             TickRefusal();
+            TickNextEvent();
             foreach (var kv in _menuBtns) kv.Value.SetClass("hud-menu__btn--on", G.IsOpen(kv.Key));
             _minimap.Show(G.MinimapOn);
             bool vigil = S.MapId == MapDefinition.VigilId && S.VigilActive;
@@ -613,6 +623,18 @@ namespace Kezor.Client.UI
             }
             lines.Reverse();
             for (int i = 0; i < _chatLines.Count; i++) { var lbl = _chatLines[i]; bool on = i < lines.Count; lbl.Show(on); if (on) lbl.Set(lines[i]); }
+        }
+
+        private void TickNextEvent()
+        {
+            string text = "";
+            int secs = (int)Math.Ceiling(S.NextEventSecondsLeft);
+            if (secs != _nextSecs || S.EventRunning != _nextRunning)
+            {   // só remonta o texto quando o segundo muda (sem string nova a cada quadro)
+                _nextSecs = secs; _nextRunning = S.EventRunning;
+                text = S.NextEventCountdown(); _nextText.Set(text); _next.Show(text.Length > 0);
+            }
+            _next.SetClass("hud-next--soon", secs > 0 && secs <= 60);   // último minuto: brasa
         }
 
         private void TickRefusal()

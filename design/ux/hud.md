@@ -51,8 +51,8 @@ Tudo o que os sistemas pedem para mostrar na tela. A coluna "Hoje" diz se o cód
 | 16 | Avisos (nível, mapa, evento, convite, guerra) | vários | Toasts |
 | 17 | Convites e perguntas (grupo, troca, guilda, aliança, guerra, largar item) | Grupo, Social, Guildas | Faixa de pergunta |
 | 18 | Placar e tempo da guerra de guildas | Guildas e guerra | Placar de evento |
-| 19 | Próximo evento: nome e contagem (`@EV NEXT`) | Mapas e eventos, ADR-0013 | Não |
-| 20 | Placar de dano da Fenda (TR-maps-005) | Mapas e eventos | Não confirmado |
+| 19 | Próximo evento: nome e contagem (`@EV NEXT`) | Mapas e eventos, ADR-0013 | Contagem embaixo do minimapa nos últimos 10 min, com a hora de Brasília na dica (2026-12-03) |
+| 20 | Placar de dano da Fenda (TR-maps-005) | Mapas e eventos | Faixa do evento: lugar, dano e tempo (conferido em 2026-12-03) |
 | 21 | Cerco: ícones dos lados, barra do selo, placar, tempo, objetivo | Cerco (§ dependências "HUD (23)") | Não |
 | 22 | Tela de trânsito (`@EV TRANSIT`) | Cerco, ADR-0015 | Não |
 | 23 | Placas no mundo: nome, guilda, PK, grupo, loja, lado | Grupo e PK, Social, Cerco | `WorldLabels` |

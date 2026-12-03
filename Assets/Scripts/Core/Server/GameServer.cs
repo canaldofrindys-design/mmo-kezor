@@ -664,6 +664,7 @@ namespace Kezor.Core.Server
             if (_arenaChampion != "") Push(s, "@EV CHAMP;" + _arenaChampion);   // título do campeão da Arena (event-arena.md §3.8)
             Sys(s, $"Bem-vindo a {map.Name}! Clique no chão para andar, clique num monstro para atacar.");
             Push(s, GuideLine(c.Guide));
+            Push(s, NextEventLine());   // contagem do próximo evento na HUD (ADR-0013 Decisão 9)
             BroadcastExcept(s, $"@EV SYS;{c.Name} entrou no mundo.");
             GuildHeroEntered(s, c);
         }

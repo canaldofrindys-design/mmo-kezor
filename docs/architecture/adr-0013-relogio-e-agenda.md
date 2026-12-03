@@ -297,7 +297,7 @@ namespace Kezor.Core.Server.Realm
 3. Trocar `DateTime.UtcNow` por `IClock.UtcNow` em `GameServer.Admin.cs`, `GameServer.cs`, `GameServer.Session.cs`, `Accounts.cs` e
    `Guilds.cs` (`Created` passa a ser preenchido por quem cria; `IsBanned`/`IsMuted` recebem `clock.UtcNow.UtcDateTime`); `TcpServerHost`
    passa a `Stopwatch`; `created` lido com `ToUniversalTime()` em `FileRepository.cs` e `Guilds.cs`.
-4. `@EV NEXT` no protocolo e contagem no HUD.
+4. `@EV NEXT` no protocolo e contagem no HUD. Feito em 2026-12-03 (`GameServer.NextEventLine`, `ClientState.NextEventCountdown`, `HudView.TickNextEvent`).
 5. `SiegeCalendar` no `Realm`, `realm:siege:<semana>` e `SiegePhaseChanged`/`SiegeCancelled` junto com o ADR da instância do cerco.
 6. Alinhar a seção API Boundaries da `architecture.md` (zona injetada, `SiegeCalendar`).
 7. Atualizar `maps-and-events.md` (Acceptance: "agenda de horários fixos" vira testável por estes critérios).

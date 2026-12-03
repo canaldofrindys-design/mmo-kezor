@@ -171,6 +171,11 @@ Label { padding: 0; margin: 0; }
 .hud-target .kz-bar { width: 320px; height: 16px; }
 
 .hud-minimap { position: absolute; right: 14px; top: 14px; width: 196px; height: 196px; }
+/* Próximo evento (hud.md item 19): uma linha embaixo das coordenadas do minimapa, só nos últimos 10 min. */
+.hud-next { position: absolute; right: 14px; top: 228px; width: 196px; align-items: center; }
+.hud-next__text { font-size: 13px; -unity-font-style: bold; color: var(--amber); -unity-text-align: middle-center;
+                  -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgba(0, 0, 0, 0.95); text-shadow: 1px 1px 1px rgba(0, 0, 0, 1); }
+.hud-next--soon .hud-next__text { color: var(--ember); }
 .hud-guide { position: absolute; right: 14px; top: 250px; width: 260px; padding: 10px 14px 12px 14px; }
 .hud-guide__title { -unity-font: resource("Fonts/Cinzel"); -unity-font-definition: initial; -unity-font-style: bold; font-size: 14px; color: var(--gold); margin-bottom: 4px; }
 .hud-guide__text { font-size: 13px; color: var(--text); white-space: normal; }

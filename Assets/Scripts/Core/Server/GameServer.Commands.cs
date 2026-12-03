@@ -695,7 +695,10 @@ namespace Kezor.Core.Server
         private void TickSchedule()
         {
             var due = _scheduleCursor.Advance(_schedule, _opt.Clock.UtcNow, _opt.Log);
-            if (due.Count == 0 || _time < _opt.EventFirstDelay) return;   // carência depois de ligar: o horário passa sem disparar
+            if (due.Count == 0) return;
+            // um horário passou (aviso ou início): o "próximo evento" de todos muda; a contagem na HUD acompanha (ADR-0013 Decisão 9)
+            if (due.Any(o => !o.IsWarning)) Broadcast(NextEventLine());
+            if (_time < _opt.EventFirstDelay) return;   // carência depois de ligar: o horário passa sem disparar
             foreach (var o in due)
             {
                 if (o.EventId == EventSchedule.Invasion)
