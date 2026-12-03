@@ -60,6 +60,10 @@ namespace Kezor.Client.UI
         private readonly Label _tipText;
         private VisualElement? _tipOwner;
         private readonly VisualElement _eventRibbon;
+        // recusa visível (RefusalFeed): linha curta acima da barra de skills
+        private readonly VisualElement _refusal;
+        private readonly Label _refusalText;
+        private int _refusalSeen = -1;
         private readonly Label _eventText;
         private readonly VisualElement _guide;
         private readonly Label _guideTitle, _guideText;
@@ -105,6 +109,10 @@ namespace Kezor.Client.UI
             _eventRibbon = Kz.El("hud-toast hud-toast--event", hud);
             _eventRibbon.style.position = Position.Absolute; _eventRibbon.style.top = 96; _eventRibbon.style.left = Length.Percent(50); _eventRibbon.style.translate = new Translate(Length.Percent(-50), 0);
             _eventText = Kz.Text("", "hud-toast__text", _eventRibbon);
+
+            // ---------------- recusa do servidor (interaction-patterns, "Erro do servidor"): acima da barra, no centro, sem pegar clique
+            _refusal = Kz.El("hud-refusal hud-refusal--hidden", hud);
+            _refusalText = Kz.Text("", "hud-refusal__text", _refusal);
 
             // ---------------- guia da primeira hora (design/gdd/first-hour-guide.md), embaixo do minimapa
             _guide = Kz.El("kz-panel hud-guide", hud);
@@ -333,6 +341,7 @@ namespace Kezor.Client.UI
             TickBottom();
             TickChat();
             TickToasts();
+            TickRefusal();
             foreach (var kv in _menuBtns) kv.Value.SetClass("hud-menu__btn--on", G.IsOpen(kv.Key));
             _minimap.Show(G.MinimapOn);
             bool vigil = S.MapId == MapDefinition.VigilId && S.VigilActive;
@@ -590,6 +599,13 @@ namespace Kezor.Client.UI
             }
             lines.Reverse();
             for (int i = 0; i < _chatLines.Count; i++) { var lbl = _chatLines[i]; bool on = i < lines.Count; lbl.Show(on); if (on) lbl.Set(lines[i]); }
+        }
+
+        private void TickRefusal()
+        {
+            var rf = S.Refusals;
+            if (rf.Version != _refusalSeen) { _refusalSeen = rf.Version; _refusalText.Set(rf.Display.Replace("<", "‹").Replace(">", "›")); }
+            _refusal.SetClass("hud-refusal--hidden", !rf.Visible(S.LocalTime));
         }
 
         private void TickToasts()

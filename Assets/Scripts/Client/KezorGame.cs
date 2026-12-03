@@ -41,6 +41,8 @@ namespace Kezor.Client
         /// <summary>Latência medida pelo PING (ms); -1 enquanto não mediu.</summary>
         public int PingMs { get; private set; } = -1;
         private readonly Queue<Action<string>?> _replyHandlers = new Queue<Action<string>?>();
+        /// <summary>O comando de cada resposta esperada, na mesma ordem de <see cref="_replyHandlers"/> (recusa visível na HUD).</summary>
+        private readonly Queue<string> _replyCommands = new Queue<string>();
 
         private Camera _cam = null!;
         private IsoCamera _iso = null!;
@@ -202,7 +204,7 @@ namespace Kezor.Client
         {
             _conn?.Dispose(); _conn = null;
             _connecting = false;
-            _replyHandlers.Clear();
+            _replyHandlers.Clear(); _replyCommands.Clear(); State.Refusals.Clear();
             foreach (var v in _views.Values) if (v != null) Destroy(v.gameObject);
             _views.Clear();
             State.Entities.Clear();
@@ -215,7 +217,7 @@ namespace Kezor.Client
         {
             if (_conn == null) return;
             if (cmd.StartsWith("FORGE ", StringComparison.Ordinal) || cmd.StartsWith("RUNE ", StringComparison.Ordinal)) onReply = KezorMood.Watch(onReply);
-            _replyHandlers.Enqueue(onReply);
+            _replyHandlers.Enqueue(onReply); _replyCommands.Enqueue(cmd);
             _conn.Send(cmd);
         }
 
@@ -298,7 +300,13 @@ namespace Kezor.Client
             {
                 if (line.StartsWith("@TOKEN ")) { _resumeToken = line.Substring(7).Trim(); _resumeAccount = _account.Trim(); continue; }
                 State.Process(line);
-                if (line.Length > 0 && line[0] != '@' && _replyHandlers.Count > 0) _replyHandlers.Dequeue()?.Invoke(line);
+                if (line.Length > 0 && line[0] != '@' && _replyHandlers.Count > 0)
+                {
+                    string cmd = _replyCommands.Count > 0 ? _replyCommands.Dequeue() : "";
+                    // recusa de algo que o jogador fez: linha vermelha acima da barra e som seco (interaction-patterns, "Erro do servidor")
+                    if (InWorld && State.Refusals.Push(cmd, line, State.LocalTime)) _sfx.Ui("ui_error", 0.7f);
+                    _replyHandlers.Dequeue()?.Invoke(line);
+                }
             }
             if (State.BadLines != _badLinesLogged) { _badLinesLogged = State.BadLines; Debug.LogWarning($"[Kezor] linha do servidor ilegível ({State.BadLines} até agora): {State.LastBadLine}"); }
             // id desconhecido num "~"/"-" do @S: pede o mundo de novo (no máximo 1 a cada 10 s, ADR-0014)

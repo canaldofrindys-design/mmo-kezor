@@ -141,6 +141,9 @@ namespace Kezor.Core.Net
         /// <summary>Na Arena só assistindo (entrou depois do início ou saiu e voltou); campo 9 do <c>@EV ARENA</c>.</summary>
         public bool ArenaSpectator;
 
+        /// <summary>A última recusa do servidor a mostrar na HUD (o cliente alimenta com o comando e a resposta).</summary>
+        public readonly RefusalFeed Refusals = new RefusalFeed();
+
         public void AddLog(string channel, string text)
         {
             Log.Add(new LogLine { Channel = channel, Text = text, Time = LocalTime });

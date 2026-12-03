@@ -251,6 +251,7 @@
     background-image: resource("UI/Premium/toast");
     -unity-slice-left: 72; -unity-slice-right: 72; -unity-slice-top: 20; -unity-slice-bottom: 20; -unity-slice-scale: 0.5;
 }
+.kz-premium .hud-refusal { bottom: 168px; }   /* o console premium é mais alto (150 px) */
 .kz-premium .hud-tip {
     padding: 10px 14px;
     background-image: resource("UI/Premium/tooltip");

@@ -220,6 +220,15 @@ Label { padding: 0; margin: 0; }
 .hud-toast--bad .hud-toast__text { color: var(--danger); }
 .hud-toast--hidden { opacity: 0; translate: 0 -10px; }
 
+/* Recusa do servidor (RefusalFeed): linha curta acima da barra de skills, no centro. O texto é a razão inteira; a cor
+   não é o único sinal. Não pega clique, para não atrapalhar o clique no mundo. */
+.hud-refusal { position: absolute; left: 0; right: 0; bottom: 150px; align-items: center;
+               transition-property: opacity, translate; transition-duration: 0.15s; transition-timing-function: ease-out; }
+.hud-refusal__text { padding: 3px 16px; border-radius: 3px; background-color: rgba(13, 11, 12, 0.62);
+                     font-size: 15px; -unity-font-style: bold; color: var(--danger); -unity-text-align: middle-center;
+                     -unity-text-outline-width: 0.6px; -unity-text-outline-color: rgba(0, 0, 0, 0.95); text-shadow: 1px 1px 1px rgba(0, 0, 0, 1); }
+.hud-refusal--hidden { opacity: 0; translate: 0 6px; }
+
 .hud-tip { position: absolute; padding: 8px 12px; max-width: 320px; background-image: resource("UI/Art/tooltip"); -unity-slice-left: 10; -unity-slice-right: 10; -unity-slice-top: 10; -unity-slice-bottom: 10; }
 
 /* ------------------------------------------------------------------ rótulos no mundo */

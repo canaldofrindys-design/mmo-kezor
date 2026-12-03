@@ -554,13 +554,27 @@ herói na HUD diz o nome da zona e "área segura" quando é o caso.
 #### Erro do servidor
 
 **Category**: Feedback
-**Status**: Stable (parcial)
-**Código**: `ClientState.AddLog("err", texto)`
+**Status**: Stable
+**Código**: `ClientState.AddLog("err", texto)` (chat) e `RefusalFeed` (`Core/Net/RefusalFeed.cs`) com `HudView.TickRefusal`
 
 **Specification**: uma recusa vira uma linha de erro no chat com a razão em texto (ex.: "Só itens da mochila podem
-ser largados no chão."). Proposta: a recusa que interrompe o que o jogador estava fazendo (sem ouro, longe do NPC,
-mochila cheia, alvo do próprio lado) também vira um Aviso `bad` e toca `ui_error`. Nunca uma recusa muda: conferir
-que toda recusa do servidor chega como linha `err` (ver Gaps).
+ser largados no chão."). Desde 2026-12-03 a recusa de algo que o jogador fez também aparece na **linha de recusa**:
+- Uma linha só, centralizada acima da barra de skills, com a razão em vermelho (`--danger`) sobre uma faixa escura,
+  15 px em negrito. Não pega clique.
+- Fica 3 s depois da última recusa (`RefusalFeed.ShowSeconds`); entra e sai com fade de 150 ms.
+- Uma recusa nova troca o texto. A mesma recusa repetida soma "(×N)" em vez de empilhar.
+- Toca `ui_error` (dois toques graves e secos, sem buzina). A mesma recusa repetida só toca de novo depois de 1,5 s
+  (`RefusalFeed.SoundGap`), para o clique contínuo não virar rajada.
+- Comandos que o cliente manda sozinho para ler dados (`… INFO`, `… LIST`, `SHOP MINE`, `PING`, `REFRESH`), a prévia
+  da Forja e os de conta e seleção de herói ficam **só no chat** (`RefusalFeed.IsQuiet`). `FAIL` (falha da Forja ou da
+  runa) é resultado, não recusa, e não entra na linha.
+
+**Por que não o Aviso (toast) `bad`**: os Avisos ficam no alto e são no máximo 3; recusas seguidas tirariam da tela o
+aviso de evento ou de guerra. A linha de recusa fica perto de onde o jogador está olhando (barra e herói) e nunca
+disputa espaço com os Avisos.
+
+**Accessibility**: a razão é sempre texto; a cor e o som só reforçam (`accessibility-requirements.md`). Continua no chat,
+onde fica para ler depois.
 
 ---
 
@@ -612,7 +626,7 @@ Os sons de interface passam pelo canal "interface" (`KezorAudio.Ui`) e são toca
 | Confirmação em dois cliques armada | UI Warning | Proposto |
 | Venda, compra | Moeda | — |
 | Aviso de evento | UI Notification forte | Junto com o texto, nunca sozinho |
-| Erro do servidor | UI Error | Proposto, "não" seco, sem buzina |
+| Erro do servidor | UI Error (`ui_error`) | "Não" seco, sem buzina; mesma recusa repetida só toca de novo depois de 1,5 s |
 | Item pego do chão | Gameplay — Item | — |
 | Nível novo | Gameplay — Progressão | — |
 | Forja: sucesso / quebra | Forja | Junto com a mudança visual na janela |
@@ -626,7 +640,7 @@ Regra: nenhum som carrega informação sozinho (`accessibility-requirements.md`)
 | Gap | Why | Patterns affected | Priority |
 |-----|-----|-------------------|----------|
 | Três jeitos de confirmar (dois cliques, duas travas, faixa) | Cada um tem um motivo, mas a regra de qual usar precisa ficar firme antes das specs | Confirmação em dois cliques, Troca em duas travas, Faixa de pergunta | Média — as regras de uso acima já separam |
-| Recusa só no chat, e talvez nem toda | Recusa muda parece bug; no cerco o chat corre rápido | Erro do servidor | Alta |
+| ~~Recusa só no chat~~ | Resolvido em 2026-12-03: linha de recusa acima da barra com `ui_error` (`RefusalFeed`) | Erro do servidor | Feito |
 | Tela de remapear teclas | Compromisso de acessibilidade; não existe | Novo: Captura de tecla | Alta |
 | Sinal sem cor: guilda inimiga, espadas do cerco, raridade, comparação, destino ao arrastar, sem mana | Audit de cor | Placa de nome, Dica de item, Casa da grade, Atalho de skill | Alta |
 | Aviso de evento dura 4 s | Regra de 5 s | Aviso (toast) | Baixa |
