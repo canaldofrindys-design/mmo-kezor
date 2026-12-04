@@ -232,6 +232,7 @@ namespace Kezor.Client
             Shader.SetGlobalFloat("_KezorEmissive", 1f);
             bool valeNight = mapId == Kezor.Core.World.MapDefinition.ValeId && !Day;
             KezorUrp.SetSun(sun, sunC, valeNight ? 0.4f : 0.6f);   // URP: sol com sombra
+            KezorUrp.SetGrade(Kezor.Core.Visual.MapGrade.For(mapId));   // color grading gótico do mapa
             LocalLights.Strength = mapId == Kezor.Core.World.MapDefinition.ValeId && Day ? 0.5f : 1.7f;   // de dia as tochas quase não aparecem
             // névoa rasteira (x = topo, y = espessura, z = intensidade, w = puxa para o tom do céu)
             Shader.SetGlobalVector("_KezorLowFog", mapId == Kezor.Core.World.MapDefinition.SwampId ? new Vector4(0.7f, 1.1f, 0.75f, 0.25f)

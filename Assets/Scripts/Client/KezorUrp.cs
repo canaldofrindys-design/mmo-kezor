@@ -112,6 +112,9 @@ namespace Kezor.Client
         private static Bloom? _bloom;
         private static Vignette? _vignette;
         private static ColorAdjustments? _color;
+        private static SplitToning? _split;
+        private static Kezor.Core.Visual.MapGrade _grade = Kezor.Core.Visual.MapGrade.None;
+        private static Kezor.Core.Visual.MoodLook _lastMood = Kezor.Core.Visual.MoodLook.Neutral;
 
         /// <summary>Liga o pós da URP nesta câmera (HDR, SMAA) e garante o Volume global do Kezor.</summary>
         public static void EnsurePost(Camera cam, float scale = 1f)
@@ -146,6 +149,11 @@ namespace Kezor.Client
                 _color.contrast.Override(0f);
                 _color.postExposure.Override(0f);
                 _color.colorFilter.Override(Color.white);
+                // color grading gótico do mapa (MapGrade): sombra fria, luz de brasa
+                _split = p.Add<SplitToning>(true);
+                _split.shadows.Override(new Color(0.5f, 0.5f, 0.5f));
+                _split.highlights.Override(new Color(0.5f, 0.5f, 0.5f));
+                _split.balance.Override(0f);
                 _volume.sharedProfile = p;
             }
             RefreshPost();
@@ -158,13 +166,30 @@ namespace Kezor.Client
         /// <example><code>KezorUrp.SetMood(ScreenMood.Target(dead, invasao, mapa.ArtId));</code></example>
         public static void SetMood(in Kezor.Core.Visual.MoodLook l)
         {
+            _lastMood = l;
             if (_color == null || _vignette == null) return;
-            _color.saturation.value = l.Saturation;
-            _color.contrast.value = l.Contrast;
+            _color.saturation.value = Mathf.Clamp(l.Saturation + _grade.Saturation, -100f, 100f);
+            _color.contrast.value = Mathf.Clamp(l.Contrast + _grade.Contrast, -100f, 100f);
             _color.postExposure.value = l.Exposure;
             _color.colorFilter.value = new Color(l.FilterR, l.FilterG, l.FilterB, 1f);
-            _vignette.intensity.value = l.Vignette;
+            _vignette.intensity.value = Mathf.Clamp01(l.Vignette + _grade.Vignette);
             _vignette.color.value = new Color(l.VignetteR, l.VignetteG, l.VignetteB, 1f);
+        }
+
+        /// <summary>
+        /// Troca o color grading gótico do mapa (<see cref="Kezor.Core.Visual.MapGrade"/>): fica por baixo do clima da tela
+        /// (morte, Invasão, Forja), que continua somando por cima.
+        /// </summary>
+        public static void SetGrade(in Kezor.Core.Visual.MapGrade g)
+        {
+            _grade = g;
+            if (_split != null)
+            {
+                _split.shadows.value = new Color(g.Shadows.r, g.Shadows.g, g.Shadows.b);
+                _split.highlights.value = new Color(g.Highlights.r, g.Highlights.g, g.Highlights.b);
+                _split.balance.value = g.Balance;
+            }
+            SetMood(_lastMood);
         }
 
         /// <summary>Aplica as Opções (liga/desliga e intensidade do brilho) no Bloom do Volume.</summary>

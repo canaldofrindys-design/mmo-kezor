@@ -101,7 +101,6 @@ namespace Kezor.EditorTools
             KezorLook.ApplyEnvironment(cam, map.ArtId);
             KezorUrp.EnsurePost(cam);
             KezorUrp.SetMood(ScreenMood.Target(false, false, map.ArtId));
-            foreach (var ps in root.GetComponentsInChildren<ParticleSystem>(true)) ps.Simulate(6f, true, true);
 
             string slug = Slug(map.Name);
             foreach (var s in Shots(map))
@@ -114,6 +113,8 @@ namespace Kezor.EditorTools
                 cam.transform.rotation = rot;
                 cam.transform.position = focus + Vector3.up - rot * Vector3.forward * s.Distance;
                 KezorLook.SetSeeThroughTarget(focus + Vector3.up * 1.1f, s.Distance < 30f);
+                GothicAtmosphere.FocusAll(root, focus);
+                foreach (var ps in root.GetComponentsInChildren<ParticleSystem>(true)) ps.Simulate(12f, true, true);
                 LocalLights.Upload(focus);
                 Save(cam, Path.Combine(dir, $"{map.Id:00}-{slug}-{s.Name}.png"));
                 Object.DestroyImmediate(hero.Root.gameObject);
