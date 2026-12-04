@@ -70,6 +70,7 @@ namespace Kezor.Client
             _map = map;
             LocalLights.Clear();
             var root = new GameObject("Mundo — " + map.Name);
+            bool gothicDone = false;
             switch (map.ArtId)
             {
                 case MapDefinition.FortressId: BuildFortress(root.transform); break;
@@ -86,10 +87,13 @@ namespace Kezor.Client
                 default:
                     BuildTerrain(root.transform);
                     BuildTown(root.transform);
+                    BuildGothic(root.transform);      // antes do bosque: as clareiras dos cemitérios e ruínas ficam sem árvore
                     BuildNature(root.transform);
                     BuildVaultChest(root.transform);
+                    gothicDone = true;
                     break;
             }
+            if (!gothicDone) BuildGothic(root.transform);   // camada gótica: cemitérios, ruínas, lampiões, névoa e feixes de luar
             BuildPortals(root.transform);
             if (map.Floors.Count == 0 && map.Id != MapDefinition.EscarpId && map.Id != MapDefinition.FrostPeakId && map.Id != MapDefinition.SaltDunesId && map.Id != MapDefinition.GloomMarshId && map.Id != MapDefinition.VigilId && map.Id != MapDefinition.ArenaId && map.ArtId != MapDefinition.FortressId) GroundScatter.Build(root.transform, map);   // grama, flores, pedrinhas, poças
             AmbientFx.Build(root.transform, map);                                            // vagalumes, poeira
@@ -277,6 +281,7 @@ namespace Kezor.Client
                 float x = (float)rnd.NextDouble() * _map.Size, z = (float)rnd.NextDouble() * _map.Size;
                 float dTown = Vector2.Distance(new Vector2(x, z), new Vector2(_map.SafeX, _map.SafeZ));
                 if (TownDist(x, z) < TownWallRadius + 8f || IsRoad(x, z) || IsRoad(x + 1.5f, z + 1.5f) || IsRoad(x - 1.5f, z - 1.5f) || NearPortal(x, z, 6f)) continue;
+                if (InGothicClearing(x, z)) continue;
                 bool nearSpawn = false;
                 foreach (var g in _map.Spawns) if (Vector2.Distance(new Vector2(x, z), new Vector2(g.X, g.Z)) < g.Radius * 0.6f) { nearSpawn = true; break; }
                 if (nearSpawn && rnd.NextDouble() < 0.8) continue;

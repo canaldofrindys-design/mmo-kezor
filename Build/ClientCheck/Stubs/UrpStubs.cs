@@ -29,6 +29,11 @@ namespace UnityEngine.Rendering.Universal
         public ClampedFloatParameter intensity = new ClampedFloatParameter(), smoothness = new ClampedFloatParameter();
         public ColorParameter color = new ColorParameter();
     }
+    public sealed class SplitToning : VolumeComponent
+    {
+        public ColorParameter shadows = new ColorParameter(), highlights = new ColorParameter();
+        public ClampedFloatParameter balance = new ClampedFloatParameter();
+    }
     public sealed class ColorAdjustments : VolumeComponent
     {
         public FloatParameter postExposure = new FloatParameter();
