@@ -55,7 +55,7 @@ namespace Kezor.Client.UI
                 var v = kv.Value;
                 if (v == null || !S.Entities.TryGetValue(kv.Key, out var e)) continue;
                 var pos = _ui.WorldToPanel(v.transform.position + Vector3.up * (v.Height + 0.35f));
-                if (pos == null) continue;
+                if (pos == null || _ui.Hud.Covers(pos.Value)) continue;
                 bool hover = kv.Key == G.HoverId || kv.Key == G.SelectedTarget;
                 bool show = true; string name = "", sub = "", shop = ""; Texture2D? sideIcon = null; Color nameColor = new Color(0.94f, 0.9f, 0.82f);
                 float bar = -1; string barMod = "kz-bar--hp";
@@ -144,14 +144,14 @@ namespace Kezor.Client.UI
             {
                 if (view == null) continue;
                 var pp = _ui.WorldToPanel(view.transform.position + Vector3.up * 2.55f);
-                if (pp == null) continue;
+                if (pp == null || _ui.Hud.Covers(pp.Value)) continue;
                 var l = Fixed(); l.Set(def.Name); l.style.color = KezorLook.Hex("#ffd36a");
                 l.style.left = pp.Value.x; l.style.top = pp.Value.y - 10;
             }
             foreach (var portal in G.Map.Portals)
             {
                 var pp = _ui.WorldToPanel(new Vector3(portal.X, WorldBuilder.Height(portal.X, portal.Z) + 3.4f, portal.Z));
-                if (pp == null) continue;
+                if (pp == null || _ui.Hud.Covers(pp.Value)) continue;
                 var l = Fixed(); l.Set($"» {portal.Label} «"); l.style.color = WorldBuilder.PortalColor(portal.TargetMap);
                 l.style.left = pp.Value.x; l.style.top = pp.Value.y - 10;
             }
