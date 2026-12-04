@@ -86,6 +86,8 @@ namespace Kezor.Client.UI
             if (sheet != null) Root.styleSheets.Add(sheet);
             var premium = Resources.Load<StyleSheet>("UI/KezorPremium");   // tema clássico premium, por cima do Kezor.uss
             if (premium != null) Root.styleSheets.Add(premium);
+            var gothic = Resources.Load<StyleSheet>("UI/KezorGothic");     // HUD gótica (console, orbes, minimapa), por cima dos dois temas
+            if (gothic != null) Root.styleSheets.Add(gothic);
             Root.AddToClassList("kz-root");
             Root.SetClass("kz-premium", PremiumOn);
             Root.pickingMode = PickingMode.Ignore;

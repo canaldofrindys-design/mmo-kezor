@@ -45,8 +45,8 @@ namespace Kezor.Client.UI
         private readonly KzSlot[] _quick = new KzSlot[4];
         private readonly KzBar[] _expSeg = new KzBar[20];
         private readonly Label _expText;
-        private readonly HudCrystal _life, _mana;
-        private readonly HudVBar _vigor, _shield;
+        private readonly HudOrb _life, _mana;
+        private readonly HudRail _vigor, _shield;
         private readonly Label _hpText, _mpText, _vigorText, _shieldText;
         private readonly Dictionary<KezorGame.UiPanel, VisualElement> _menuBtns = new Dictionary<KezorGame.UiPanel, VisualElement>();
         // chat
@@ -142,35 +142,97 @@ namespace Kezor.Client.UI
             Tip(_minimap, () => $"<b>{G.Map.Name}</b>\n{G.ZoneName}\nClique ou M: mapa e viagem");
             _minimap.RegisterCallback<ClickEvent>(_ => G.Toggle(KezorGame.UiPanel.Map));
 
-            // ---------------- HUD v4 (base escura e discreta): cristal de Vida · Vigor · Q W E R · skills 1–5 · magia ativa ·
-            //                  menu quadrado · Escudo · cristal de Mana; experiência em 20 segmentos por cima
-            var bottom = Kz.El("hud4", hud);
-            var exp = Kz.El("hud4-exp", bottom, pick: true);
-            for (int i = 0; i < _expSeg.Length; i++) { _expSeg[i] = exp.Put(new KzBar("kz-bar--exp")); _expSeg[i].AddToClassList("hud4-exp__seg"); _expSeg[i].AddToClassList(KzBar.AnimClass); }
-            _expText = Kz.Text("", "hud4-exp__text", exp);
+            // ---------------- HUD gótica (arte em Resources/UI/Gothic): console de ferro com orbe de Vida à esquerda,
+            //                  6 slots (skills 1–5 e magia ativa), orbe de Mana à direita, Vigor e Escudo no friso de cima,
+            //                  experiência embaixo; atalhos Q W E R à esquerda do console e o menu à direita.
+            const float QuickW = 122f, MenuW = 132f, Gap = 6f;
+            float conW = HudGothicLayout.W, conH = HudGothicLayout.H, ox = QuickW + Gap;
+            var bottom = Kz.El("hudg", hud);
+            bottom.style.width = QuickW + Gap + conW + Gap + MenuW;
+            bottom.style.height = conH;
+            bottom.style.marginLeft = -(QuickW + Gap + conW + Gap + MenuW) * 0.5f;
+
+            // orbes atrás do console (a moldura do console cobre a borda do líquido)
+            HudOrb Orb(Vector3 o, string liquid, Color surf)
+            {
+                var orb = bottom.Put(new HudOrb(liquid, surf));
+                float r = o.z + 6f;
+                HudGothicLayout.Place(orb, ox, o.x - r, o.y - r, r * 2f, r * 2f);
+                return orb;
+            }
+            _life = Orb(HudGothicLayout.LifeOrb, "orb_liquid_hp", KezorLook.Hex("#ff8a6a"));
+            _mana = Orb(HudGothicLayout.ManaOrb, "orb_liquid_mp", KezorLook.Hex("#9ac8ff"));
+
+            var console = Kz.El("hudg-console", bottom, pick: true);
+            HudGothicLayout.Place(console, ox, 0, 0, HudGothicLayout.ImgW, HudGothicLayout.ImgH);
+            console.pickingMode = PickingMode.Ignore;                       // as partes vazias da imagem não seguram clique
+
+            // área de clique e texto das orbes, por cima do console
+            VisualElement OrbHit(Vector3 o, out Label text)
+            {
+                var hit = Kz.El("hudg-orbhit", bottom, pick: true);
+                HudGothicLayout.Place(hit, ox, o.x - o.z, o.y - o.z, o.z * 2f, o.z * 2f);
+                text = Kz.Text("", "hudg-orb__text", hit);
+                return hit;
+            }
+            var lifeBox = OrbHit(HudGothicLayout.LifeOrb, out _hpText);
+            Tip(lifeBox, () => $"<b>Vida</b>  {S.Me.Hp}/{S.Me.MaxHp}\nPoções nos atalhos Q W E R.");
+            var manaBox = OrbHit(HudGothicLayout.ManaOrb, out _mpText);
+            Tip(manaBox, () => $"<b>Mana</b>  {S.Me.Mp}/{S.Me.MaxMp}");
+
+            // painel do meio: segura o clique para não andar ao clicar entre os slots
+            var plate = Kz.El("hudg-plate", bottom, pick: true);
+            HudGothicLayout.Place(plate, ox, 470f, 200f, 1240f, 320f);
+
+            // skills 1–5 e magia ativa, nos miolos dos slots gravados no painel
+            for (int i = 0; i < SkillSlots; i++)
+            {
+                int slot = i;
+                var k = bottom.Put(new KzSlot("hudg-slot hud-skill", cooldown: true));
+                HudGothicLayout.Place(k, ox, HudGothicLayout.SlotX[i], HudGothicLayout.SlotY, HudGothicLayout.SlotSize, HudGothicLayout.SlotSize);
+                k.style.backgroundImage = new StyleBackground(StyleKeyword.None);
+                k.style.marginLeft = 0; k.style.marginTop = 0;
+                Kz.El("hudg-slot__hl", k).SendToBack();
+                k.Key.text = (i + 1).ToString();
+                k.RegisterCallback<ClickEvent>(_ => G.SelectSkill(slot));
+                Tip(k, () => SkillTip(slot));
+                _skills[i] = k;
+            }
+            _active = bottom.Put(new KzSlot("hudg-slot hudg-slot--active", cooldown: true));
+            HudGothicLayout.Place(_active, ox, HudGothicLayout.SlotX[5], HudGothicLayout.SlotY, HudGothicLayout.SlotSize, HudGothicLayout.SlotSize);
+            _active.style.backgroundImage = new StyleBackground(StyleKeyword.None);
+            _active.style.marginLeft = 0; _active.style.marginTop = 0;
+            Kz.El("hudg-slot__hl", _active).SendToBack();
+            _active.Key.text = "";
+            Kz.Icon(Kz.Art("g_rmb"), "hudg-rmb", _active);
+            Tip(_active, () => $"<b>Magia ativa</b> (botão direito do mouse) · tecla {SkillTooltip.KeyOf(G.SkillSlot)}\n" + SkillTip(G.SkillSlot));
+
+            // Vigor e Escudo no friso de cima
+            _vigor = bottom.Put(new HudRail("hudg-rail--vigor"));
+            var vr = HudGothicLayout.VigorRail; HudGothicLayout.Place(_vigor, ox, vr.x, vr.y, vr.width, vr.height);
+            _vigorText = _vigor.Text;
+            Tip(_vigor, () => $"<b>Vigor</b>  {S.Me.Vigor}/{S.Me.MaxVigor}\nCada skill gasta o seu AG (veja na dica da skill); as iniciais e a maioria das magias não gastam. O ataque básico não gasta.\nVolta a cada {Kezor.Core.Characters.Character.RecoveryInterval:0} s (mais rápido na zona segura).");
+            _shield = bottom.Put(new HudRail("hudg-rail--shield"));
+            var sr = HudGothicLayout.ShieldRail; HudGothicLayout.Place(_shield, ox, sr.x, sr.y, sr.width, sr.height);
+            _shieldText = _shield.Text;
+            Tip(_shield, () => $"<b>Escudo</b>  {S.Me.Shield}/{S.Me.MaxShield}\nSó segura golpes de jogadores: {Kezor.Core.Characters.Character.ShieldRatioPercent}% vai no escudo e o resto na vida.\nRecarrega na zona segura, {Kezor.Core.Characters.Character.ShieldDelaySeconds:0} s depois de levar dano.");
+
+            // experiência embaixo do painel, entre os estandartes
+            var exp = Kz.El("hudg-exp", bottom, pick: true);
+            var er = HudGothicLayout.Exp; HudGothicLayout.Place(exp, ox, er.x, er.y, er.width, er.height);
+            var expChan = Kz.El("hudg-exp__chan", exp);
+            for (int i = 0; i < _expSeg.Length; i++) { _expSeg[i] = expChan.Put(new KzBar("kz-bar--exp")); _expSeg[i].AddToClassList("hudg-exp__seg"); _expSeg[i].AddToClassList(KzBar.AnimClass); }
+            _expText = Kz.Text("", "hudg-exp__text", exp);
             Tip(exp, ExpTip);
 
-            var bar = Kz.El("hud4-bar", bottom, pick: true);
-            // vida
-            var lifeBox = Kz.El("hud4-crystal hud4-crystal--hp", bar, pick: true);
-            Kz.El("kzp-decor kzp-socket", lifeBox);                         // engaste do tema premium (atrás do cristal)
-            _life = lifeBox.Put(new HudCrystal(KezorLook.Hex("#4a0805"), KezorLook.Hex("#b01c10"), KezorLook.Hex("#ff7a4a")));
-            _hpText = Kz.Text("", "hud4-crystal__text", lifeBox);
-            Kz.Text("VIDA", "hud4-crystal__cap", lifeBox);
-            Tip(lifeBox, () => $"<b>Cristal de Vida</b>  {S.Me.Hp}/{S.Me.MaxHp}\nPoções nos atalhos Q W E R.");
-            _vigor = bar.Put(new HudVBar(KezorLook.Hex("#c9a23a"), KezorLook.Hex("#ffe08a")));
-            _vigor.AddToClassList("hud4-vbar--vigor");
-            Kz.El("kzp-decor kzp-vframe", _vigor);                          // moldura de ouro por cima do tubo
-            _vigorText = Kz.Text("", "hud4-vbar__text", _vigor);
-            Tip(_vigor, () => $"<b>Vigor</b>  {S.Me.Vigor}/{S.Me.MaxVigor}\nCada skill gasta o seu AG (veja na dica da skill); as iniciais e a maioria das magias não gastam. O ataque básico não gasta.\nVolta a cada {Kezor.Core.Characters.Character.RecoveryInterval:0} s (mais rápido na zona segura).");
-
-            // atalhos de consumível
-            var quick = Kz.El("hud4-group hud4-quick", bar, pick: true);
+            // atalhos de consumível (2 × 2) à esquerda do console
+            var quick = Kz.El("hudg-quick", bottom, pick: true);
+            quick.style.width = QuickW;
             string[] qk = { "Q", "W", "E", "R" };
             for (int i = 0; i < 4; i++)
             {
                 int q = i;
-                var k = quick.Put(new KzSlot("hud4-slot hud4-slot--quick"));
+                var k = quick.Put(new KzSlot("hudg-qslot"));
                 k.Key.text = qk[i];
                 k.userData = new DropTag(DragZone.Quick, q);
                 k.RegisterCallback<PointerDownEvent>(e => { if (e.button == 1 && !_ui.Drag.Holding && S.Me.Quick[q] != 0) G.Send($"QUICK {q} 0"); });   // clique direito limpa
@@ -178,27 +240,13 @@ namespace Kezor.Client.UI
                 Tip(k, () => QuickTip(q));
                 _quick[i] = k;
             }
-            // skills 1–5 e magia ativa (botão direito)
-            var skills = Kz.El("hud4-group hud4-skills", bar, pick: true);
-            for (int i = 0; i < SkillSlots; i++)
-            {
-                int slot = i;
-                var k = skills.Put(new KzSlot("hud4-slot hud-skill", cooldown: true));
-                k.Key.text = (i + 1).ToString();
-                k.RegisterCallback<ClickEvent>(_ => G.SelectSkill(slot));
-                Tip(k, () => SkillTip(slot));
-                _skills[i] = k;
-            }
-            _active = bar.Put(new KzSlot("hud4-slot hud4-slot--active", cooldown: true));
-            _active.Key.text = "";
-            Kz.Icon(Kz.Art("g_rmb"), "hud4-rmb", _active);
-            Tip(_active, () => $"<b>Magia ativa</b> (botão direito do mouse) · tecla {SkillTooltip.KeyOf(G.SkillSlot)}\n" + SkillTip(G.SkillSlot));
 
-            // menu quadrado (2 × 4)
-            var menu = Kz.El("hud4-menu", bar, pick: true);
+            // menu (3 + 2) à direita do console
+            var menu = Kz.El("hud4-menu hudg-menu", bottom, pick: true);
+            menu.style.width = MenuW;
             foreach (var (panel, glyph, key, label) in new[]
             {
-                // uma fileira de 5 botões quadrados; ranking (K), mapa (M), grupo (P) e ajuda (H) seguem nas teclas
+                // ranking (K), mapa (M), grupo (P) e ajuda (H) seguem nas teclas
                 (KezorGame.UiPanel.Inventory, "bag", "I", "Inventário"), (KezorGame.UiPanel.Character, "char", "C", "Personagem"),
                 (KezorGame.UiPanel.Guild, "guild", "G", "Guilda"), (KezorGame.UiPanel.Ascension, "a_mag", "A", "Árvore da Ascensão"),
                 (KezorGame.UiPanel.Options, "options", "O", "Opções"),
@@ -211,27 +259,6 @@ namespace Kezor.Client.UI
                 Tip(b, () => $"<b>{label}</b>  ({key})");
                 _menuBtns[panel] = b;
             }
-
-            // escudo e mana
-            _shield = bar.Put(new HudVBar(KezorLook.Hex("#3aa8c8"), KezorLook.Hex("#a8f0ff")));
-            _shield.AddToClassList("hud4-vbar--shield");
-            Kz.El("kzp-decor kzp-vframe", _shield);
-            _shieldText = Kz.Text("", "hud4-vbar__text", _shield);
-            Tip(_shield, () => $"<b>Escudo</b>  {S.Me.Shield}/{S.Me.MaxShield}\nSó segura golpes de jogadores: {Kezor.Core.Characters.Character.ShieldRatioPercent}% vai no escudo e o resto na vida.\nRecarrega na zona segura, {Kezor.Core.Characters.Character.ShieldDelaySeconds:0} s depois de levar dano.");
-            var manaBox = Kz.El("hud4-crystal hud4-crystal--mp", bar, pick: true);
-            Kz.El("kzp-decor kzp-socket", manaBox);
-            _mana = manaBox.Put(new HudCrystal(KezorLook.Hex("#081650"), KezorLook.Hex("#1c48c0"), KezorLook.Hex("#7ab8ff")));
-            _mpText = Kz.Text("", "hud4-crystal__text", manaBox);
-            Kz.Text("MANA", "hud4-crystal__cap", manaBox);
-            Tip(manaBox, () => $"<b>Cristal de Mana</b>  {S.Me.Mp}/{S.Me.MaxMp}");
-
-            // ordem da barra (HUD v5): Q W E R · Vida · Vigor · skills 1–5 · magia ativa · Escudo · Mana · menu; experiência embaixo
-            foreach (var el in new VisualElement[] { quick, lifeBox, _vigor, skills, _active, _shield, manaBox, menu }) { el.RemoveFromHierarchy(); bar.Add(el); }
-            exp.RemoveFromHierarchy(); bottom.Add(exp);
-            // asas de lâminas nas pontas do console (só no tema premium; atrás do conteúdo)
-            var wingL = Kz.El("kzp-decor kzp-wing kzp-wing--l", bar); wingL.SendToBack();
-            var wingR = Kz.El("kzp-decor kzp-wing kzp-wing--r", bar); wingR.SendToBack();
-            Kz.El("kzp-decor kzp-hudcrest", bar);                          // brasão alado no meio, por cima da borda
 
             // ---------------- chat
             var chat = Kz.El("hud-chat", hud);
