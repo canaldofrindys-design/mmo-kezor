@@ -94,31 +94,32 @@
 /* ------------------------------------------------------------------ janelas */
 .kz-root .kz-window {
     background-image: resource("UI/Gothic/g_window");
-    -unity-slice-left: 165; -unity-slice-right: 165; -unity-slice-top: 105; -unity-slice-bottom: 100; -unity-slice-scale: 0.5;
-    padding: 0 14px 28px 14px;
+    -unity-slice-left: 165; -unity-slice-right: 165; -unity-slice-top: 105; -unity-slice-bottom: 100; -unity-slice-scale: 0.32;
+    padding: 0 8px 18px 8px;
 }
-.kz-root .kz-window__header { background-image: none; height: 36px; margin: 40px 22px 0 22px; padding: 0 8px 0 34px; }
-.kz-root .kzp-crown { top: 0; width: 80px; height: 50px; margin-left: -40px; background-image: resource("UI/Gothic/g_crown"); }
+.kz-root .kz-window__header { background-image: none; height: 34px; margin: 24px 12px 0 12px; padding: 0 4px 0 30px; }
+.kz-root .kz-window__body { padding: 0 12px; }
+.kz-root .kzp-crown { top: 0; width: 52px; height: 32px; margin-left: -26px; background-image: resource("UI/Gothic/g_crown"); }
 .kz-root .kz-close { width: 28px; height: 28px; background-image: resource("UI/Gothic/g_close"); -unity-background-image-tint-color: #ffffff; }
 .kz-root .kz-close:hover { background-image: resource("UI/Gothic/g_close"); -unity-background-image-tint-color: #ffd0a0; }
 
 /* ------------------------------------------------------------------ painéis e dica */
 .kz-root .kz-panel {
     background-image: resource("UI/Gothic/g_tooltip");
-    -unity-slice-left: 70; -unity-slice-right: 70; -unity-slice-top: 70; -unity-slice-bottom: 60; -unity-slice-scale: 0.5;
-    padding: 18px 22px;
+    -unity-slice-left: 70; -unity-slice-right: 70; -unity-slice-top: 70; -unity-slice-bottom: 60; -unity-slice-scale: 0.36;
+    padding: 14px 18px;
 }
 .kz-root .hud-tip {
     background-image: resource("UI/Gothic/g_tooltip");
-    -unity-slice-left: 70; -unity-slice-right: 70; -unity-slice-top: 70; -unity-slice-bottom: 60; -unity-slice-scale: 0.5;
-    padding: 16px 20px;
+    -unity-slice-left: 70; -unity-slice-right: 70; -unity-slice-top: 70; -unity-slice-bottom: 60; -unity-slice-scale: 0.36;
+    padding: 14px 16px;
 }
 
 /* ------------------------------------------------------------------ botões e abas */
 .kz-root .kz-btn {
     background-image: resource("UI/Gothic/g_btn");
-    -unity-slice-left: 75; -unity-slice-right: 75; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.24;
-    padding: 2px 22px;
+    -unity-slice-left: 75; -unity-slice-right: 75; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.2;
+    padding: 2px 16px; white-space: nowrap;
 }
 .kz-root .kz-btn:hover, .kz-root .kz-btn--primary { background-image: resource("UI/Gothic/g_btn_hover"); }
 .kz-root .kz-btn--primary:hover { background-image: resource("UI/Gothic/g_btn_hover"); -unity-background-image-tint-color: #ffe6c8; }
@@ -126,8 +127,8 @@
 .kz-root .kz-btn:disabled { background-image: resource("UI/Gothic/g_btn"); -unity-background-image-tint-color: #8a8a8a; }
 .kz-root .kz-tab {
     background-image: resource("UI/Gothic/g_tab");
-    -unity-slice-left: 140; -unity-slice-right: 140; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.19;
-    height: 28px; padding: 2px 24px 0 24px;
+    -unity-slice-left: 140; -unity-slice-right: 140; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.11;
+    height: 26px; padding: 2px 12px 0 12px; white-space: nowrap; -unity-text-align: middle-center;
 }
 .kz-root .kz-tab:hover { background-image: resource("UI/Gothic/g_tab"); -unity-background-image-tint-color: #ffe2c0; }
 .kz-root .kz-tab--on { background-image: resource("UI/Gothic/g_tab_on"); -unity-background-image-tint-color: #ffffff; }
@@ -136,8 +137,8 @@
 .kz-root .hud-chat__log {
     background-color: rgba(0, 0, 0, 0); border-width: 0;
     background-image: resource("UI/Gothic/g_chat");
-    -unity-slice-left: 115; -unity-slice-right: 115; -unity-slice-top: 110; -unity-slice-bottom: 110; -unity-slice-scale: 0.5;
-    padding: 14px 20px;
+    -unity-slice-left: 115; -unity-slice-right: 115; -unity-slice-top: 110; -unity-slice-bottom: 110; -unity-slice-scale: 0.36;
+    padding: 12px 16px;
 }
 .kz-root .hud-toast {
     min-width: 440px; height: 64px; padding: 6px 84px 0 84px;
@@ -165,3 +166,15 @@
     -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0;
 }
 .kz-root .hud-buff__icon { left: 5px; top: 5px; right: 5px; bottom: 5px; }
+
+/* ------------------------------------------------------------------ ajustes de encaixe (teste no Unity, 1080p) */
+/* botões pequenos (+1, ×10, Viajar...): pontas finas e quase sem respiro, para o texto caber */
+.kz-root .kz-btn--small { -unity-slice-scale: 0.13; padding: 0 6px; min-height: 26px; }
+.kz-root .win-plus { min-width: 40px; padding: 0 4px; }
+/* abas do chat: largura fixa, sem quebrar a palavra */
+.kz-root .hud-chat__tabs .kz-tab { min-width: 78px; padding: 2px 8px 0 8px; margin: 0 3px 0 0; font-size: 12px; }
+/* quadro do herói: mais respiro entre o texto e a moldura */
+.kz-root .kz-panel.hud-player { padding: 12px 18px 12px 12px; }
+.kz-root .hud-player__row { margin-top: 3px; }
+/* nomes dos encaixes do equipamento legíveis */
+.kz-root .kz-slot__label { font-size: 11px; }
