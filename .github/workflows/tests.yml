@@ -1,5 +1,5 @@
 # Testes com o editor da Unity (EditMode e PlayMode). O testes.yml continua rodando o dotnet test e o build do servidor,
-# sem licença da Unity; este precisa do segredo UNITY_LICENSE no repositório antes da primeira execução.
+# sem licença da Unity; sem o segredo UNITY_LICENSE no repositório os passos do Unity são pulados.
 name: Automated Tests
 
 on:
@@ -12,14 +12,24 @@ jobs:
   test:
     name: Run Unity Tests
     runs-on: ubuntu-latest
+    env:
+      # sem o segredo (licença Personal do Unity 6 não gera Unity_lic.ulf) os passos do Unity são pulados;
+      # os testes do Core continuam no testes.yml, pelo dotnet test
+      HAS_UNITY_LICENSE: ${{ secrets.UNITY_LICENSE != '' }}
 
     steps:
+      - name: Sem licença do Unity
+        if: env.HAS_UNITY_LICENSE != 'true'
+        run: echo "::notice::Segredo UNITY_LICENSE não cadastrado; testes no editor do Unity pulados. Os testes do Core rodam no workflow Testes (dotnet test)."
+
       - name: Checkout
+        if: env.HAS_UNITY_LICENSE == 'true'
         uses: actions/checkout@v7
         with:
           lfs: true
 
       - name: Run Edit Mode Tests
+        if: env.HAS_UNITY_LICENSE == 'true'
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -28,6 +38,7 @@ jobs:
           artifactsPath: test-results/editmode
 
       - name: Run Play Mode Tests
+        if: env.HAS_UNITY_LICENSE == 'true'
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -36,7 +47,7 @@ jobs:
           artifactsPath: test-results/playmode
 
       - name: Upload Test Results
-        if: always()
+        if: always() && env.HAS_UNITY_LICENSE == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: test-results
