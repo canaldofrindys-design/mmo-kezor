@@ -8,7 +8,7 @@
 #   exec(open(D + 'kezor_oficios.py', encoding='utf-8').read(), G)
 #   G['build_oficios']()            # monta, aplica o passe mid poly e devolve o nome do modelo
 #   G['export_v2'](['MestraOficios'])   # AO + FBX em Assets/Resources/Models/Npcs/MestraOficios.fbx
-import math
+import math, random
 
 
 def _oficios_mats():
@@ -187,5 +187,99 @@ def build_oficios():
     r = mestra_oficios(c)
     r.location = (44, 10, 0)
     shape_pass(r)
+    midpoly(r, level=0, sharp_deg=70)
+    return r.name
+
+
+# ================================================================ bancada de ofícios (cenário ao lado da Mestra)
+def bancada_oficios(coll, name='BancadaOficios'):
+    """Bancada pesada de carvalho com bigorna, torno, quadro de ferramentas, lingotes, cadinho em brasa e o livro aberto.
+    Frente (-Y) é o lado de quem trabalha. ~1,9 x 0,9 m, tampo a 0,92 m."""
+    wood = mat('BenchWood', '#5e4330')
+    woodD = mat('BenchWoodDark', '#3f2c1f')
+    iron = mat('BenchIron', '#4c5157', rough=0.5, metal=0.6)
+    steel = mat('BenchSteel', '#7d858d', rough=0.35, metal=0.75)
+    brass = mat('OrielBrass', '#a88446', rough=0.45, metal=0.65)
+    leather = mat('OrielLeatherBelt', '#3c2a1e')
+    pages = mat('OrielPages', '#d9cdb2')
+    ingot = mat('BenchIngotRune', '#6f7a86', rough=0.35, metal=0.8)
+    ember = mat('BenchEmberGlow', '#ff8a3a', emit=3.5)
+    rune = mat('OrielRuneGlow', '#ffb85c', emit=3.0)
+    stone = mat('BenchStone', '#58534d')
+    b = B()
+    # pernas grossas com sapatas de ferro e travessas
+    for x in (-0.82, 0.82):
+        for y in (-0.32, 0.32):
+            cbox(b, (x, y, 0.44), (0.12, 0.12, 0.84), woodD, bev=0.02)
+            cbox(b, (x, y, 0.04), (0.15, 0.15, 0.08), iron, bev=0.012)
+        cbox(b, (x, 0, 0.22), (0.08, 0.6, 0.08), woodD, bev=0.015)
+    cbox(b, (0, 0.32, 0.22), (1.56, 0.07, 0.08), woodD, bev=0.015)
+    # prateleira de baixo com lingotes e carvão
+    cbox(b, (0, 0, 0.3), (1.6, 0.6, 0.04), wood, bev=0.01)
+    for i in range(4):
+        cbox(b, (-0.55 + i * 0.13, -0.05, 0.345), (0.11, 0.2, 0.05), ingot, bev=0.012, top=(0.85, 0.85))
+    for i in range(3):
+        cbox(b, (-0.49 + i * 0.13, -0.05, 0.395), (0.11, 0.2, 0.05), ingot, bev=0.012, top=(0.85, 0.85))
+    rnd = random.Random(15)
+    for i in range(9):                                                                     # carvão
+        b.ico((0.35 + rnd.random() * 0.35, -0.1 + rnd.random() * 0.25, 0.35), (0.05, 0.05, 0.04), stone, jit=0.3, seed=i)
+    # tampo grosso em pranchas com cintas de ferro
+    for i in range(5):
+        cbox(b, (0, -0.36 + i * 0.18, 0.89), (1.9, 0.175, 0.07), wood if i % 2 else woodD, bev=0.012)
+    for x in (-0.6, 0.6):
+        cbox(b, (x, 0, 0.895), (0.05, 0.92, 0.075), iron, bev=0.008)
+    # quadro de ferramentas nas costas
+    cbox(b, (0, 0.42, 1.32), (1.7, 0.05, 0.75), woodD, bev=0.015)
+    for x in (-0.86, 0.86):
+        cbox(b, (x, 0.42, 1.1), (0.08, 0.08, 1.2), woodD, bev=0.015)
+    cbox(b, (0, 0.4, 1.7), (1.8, 0.1, 0.06), wood, bev=0.015)
+    for i, x in enumerate((-0.6, -0.42, -0.25, 0.25, 0.42)):                               # ganchos e ferramentas
+        cbox(b, (x, 0.385, 1.55), (0.02, 0.04, 0.02), iron, bev=0.004)
+        if i == 0:   # tenaz
+            b.seg((x - 0.02, 0.37, 1.53), (x - 0.04, 0.37, 1.18), 0.018, iron)
+            b.seg((x + 0.02, 0.37, 1.53), (x + 0.04, 0.37, 1.18), 0.018, iron)
+        elif i == 1:   # martelo
+            b.seg((x, 0.37, 1.53), (x, 0.37, 1.2), 0.026, wood)
+            cbox(b, (x, 0.37, 1.52), (0.14, 0.05, 0.05), steel, bev=0.01)
+        else:          # cinzéis e lima
+            b.seg((x, 0.37, 1.53), (x, 0.37, 1.3), 0.018, wood)
+            b.seg((x, 0.37, 1.3), (x, 0.37, 1.2), 0.012, steel)
+    # serra pendurada
+    b.prism([(0.55, 1.5), (0.82, 1.5), (0.82, 1.42), (0.55, 1.38)], 0.385, 0.39, steel)
+    cbox(b, (0.52, 0.375, 1.45), (0.06, 0.03, 0.1), wood, bev=0.01)
+    # bigorna sobre tronco no canto esquerdo (+X)
+    cbox(b, (0.62, -0.05, 0.98), (0.2, 0.14, 0.1), iron, bev=0.015, top=(0.8, 0.8))
+    cbox(b, (0.62, -0.05, 1.06), (0.34, 0.16, 0.07), steel, bev=0.015)
+    b.seg((0.79, -0.05, 1.065), (0.9, -0.05, 1.07), 0.06, steel, w2=0.01, d=0.05, d2=0.01)  # bico
+    # torno de bancada no canto direito (-X)
+    cbox(b, (-0.78, -0.4, 0.98), (0.14, 0.1, 0.1), iron, bev=0.012)
+    cbox(b, (-0.78, -0.47, 1.0), (0.16, 0.03, 0.12), steel, bev=0.008)
+    b.seg((-0.78, -0.53, 0.98), (-0.78, -0.62, 0.98), 0.02, iron)
+    b.seg((-0.84, -0.62, 0.98), (-0.72, -0.62, 0.98), 0.016, iron)
+    # cadinho de pedra com brasa e lingote rúnico resfriando
+    b.lathe((-0.35, 0.12, 0.925), [(0.12, 0), (0.14, 0.08), (0.12, 0.14), (0.09, 0.14)], 10, stone)
+    b.lathe((-0.35, 0.12, 1.05), [(0.09, 0), (0.0, 0.01)], 10, ember)
+    cbox(b, (-0.12, -0.12, 0.94), (0.2, 0.06, 0.035), ingot, bev=0.01, top=(0.85, 0.8))
+    cbox(b, (-0.12, -0.152, 0.94), (0.12, 0.004, 0.012), rune, bev=0.002)
+    # livro de ofícios aberto e tinteiro
+    for s_, ang in ((1, 8), (-1, -8)):
+        b.tf(loc=(0.12 + s_ * 0.11, -0.2, 0.935), rot=(0, ang, 0))
+        cbox(b, (0, 0, 0), (0.22, 0.3, 0.02), leather, bev=0.004)
+        cbox(b, (0, 0, 0.014), (0.2, 0.28, 0.012), pages, bev=0.003)
+        b.reset()
+    b.lathe((0.32, -0.05, 0.925), [(0.03, 0), (0.035, 0.04), (0.015, 0.06)], 8, iron)
+    b.seg((0.32, -0.05, 0.96), (0.36, -0.02, 1.1), 0.006, brass)
+    # lamparina rúnica no alto do quadro
+    b.seg((0.0, 0.38, 1.73), (0.0, 0.22, 1.82), 0.03, iron)
+    b.lathe((0.0, 0.2, 1.7), [(0.0, 0), (0.06, 0.03), (0.06, 0.1), (0.03, 0.13)], 8, brass)
+    b.gem((0.0, 0.2, 1.765), 0.04, 0.06, rune)
+    return env_single(name, coll, b)
+
+
+def build_bancada():
+    """Monta a bancada na coleção Environment, aplica o mid poly leve e devolve o nome."""
+    c = collection('Environment')
+    r = bancada_oficios(c)
+    r.location = (46.5, 10, 0)
     midpoly(r, level=0, sharp_deg=70)
     return r.name

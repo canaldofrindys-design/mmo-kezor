@@ -30,6 +30,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Mercadora Tália | Npcs/MercadoraTalia.fbx | 548 |
 | Ferreiro Bram | Npcs/FerreiroBram.fbx | 512 |
 | Sentinela Orvo | Npcs/SentinelaOrvo.fbx | 636 |
+| Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
 | Lobo Cinzento | Monsters/LoboCinzento.fbx | 384 |
@@ -475,3 +476,5 @@ com frascos de essência, livro de ofícios preso por corrente, meia-capa no omb
 trança e martelo rúnico na mão direita. Paleta sóbria (verde-acinzentado, couro, latão), brilho só nas runas, lentes e frascos.
 Rodar depois da cadeia lib → humans → monsters → env → equip → classes2 → export (sem a última linha) → heroes2 → midpoly → heroes3,
 chamar `build_oficios()` e `export_v2(['MestraOficios'])`. Prévia: `Art/previews/npc_mestra_oficios.png`.
+Bancada: `build_bancada()` e `export_v2(['BancadaOficios'])`; no jogo fica 1,9 m atrás da Mestra (`MapDefinition.CraftBench*`,
+obstáculo no servidor, `WorldBuilder.BuildCraftBench` no cliente). Prévia com as duas: `Art/previews/bancada_oficios.png`.

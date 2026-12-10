@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Kezor.Core;
 using Kezor.Core.Characters;
@@ -104,6 +105,23 @@ namespace Kezor.Tests
             Assert.IsFalse(vale.IsBlocked(npc.X, npc.Z), "a Mestra não pode ficar dentro de um prédio");
             Assert.IsTrue(vale.InSafeZone(npc.X, npc.Z), "a bancada fica na vila (CRAFT MAKE pede a vila)");
             Assert.AreEqual(vale.Npcs.Count, vale.Npcs.Select(n => n.Id).Distinct().Count());
+        }
+
+        [Test]
+        public void CraftBenchSitsBehindTheMasterWithoutTouchingOtherObstacles()
+        {
+            var vale = MapDefinition.Get(MapDefinition.ValeId);
+            var npc = vale.Npcs.Single(n => n.Role == "craft");
+            float bx = MapDefinition.CraftBenchX, bz = MapDefinition.CraftBenchZ;
+            Assert.IsTrue(vale.IsBlocked(bx, bz), "a bancada bloqueia a passagem");
+            Assert.IsTrue(vale.InSafeZone(bx, bz));
+            float d = MathK.Dist(npc.X, npc.Z, bx, bz);
+            Assert.That(d, Is.InRange(MapDefinition.CraftBenchRadius + 0.5f, 2.5f), "perto da Mestra, sem engolir ela");
+            float center = MapDefinition.ValeCenter;
+            Assert.Greater(MathK.Dist(center, center, bx, bz), MathK.Dist(center, center, npc.X, npc.Z), "a bancada fica atrás, do lado de fora");
+            var others = vale.Obstacles.Where(o => !(Math.Abs(o.X - bx) < 1e-3f && Math.Abs(o.Z - bz) < 1e-3f));
+            foreach (var o in others)
+                Assert.Greater(MathK.Dist(o.X, o.Z, bx, bz), o.R + MapDefinition.CraftBenchRadius - 0.05f, "não encosta em outro obstáculo");
         }
 
         [Test]

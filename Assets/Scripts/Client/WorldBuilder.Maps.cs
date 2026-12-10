@@ -84,6 +84,23 @@ namespace Kezor.Client
             chest.transform.localRotation = Quaternion.LookRotation(dir.normalized);
         }
 
+        /// <summary>Bancada de ofícios atrás da Mestra Oriel (Direção 2.0), com a frente virada para a vila.</summary>
+        private static void BuildCraftBench(Transform parent)
+        {
+            var pos = new Vector3(MapDefinition.CraftBenchX, 0, MapDefinition.CraftBenchZ);
+            var bench = ModelLibrary.Instantiate("Environment/BancadaOficios", "Bancada de ofícios", parent);
+            if (bench == null)
+            {
+                var b = new MeshBuilder();
+                b.Box(new Vector3(0, 0.45f, 0), new Vector3(1.9f, 0.9f, 0.9f), KezorLook.Hex("#5e4330"));
+                b.Box(new Vector3(0, 1.3f, -0.42f), new Vector3(1.7f, 0.75f, 0.06f), KezorLook.Hex("#3f2c1f"));
+                bench = KezorLook.MakeObject("Bancada de ofícios", b.ToMesh("bench"), parent);
+            }
+            bench.transform.localPosition = pos;
+            var dir = new Vector3(_map.SafeX, 0, _map.SafeZ) - pos; dir.y = 0;
+            if (dir.sqrMagnitude > 0.01f) bench.transform.localRotation = Quaternion.LookRotation(dir.normalized);
+        }
+
         // ---------------------------------------------------------------- Pântano de Turfa Negra
         private static float SwampHeight(float x, float z)
         {
