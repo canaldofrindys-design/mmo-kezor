@@ -100,6 +100,9 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Penhasco gelado do cume (Direção 2.0, `kezor_pico.py`) | Environment/PenhascoGelado.fbx | 1 628 |
 | Cristais de gelo do trono (Direção 2.0, `kezor_pico.py`) | Environment/CristalPico.fbx | 248 |
 | Cristais rubros da Fenda (Direção 2.0, `kezor_pico.py`) | Environment/CristalFenda.fbx | 248 |
+| Sentinela Brena (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaBrena.fbx | 6 382 |
+| Sentinela Caio (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaCaio.fbx | 6 814 |
+| Sentinela Mírian (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaMirian.fbx | 7 184 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -834,3 +837,10 @@ gelo facetada, pingentes no beiral, veios de gelo aceso nas frestas e neve no p�
 viram grupos de cristais (gelo claro e gelo rubro) sobre pedra com neve, com núcleo aceso e lascas no chão. Tudo numa malha só
 por mapa, com a versão procedural de volta se faltar o FBX. Prévias: `Art/previews/penhasco_gelado.png`, `cristal_pico.png` e
 `cristal_fenda.png`.
+Sentinelas da vila (`kezor_sentinelas.py`: `build_sentinelas()` + `export_v2(SENTINELAS)`): os três guardas que repetiam o
+modelo do Sentinela Orvo ganham corpo, rosto e arma próprios, com o uniforme da guarda (sobreveste cinza com faixa âmbar e a
+chama acesa, ombreiras de ferro escurecido). Brena, no portão norte, tem rabo de cavalo ruivo, gibão acolchoado, glaive e trompa
+de chifre no cinto; Caio, no leste, cota de malha, elmo de nasal com crista, lança curta, espada embainhada e escudo-pipa com a
+chama; Mírian, no oeste, é a veterana de cabelo grisalho, tapa-olho e cicatriz, com arco longo e aljava. O cliente escolhe o
+modelo pelo nome (`Models.GuardModels`) e volta ao do Orvo se faltar o FBX. Prévias: `Art/previews/npc_sentinela_brena.png`,
+`npc_sentinela_caio.png` e `npc_sentinela_mirian.png`.

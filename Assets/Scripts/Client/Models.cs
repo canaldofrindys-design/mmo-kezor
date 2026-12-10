@@ -253,6 +253,15 @@ namespace Kezor.Client
             { "Pequeno Bento", ("Npcs/PequenoBento", 0.68f) },
         };
 
+        /// <summary>
+        /// Sentinelas da vila com modelo próprio (Art/scripts/kezor_sentinelas.py), pelo nome do NPC "guard"; o Sentinela Orvo
+        /// e qualquer guarda novo sem entrada aqui usam o modelo padrão da guarda (<see cref="NpcModel"/>).
+        /// </summary>
+        public static readonly Dictionary<string, string> GuardModels = new Dictionary<string, string>
+        {
+            { "Sentinela Brena", "Npcs/SentinelaBrena" }, { "Sentinela Caio", "Npcs/SentinelaCaio" }, { "Sentinela Mírian", "Npcs/SentinelaMirian" },
+        };
+
         public static Rig Npc(string name, string role)
         {
             if (role == "deco" && DecoModels.TryGetValue(name, out var deco))
@@ -271,6 +280,11 @@ namespace Kezor.Client
                 int h = 0; foreach (var ch in name) h = h * 31 + ch;
                 var cls = classes[(h & 0x7fffffff) % classes.Length].Class;
                 return Gear.Player(name, cls, new Kezor.Core.Items.Appearance());
+            }
+            if (role == "guard" && GuardModels.TryGetValue(name, out var gpath))
+            {
+                var gr = ModelLibrary.Rig(gpath, name);
+                if (gr != null) return gr;
             }
             var fbx = ModelLibrary.Rig(NpcModel(role), name);
             if (fbx != null) return fbx;
