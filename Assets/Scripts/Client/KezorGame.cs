@@ -710,36 +710,40 @@ namespace Kezor.Client
             }
 
             if (GUIUtility.keyboardControl != 0) return; // digitando em algum campo
-            // atalhos de skill 1–9 e 0 (como no MU); com Ctrl, põe a skill sob o mouse (janela de skills) no atalho
+            if (!_showOptions) KeyBinds.Capturing = null;
+            if (KeyBinds.Suspended) return;              // Opções ▸ Teclas esperando a tecla nova
+            // atalhos de skill (1–9 e 0 de fábrica, reconfiguráveis); com Ctrl, põe a skill sob o mouse (janela de skills) no atalho
             for (int i = 0; i < SkillCatalog.BarSize; i++)
             {
-                if (!InputK.KeyDown(i == 9 ? KeyCode.Alpha0 : KeyCode.Alpha1 + i)) continue;
+                if (!KeyBinds.Down(SkillKeys[i])) continue;
                 if (InputK.Ctrl && HoverSkillId != 0) Send($"SKILLBAR {i} {HoverSkillId}");
                 else { _skillSlot = i; CastOnLockedTarget(i); }   // com alvo travado, o número já usa a skill (Direção 2.0)
             }
             TickTargeting();
-            if (InputK.KeyDown(KeyCode.Q)) UseQuick(0);      // atalhos de consumível Q W E R (HUD v4)
-            if (InputK.KeyDown(KeyCode.W)) UseQuick(1);
-            if (InputK.KeyDown(KeyCode.E)) UseQuick(2);
-            if (InputK.KeyDown(KeyCode.R)) UseQuick(3);
-            if (InputK.KeyDown(KeyCode.Space)) PickNearest();
-            if (InputK.KeyDown(KeyCode.C)) _showChar = !_showChar;
-            if (InputK.KeyDown(KeyCode.I) || InputK.KeyDown(KeyCode.V)) _showInv = !_showInv;
-            if (InputK.KeyDown(KeyCode.P)) _showParty = !_showParty;
-            if (InputK.KeyDown(KeyCode.H) || InputK.KeyDown(KeyCode.F1)) _showHelp = !_showHelp;
-            if (InputK.KeyDown(KeyCode.M)) _showWorldMap = !_showWorldMap;
-            if (InputK.KeyDown(KeyCode.O)) _showOptions = !_showOptions;
-            if (InputK.KeyDown(KeyCode.Home)) _iso.ResetView();   // única forma de voltar a câmera ao padrão
-            if (InputK.KeyDown(KeyCode.A)) Toggle(UiPanel.Ascension);   // Árvore da Ascensão
-            if (InputK.KeyDown(KeyCode.X)) Send("MOUNT"); // monta/desmonta (o servidor valida); R virou atalho de poção
+            if (KeyBinds.Down("quick0")) UseQuick(0);      // atalhos de consumível (Q W E R de fábrica, HUD v4)
+            if (KeyBinds.Down("quick1")) UseQuick(1);
+            if (KeyBinds.Down("quick2")) UseQuick(2);
+            if (KeyBinds.Down("quick3")) UseQuick(3);
+            if (KeyBinds.Down("pick")) PickNearest();
+            if (KeyBinds.Down("char")) _showChar = !_showChar;
+            if (KeyBinds.Down("inventory")) _showInv = !_showInv;
+            if (KeyBinds.Down("party")) _showParty = !_showParty;
+            if (KeyBinds.Down("help")) _showHelp = !_showHelp;
+            if (KeyBinds.Down("map")) _showWorldMap = !_showWorldMap;
+            if (KeyBinds.Down("options")) _showOptions = !_showOptions;
+            if (KeyBinds.Down("camera")) _iso.ResetView();   // única forma de voltar a câmera ao padrão
+            if (KeyBinds.Down("ascension")) Toggle(UiPanel.Ascension);   // Árvore da Ascensão
+            if (KeyBinds.Down("mount")) Send("MOUNT"); // monta/desmonta (o servidor valida); R virou atalho de poção
             TryTradeHotkey();
-            if (InputK.KeyDown(KeyCode.G)) { _showGuild = !_showGuild; if (_showGuild) Send("GUILD INFO"); }
-            if (InputK.KeyDown(KeyCode.N)) _showCraft = !_showCraft;
-            if (InputK.KeyDown(KeyCode.U)) { _showMyBuyShop = !_showMyBuyShop; if (_showMyBuyShop) Send("BUYSHOP MINE"); }   // loja de compra   // crafting (Direção 2.0)
-            if (InputK.KeyDown(KeyCode.K)) { _showRanking = !_showRanking; if (_showRanking) OpenRanking(_rankTab); }
-            if (InputK.KeyDown(KeyCode.B)) { _showMyShop = !_showMyShop; if (_showMyShop) { _showInv = true; Send("SHOP MINE"); } }
+            if (KeyBinds.Down("guild")) { _showGuild = !_showGuild; if (_showGuild) Send("GUILD INFO"); }
+            if (KeyBinds.Down("craft")) _showCraft = !_showCraft;
+            if (KeyBinds.Down("buyshop")) { _showMyBuyShop = !_showMyBuyShop; if (_showMyBuyShop) Send("BUYSHOP MINE"); }   // loja de compra   // crafting (Direção 2.0)
+            if (KeyBinds.Down("ranking")) { _showRanking = !_showRanking; if (_showRanking) OpenRanking(_rankTab); }
+            if (KeyBinds.Down("shop")) { _showMyShop = !_showMyShop; if (_showMyShop) { _showInv = true; Send("SHOP MINE"); } }
             if (InputK.KeyDown(KeyCode.Escape)) CloseAll();
         }
+
+        private static readonly string[] SkillKeys = { "skill0", "skill1", "skill2", "skill3", "skill4", "skill5", "skill6", "skill7", "skill8", "skill9" };
 
         /// <summary>Todas as skills da classe (aprendidas ou não) e as de arma que o herói tem agora: a lista da janela de skills.</summary>
         public List<SkillDefinition> ClassSkills()

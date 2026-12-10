@@ -24,9 +24,9 @@ namespace Kezor.Client
         private void TickTargeting()
         {
             if (_selectedTarget != 0 && !LockedTargetAlive(out _)) _selectedTarget = 0;
-            if (InputK.KeyDown(KeyCode.Tab)) CycleTarget();
-            if (InputK.KeyDown(KeyCode.F) && _selectedTarget != 0) Send($"ATTACK {_selectedTarget}");
-            if (InputK.KeyDown(KeyCode.Y)) AssistLeader();
+            if (KeyBinds.Down("target")) CycleTarget();
+            if (KeyBinds.Down("attack") && _selectedTarget != 0) Send($"ATTACK {_selectedTarget}");
+            if (KeyBinds.Down("assist")) AssistLeader();
         }
 
         /// <summary>Trava no próximo monstro vivo por ordem de distância (o primeiro Tab pega o mais perto).</summary>

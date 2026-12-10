@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Kezor.Core;
 using Kezor.Core.Characters;
 using Kezor.Core.Combat;
 using Kezor.Core.Items;
@@ -838,6 +839,8 @@ namespace Kezor.Client.UI
         private readonly Toggle _minimap, _vsync, _full;
         private readonly VisualElement _conn;
         private readonly Label _connLabel;
+        private readonly Label? _keyMsg;
+        private readonly List<(string Id, Button Btn)> _keyBtns = new List<(string, Button)>();
 
         public OptionsWindow(UiRoot ui) : base(ui, "options", "Opções", 440, new Vector2(580, 120))
         {
@@ -894,8 +897,19 @@ namespace Kezor.Client.UI
             Kz.El("kz-divider", Body);
 
             Kz.Text("Teclas", "kz-h2", Body);
-            Kz.Text("Andar/atacar: botão esquerdo · Skill: botão direito · 1–9 e 0 escolhem o atalho de skill (Ctrl + número no Personagem troca) · Q W E R atalhos de poção (arraste da mochila) · Espaço pega item · X montaria · A Árvore da Ascensão · T troca (mouse sobre o jogador)\n" +
-                    "C personagem · I inventário · P grupo · G guilda · K ranking · B loja pessoal · M mapa · O opções · H ajuda · Enter chat · Esc fecha janelas", "kz-text-2", Body);
+            Kz.Text("Botão esquerdo anda e ataca, botão direito usa a skill, Ctrl + atalho põe a skill sob o mouse, Enter abre o chat e Esc fecha as janelas (esses ficam fixos). " +
+                    "Clique numa tecla abaixo e aperte a nova; se ela já era de outra ação, as duas trocam. Esc cancela.", "kz-text-2", Body);
+            _keyMsg = Kz.Text("", "kz-text", Body);
+            foreach (var a in KeyMap.Actions)
+            {
+                var r = Row(Body);
+                var l = Kz.Text(a.Label, "kz-text", r); l.style.width = 230;
+                string id = a.Id;
+                var b = Kz.Btn("", () => { KeyBinds.Capturing = KeyBinds.Capturing == id ? null : id; _keyMsg!.Set(""); }, "kz-btn kz-btn--small", r);
+                b.style.minWidth = 96;
+                _keyBtns.Add((id, b));
+            }
+            Kz.Btn("Teclas de fábrica", () => { KeyBinds.Capturing = null; KeyBinds.Reset(); _keyMsg!.Set("Teclas de fábrica de volta."); }, "kz-btn kz-btn--small", Row(Body));
         }
 
         private static string QualityName(string n) => n switch
@@ -904,7 +918,6 @@ namespace Kezor.Client.UI
         };
 
         public override bool Wanted => G._showOptions;
-        public override void Close() => G._showOptions = false;
 
         public override void Refresh()
         {
@@ -924,7 +937,33 @@ namespace Kezor.Client.UI
             int[] fpsVals = { 30, 60, 120, 144 };
             for (int i = 0; i < _fps.Count; i++) _fps[i].SetClass("kz-btn--on", Application.targetFrameRate == fpsVals[i]);
             _minimap.SetValueWithoutNotify(G.MinimapOn);
+            TickKeyCapture();
+            foreach (var (id, btn) in _keyBtns)
+            {
+                bool cap = KeyBinds.Capturing == id;
+                string t = cap ? "aperte..." : KeyBinds.Label(id);
+                if (btn.text != t) btn.text = t;
+                btn.SetClass("kz-btn--on", cap);
+            }
         }
+
+        /// <summary>Esperando tecla: Esc cancela, tecla reservada avisa, as outras vão para a ação (trocando se preciso).</summary>
+        private void TickKeyCapture()
+        {
+            var id = KeyBinds.Capturing;
+            if (id == null) return;
+            var k = InputK.PressedKey();
+            if (k == KeyCode.None) return;
+            KeyBinds.CaptureFrame = Time.frameCount;
+            if (k == KeyCode.Escape) { KeyBinds.Capturing = null; _keyMsg!.Set(""); return; }
+            if (!KeyBinds.Assign(id, k, out var swapped)) { _keyMsg!.Set($"<b>{KeyMap.Display(k.ToString())}</b> é fixa; escolha outra tecla."); return; }
+            KeyBinds.Capturing = null;
+            string? other = null;
+            if (swapped != null) foreach (var a in KeyMap.Actions) if (a.Id == swapped) other = a.Label;
+            _keyMsg!.Set(other != null ? $"Trocou com <b>{other}</b>, que agora usa <b>{KeyBinds.Label(swapped!)}</b>." : "");
+        }
+
+        public override void Close() { KeyBinds.Capturing = null; G._showOptions = false; }
 
         /// <summary>Aplica as preferências salvas ao iniciar o jogo.</summary>
         public static void ApplySaved()
@@ -946,8 +985,9 @@ namespace Kezor.Client.UI
                 "• Clique (ou segure) no chão para andar. Clique num monstro para atacar sem parar.\n" +
                 "• Teclas 1–9 e 0 escolhem o atalho de skill; botão direito usa no alvo (buffs, estandartes e ecos não precisam de alvo).\n" +
                 "• Skills novas: use o orbe/pergaminho da skill (Usar na mochila). No Personagem (C), mouse na skill + Ctrl + número põe no atalho.\n" +
-                "• Q / W: poção de vida / mana (ou clique nas orbes). Espaço pega o item mais próximo.\n" +
-                "• R monta e desmonta. Asas, montaria e mascote têm slot próprio no inventário.\n" +
+                "• Q W E R: atalhos de poção (arraste da mochila; ou clique nas orbes). Espaço pega o item mais próximo.\n" +
+                "• X monta e desmonta. Asas, montaria e mascote têm slot próprio no inventário.\n" +
+                "• Todas essas teclas mudam em Opções (O) ▸ Teclas; aqui estão as de fábrica.\n" +
                 "• Roda do mouse: zoom. Botão do meio arrastando: girar a câmera.");
             Section("Raça, ofício, karma e crafting",
                 "• Na criação você escolhe a raça; ela define as classes possíveis e dá um traço permanente.\n" +

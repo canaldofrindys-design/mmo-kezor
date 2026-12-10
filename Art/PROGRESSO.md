@@ -620,7 +620,7 @@ referência a arquivos de outros jogos).
   `cidade_v4_portao.png`, `cidade_v4_taverna.png`, `cidade_v4_capela.png` e as versões `_noite`.
 
 ## Pendências
-- Teclas ainda não são reconfiguráveis (a janela de opções só lista); rebinding fica para depois.
+- ~~Teclas ainda não são reconfiguráveis (a janela de opções só lista); rebinding fica para depois.~~ Feito: Opções ▸ Teclas troca a tecla de cada uma das 33 ações (regras no `KeyMap` do Core, com teste; salvas em `kz.keys` no PlayerPrefs). Botões do mouse, Ctrl, Enter e Esc ficam fixos. Os atalhos extras V (inventário) e F1 (ajuda) saíram: cada ação tem uma tecla só.
 - Duas skills básicas da mesma classe às vezes têm emblemas parecidos (ex.: Jab e Gancho); dá para diferenciar mais.
 - Sem TLS na conexão: a senha vai pela rede até o servidor (que só guarda o hash). Usar TLS/túnel antes de abrir ao público.
 - O recorte da câmera às vezes pega a borda de uma casa ao lado do herói (ela fica pontilhada).
