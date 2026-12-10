@@ -415,12 +415,67 @@ namespace Kezor.EditorTools
         }
 
         /// <summary>Desenho próprio para skills que, pela regra geral, repetiriam o símbolo da classe (magias de alvo único da
-        /// Arcanista, skills de arma e a Casca do Bosque). Pelo id do SkillCatalog.</summary>
+        /// Arcanista, golpes múltiplos do Punho de Brasa, skills de arma e a Casca do Bosque). Pelo id do SkillCatalog.</summary>
         private static readonly Dictionary<int, Action<R, Color, Color>> Glyphs = new Dictionary<int, Action<R, Color, Color>>
         {
             { 36, Flame }, { 37, Wave }, { 38, Bolt }, { 39, Meteor }, { 40, Whirl }, { 41, (g, a, d) => Ghost(g, a, d, false) }, { 42, Flame },
+            { 28, Jab }, { 29, Hook }, { 31, FistVolley }, { 32, AshColumn },
             { 45, ShieldGlyph }, { 50, StrikeDown }, { 51, Axe }, { 52, Lance }, { 53, ShieldGlyph }, { 54, Whirl },
         };
+
+        /// <summary>Punho do Punho de Brasa deslocado, girado e em escala (o <see cref="Fist"/> fica no centro, sem brasa).</summary>
+        private static void FistAt(R g, Color acc, Color dark, float dx, float dy, float k, float deg)
+        {
+            Vector2 T(Vector2 v) => new Vector2(64 + (v.x - 64) * k + dx, 64 + (v.y - 64) * k + dy);
+            var fist = new[] { new Vector2(38, 46), new Vector2(86, 40), new Vector2(94, 52), new Vector2(92, 82), new Vector2(76, 96), new Vector2(46, 96), new Vector2(34, 80) }.Select(T).ToArray();
+            var cuff = new[] { new Vector2(46, 96), new Vector2(76, 96), new Vector2(74, 112), new Vector2(48, 112) }.Select(T).ToArray();
+            var c = T(new Vector2(64, 70));
+            Shape(g, Rot(fist, deg, c.x, c.y).Select(v => v).ToArray(), R.Hex("#c47a4a"), dark);
+            for (int i = 0; i < 3; i++)
+            {
+                var a = Rot(new[] { T(new Vector2(50 + i * 12, 46)), T(new Vector2(50 + i * 12, 62)) }, deg, c.x, c.y);
+                g.Line(a[0], a[1], 3f * k, dark);
+            }
+            g.Poly(Rot(cuff, deg, c.x, c.y), R.Hex("#5a3a22"));
+        }
+
+        private static void Jab(R g, Color acc, Color dark)
+        {
+            for (int i = 0; i < 3; i++) g.Line(new Vector2(10, 44 + i * 18), new Vector2(34 - i * 4, 44 + i * 18), 5f, new Color(acc.r, acc.g, acc.b, 0.85f - i * 0.2f));
+            FistAt(g, acc, dark, 10, 0, 0.85f, 90);
+            Burst(g, 108, 56, 14, 7, acc);
+        }
+
+        private static void Hook(R g, Color acc, Color dark)
+        {
+            var arc = new Vector2[20];
+            for (int i = 0; i < 20; i++) { float a = Mathf.PI * (0.55f + 0.7f * i / 19f); arc[i] = new Vector2(64 + Mathf.Cos(a) * 46, 76 + Mathf.Sin(a) * -46); }
+            Ribbon(g, arc, 6f, new Color(acc.r, acc.g, acc.b, 0.8f));
+            FistAt(g, acc, dark, 4, 8, 0.85f, -25);
+            Burst(g, 92, 26, 14, 7, acc); Burst(g, 104, 46, 8, 6, Color.Lerp(acc, Color.white, 0.4f));
+        }
+
+        private static void FistVolley(R g, Color acc, Color dark)
+        {
+            FistAt(g, acc, dark, -22, -18, 0.55f, 80);
+            FistAt(g, acc, dark, 18, -4, 0.55f, 95);
+            FistAt(g, acc, dark, -14, 26, 0.55f, 85);
+            Burst(g, 104, 30, 10, 6, acc); Burst(g, 108, 92, 10, 6, acc);
+        }
+
+        private static void AshColumn(R g, Color acc, Color dark)
+        {
+            var ash = R.Hex("#8a7a70"); var ashL = R.Hex("#c8b8a8");
+            for (int i = 0; i < 4; i++)
+            {
+                float y = 92 - i * 20, r = 16 - i * 2;
+                g.Poly(R.Circle(64 + (i % 2 == 0 ? -6 : 6), y, r + 3, 14), dark);
+                g.Poly(R.Circle(64 + (i % 2 == 0 ? -6 : 6), y, r, 14), Color.Lerp(ash, ashL, i / 3f));
+            }
+            for (int i = 0; i < 5; i++) { float a = Mathf.PI * (0.1f + 0.2f * i); g.Line(new Vector2(64, 112), new Vector2(64 + Mathf.Cos(a) * 46, 112 - Mathf.Sin(a) * 10), 3f, acc); }
+            g.Line(new Vector2(14, 114), new Vector2(114, 114), 4f, dark);
+            Burst(g, 64, 28, 12, 7, acc);
+        }
 
         private static void Flame(R g, Color acc, Color dark)
         {
