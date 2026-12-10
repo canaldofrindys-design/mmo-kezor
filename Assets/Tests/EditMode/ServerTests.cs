@@ -295,8 +295,9 @@ namespace Kezor.Tests
             StringAssert.Contains("vila", gs.Handle(1, $"ATTACK {b.Id}"));
             a.X = 30; a.Z = 30; b.X = 31; b.Z = 30;
             StringAssert.StartsWith("OK", gs.Handle(1, $"ATTACK {b.Id}"));
-            for (int i = 0; i < 400 && a.Infamy == 0; i++) gs.Tick(0.05f);
-            Assert.AreEqual(1, a.Infamy);
+            for (int i = 0; i < 400 && !a.IsChaotic; i++) gs.Tick(0.05f);
+            Assert.IsTrue(a.IsChaotic, "matar um inocente dá karma");
+            Assert.AreEqual(2, a.Infamy, "caótico: nome vermelho");
             Assert.IsTrue(gs.Map.InSafeZone(b.X, b.Z));   // derrotado renasce na vila
         }
 

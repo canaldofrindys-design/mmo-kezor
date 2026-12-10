@@ -212,6 +212,18 @@ namespace Kezor.Core.Items
         public static readonly ItemDefinition LifeStone = Add(new ItemDefinition { Id = 1013, Name = "Pedra da Vida", Kind = ItemKind.Material, MaxStack = 1, Value = 0, Bound = true });
         public static readonly ItemDefinition FortressInsignia = Add(new ItemDefinition { Id = 1011, Name = "Insígnia da Fortaleza", Kind = ItemKind.Material, MaxStack = 100, Value = 20_000 });
 
+        // Materiais de crafting (Direção 2.0, design/gdd/crafting.md): caem de monstros a partir do nível indicado em DropLevel;
+        // os dois refinados (lingote e tecido) só saem do crafting.
+        public static readonly ItemDefinition TannedHide = Add(new ItemDefinition { Id = 1100, Name = "Couro Curtido", Kind = ItemKind.Material, MaxStack = 100, Value = 200, DropLevel = 1 });
+        public static readonly ItemDefinition BlackIronOre = Add(new ItemDefinition { Id = 1101, Name = "Minério de Ferro Negro", Kind = ItemKind.Material, MaxStack = 100, Value = 250, DropLevel = 1 });
+        public static readonly ItemDefinition VeilThread = Add(new ItemDefinition { Id = 1102, Name = "Fio de Véu", Kind = ItemKind.Material, MaxStack = 100, Value = 900, DropLevel = 20 });
+        public static readonly ItemDefinition BurningAsh = Add(new ItemDefinition { Id = 1103, Name = "Cinza Ardente", Kind = ItemKind.Material, MaxStack = 100, Value = 2_500, DropLevel = 40 });
+        public static readonly ItemDefinition ShadowEssence = Add(new ItemDefinition { Id = 1104, Name = "Essência Sombria", Kind = ItemKind.Material, MaxStack = 100, Value = 8_000, DropLevel = 70 });
+        public static readonly ItemDefinition RuneSteelIngot = Add(new ItemDefinition { Id = 1110, Name = "Lingote de Aço Rúnico", Kind = ItemKind.Material, MaxStack = 100, Value = 1_500 });
+        public static readonly ItemDefinition EnchantedCloth = Add(new ItemDefinition { Id = 1111, Name = "Tecido Encantado", Kind = ItemKind.Material, MaxStack = 100, Value = 2_000 });
+        /// <summary>Materiais que caem de monstros (com o nível mínimo em DropLevel).</summary>
+        public static readonly ItemDefinition[] CraftDrops = { TannedHide, BlackIronOre, VeilThread, BurningAsh, ShadowEssence };
+
         // Asas (criadas na Forja Arcana): bônus de dano e absorção; aceitam runas como os equipamentos.
         public static readonly ItemDefinition AshWings = Add(new ItemDefinition { Id = 300, Name = "Asas de Cinza", Kind = ItemKind.Wings, Slot = EquipSlot.Wings, Defense = 8, WingDamagePercent = 12, WingAbsorbPercent = 12, ReqLevel = 40, BaseDurability = 200, Tier = 1 });
         public static readonly ItemDefinition DuskWings = Add(new ItemDefinition { Id = 301, Name = "Asas do Crepúsculo", Kind = ItemKind.Wings, Slot = EquipSlot.Wings, Defense = 16, WingDamagePercent = 32, WingAbsorbPercent = 25, ReqLevel = 80, BaseDurability = 220, Tier = 2 });

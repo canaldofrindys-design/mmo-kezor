@@ -317,7 +317,7 @@ namespace Kezor.Core.Server
                 if (cmd == "RESUME") return Resume(s, parts);
                 if (cmd == "SELECT") return BackToSelect(s);
                 if (cmd == "PASS") return ChangePassword(s, parts);   // troca de senha (seguranca-login-tls story 007)
-                if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT|LAM|COM|INV|PUN> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
+                if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT|LAM|COM|INV|PUN> [HUM|SIL|UMB|CIN|ROC] | PROF [INFO|LIST|CHANGE <id>] | CRAFT LIST [pág] [MINHA]|INFO <id>|MAKE <id> [vezes] | ASSIST <membro> | BUYSHOP OPEN <nome>|ADD <itemId> <qtd> <ouro>|REMOVE <itemId>|CLOSE|MINE|VIEW <jogador>|SELL <jogador> <itemId> <slot> <qtd> <ouro> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
                                           "ADD <STR|AGI|VIT|ENE> <n> | STATS | LOOK | INV | EQUIP <slot> | UNEQUIP <RightHand|Helm..> | USE <slot> | RUNE <runa> <alvo> | " +
                                           "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | SKILLBAR <0-9> <skillId|0> | REBIRTH | ASC INFO|LEARN <nó>|RESET | MST INFO|LEARN <skill>|RESET | SAY <texto> | " +
                                           "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | ASAY <texto> | RANKING [GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN] | SIEGE INFO|REGISTER|INSIGNIA <n>|LIST [ADD|REMOVE <herói>]|SEALER <herói>|UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>|TAX <0-10>|SEAL|STONE | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | EVENTOS | RITMO [ZERAR] | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|ASC <n>|HEAL|ITEM <id> [nível]" : "");
@@ -327,11 +327,11 @@ namespace Kezor.Core.Server
                 if (VaultLeaseGate(s, c, cmd, line) is string leaseWait) return leaseWait;   // baú: um dono por vez no Realm
                 switch (cmd)
                 {
-                    case "MOVE": return ShopOpen(s) ? "ERR feche a loja para andar (SHOP CLOSE)" : Move(s, c, parts);
+                    case "MOVE": return AnyShopOpen(s) ? "ERR feche a loja para andar (SHOP CLOSE)" : Move(s, c, parts);
                     case "STOP": s.ClearIntent(); return "OK";
-                    case "ATTACK": return ShopOpen(s) ? "ERR feche a loja primeiro" : Attack(s, c, parts);
-                    case "SKILL": return ShopOpen(s) ? "ERR feche a loja primeiro" : Skill(s, c, parts);
-                    case "PICK": return ShopOpen(s) ? "ERR feche a loja primeiro" : Pick(s, c, parts);
+                    case "ATTACK": return AnyShopOpen(s) ? "ERR feche a loja primeiro" : Attack(s, c, parts);
+                    case "SKILL": return AnyShopOpen(s) ? "ERR feche a loja primeiro" : Skill(s, c, parts);
+                    case "PICK": return AnyShopOpen(s) ? "ERR feche a loja primeiro" : Pick(s, c, parts);
                     case "STATS": return Stats(c);
                     case "RITMO":
                         if (parts.Length > 1 && parts[1].ToUpperInvariant() == "ZERAR") { c.Hunt.Reset(_time); return "OK ritmo zerado: a contagem começa agora"; }
@@ -345,6 +345,10 @@ namespace Kezor.Core.Server
                     case "QUICK": return Quick(c, parts);
                     case "SKILLBAR": return SkillBarCmd(c, parts);
                     case "ASC": return AscensionCmd(s, c, parts);
+                    case "PROF": return ProfessionCmd(c, parts);
+                    case "CRAFT": return CraftCmd(c, parts);
+                    case "ASSIST": return AnyShopOpen(s) ? "ERR feche a loja primeiro" : AssistCmd(s, c, parts);
+                    case "BUYSHOP": return s.OriginWorld >= 0 ? NoTransferInBattle : BuyShopCmd(s, c, parts, line);
                     case "MST": return MasteryCmd(s, c, parts);
                     case "USEQ": return UseQuick(s, c, parts);
                     case "RUNE": return Rune(c, parts);
@@ -402,15 +406,24 @@ namespace Kezor.Core.Server
             string name = p[1];
             if (name.Length < 3 || name.Length > 12 || !name.All(char.IsLetterOrDigit)) return "ERR nome deve ter 3-12 letras/números";
             if (_repo.Load(name) != null) return "ERR nome em uso";
-            if (!ClassDefinition.TryParse(p[2], out var cls)) return "ERR classe inválida (GUA, ARC ou PAT)";
-            if (_realm != null && s.Account != null) return BeginCreate(s, name, cls);   // nome reservado em todos os canais antes de gravar
-            return CreateNow(s, name, cls);
+            if (!ClassDefinition.TryParse(p[2], out var cls)) return "ERR classe inválida (GUA, ARC, PAT, LAM, COM, INV ou PUN)";
+            // Direção 2.0: raça opcional (HUM, SIL, UMB, CIN, ROC); sem ela, a raça padrão da classe
+            Race race;
+            if (p.Length > 3)
+            {
+                if (!RaceDefinition.TryParse(p[3], out race)) return "ERR raça inválida (HUM, SIL, UMB, CIN ou ROC)";
+                var rd = RaceDefinition.Get(race);
+                if (!rd.Allows(cls)) return $"ERR {rd.DisplayName} não pode ser {ClassDefinition.Get(cls).DisplayName}";
+            }
+            else race = RaceDefinition.DefaultFor(cls);
+            if (_realm != null && s.Account != null) return BeginCreate(s, name, cls, race);   // nome reservado em todos os canais antes de gravar
+            return CreateNow(s, name, cls, race);
         }
 
         /// <summary>Monta o herói novo e grava (nome e limite já conferidos).</summary>
-        private string CreateNow(Session s, string name, CharacterClass cls)
+        private string CreateNow(Session s, string name, CharacterClass cls, Race race)
         {
-            var c = new Character(_ids.Next(), name, cls) { Gold = StartingGold };
+            var c = new Character(_ids.Next(), name, cls, race) { Gold = StartingGold };
             var starter = cls switch
             {
                 CharacterClass.Warden => ItemDatabase.IronBlade,
@@ -436,11 +449,11 @@ namespace Kezor.Core.Server
                 s.Account.Characters.Add(c.Name);
                 _repo.Save(c);
                 _accounts.Save(s.Account);
-                return $"OK criado {c.Name} ({c.Def.DisplayName})";
+                return $"OK criado {c.Name} ({c.RaceDef.DisplayName} · {c.Def.DisplayName})";
             }
             _repo.Save(c);
             EnterWorld(s, c);
-            return $"OK criado {c.Name} ({c.Def.DisplayName})";
+            return $"OK criado {c.Name} ({c.RaceDef.DisplayName} · {c.Def.DisplayName})";
         }
 
         // ------------------------------------------------------------ contas
@@ -805,6 +818,7 @@ namespace Kezor.Core.Server
             TickPets(dt);
             TickTrades();
             TickShops();
+            TickBuyShops();
             TickBanners();
             TickWars(dt);
             TickGround();
@@ -970,6 +984,7 @@ namespace Kezor.Core.Server
                 {
                     v.WearEquipment(false, _rng);
                     if (h.Type != HitType.Miss) _pvpHits[(c.Id, v.Id)] = _time;   // para a legítima defesa
+                    if (_pvp.FlagsAttacker(c, v)) c.FlagPvp();                     // bandeira de combate (roxo, 30 s)
                     if (h.Damage > 0) Reflect(v, c, h.Damage);
                     if (h.Killed) OnPlayerKilled(v, c);
                 }
@@ -1046,7 +1061,8 @@ namespace Kezor.Core.Server
             }
             int sumLv = recipients.Sum(r => r.Level);
             bool setParty = recipients.Select(r => r.Class).Distinct().Count() == recipients.Count;
-            double pool = BaseExpFor(sumLv / recipients.Count, m.Def.Level) * Party.ExpPercent(recipients.Count, setParty) / 100.0;
+            int rolePct = Party.RoleBonusPercent(recipients.Select(r => r.Profession?.PartyRole ?? PartyRole.None), recipients.Count);
+            double pool = BaseExpFor(sumLv / recipients.Count, m.Def.Level) * (Party.ExpPercent(recipients.Count, setParty) + rolePct) / 100.0;
             pool *= 1.0 + _rng.Next(0, 501) / 1000.0;
             pool *= _opt.ExperienceRate;
             long ownerExp = 0;
@@ -1055,6 +1071,7 @@ namespace Kezor.Core.Server
                 long exp = Math.Max(1, (long)(pool * r.Level / sumLv));
                 if (r == owner) ownerExp = exp;
                 int ascBefore = r.Ascension.Level;
+                if (r.BurnKarma(m.Def.Level)) Sys(r, "Seu karma foi pago: você não é mais caótico.");   // caçar paga o karma
                 if (r.AtMaxLevelWithoutGain)
                 {   // MU: no nível máximo a experiência para; aviso no máximo a cada 60 s
                     var rs = SessionOf(r.Id);
@@ -1073,7 +1090,7 @@ namespace Kezor.Core.Server
                 {
                     RankUpdate(r);
                     BroadcastNear(r.MapId, r.X, r.Z, $"@EV LVL;{r.Id};{r.Level}");
-                    Sys(r, $"Subiu para o nível {r.Level}! +{lv * r.Def.PointsPerLevel} pontos de atributo (tecla C).");
+                    Sys(r, $"Subiu para o nível {r.Level}! +{lv * r.PointsPerLevelNow} pontos de atributo (tecla C).");
                 }
             }
 
@@ -1119,13 +1136,19 @@ namespace Kezor.Core.Server
             if (victim.MapId == MapDefinition.FortressBattleId) _siegeBattle?.OnPlayerKilled(victim, killer);
             if (killer != null)
             {
-                // PK do MU: matar um inocente sobe um grau; guerra de guilda, legítima defesa e matar assassinos não contam
+                // karma: matar um inocente dá karma; guerra de guilda, legítima defesa, bandeira e caóticos não contam
                 if (_pvp.CountsForWar(killer, victim)) CountWarKill(killer, victim);   // ponto de guerra (sem PK: as regras olham a guerra)
                 if (_pvp.CountsAsPk(killer, victim)) killer.AddPlayerKill();
                 SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
             else Sys(victim, DeathNote.Text(victim.Level, byMonster?.Def));
-            if (victim.Infamy > 0 && victim.MapId != MapDefinition.FortressBattleId && _pvp.CanLoseItem(victim, killer)) DropPkItem(victim);
+            // a morte custa experiência (não na guerra, na Arena nem no cerco: as mesmas regras da perda de item)
+            if (victim.MapId != MapDefinition.FortressBattleId && _pvp.CanLoseItem(victim, killer))
+            {
+                long lost = victim.LoseDeathExperience();
+                if (lost > 0) Sys(victim, $"Você perdeu {lost} de experiência ao cair.");
+            }
+            if (victim.IsChaotic && victim.MapId != MapDefinition.FortressBattleId && _pvp.CanLoseItem(victim, killer)) DropPkItem(victim);
             var vs = SessionOf(victim.Id);
             vs?.ClearIntent();
             vs?.Combo.Reset();
@@ -1409,9 +1432,9 @@ namespace Kezor.Core.Server
                 string app = Appearance.Encode(c), guild = GuildOf(c.Name)?.Name ?? "", shop = Clean(ShopTitle(o));
                 int side = _siegeBattle?.SideOf(c) ?? -1;   // lado na batalha do cerco vai no fim da ficha (ADR-0015 Decisão 13)
                 int lead = side >= 0 && _siegeBattle!.IsSideLeader(c) ? 1 : 0;   // líder do lado: coroa
-                var e = SnapOf(c.Id, c.MapId, EntitySig.Player(c.Id, c.Name, c.Level, (int)c.Class, party, c.Infamy, weapon, app, side >= 0 ? guild + "#" + side + "#" + lead : guild, shop, c.Rebirths),
+                var e = SnapOf(c.Id, c.MapId, EntitySig.Player(c.Id, c.Name, c.Level, (int)c.Class, party, c.Infamy, weapon, app, side >= 0 ? guild + "#" + side + "#" + lead : guild, shop, c.Rebirths, (int)c.Race, c.ProfessionId),
                                EntitySig.Move(c.X, c.Z, c.Hp, c.MaxHp, (int)c.Facing), out bool info, out bool move);
-                if (info) e.Plus = $"+;P;{c.Id};{c.Name};{c.Level};{(int)c.Class};{party};{c.Infamy};{weapon};{app};{guild};{shop};{c.Rebirths}" + (side >= 0 ? $";{side};{lead}" : "");
+                if (info) e.Plus = $"+;P;{c.Id};{c.Name};{c.Level};{(int)c.Class};{party};{c.Infamy};{weapon};{app};{guild};{shop};{c.Rebirths};{side};{lead};{(int)c.Race};{c.ProfessionId}";   // Direção 2.0: raça e profissão no fim
                 if (move) e.Move = $"~;{c.Id};{F(c.X)};{F(c.Z)};{c.Hp};{c.MaxHp};{(int)c.Facing}";
                 e.X = c.X; e.Z = c.Z; ents.Add(e);
             }
@@ -1505,7 +1528,7 @@ namespace Kezor.Core.Server
             return $"@ME {c.Id};{Clean(c.Name)};{(int)c.Class};{c.Level};{c.Experience};{Character.ExpToNext(c.Level)};{c.Hp};{c.MaxHp};{c.Mp};{c.MaxMp};{c.Gold};{c.FreePoints};" +
                    $"{c.Stats.Strength};{c.Stats.Agility};{c.Stats.Vitality};{c.Stats.Energy};{c.Rebirths};{cs.MinDamage};{cs.MaxDamage};{cs.MinMagic};{cs.MaxMagic};{cs.Defense};{cs.AttackRate};{cs.DefenseRate};{party};{c.Infamy};;;{c.MapId};{EffectsField(s, c)};" +
                    $"{(int)c.Vigor};{c.MaxVigor};{(int)c.Shield};{c.MaxShield};{string.Join(",", c.QuickSlots)};" +
-                   $"{string.Join(",", c.KnownSkills().Select(k => k.Id))};{string.Join(",", c.SkillBar)};{c.Stats.Command}";
+                   $"{string.Join(",", c.KnownSkills().Select(k => k.Id))};{string.Join(",", c.SkillBar)};{c.Stats.Command};{(int)c.Race};{c.ProfessionId};{c.Karma};{c.PkCount}";
         }
 
         public static string ItemFields(Item it) =>

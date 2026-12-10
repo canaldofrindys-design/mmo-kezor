@@ -62,6 +62,8 @@ namespace Kezor.Client
         // login
         internal string _name = "";
         internal int _classIndex;
+        /// <summary>Raça escolhida na criação (índice em RaceDefinition.Playable).</summary>
+        internal int _raceIndex;
         /// <summary>Nome do servidor e canal onde o jogador entrou (para a interface).</summary>
         internal string _serverLabel = "";
         internal string _host = "127.0.0.1", _port = Protocol.DefaultPort.ToString();
@@ -372,7 +374,7 @@ namespace Kezor.Client
                 if (_diedAt.TryGetValue(e.Id, out var t) && Time.time - t < 1.3f) continue;
                 Rig rig = e.Kind switch
                 {
-                    EntityKind.Player => Models.Player(e.Name, (CharacterClass)e.TypeId, e.Appearance),
+                    EntityKind.Player => Models.Player(e.Name, (CharacterClass)e.TypeId, e.Appearance, e.Race),
                     EntityKind.Monster => Models.Monster(e.TypeId, MonsterCatalog.Get(e.TypeId)?.Scale ?? 1f),
                     EntityKind.Banner => Models.Banner(e.TypeId, e.Radius),
                     EntityKind.Structure => Models.Structure(e.TypeId),
@@ -713,8 +715,9 @@ namespace Kezor.Client
             {
                 if (!InputK.KeyDown(i == 9 ? KeyCode.Alpha0 : KeyCode.Alpha1 + i)) continue;
                 if (InputK.Ctrl && HoverSkillId != 0) Send($"SKILLBAR {i} {HoverSkillId}");
-                else _skillSlot = i;
+                else { _skillSlot = i; CastOnLockedTarget(i); }   // com alvo travado, o número já usa a skill (Direção 2.0)
             }
+            TickTargeting();
             if (InputK.KeyDown(KeyCode.Q)) UseQuick(0);      // atalhos de consumível Q W E R (HUD v4)
             if (InputK.KeyDown(KeyCode.W)) UseQuick(1);
             if (InputK.KeyDown(KeyCode.E)) UseQuick(2);
@@ -731,6 +734,8 @@ namespace Kezor.Client
             if (InputK.KeyDown(KeyCode.X)) Send("MOUNT"); // monta/desmonta (o servidor valida); R virou atalho de poção
             TryTradeHotkey();
             if (InputK.KeyDown(KeyCode.G)) { _showGuild = !_showGuild; if (_showGuild) Send("GUILD INFO"); }
+            if (InputK.KeyDown(KeyCode.N)) _showCraft = !_showCraft;
+            if (InputK.KeyDown(KeyCode.U)) { _showMyBuyShop = !_showMyBuyShop; if (_showMyBuyShop) Send("BUYSHOP MINE"); }   // loja de compra   // crafting (Direção 2.0)
             if (InputK.KeyDown(KeyCode.K)) { _showRanking = !_showRanking; if (_showRanking) OpenRanking(_rankTab); }
             if (InputK.KeyDown(KeyCode.B)) { _showMyShop = !_showMyShop; if (_showMyShop) { _showInv = true; Send("SHOP MINE"); } }
             if (InputK.KeyDown(KeyCode.Escape)) CloseAll();
@@ -792,6 +797,10 @@ namespace Kezor.Client
                 case "shop": _showShop = true; _showInv = true; break;
                 case "forge": _showForge = true; _showInv = true; _forgeSel.Clear(); _forgePreview = "Selecione os itens no inventário."; break;
                 case "vault": _showInv = true; Send("VAULT"); break;
+                case "craft":   // Mestra dos Ofícios: crafting e troca de profissão (Direção 2.0)
+                    State.AddLog("say", $"{n.Name}: {n.Greeting}");
+                    _showCraft = true; _showChar = true;
+                    break;
                 case "guild": _showGuild = true; Send("GUILD INFO"); break;
                 case "siege":   // Capitão da Fortaleza: fala do cerco e abre a janela (castle-siege.md §3.1)
                     State.AddLog("say", $"{n.Name}: A Fortaleza de Cinzarrubra cai para quem tiver coragem. Líderes de aliança se inscrevem comigo; na terça, tragam as Insígnias.");
@@ -803,6 +812,7 @@ namespace Kezor.Client
 
         internal void CloseAll()
         {
+            _showCraft = _showMyBuyShop = false; State.BuyShopVisible = false;
             _showChar = _showInv = _showShop = _showForge = _showParty = _showHelp = _showGuild = _showMyShop = _showRanking = _showWorldMap = _showOptions = _showAscension = _showSiege = false;
             if (State.TradeOpen) Send("TRADE CANCEL");
             State.ShopVisible = false;

@@ -98,7 +98,7 @@ namespace Kezor.Client.UI
                     {
                         bool mine = kv.Key == S.MyId;
                         bool party = me.PartyId != 0 && e.PartyId == me.PartyId;
-                        nameColor = mine ? KezorLook.Hex("#f2e6c8") : party ? KezorLook.Hex("#8fe08f") : e.Infamy >= 2 ? KezorLook.Hex("#ff5a5a") : e.Infamy == 1 ? KezorLook.Hex("#ff9a3c") : KezorLook.Hex("#9fc6ff");   // PK: aviso laranja, assassino vermelho
+                        nameColor = mine ? KezorLook.Hex("#f2e6c8") : party ? KezorLook.Hex("#8fe08f") : e.Infamy >= 3 ? KezorLook.Hex("#c22a2a") : e.Infamy == 2 ? KezorLook.Hex("#ff5a5a") : e.Infamy == 1 ? KezorLook.Hex("#c48cff") : KezorLook.Hex("#e8e2d4");   // karma: bandeira roxa, caótico vermelho, karma alto vermelho-escuro
                         name = $"{e.Name}  <size=10><color=#b9ad97>Nv {e.Level}</color></size>";
                         if (e.Guild != "") { sub = $"<color={(e.Guild == G.WarEnemyGuild ? "#ff6a5a" : "#8fd0ff")}>‹{e.Guild}›</color>"; sideIcon = GuildEmblems.For(e.Guild); }   // brasão (art bible §4)
                         if (S.ArenaChampion != "" && string.Equals(e.Name, S.ArenaChampion, System.StringComparison.OrdinalIgnoreCase))

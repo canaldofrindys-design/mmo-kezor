@@ -21,6 +21,8 @@ namespace Kezor.Client.UI
         public readonly VisualElement Root;
         private readonly SelectStage _stage;
         private readonly List<(VisualElement row, int idx)> _classRows = new List<(VisualElement, int)>();
+        private readonly List<(Button btn, int idx)> _raceBtns = new List<(Button, int)>();
+        private readonly Label _raceTrait;
         private readonly TextField _name;
         private readonly Toggle _showcase;
         private readonly Label _error, _heroName, _heroRole, _heroLore, _count;
@@ -45,10 +47,20 @@ namespace Kezor.Client.UI
             var head = Kz.El("sel__head", Root);
             Kz.Text("Criar herói", "kz-title sel__title", head);
             Kz.El("kz-divider sel__head-div", head);
-            Kz.Text("Escolha a classe e dê um nome ao seu herói", "sel__subtitle", head);
+            Kz.Text("Escolha a raça, a classe e dê um nome ao seu herói", "sel__subtitle", head);
 
-            // classes
+            // raça (Direção 2.0) e classes que ela pode seguir
             var left = Kz.El("kz-panel cr__classes", Root, pick: true);
+            Kz.Text("Raça", "kz-h2 cr__h", left);
+            var races = Kz.El("cr__races", left);
+            races.style.flexDirection = FlexDirection.Row; races.style.flexWrap = Wrap.Wrap;
+            for (int i = 0; i < RaceDefinition.Playable.Length; i++)
+            {
+                int idx = i;
+                var b = Kz.Btn(RaceDefinition.Playable[i].DisplayName, () => PickRace(idx), "kz-btn cr__race", races);
+                _raceBtns.Add((b, i));
+            }
+            _raceTrait = Kz.Text("", "kz-text-3 cr__race-trait", left);
             Kz.Text("Classe", "kz-h2 cr__h", left);
             for (int i = 0; i < ClassDefinition.All.Length; i++) _classRows.Add((ClassRow(left, i), i));
 
@@ -105,13 +117,23 @@ namespace Kezor.Client.UI
             return row;
         }
 
-        /// <summary>Cria o herói com o nome e a classe escolhidos e volta para a seleção.</summary>
+        /// <summary>Troca a raça; se a classe atual não serve para ela, pula para a primeira classe que serve.</summary>
+        private void PickRace(int idx)
+        {
+            G._raceIndex = idx;
+            var r = RaceDefinition.Playable[idx];
+            if (!r.Allows(ClassDefinition.All[Mathf.Clamp(G._classIndex, 0, ClassDefinition.All.Length - 1)].Class))
+                for (int i = 0; i < ClassDefinition.All.Length; i++) if (r.Allows(ClassDefinition.All[i].Class)) { G._classIndex = i; break; }
+        }
+
+        /// <summary>Cria o herói com o nome, a classe e a raça escolhidos e volta para a seleção.</summary>
         private void CreateFromForm()
         {
             if (!Creating) return;
             if (G._name.Trim() == "") { G._loginError = "Digite um nome para o herói."; return; }
             var code = ClassDefinition.All[Mathf.Clamp(G._classIndex, 0, ClassDefinition.All.Length - 1)].Code;
-            G.Send($"CREATE {G._name.Trim()} {code}", rep =>
+            var race = RaceDefinition.Playable[Mathf.Clamp(G._raceIndex, 0, RaceDefinition.Playable.Length - 1)];
+            G.Send($"CREATE {G._name.Trim()} {code} {race.Code}", rep =>
             {
                 if (rep.StartsWith("ERR")) { G._loginError = rep.Substring(4); return; }
                 G._loginError = "";
@@ -128,10 +150,22 @@ namespace Kezor.Client.UI
             int n = ClassDefinition.All.Length;
             if (_name.focusController?.focusedElement != _name)
             {   // ↑/↓ trocam de classe (fora da caixa do nome)
-                if (InputK.KeyDown(KeyCode.UpArrow)) G._classIndex = (G._classIndex - 1 + n) % n;
-                if (InputK.KeyDown(KeyCode.DownArrow)) G._classIndex = (G._classIndex + 1) % n;
+                var rr = RaceDefinition.Playable[Mathf.Clamp(G._raceIndex, 0, RaceDefinition.Playable.Length - 1)];
+                int step = InputK.KeyDown(KeyCode.UpArrow) ? -1 : InputK.KeyDown(KeyCode.DownArrow) ? 1 : 0;
+                if (step != 0)   // ↑/↓ andam só pelas classes que a raça pode seguir
+                    for (int k = 1; k <= n; k++)
+                    {
+                        int cand = ((G._classIndex + step * k) % n + n) % n;
+                        if (rr.Allows(ClassDefinition.All[cand].Class)) { G._classIndex = cand; break; }
+                    }
             }
             G._classIndex = Mathf.Clamp(G._classIndex, 0, n - 1);
+            G._raceIndex = Mathf.Clamp(G._raceIndex, 0, RaceDefinition.Playable.Length - 1);
+            var raceDef = RaceDefinition.Playable[G._raceIndex];
+            if (!raceDef.Allows(ClassDefinition.All[G._classIndex].Class)) PickRace(G._raceIndex);
+            foreach (var (btn, idx) in _raceBtns) btn.SetClass("kz-btn--primary", G._raceIndex == idx);
+            _raceTrait.Set($"{raceDef.Trait}\n<color=#9a9284>{raceDef.Lore}</color>");
+            foreach (var (row, idx) in _classRows) row.style.display = raceDef.Allows(ClassDefinition.All[idx].Class) ? DisplayStyle.Flex : DisplayStyle.None;
             _enter.SetEnabled(!G._connecting);
             _error.Set(G._loginError != "" ? $"<color=#ff7a6a>{G._loginError}</color>" : "");
             _count.Set($"{G._charRows.Count} de 5 heróis");
@@ -140,9 +174,9 @@ namespace Kezor.Client.UI
             var def = ClassDefinition.All[G._classIndex];
             _stage.ShowSample(def.Class, _showcase.value);
             _heroName.Set(def.DisplayName);
-            _heroRole.Set(def.Role);
+            _heroRole.Set($"{raceDef.DisplayName} · {def.Role}");
             _heroLore.Set(def.Lore);
-            var s = def.BaseStats;
+            var s = def.BaseStats.Plus(raceDef.StatBonus);
             int[] v = { s.Strength, s.Agility, s.Vitality, s.Energy };
             for (int i = 0; i < 4; i++) { _statBars[i].Set(v[i] / 35f); _statVals[i].Set(v[i].ToString()); }
         }

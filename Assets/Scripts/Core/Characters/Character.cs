@@ -27,8 +27,6 @@ namespace Kezor.Core.Characters
         public long Gold { get; set; }
         public int Hp { get; set; }
         public int Mp { get; set; }
-        /// <summary>Contador de abates de jogadores (PvP). Exibido como nome em vermelho.</summary>
-        public int Infamy { get; set; }
         /// <summary>Ritmo da caçada desta entrada no jogo (só na memória; comando RITMO).</summary>
         public HuntTally Hunt { get; } = new HuntTally();
         /// <summary>Guia da primeira hora (design/gdd/first-hour-guide.md). Herói novo começa no passo 1; o save guarda o passo.</summary>
@@ -41,6 +39,34 @@ namespace Kezor.Core.Characters
         public float Facing { get; set; }
         public int MapId { get; set; } = 1;
 
+        // ----- Raça e profissão (design/gdd/racas-e-profissoes.md) -----
+        /// <summary>Raça do herói. <see cref="Race.None"/> = herói de teste ou anterior às raças (sem bônus).</summary>
+        public Race Race { get; set; }
+        public RaceDefinition RaceDef => RaceDefinition.Get(Race);
+        /// <summary>Profissão atual (0 = classe de base). Só muda por <see cref="ChangeProfession"/> ou ao carregar o save.</summary>
+        public int ProfessionId { get; set; }
+        public ProfessionDefinition? Profession => ProfessionCatalog.Get(ProfessionId);
+        /// <summary>Bônus da profissão atual (zeros na classe de base).</summary>
+        public ProfessionBonus ProfBonus => Profession?.Bonus ?? default;
+        /// <summary>Nome mostrado do papel: a profissão, ou a classe de base.</summary>
+        public string TitleName => Profession?.Name ?? Def.DisplayName;
+        /// <summary>Atributos de partida: base da classe + bônus da raça.</summary>
+        public Attributes StartingStats => Def.BaseStats.Plus(RaceDef.StatBonus);
+
+        /// <summary>Troca de profissão (o servidor confere a vila): cobra o ouro e muda o ofício. "" = trocou.</summary>
+        public string ChangeProfession(int professionId)
+        {
+            var p = ProfessionCatalog.Get(professionId);
+            if (p == null) return "profissão desconhecida";
+            var why = ProfessionCatalog.CanChange(this, p);
+            if (why != "") return why;
+            Gold -= p.GoldCost;
+            ProfessionId = p.Id;
+            Hp = MaxHp; Mp = MaxMp;
+            SyncSkillBar();   // skills do ofício novo entram nos atalhos livres
+            return "";
+        }
+
         public Inventory Inventory { get; } = new Inventory(InventorySize, InventoryColumns);
         /// <summary>Baú da cidade (vai para a conta na etapa de contas).</summary>
         public Vault Vault { get; set; } = new Vault();
@@ -48,10 +74,13 @@ namespace Kezor.Core.Characters
         /// <summary>Árvore da Ascensão (nível 400): permanente, sobrevive ao renascimento.</summary>
         public AscensionState Ascension { get; } = new AscensionState();
 
-        public Character(int id, string name, CharacterClass cls)
+        public Character(int id, string name, CharacterClass cls) : this(id, name, cls, Race.None) { }
+
+        /// <summary>Herói com raça (Direção 2.0): os atributos começam na base da classe mais o bônus da raça.</summary>
+        public Character(int id, string name, CharacterClass cls, Race race)
         {
-            Id = id; Name = name; Class = cls;
-            Stats = Def.BaseStats;
+            Id = id; Name = name; Class = cls; Race = race;
+            Stats = StartingStats;
             Hp = MaxHp; Mp = MaxMp;
             Vigor = MaxVigor;
             SyncSkillBar();
@@ -153,36 +182,67 @@ namespace Kezor.Core.Characters
             Shield = Math.Min(maxSd, Shield + maxSd * ShieldRegenPerSecond * dt);
         }
 
-        // ----- PK (estados do MU) -----
-        /// <summary>Cada grau de PK dura 3 h de jogo; depois cai um grau.</summary>
-        public const int PkStageSeconds = 3 * 3600;
-        /// <summary>Grau de PK: 0 normal, 1 aviso (laranja), 2 assassino 1º grau, 3 assassino 2º grau (vermelho).</summary>
-        public int PkLevel => Math.Min(Infamy, 3);
-        /// <summary>Assassino (2+ mortes): matá-lo não dá PK.</summary>
-        public bool IsMurderer => Infamy >= 2;
-        /// <summary>Segundos que faltam para cair um grau de PK.</summary>
-        public int PkSeconds { get; set; }
-        private float _pkAcc;
+        // ----- PvP aberto com karma (design/gdd/pvp-e-karma.md, Direção 2.0) -----
+        /// <summary>Segundos de bandeira de combate (nome roxo) depois de bater num herói que não é caótico.</summary>
+        public const float FlagSeconds = 30f;
+        /// <summary>Karma do 1º abate de inocente; cada abate seguinte soma mais <see cref="KarmaPerPk"/>, até <see cref="KarmaPerKillCap"/>.</summary>
+        public const int KarmaBase = 240, KarmaPerPk = 60, KarmaPerKillCap = 2000;
+        /// <summary>Karma a partir do qual o caótico aparece no grau mais alto (nome vermelho-escuro).</summary>
+        public const int HighKarma = 1000;
+        /// <summary>Teto do karma (não passa disso, por mais abates que faça).</summary>
+        public const int MaxKarma = 100_000;
 
-        /// <summary>Registra a morte de um jogador inocente: sobe um grau (até o 3º) e o tempo recomeça; no 3º grau o tempo soma.</summary>
+        /// <summary>Karma: dívida de quem matou inocentes. &gt; 0 = caótico (nome vermelho). Cai caçando monstros.</summary>
+        public int Karma { get; set; }
+        /// <summary>Abates de inocentes na vida do herói (não cai): aumenta o karma de cada abate novo e a chance de perder itens.</summary>
+        public int PkCount { get; set; }
+        /// <summary>Tempo restante da bandeira de combate (só na memória).</summary>
+        public float PvpFlagTimer { get; set; }
+
+        /// <summary>Caótico: tem karma. Matá-lo não dá karma; morrer pode fazê-lo perder itens.</summary>
+        public bool IsChaotic => Karma > 0;
+        /// <summary>Bandeira de combate (roxo): atacou alguém há pouco. Matá-lo não dá karma.</summary>
+        public bool IsFlagged => PvpFlagTimer > 0f;
+        /// <summary>Inocente: nem caótico nem com bandeira. Só matar um inocente dá karma.</summary>
+        public bool IsInnocent => !IsChaotic && !IsFlagged;
+        /// <summary>Compatibilidade com o nome antigo (o PK do MU virou karma).</summary>
+        public bool IsMurderer => IsChaotic;
+
+        /// <summary>
+        /// Estado mostrado no nome (vai no snapshot no lugar da antiga infâmia): 0 inocente, 1 bandeira de combate (roxo),
+        /// 2 caótico (vermelho), 3 caótico com karma alto (vermelho-escuro).
+        /// </summary>
+        public int Infamy => IsChaotic ? (Karma >= HighKarma ? 3 : 2) : IsFlagged ? 1 : 0;
+        public int PkLevel => Infamy;
+
+        /// <summary>Karma que o próximo abate de inocente vai dar (<see cref="KarmaBase"/> + <see cref="KarmaPerPk"/>·abates anteriores).</summary>
+        public int NextKillKarma => Math.Min(KarmaPerKillCap, KarmaBase + KarmaPerPk * PkCount);
+
+        /// <summary>Levanta (ou renova) a bandeira de combate.</summary>
+        public void FlagPvp() => PvpFlagTimer = FlagSeconds;
+
+        /// <summary>Registra o abate de um inocente: soma karma e conta o abate.</summary>
         public void AddPlayerKill()
         {
-            if (Infamy < 3) { Infamy++; PkSeconds = Math.Max(PkSeconds, PkStageSeconds); }
-            else PkSeconds += PkStageSeconds;
+            Karma = Math.Min(MaxKarma, Karma + NextKillKarma);
+            PkCount++;
         }
 
-        /// <summary>Conta o tempo do PK (só com o herói online) e baixa um grau quando acaba.</summary>
+        /// <summary>Karma queimado por um monstro do nível dado (que deu experiência): 1 + nível/50.</summary>
+        public static int KarmaBurnFor(int monsterLevel) => 1 + Math.Max(0, monsterLevel) / 50;
+
+        /// <summary>Caçar paga o karma. Retorna true se o herói acabou de deixar de ser caótico.</summary>
+        public bool BurnKarma(int monsterLevel)
+        {
+            if (Karma <= 0) return false;
+            Karma = Math.Max(0, Karma - KarmaBurnFor(monsterLevel));
+            return Karma == 0;
+        }
+
+        /// <summary>Conta o tempo da bandeira de combate.</summary>
         public void TickPk(float dt)
         {
-            if (Infamy <= 0) { PkSeconds = 0; _pkAcc = 0; return; }
-            _pkAcc += dt;
-            int whole = (int)_pkAcc;
-            if (whole <= 0) return;
-            _pkAcc -= whole;
-            PkSeconds -= whole;
-            if (PkSeconds > 0) return;
-            Infamy = Math.Max(0, Math.Min(Infamy, 3) - 1);
-            PkSeconds = Infamy > 0 ? PkStageSeconds + PkSeconds : 0;
+            if (PvpFlagTimer > 0f) PvpFlagTimer = Math.Max(0f, PvpFlagTimer - dt);
         }
 
         /// <summary>Restaura o progresso salvo (persistência).</summary>
@@ -204,8 +264,9 @@ namespace Kezor.Core.Characters
                 foreach (var it in Equipment.Values)
                     if (it.Durability > 0 && (it.Ascended & AscendedOption.MaxHpPlus) != 0) hp += hp * 4 / 100;
                 hp += hp * Ascension.Total(AscEffect.HpPct) / 100;
+                hp += hp * (RaceDef.HpPercent + ProfBonus.HpPercent) / 100;
                 foreach (var it in Equipment.Values) if (it.Def.IsJewel) hp += it.Def.JewelHp;
-                return hp;
+                return Math.Max(1, hp);
             }
         }
         public int MaxMp
@@ -216,6 +277,7 @@ namespace Kezor.Core.Characters
                 foreach (var it in Equipment.Values)
                     if (it.Durability > 0 && (it.Ascended & AscendedOption.MaxMpPlus) != 0) mp += mp * 4 / 100;
                 mp += mp * Ascension.Total(AscEffect.MpPct) / 100;
+                mp += mp * (RaceDef.MpPercent + ProfBonus.MpPercent) / 100;
                 foreach (var it in Equipment.Values) if (it.Def.IsJewel) mp += it.Def.JewelMp;
                 return mp;
             }
@@ -236,7 +298,7 @@ namespace Kezor.Core.Characters
         public ArmorSet ActiveSet => ArmorSets.Complete(Equipment);
         public PetType ActivePet => Equipment.TryGetValue(EquipSlot.Pet, out var p) ? p.Def.Pet : PetType.None;
         public float MoveSpeed => Def.MoveSpeed * (Mounted && MountItem != null ? 1f + MountItem.Def.MountSpeedPercent / 100f : 1f)
-                                  * (1f + (BuffSpeedPercent + AuraSpeedPercent + Ascension.Total(AscEffect.SpeedPct)) / 100f);
+                                  * (1f + (BuffSpeedPercent + AuraSpeedPercent + Ascension.Total(AscEffect.SpeedPct) + RaceDef.MoveSpeedPercent + ProfBonus.MoveSpeedPercent) / 100f);
 
         // ----- Skills (como no MU: da classe, aprendidas com orbe/pergaminho e da arma com Skill) -----
         /// <summary>Skills aprendidas com orbe/pergaminho (ids). Ficam para sempre, até depois do renascimento.</summary>
@@ -261,6 +323,11 @@ namespace Kezor.Core.Characters
         {
             if (s.Id == 0) return true;
             if ((s.Classes & ClassDefinition.MaskOf(Class)) == 0) return false;
+            if (s.ProfessionTier > 0)
+            {   // skill de profissão: o ofício e o caminho do herói
+                var p = Profession;
+                if (p == null || p.Tier < s.ProfessionTier || (s.ProfessionPath != 0 && p.Path != s.ProfessionPath)) return false;
+            }
             return s.Source switch
             {
                 SkillSource.Innate => true,
@@ -366,11 +433,40 @@ namespace Kezor.Core.Characters
             {
                 Experience -= ExpToNext(Level);
                 Level++; gained++;
-                FreePoints += Def.PointsPerLevel;
+                FreePoints += PointsPerLevelNow;
             }
             if (Level >= MaxLevel) { Experience = 0; if (!Ascension.Unlocked && Rebirths >= MaxRebirths) { Ascension.Unlocked = true; Ascension.Touch(); } }
             if (gained > 0) { Hp = MaxHp; Mp = MaxMp; }
             return gained;
+        }
+
+        /// <summary>
+        /// Pontos de atributo por nível (Direção 2.0, progression.md): os da classe até o 1º ofício; depois dele, 3/5 disso
+        /// (5 → 3, 7 → 4), porque a profissão passa a dar o crescimento do papel.
+        /// </summary>
+        public int PointsPerLevelNow => ProfessionId == 0 ? Def.PointsPerLevel : Math.Max(1, Def.PointsPerLevel * 3 / 5);
+
+        // ----- Morte custa experiência (Direção 2.0, progression.md "Direção 2.0") -----
+        /// <summary>% da experiência do nível perdida ao morrer (o dobro para o caótico).</summary>
+        public const int DeathExpLossPercent = 3;
+        /// <summary>Abaixo deste nível a morte não custa experiência (proteção do novato).</summary>
+        public const int DeathExpMinLevel = 10;
+
+        /// <summary>Experiência que a morte vai custar agora: % do que falta para o próximo nível, sem passar do que já tem
+        /// no nível (não perde nível). 0 abaixo do <see cref="DeathExpMinLevel"/> e no nível máximo.</summary>
+        public long DeathExpPenalty()
+        {
+            if (Level < DeathExpMinLevel || Level >= MaxLevel) return 0;
+            long loss = ExpToNext(Level) * DeathExpLossPercent * (IsChaotic ? 2 : 1) / 100;
+            return Math.Min(Experience, loss);
+        }
+
+        /// <summary>Aplica a perda de experiência da morte e devolve quanto perdeu.</summary>
+        public long LoseDeathExperience()
+        {
+            long loss = DeathExpPenalty();
+            Experience -= loss;
+            return loss;
         }
 
         public bool AddPoints(StatType stat, int amount, out string error)
@@ -398,7 +494,7 @@ namespace Kezor.Core.Characters
             Gold -= cost;
             Rebirths++;
             Level = 1; Experience = 0;
-            Stats = Def.BaseStats;
+            Stats = StartingStats;
             FreePoints = Rebirths * RebirthBonusPoints;
             Hp = MaxHp; Mp = MaxMp;
             return true;
@@ -525,6 +621,15 @@ namespace Kezor.Core.Characters
                 s.LifeOnKill += asc.Total(AscEffect.LifeOnKill);
                 magicPct += asc.Total(AscEffect.MagicPct);
             }
+            // raça e profissão (Direção 2.0)
+            var rd = RaceDef; var pb = ProfBonus;
+            s.CriticalChancePercent += rd.CritPercent + pb.CritPercent;
+            s.DefenseRate += s.DefenseRate * rd.DefenseRatePercent / 100;
+            s.DamageBonusPercent += pb.DamagePercent;
+            s.DamageReductionPercent += pb.ReductionPercent;
+            s.AttackSpeed += pb.AttackSpeed;
+            s.Defense += s.Defense * pb.DefensePercent / 100;
+            magicPct += pb.MagicPercent;
             // buffs e auras
             s.DamageBonusPercent += BuffDamagePercent + AuraDamagePercent;
             int flat = BuffSum(Kezor.Core.Combat.BuffKind.FlatDamage);   // dano fixo a mais (Fúria do Bosque), físico e mágico

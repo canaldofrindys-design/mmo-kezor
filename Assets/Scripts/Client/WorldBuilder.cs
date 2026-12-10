@@ -90,6 +90,7 @@ namespace Kezor.Client
                     BuildGothic(root.transform);      // antes do bosque: as clareiras dos cemitérios e ruínas ficam sem árvore
                     BuildNature(root.transform);
                     BuildVaultChest(root.transform);
+                    BuildCraftBench(root.transform);
                     gothicDone = true;
                     break;
             }

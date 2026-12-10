@@ -30,6 +30,45 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Mercadora Tália | Npcs/MercadoraTalia.fbx | 548 |
 | Ferreiro Bram | Npcs/FerreiroBram.fbx | 512 |
 | Sentinela Orvo | Npcs/SentinelaOrvo.fbx | 636 |
+| Lince da Geada (Direção 2.0, `kezor_monsters2.py`, id 13; Body → Head, Leg0..Leg3) | Monsters/LinceGeada.fbx | 9 856 |
+| Escorpião de Sal (Direção 2.0, `kezor_monsters2.py`, id 25; Body → Leg0..Leg7) | Monsters/EscorpiaoSal.fbx | 8 890 |
+| Harpia da Nevasca (Direção 2.0, `kezor_monsters2.py`, id 21; Body → Head, WingL, WingR) | Monsters/HarpiaNevasca.fbx | 8 294 |
+| Cavaleiro Hibernal (Direção 2.0, `kezor_monsters2.py`, id 24; humanoide) | Monsters/CavaleiroHibernal.fbx | 8 384 |
+| Gigante de Sal (Direção 2.0, `kezor_monsters2.py`, id 26; pivôs do golem) | Monsters/GiganteSal.fbx | 3 680 |
+| Serpe de Geada (Direção 2.0, `kezor_monsters2.py`, id 16; Body → Head, WingL, WingR) | Monsters/SerpeGeada.fbx | 9 225 |
+| Vigia de Gelo Rubro (Direção 2.0, `kezor_monsters2.py`, id 14; pivôs do golem) | Monsters/VigiaGeloRubro.fbx | 2 088 |
+| Ossada Congelada (Direção 2.0, `kezor_monsters2.py`, id 15; pivôs humanos) | Monsters/OssadaCongelada.fbx | 6 930 |
+| Eremita da Geada (Direção 2.0, `kezor_monsters2.py`, id 23; pivôs humanos, corcunda) | Monsters/EremitaGeada.fbx | 6 996 |
+| Brutamontes do Pico (Direção 2.0, `kezor_monsters2.py`, id 22; pivôs do golem) | Monsters/BrutamontesPico.fbx | 16 230 |
+| Rainha da Geada Eterna (Direção 2.0, `kezor_monsters2.py`, id 56, chefe; rig do espectro: braços e Orb0..2) | Monsters/RainhaGeada.fbx | 7 558 |
+| Vigia Ossudo (Direção 2.0, `kezor_monsters2.py`, id 17; pivôs humanos) | Monsters/VigiaOssudo.fbx | 6 698 |
+| Mortalha Errante (Direção 2.0, `kezor_monsters2.py`, id 18; rig do espectro: braços e Orb0..2) | Monsters/MortalhaErrante.fbx | 3 246 |
+| Carniceiro de Ossos (Direção 2.0, `kezor_monsters2.py`, id 19; pivôs do golem) | Monsters/CarniceiroOssos.fbx | 20 612 |
+| Sacerdote Ossário (Direção 2.0, `kezor_monsters2.py`, id 20; pivôs humanos) | Monsters/SacerdoteOssario.fbx | 5 988 |
+| Arquiconde de Ossário (Direção 2.0, `kezor_monsters2.py`, id 55, chefe; pivôs humanos) | Monsters/ArquicondeOssario.fbx | 9 754 |
+| Nômade Ressequido (Direção 2.0, `kezor_monsters2.py`, id 27; pivôs humanos) | Monsters/NomadeRessequido.fbx | 4 512 |
+| Vidente das Areias (Direção 2.0, `kezor_monsters2.py`, id 28; pivôs humanos) | Monsters/VidenteAreias.fbx | 3 892 |
+| Tirano de Sal Rubro (Direção 2.0, `kezor_monsters2.py`, id 57, chefe; pivôs humanos) | Monsters/TiranoSalRubro.fbx | 3 376 |
+| Sanguessuga Lúgubre (Direção 2.0, `kezor_monsters2.py`, id 29; Body → Head, Leg0..5) | Monsters/SanguessugaLugubre.fbx | 6 958 |
+| Ogro do Lodo (Direção 2.0, `kezor_monsters2.py`, id 30; pivôs humanos) | Monsters/OgroLodo.fbx | 5 710 |
+| Lamentadora (Direção 2.0, `kezor_monsters2.py`, id 31; rig do espectro: braços e Orb0..2) | Monsters/Lamentadora.fbx | 2 414 |
+| Guardião Afogado (Direção 2.0, `kezor_monsters2.py`, id 32; pivôs da sentinela) | Monsters/GuardiaoAfogado.fbx | 3 850 |
+| Afogador Ancestral (Direção 2.0, `kezor_monsters2.py`, id 58, chefe; pivôs humanos) | Monsters/AfogadorAncestral.fbx | 5 436 |
+| Sentinela Partida (Direção 2.0, `kezor_monsters2.py`, id 33; pivôs da sentinela) | Monsters/SentinelaPartida.fbx | 4 940 |
+| Cão de Brasa Negra (Direção 2.0, `kezor_monsters2.py`, id 34; hierarquia do lobo) | Monsters/CaoBrasaNegra.fbx | 15 712 |
+| Colosso Rachado (Direção 2.0, `kezor_monsters2.py`, id 35; pivôs do golem) | Monsters/ColossoRachado.fbx | 3 896 |
+| Juiz Sem Rosto (Direção 2.0, `kezor_monsters2.py`, id 36; pivôs humanos) | Monsters/JuizSemRosto.fbx | 6 748 |
+| Arauto da Ruptura (Direção 2.0, `kezor_monsters2.py`, id 37; rig do espectro) | Monsters/ArautoRuptura.fbx | 4 754 |
+| Rei Partido (Direção 2.0, `kezor_monsters2.py`, id 59, chefe; pivôs humanos) | Monsters/ReiPartido.fbx | 9 616 |
+| Faísca Faminta (Direção 2.0, `kezor_monsters2.py`, id 38; rig da mariposa) | Monsters/FaiscaFaminta.fbx | 5 304 |
+| Carvoeiro Oco (Direção 2.0, `kezor_monsters2.py`, id 39; pivôs humanos) | Monsters/CarvoeiroOco.fbx | 3 966 |
+| Atiçador de Cinzas (Direção 2.0, `kezor_monsters2.py`, id 40; pivôs humanos) | Monsters/AticadorCinzas.fbx | 5 086 |
+| Bruto de Escória (Direção 2.0, `kezor_monsters2.py`, id 41; pivôs do golem) | Monsters/BrutoEscoria.fbx | 3 600 |
+| Devorador de Brasas (Direção 2.0, `kezor_monsters2.py`, id 62, chefe; pivôs do golem) | Monsters/DevoradorBrasas.fbx | 8 568 |
+| Estilhaço da Fenda (Direção 2.0, `kezor_monsters2.py`, id 54; pivôs humanos) | Monsters/EstilhacoFenda.fbx | 1 668 |
+| Colosso da Geada Rubra (Direção 2.0, `kezor_monsters2.py`, id 53, chefe; pivôs humanos) | Monsters/ColossoGeadaRubra.fbx | 1 920 |
+| Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
+| Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
 | Lobo Cinzento | Monsters/LoboCinzento.fbx | 384 |
 | Aranha Tecelã | Monsters/AranhaTecela.fbx | 556 |
@@ -467,3 +506,151 @@ referência a arquivos de outros jogos).
 - Peças de Rúnica para calças/luvas/botas existem como modelo, mas ainda não há itens com esses ids.
 - O cavaleiro montado não tem animação própria de ataque (desmonta ao atacar, como manda a regra).
 - As faíscas são quadradinhos (sem textura), no estilo low poly; dá para trocar por uma malha de losango se quiser.
+
+## Direção 2.0: Mestra dos Ofícios (10/12/2026)
+`Art/scripts/kezor_oficios.py`: NPC de crafting do Vale, feito no Blender 5.2 pelo MCP. Avental de couro, cinto de ferramentas
+com frascos de essência, livro de ofícios preso por corrente, meia-capa no ombro esquerdo, luva de forja, óculos de forja na testa,
+trança e martelo rúnico na mão direita. Paleta sóbria (verde-acinzentado, couro, latão), brilho só nas runas, lentes e frascos.
+Rodar depois da cadeia lib → humans → monsters → env → equip → classes2 → export (sem a última linha) → heroes2 → midpoly → heroes3,
+chamar `build_oficios()` e `export_v2(['MestraOficios'])`. Prévia: `Art/previews/npc_mestra_oficios.png`.
+Bancada: `build_bancada()` e `export_v2(['BancadaOficios'])`; no jogo fica 1,9 m atrás da Mestra (`MapDefinition.CraftBench*`,
+obstáculo no servidor, `WorldBuilder.BuildCraftBench` no cliente). Prévia com as duas: `Art/previews/bancada_oficios.png`.
+
+## Direção 2.0: Lince da Geada com modelo próprio (10/12/2026)
+`Art/scripts/kezor_monsters2.py` (`build_lince()` + `export_v2(['LinceGeada'])`): felino do Pico da Geada Eterna, antes um lobo
+pintado de azul. Tronco, cabeça e pernas por loft, colar de pelos no rosto, orelhas com tufo, patas de neve, rosetas e
+cristais de geada na espinha; uma subdivisão no passe mid poly. Saiu de `MonsterSkins` e entrou em `MonsterModels`.
+Prévia: `Art/previews/lince_geada.png`.
+Escorpião de Sal (`build_escorpiao()` + `export_v2(['EscorpiaoSal'])`): antes uma aranha recolorida. Carapaça em placas com
+crostas de sal, pinças pesadas, cauda em arco com ferrão aceso; mesma hierarquia da aranha (Leg0..Leg7), pernas sem
+subdivisão. Prévia: `Art/previews/escorpiao_sal.png`.
+Harpia da Nevasca (`build_harpia()` + `export_v2(['HarpiaNevasca'])`): antes uma mariposa recolorida. Ave de rapina com
+cabeça de coruja, crista de penas de gelo, garras penduradas, asas em leque com agulhas de gelo; hierarquia da mariposa
+(WingL/WingR batem no cliente). Prévia: `Art/previews/harpia_nevasca.png`.
+Cavaleiro Hibernal (`build_cavaleiro()` + `export_v2(['CavaleiroHibernal'])`): antes a sentinela de vidro recolorida.
+Corpo v3 com couraça, ombreiras com geada, saia de placas, elmo fechado com fresta acesa, manto rasgado com pingentes de gelo
+e montante de gelo. Prévia: `Art/previews/cavaleiro_hibernal.png`.
+Gigante de Sal (`build_gigante()` + `export_v2(['GiganteSal'])`): antes o golem recolorido. Corcunda de arenito vermelho com
+feixes de cristal de sal nas costas e nos ombros, braços longos, rosto de pedra com olhos de sal aceso; pivôs do golem.
+`preview(nome, caminho)` no mesmo arquivo renderiza as prévias (`Art/previews/gigante_sal.png`).
+Serpe de Geada (`build_serpe()` + `export_v2(['SerpeGeada'])`): antes o espectro recolorido. Corpo longo em S com ventre
+claro e espinhos de geada, cabeça de dragão com chifres de gelo, asas curtas de membrana (batem no cliente) e barbatana de
+gelo na cauda. Prévia: `Art/previews/serpe_geada.png`.
+Vigia de Gelo Rubro (`build_vigia()` + `export_v2(['VigiaGeloRubro'])`): antes o golem recolorido. Gelo lascado de propósito
+(facetado), coração rubro aceso com veios, ombros de pedra com neve. Prévia: `Art/previews/vigia_gelo_rubro.png`. Dica: rode
+`preview()` numa chamada separada do `export_v2` (a assadura de AO troca o motor de render no meio).
+Ossada Congelada (`build_ossada_congelada()` + `export_v2(['OssadaCongelada'])`): antes a ossada recolorida de azul. Um
+explorador morto no gelo: costelas com couraça de gelo, ombreiras de cristal, manto de pele rasgado com pingentes, mandíbula
+caída, olhos de luz fria e picareta velha. Prévia: `Art/previews/ossada_congelada.png`.
+Eremita da Geada (`build_eremita()` + `export_v2(['EremitaGeada'])`): antes a bruxa do pântano pintada de azul. Velho
+corcunda em manto de lã com pele branca nos ombros, capuz fundo com pingentes, barba que virou gelo, orbe de geada na mão
+esquerda e cajado torto com cristal. Prévia: `Art/previews/eremita_geada.png`.
+Brutamontes do Pico (`build_brutamontes()` + `export_v2(['BrutamontesPico'])`): antes o golem cinza. Bruto peludo de
+corcunda alta, peito e rosto de pele cinza-azulada, chifres curvos de carneiro, presas, colar de dentes, braços que quase
+tocam o chão e um tronco congelado como clava. As mechas de pelo (`_shag`) servem para outros monstros peludos.
+Prévia: `Art/previews/brutamontes_pico.png`.
+Rainha da Geada Eterna (`build_rainha()` + `export_v2(['RainhaGeada'])`): antes o espectro de vidro pintado de branco.
+Flutua num vestido azul-escuro que vira lascas de gelo na barra, gola de cristal em leque, cabelo congelado e a peça
+marcante de chefe: a coroa alta de gelo com uma ponta partida. Três lascas acesas orbitam em volta (Orb0..2).
+Prévia: `Art/previews/rainha_geada.png`. Com ela, o Pico da Geada Eterna não usa mais nenhum recolor.
+Vigia Ossudo (`build_vigia_ossudo()` + `export_v2(['VigiaOssudo'])`): primeiro das Catacumbas. Esqueleto de osso velho
+(`_skeleton`, base comum dos mortos das Catacumbas) sob mortalha de linho e corda, elmo de crânio de fera com chifres,
+escudo de omoplata gigante, maça de fêmur e uma vela acesa no ombro. Prévia: `Art/previews/vigia_ossudo.png`.
+Mortalha Errante (`build_mortalha()` + `export_v2(['MortalhaErrante'])`): lençol de enterro que flutua sozinho, capuz
+vazio com escuridão e olhos pálidos, tiras e bandagens arrastando, dedos de osso, rosário de contas e três velas que
+orbitam acesas. Prévia: `Art/previews/mortalha_errante.png`.
+Carniceiro de Ossos (`build_carniceiro()` + `export_v2(['CarniceiroOssos'])`): massa de carne costurada dentro de duas
+caixas torácicas fundidas, brasa âmbar no peito, avental de couro remendado, corcunda de vértebras pontudas, cabeça num
+saco de couro com um olho só, cutelo de mandíbula gigante na direita e gancho de osso na esquerda. No limite do orçamento
+(as costelas são correntes de segmentos). Prévia: `Art/previews/carniceiro_ossos.png`.
+Sacerdote Ossário (`build_sacerdote()` + `export_v2(['SacerdoteOssario'])`): túnica cor de sangue seco com estola de placas
+de osso, coroa de velas acesas sobre o crânio, gola alta, cajado com relicário de crânio entre velas e incensário de crânio
+com brasa pendurado num cordão de contas. Prévia: `Art/previews/sacerdote_ossario.png`.
+Arquiconde de Ossário (`build_arquiconde()` + `export_v2(['ArquicondeOssario'])`): nobre morto de casaca de veludo
+roxo-negro aberta sobre as costelas, gola alta, ombreiras de crânios e espada larga de osso de gigante. A peça marcante de
+chefe é a roda de ossário nas costas: anel de crânios e velas acesas, como um lustre de capela.
+Prévia: `Art/previews/arquiconde_ossario.png`. Com ele, as Catacumbas de Ossário não usam mais nenhum recolor.
+Nômade Ressequido (`build_nomade()` + `export_v2(['NomadeRessequido'])`): primeiro das Dunas de Sal Rubro. Andarilho seco
+pelo deserto, pele de couro sobre as costelas, faixas cruzadas, turbante e véu, olhos rubros, faixa vermelha, cristais de sal
+rubro brotando das costas e foice curva de cristal num cabo de osso. Prévia: `Art/previews/nomade_ressequido.png`.
+Vidente das Areias (`build_vidente()` + `export_v2(['VidenteAreias'])`): camadas de véu cor de areia e vermelho, máscara
+lisa de sal com um rasgo de luz e terceiro olho, colar de lascas de sal, coque alto de faixas e cajado com ampulheta de areia
+rubra acesa (sem vidro opaco, para a areia aparecer de longe). Prévia: `Art/previews/vidente_areias.png`.
+Tirano de Sal Rubro (`build_tirano()` + `export_v2(['TiranoSalRubro'])`): rei de arenito e sal rubro, facetado de
+propósito (pedra e cristal), com rachaduras acesas no peito, manto rasgado, máscara de sal com olhos acesos e marreta de
+pedra com cristais. A peça marcante de chefe é a coroa-espinha de cristal rubro que brota das costas e sobe acima da cabeça.
+Prévia: `Art/previews/tirano_sal_rubro.png`. Com ele, as Dunas de Sal Rubro não usam mais nenhum recolor.
+Sanguessuga Lúgubre (`build_sanguessuga()` + `export_v2(['SanguessugaLugubre'])`): primeira do Pântano Lúgubre.
+Sanguessuga do tamanho de um homem, corpo em anéis, ventre claro, pintas pálidas acesas e bolhas de lodo nas costas, seis
+abas carnudas que ondulam (Leg0..5) e cabeça em ventosa com anel de dentes. Prévia: `Art/previews/sanguessuga_lugubre.png`.
+Ogro do Lodo (`build_ogro()` + `export_v2(['OgroLodo'])`): ogro gordo de pele cinza-esverdeada, barriga enorme, cabeça
+baixa com presas e olhos amarelos, musgo, juncos e nenúfares nos ombros, tanga de juncos e machado de pedra chata num galho
+torto. Prévia: `Art/previews/ogro_lodo.png`.
+Lamentadora (`build_lamentadora()` + `export_v2(['Lamentadora'])`): afogada que flutua, vestido verde-água que afina em
+fiapos, cabelo negro molhado sobre o rosto, boca aberta num grito com luz fria dentro, algas enroscadas, braços esticados e
+três gotas de luz que orbitam. Prévia: `Art/previews/lamentadora.png`.
+Guardião Afogado (`build_guardiao()` + `export_v2(['GuardiaoAfogado'])`): estátua-guardiã de um templo engolido pelo pântano,
+pedra lisa de água com cracas, algas e musgo, máscara com olhos ocos acesos, escudo de concha gigante e tridente de madeira de
+deriva com pontas de osso de peixe. Prévia: `Art/previews/guardiao_afogado.png`.
+Afogador Ancestral (`build_afogador()` + `export_v2(['AfogadorAncestral'])`): coisa antiga do fundo, carne preto-esverdeada,
+ventre pálido, manto de algas, barbatana dorsal, cabeça de peixe abissal com dentes-agulha e mãos de membrana. A peça marcante
+de chefe é a antena-isca que curva por cima da cabeça e pende acesa na frente do rosto.
+Prévia: `Art/previews/afogador_ancestral.png`. Com ele, o Pântano Lúgubre não usa mais nenhum recolor.
+Sentinela Partida (`build_sentinela_partida()` + `export_v2(['SentinelaPartida'])`): vigia da Cidadela montado com os restos
+de uma coluna partida e mantido de pé pela brasa. O fuste canelado racha em duas metades desencontradas com um núcleo de brasa
+entre elas e lascas soltas na fenda; um lintel quebrado pesa sobre o ombro esquerdo; o capitel partido em diagonal é a cabeça,
+com uma fresta de brasa por olho. Juntas de brasa no pescoço, cotovelos e joelhos, punho de rocha rachada na esquerda e um
+estilhaço de obelisco com veio aceso na direita. Pedra cinza-escura, basalto e fuligem; nada violeta.
+Prévia: `Art/previews/sentinela_partida.png`.
+Cão de Brasa Negra (`build_cao_brasa()` + `export_v2(['CaoBrasaNegra'])`): cão de caça de lava que esfriou por fora, couro
+de crosta de basalto com brasa vazando pelas rachaduras, peito fundo e cintura de galgo, crina de espinhos de obsidiana e crânio
+comprido com a boca entreaberta acesa. O flanco direito perdeu a crosta e mostra as costelas contra a brasa; a orelha direita
+quebrou. Prévia: `Art/previews/cao_brasa_negra.png`.
+Colosso Rachado (`build_colosso_rachado()` + `export_v2(['ColossoRachado'])`): basalto rachado de cima a baixo, a fenda
+abre o peito e mostra o coração de brasa. Colunas hexagonais de basalto (`_basalt_columns`) brotam do ombro esquerdo e das
+costas, algumas acesas como chaminés com fuligem escorrendo. Cabeça pequena afundada entre os ombros com uma fresta só. Braço
+direito enorme com punho de marreta; o esquerdo quebrou no antebraço e a mão é um punhado de pedras soltas presas pela brasa.
+Prévia: `Art/previews/colosso_rachado.png`.
+Juiz Sem Rosto (`build_juiz()` + `export_v2(['JuizSemRosto'])`): juiz do tribunal em túnica cinza de cinzas com faixa
+de pedra rachada, ombreiras de pedra em degraus (mais altas na esquerda), máscara oval lisa sem feição partida por uma fresta de
+brasa e chapéu de lajes empilhadas. Na direita, o malho do veredito de cabo longo (o golpe de 2,4 m); na esquerda, uma balança
+partida com um prato só, cheio de brasa. Grilhões pendem do cinto. Prévia: `Art/previews/juiz_sem_rosto.png`.
+Arauto da Ruptura (`build_arauto_ruptura()` + `export_v2(['ArautoRuptura'])`): tronco oco de pedra rachada que flutua,
+peito aberto com núcleo de brasa entre costelas de pedra, panos de fuligem no lugar das pernas e um rastro de pedras soltas. No
+lugar do rosto, dentro do capuz de pedra, uma trombeta curva com a boca acesa; uma coroa de lascas paira em cima. Ombros
+desencontrados (chifre de pedra e entulho), dedos de lasca e três estilhaços com brasa que orbitam (Orb0..2).
+Prévia: `Art/previews/arauto_ruptura.png`.
+Rei Partido (`build_rei_partido()` + `export_v2(['ReiPartido'])`): a estátua do rei partida ao meio de alto a baixo; a
+metade direita subiu, recuou e entortou, e uma costura de brasa corre entre as duas da coroa à barra do manto. Meia face de
+pedra com barba entalhada e um olho de fresta, a outra metade é brasa; a coroa partiu e a metade direita paira torta. Cetro-maça
+com esfera rachada na direita e o pedaço do próprio rosto na esquerda. A peça marcante de chefe é o espaldar do trono preso às
+costas, laje enorme com relevo de degraus, rachadura diagonal acesa dos dois lados, um pináculo inteiro e outro quebrado.
+Prévia: `Art/previews/rei_partido.png`. Com ele, a Cidadela Partida não usa mais nenhum recolor.
+Faísca Faminta (`build_faisca()` + `export_v2(['FaiscaFaminta'])`): mariposa da Vigília da Chama que come brasa. Penugem
+chamuscada, abdômen de carvão em anéis com brasa entre eles, olhos compostos acesos, antenas de pena e tromba enrolada. Duas
+asas de papel queimado por lado, com a borda em brasa, nervuras de cinza, furos queimados e uma mancha de olho acesa; patas
+finas penduradas e três faíscas que orbitam. Prévia: `Art/previews/faisca_faminta.png`.
+Carvoeiro Oco (`build_carvoeiro()` + `export_v2(['CarvoeiroOco'])`): carvoeiro que queimou com a carvoaria e ficou oco,
+corpo curvado de carvão com o peito aberto como boca de forno e brasas dentro, capuz de fuligem com o rosto vazio e dois olhos
+de brasa, cesto de vime queimado cheio de carvão aceso nas costas e uma pá de cabo comprido. Prévia: `Art/previews/carvoeiro_oco.png`.
+Atiçador de Cinzas (`build_aticador()` + `export_v2(['AticadorCinzas'])`): a que mantém os fogos acesos, magra e alta, de
+casaco longo cinza com a barra em tiras chamuscadas e acesas, avental de couro queimado com um fole pendurado, rosto de cinza
+clara de faces fundas e nariz comprido, olhos de brasa e cabelo de fios que sobem como fumaça com pontas acesas. Na direita, o
+atiçador de madeira carbonizada com a ponta curva em brasa. Prévia: `Art/previews/aticador_cinzas.png`.
+Bruto de Escória (`build_bruto_escoria()` + `export_v2(['BrutoEscoria'])`): corcunda de caroços de escória que esfriaram
+(pardo-escuro, crosta e preto vítreo), escorridos pingando dos ombros e do queixo, uma cratera de escória ainda líquida nas costas e
+a cabeça baixa com a boca acesa. O braço direito arrasta uma massa incandescente como clava; o esquerdo é curto e grosso. Uma cor
+por caroço, sem mistura por face (evita o xadrez de triângulos). Prévia: `Art/previews/bruto_escoria.png`.
+Devorador de Brasas (`build_devorador()` + `export_v2(['DevoradorBrasas'])`): gigante corcunda de casca carbonizada que come o
+fogo da Pira. A peça marcante de chefe é a bocarra vertical que rasga a barriga de alto a baixo, com lábios de casca, gengiva,
+duas fileiras de dentes e a garganta acesa. Cabeça baixa com chifres de carvão fumegando nas pontas, chaminés acesas nas costas,
+braços longos com garras de obsidiana e um punhado de brasas na mão esquerda. Antes ele usava o modelo do Arauto das Cinzas
+(flutuante); agora anda com pivôs do golem. Prévia: `Art/previews/devorador_brasas.png`. Com ele, a Vigília da Chama não usa
+mais nenhum recolor.
+Estilhaço da Fenda (`build_estilhaco()`) e Colosso da Geada Rubra (`build_colosso_geada()`), exportados juntos com
+`export_v2(['EstilhacoFenda', 'ColossoGeadaRubra'])`: os dois da Fenda da Geada Rubra, facetados de propósito (gelo lascado). O
+Estilhaço é um caçador curvado de lascas de gelo com veios rubros saindo do núcleo, lâmina longa de gelo na direita, três garras
+na esquerda e lascas soltas pairando atrás. O Colosso tem o peito rachado com coração rubro, ombros de geleira com neve, punhos de
+rocha e, como peça marcante de chefe, um cristal rubro enorme brotando das costas como chama congelada. Prévias:
+`Art/previews/estilhaco_fenda.png` e `Art/previews/colosso_geada_rubra.png`. Com eles, `Models.MonsterSkins` ficou vazio: nenhum
+monstro usa mais o modelo de outro com outra cor.

@@ -78,7 +78,7 @@ namespace Kezor.Tests
         [Test]
         public void JsonRoundTripKeepsEverything()
         {
-            var c = new Character(5, "Salvo", CharacterClass.Ranger) { Gold = 123_456, Infamy = 2, MapId = MapDefinition.SwampId, X = 24.5f, Z = 60.25f };   // chão livre do pântano
+            var c = new Character(5, "Salvo", CharacterClass.Ranger) { Gold = 123_456, Karma = 300, PkCount = 2, MapId = MapDefinition.SwampId, X = 24.5f, Z = 60.25f };   // chão livre do pântano
             c.RestoreProgress(87, 4_000_000, 1, 15);
             c.Stats = new Attributes(200, 300, 120, 40);
             var bow = new Item(ItemDatabase.EmberWhisperBow, 11) { Luck = true, Skill = true, Ascended = AscendedOption.SurgeChance };
@@ -97,6 +97,8 @@ namespace Kezor.Tests
             Assert.AreEqual(15, back.FreePoints);
             Assert.AreEqual(300, back.Stats.Agility);
             Assert.AreEqual(123_456, back.Gold);
+            Assert.AreEqual(300, back.Karma);
+            Assert.AreEqual(2, back.PkCount);
             Assert.AreEqual(MapDefinition.SwampId, back.MapId);
             Assert.AreEqual(60.25f, back.Z, 0.001f);
             var b2 = back.Equipment[EquipSlot.RightHand];

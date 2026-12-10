@@ -174,6 +174,7 @@ namespace Kezor.Client
         {
             "shop" => "Npcs/MercadoraTalia",
             "forge" => "Npcs/FerreiroBram",
+            "craft" => "Npcs/MestraOficios",
             "vault" => "Npcs/IlsaGuardia",
             "guild" => "Npcs/HadrikGuildas",
             _ => "Npcs/SentinelaOrvo",
@@ -187,57 +188,22 @@ namespace Kezor.Client
             { 6, "Monsters/RastejanteTurfa" }, { 7, "Monsters/BruxaJunco" }, { 8, "Monsters/CarnicalAfogado" }, { 9, "Monsters/MariposaFatua" },
             { 10, "Monsters/SentinelaVidro" }, { 11, "Monsters/AranhaObsidiana" }, { 12, "Monsters/EspectroVitreo" }, { 52, "Monsters/SoberanoVidroNegro" },
             { 60, "Monsters/EcoSombrio" }, { 61, "Monsters/EcoLuminoso" },
+            { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" }, { 21, "Monsters/HarpiaNevasca" }, { 24, "Monsters/CavaleiroHibernal" }, { 26, "Monsters/GiganteSal" }, { 16, "Monsters/SerpeGeada" }, { 14, "Monsters/VigiaGeloRubro" }, { 15, "Monsters/OssadaCongelada" }, { 23, "Monsters/EremitaGeada" }, { 22, "Monsters/BrutamontesPico" }, { 56, "Monsters/RainhaGeada" },
+            { 17, "Monsters/VigiaOssudo" }, { 18, "Monsters/MortalhaErrante" }, { 19, "Monsters/CarniceiroOssos" }, { 20, "Monsters/SacerdoteOssario" }, { 55, "Monsters/ArquicondeOssario" },
+            { 27, "Monsters/NomadeRessequido" }, { 28, "Monsters/VidenteAreias" }, { 57, "Monsters/TiranoSalRubro" },
+            { 29, "Monsters/SanguessugaLugubre" }, { 30, "Monsters/OgroLodo" }, { 31, "Monsters/Lamentadora" }, { 32, "Monsters/GuardiaoAfogado" }, { 58, "Monsters/AfogadorAncestral" },
+            { 33, "Monsters/SentinelaPartida" }, { 34, "Monsters/CaoBrasaNegra" }, { 35, "Monsters/ColossoRachado" }, { 36, "Monsters/JuizSemRosto" }, { 37, "Monsters/ArautoRuptura" }, { 59, "Monsters/ReiPartido" },
+            { 38, "Monsters/FaiscaFaminta" }, { 39, "Monsters/CarvoeiroOco" }, { 40, "Monsters/AticadorCinzas" }, { 41, "Monsters/BrutoEscoria" }, { 62, "Monsters/DevoradorBrasas" },
+            { 54, "Monsters/EstilhacoFenda" }, { 53, "Monsters/ColossoGeadaRubra" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
-        /// Monstros da Escarpa reaproveitam modelos existentes com outra cor (tinta multiplicada no shader):
-        /// id do monstro → (id do modelo base, cor).
+        /// Monstro que reaproveita o modelo de outro com outra cor (tinta multiplicada no shader):
+        /// id do monstro → (id do modelo base, cor). Vazio desde a Direção 2.0 (todos têm modelo próprio);
+        /// fica para um monstro novo que ainda não tenha modelo.
         /// </summary>
         public static readonly Dictionary<int, (int baseId, Color tint)> MonsterSkins = new Dictionary<int, (int, Color)>
         {
-            { 13, (2, new Color(0.75f, 0.9f, 1.25f)) },    // Lince da Geada: lobo azul-gelo
-            { 14, (5, new Color(0.7f, 0.85f, 1.3f)) },     // Guardião de Escarcha: golem de gelo
-            { 15, (4, new Color(0.8f, 0.95f, 1.25f)) },    // Revenante Congelado: ossada azulada
-            { 16, (12, new Color(1.2f, 0.75f, 0.85f)) },   // Serpente de Escarcha: espectro avermelhado
-            { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
-            { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
-            // Catacumbas de Ossário (design/gdd/map-catacombs.md §3.3), até os modelos próprios
-            { 17, (4, new Color(1.15f, 1.05f, 0.8f)) },    // Vigia Ossudo: ossada cor de osso velho
-            { 18, (12, new Color(0.85f, 1.15f, 0.9f)) },   // Mortalha Errante: espectro esverdeado
-            { 19, (5, new Color(1.1f, 1.0f, 0.85f)) },     // Carniceiro de Ossos: golem cor de osso
-            { 20, (7, new Color(1.2f, 1.05f, 0.75f)) },    // Sacerdote Ossário: bruxa cor de cera
-            { 55, (52, new Color(1.25f, 0.95f, 0.7f)) },   // Arquiconde de Ossário: soberano de osso e ferrugem
-            // Pico da Geada Eterna (design/gdd/map-frost-peak.md §3.3), até os modelos próprios
-            { 21, (9, new Color(1.2f, 1.25f, 1.3f)) },     // Harpia da Nevasca: mariposa branco-gelo
-            { 22, (5, new Color(1.05f, 1.1f, 1.2f)) },     // Brutamontes do Pico: golem cinza de neve
-            { 23, (7, new Color(0.85f, 1.0f, 1.3f)) },     // Eremita da Geada: bruxa azul-pálida
-            { 24, (10, new Color(0.8f, 0.92f, 1.15f)) },   // Cavaleiro Hibernal: sentinela de aço frio
-            { 56, (12, new Color(1.15f, 1.25f, 1.4f)) },   // Rainha da Geada Eterna: espectro branco e azul
-            // Dunas de Sal Rubro (design/gdd/map-salt-dunes.md §3.3), até os modelos próprios
-            { 25, (11, new Color(1.35f, 0.8f, 0.7f)) },    // Escorpião de Sal: aranha vermelho-sal
-            { 26, (5, new Color(1.3f, 1.0f, 0.95f)) },     // Gigante de Sal: golem rosa-sal
-            { 27, (8, new Color(1.25f, 1.0f, 0.75f)) },    // Nômade Ressequido: carniçal cor de areia
-            { 28, (7, new Color(1.3f, 0.8f, 0.65f)) },     // Vidente das Areias: bruxa vermelho-areia
-            { 57, (51, new Color(1.3f, 0.85f, 0.8f)) },    // Tirano de Sal Rubro: arauto rubro e branco
-            // Pântano Lúgubre (design/gdd/map-gloom-marsh.md §3.3), até os modelos próprios
-            { 29, (6, new Color(0.7f, 0.85f, 0.78f)) },    // Sanguessuga Lúgubre: rastejante cinza-esverdeado
-            { 30, (8, new Color(0.8f, 0.78f, 0.62f)) },    // Ogro do Lodo: carniçal cor de lodo
-            { 31, (12, new Color(0.8f, 1.2f, 1.0f)) },     // Lamentadora: espectro verde-pálido
-            { 32, (10, new Color(0.95f, 0.85f, 0.7f)) },   // Guardião Afogado: sentinela de ferrugem e musgo
-            { 58, (52, new Color(0.6f, 0.85f, 0.75f)) },   // Afogador Ancestral: soberano preto-esverdeado
-            // Cidadela Partida (design/gdd/map-broken-citadel.md §3.3), até os modelos próprios
-            { 33, (10, new Color(0.85f, 0.85f, 0.85f)) },  // Sentinela Partida: sentinela cinza de pedra
-            { 34, (2, new Color(0.55f, 0.45f, 0.4f)) },    // Cão de Brasa Negra: lobo preto e brasa
-            { 35, (5, new Color(1.0f, 0.8f, 0.65f)) },     // Colosso Rachado: golem de basalto com brasa
-            { 36, (4, new Color(0.8f, 0.8f, 0.82f)) },     // Juiz Sem Rosto: ossada cinza
-            { 37, (12, new Color(1.35f, 0.85f, 0.55f)) },  // Arauto da Ruptura: espectro cor de brasa
-            { 59, (52, new Color(0.95f, 0.8f, 0.7f)) },    // Rei Partido: soberano cinza e brasa
-            // Vigília da Chama (design/gdd/event-vigil.md §3.6), até os modelos próprios
-            { 38, (9, new Color(1.45f, 0.95f, 0.55f)) },   // Faísca Faminta: mariposa cor de brasa
-            { 39, (8, new Color(0.6f, 0.52f, 0.48f)) },    // Carvoeiro Oco: carniçal de carvão
-            { 40, (7, new Color(1.25f, 0.7f, 0.5f)) },     // Atiçador de Cinzas: bruxa laranja-cinza
-            { 41, (5, new Color(0.75f, 0.6f, 0.5f)) },     // Bruto de Escória: golem de escória
-            { 62, (51, new Color(1.4f, 0.75f, 0.45f)) },   // Devorador de Brasas: arauto em chamas
         };
 
         private static readonly Dictionary<int, string> MonsterNames = new Dictionary<int, string>
@@ -248,6 +214,19 @@ namespace Kezor.Client
 
         /// <summary>Jogador: corpo base da classe + equipamento visível (ver <see cref="Gear"/>); procedural se não houver FBX.</summary>
         public static Rig Player(string name, CharacterClass c, Appearance look) => Gear.Player(name, c, look);
+
+        /// <summary>Herói com a proporção da raça (Direção 2.0): rochanos baixos e largos, cinzanos enormes, silvanos esguios.</summary>
+        public static Rig Player(string name, CharacterClass c, Appearance look, Race race)
+        {
+            var rig = Gear.Player(name, c, look);
+            var def = RaceDefinition.Get(race);
+            if (def.BodyHeight != 1f || def.BodyWidth != 1f)
+            {
+                rig.Root.localScale = new Vector3(def.BodyWidth, def.BodyHeight, def.BodyWidth);
+                rig.Height *= def.BodyHeight;
+            }
+            return rig;
+        }
 
         public static Rig Npc(string name, string role)
         {
@@ -264,6 +243,8 @@ namespace Kezor.Client
             {
                 "shop" => new Outfit { Main = KezorLook.Hex("#8c5a2b"), Accent = KezorLook.Hex("#e0c070"), Pants = KezorLook.Hex("#4a3424"), Head = KezorLook.Hex("#6b3a5a"), Hood = true, Weapon = ItemKind.Potion },
                 "forge" => new Outfit { Main = KezorLook.Hex("#5a4a3a"), Accent = KezorLook.Hex("#2a2a2a"), Pants = KezorLook.Hex("#3a3028"), Head = Skin, Weapon = ItemKind.Axe },
+                // Mestra Oriel, dos Ofícios: avental de couro sobre lã cinza, friso de cobre (Direção 2.0: paleta sóbria)
+                "craft" => new Outfit { Main = KezorLook.Hex("#4a4640"), Accent = KezorLook.Hex("#9a6a3a"), Pants = KezorLook.Hex("#3a332c"), Head = Skin, Hood = true, Weapon = ItemKind.Axe },
                 // Capitão Varek, da Fortaleza: aço escurecido, tabardo carmim de Cinzarrubra e friso de brasa (castle-siege.md §3.1)
                 "siege" => new Outfit { Main = KezorLook.Hex("#6e2a26"), Accent = KezorLook.Hex("#e08a3a"), Pants = KezorLook.Hex("#2a2628"), Head = Steel, Helmet = true, Shield = true, Weapon = ItemKind.Sword },
                 _ => new Outfit { Main = KezorLook.Hex("#6b6b70"), Accent = KezorLook.Hex("#ffae42"), Pants = KezorLook.Hex("#2b2f3a"), Head = Steel, Helmet = true, Shield = true, Weapon = ItemKind.Sword },

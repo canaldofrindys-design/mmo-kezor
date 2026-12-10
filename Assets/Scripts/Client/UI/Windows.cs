@@ -100,6 +100,9 @@ namespace Kezor.Client.UI
             Add(new OptionsWindow(ui));
             Add(new HelpWindow(ui));
             Add(new AscensionWindow(ui));
+            Add(new CraftingWindow(ui));
+            Add(new MyBuyShopWindow(ui));
+            Add(new BuyShopViewWindow(ui));
         }
 
         public void Tick()
@@ -201,7 +204,34 @@ namespace Kezor.Client.UI
             _skills = Kz.El("win-skills", Body);
             _note = Kz.Text("", "kz-text-2", Body);
             _rebirth = Kz.Btn("", () => G.Send("REBIRTH"), "kz-btn", Body);
+            // ofícios (troca de profissão, Direção 2.0): a lista vem do servidor (PROF LIST), que confere tudo
+            Kz.El("kz-divider", Body);
+            _prof = Kz.Text("", "kz-text", Body);
+            Kz.Btn("Ver ofícios", AskProfessions, "kz-btn kz-btn--small", Body);
+            _profChoices = Kz.El("win-prof", Body);
         }
+
+        private readonly Label _prof;
+        private readonly VisualElement _profChoices;
+
+        /// <summary>Pede ao servidor os próximos ofícios e mostra um botão por escolha (com o motivo quando ainda não pode).</summary>
+        private void AskProfessions() => G.Send("PROF LIST", rep =>
+        {
+            _profChoices.Clear();
+            if (!rep.StartsWith("OK")) { Kz.Text(rep, "kz-text-2", _profChoices); return; }
+            var parts = rep.Split('|');
+            if (parts.Length < 2) { Kz.Text(rep.Length > 3 ? rep.Substring(3) : rep, "kz-text-2", _profChoices); return; }
+            for (int i = 1; i < parts.Length; i++)
+            {
+                var f = parts[i].Trim().Split(';');   // id;nome;ofício;nível;ouro;papel;pode|motivo
+                if (f.Length < 7) continue;
+                string id = f[0], name = f[1], why = f[6];
+                var row = Row(_profChoices, "win-prof__row");
+                Kz.Text($"<b>{name}</b> <color=#9a9284>· {f[5]} · {f[2]}º ofício · nível {f[3]} · {f[4]} de ouro</color>", "kz-text win-prof__name", row);
+                var b = Kz.Btn(why == "pode" ? "Escolher" : why, () => G.Send($"PROF CHANGE {id}", r => { if (r.StartsWith("OK")) _profChoices.Clear(); }), "kz-btn kz-btn--small", row);
+                b.SetEnabled(why == "pode");
+            }
+        });
 
         public override bool Wanted => G._showChar;
         public override void Close() => G._showChar = false;
@@ -211,7 +241,9 @@ namespace Kezor.Client.UI
             var m = S.Me;
             var def = ClassDefinition.Get(m.Class);
             _head.Set(m.Name);
-            _sub.Set($"{def.DisplayName}  ·  Nível {m.Level}  ·  Renascimentos {m.Rebirths}" + (m.Infamy >= 2 ? $"  ·  <color=#ff6a5a>Assassino {m.Infamy - 1}º grau</color>" : m.Infamy == 1 ? "  ·  <color=#ff9a3c>Aviso de PK</color>" : ""));
+            _prof.Set(m.ProfessionId == 0 ? $"Ofício: <color=#9a9284>{def.DisplayName} (sem profissão; o 1º ofício abre no nível {ProfessionCatalog.TierLevel(1)})</color>"
+                                          : $"Ofício: <b>{m.TitleName}</b> <color=#9a9284>({ProfessionCatalog.Get(m.ProfessionId)!.Role})</color>");
+            _sub.Set($"{RaceDefinition.Get(m.Race).DisplayName} · {m.TitleName}  ·  Nível {m.Level}  ·  Renascimentos {m.Rebirths}" + (m.Karma > 0 ? $"  ·  <color=#ff6a5a>Caótico (karma {m.Karma})</color>" : m.Infamy == 1 ? "  ·  <color=#c48cff>Em combate</color>" : "") + (m.PkCount > 0 ? $"  ·  <color=#7d7366>{m.PkCount} abate(s) de inocentes</color>" : ""));
             _free.Set(m.FreePoints > 0 ? $"Pontos livres: <color=#ffb347><b>{m.FreePoints}</b></color>" : "Pontos livres: <color=#7d7366>0</color>");
             _stat["STR"].Set(m.Str.ToString()); _stat["AGI"].Set(m.Agi.ToString()); _stat["VIT"].Set(m.Vit.ToString()); _stat["ENE"].Set(m.Ene.ToString());
             _stat["CMD"].Set(m.Cmd.ToString());
@@ -917,6 +949,14 @@ namespace Kezor.Client.UI
                 "• Q / W: poção de vida / mana (ou clique nas orbes). Espaço pega o item mais próximo.\n" +
                 "• R monta e desmonta. Asas, montaria e mascote têm slot próprio no inventário.\n" +
                 "• Roda do mouse: zoom. Botão do meio arrastando: girar a câmera.");
+            Section("Raça, ofício, karma e crafting",
+                "• Na criação você escolhe a raça; ela define as classes possíveis e dá um traço permanente.\n" +
+                "• Níveis 20, 40 e 70: troque de profissão no Personagem (C) ▸ Ver ofícios, dentro da vila.\n" +
+                "• Bater em quem não é caótico deixa seu nome roxo por 30 s. Matar um inocente dá karma (nome vermelho): só caçando ele vai embora.\n" +
+                "• Cair custa um pouco da experiência do nível (o dobro para caóticos).\n" +
+                "• N abre o crafting: monstros deixam materiais que viram equipamento na vila.\n" +
+                "• Tab trava no monstro mais perto (de novo: o próximo). F ataca o alvo travado; com alvo travado, 1–0 já usam a skill nele. Y assiste o líder do grupo.\n" +
+                "• B monta a loja de venda e U a loja de compra (anuncie o que quer comprar; os outros vendem direto da mochila).");
             Section("Progressão",
                 "• Cada nível dá 5 pontos de atributo (C). No nível 400, renasça para recomeçar mais forte.\n" +
                 "• Runa da Aurora: +0→+6. Runa do Eclipse: +6→+9 (pode falhar). Runa Vital: opção adicional.\n" +

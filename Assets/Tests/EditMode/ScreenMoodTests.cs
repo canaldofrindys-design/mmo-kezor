@@ -43,14 +43,19 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void Dungeons_HaveMoreContrast_OtherMapsStayNeutral()
+        public void OpenWorldIsSober_DungeonsAreColderAndHarder()
         {
-            Assert.Greater(ScreenMood.Base(MapDefinition.CryptId).Contrast, 0f);
-            Assert.Greater(ScreenMood.Base(MapDefinition.CatacombsId).Contrast, 0f);
             var vale = ScreenMood.Base(MapDefinition.ValeId);
-            Assert.AreEqual(0f, vale.Contrast);
-            Assert.AreEqual(0f, vale.Saturation);
+            Assert.Less(vale.Saturation, 0f, "Direção 2.0: o mundo aberto é mais sóbrio que a tela crua");
+            Assert.Greater(vale.Saturation, -30f, "sóbrio, não cinza");
+            Assert.Greater(vale.Contrast, 0f);
             Assert.AreEqual(ScreenMood.BaseVignette, vale.Vignette);
+            foreach (int id in new[] { MapDefinition.CryptId, MapDefinition.CatacombsId })
+            {
+                var d = ScreenMood.Base(id);
+                Assert.Greater(d.Contrast, vale.Contrast, "a masmorra tem mais contraste que o mundo aberto");
+                Assert.Less(d.Saturation, vale.Saturation, "a masmorra é mais fria que o mundo aberto");
+            }
         }
 
         [Test]

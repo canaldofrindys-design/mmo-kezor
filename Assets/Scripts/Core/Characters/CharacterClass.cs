@@ -22,6 +22,9 @@ namespace Kezor.Core.Characters
             StatType.Strength => Strength, StatType.Agility => Agility,
             StatType.Vitality => Vitality, StatType.Command => Command, _ => Energy
         };
+        /// <summary>Soma atributo a atributo (bônus de raça sobre a base da classe).</summary>
+        public Attributes Plus(Attributes b) => new Attributes(Strength + b.Strength, Agility + b.Agility, Vitality + b.Vitality, Energy + b.Energy) { Command = Command + b.Command };
+
         public void Add(StatType t, int v)
         {
             switch (t)

@@ -171,7 +171,7 @@ namespace Kezor.Tests
             a1.X = lone.X = 60; a1.Z = lone.Z = 60; lone.Hp = 1;
             gs.Handle(1, $"ATTACK {lone.Id}");
             for (int k = 0; k < 40 && lone.X == 60; k++) gs.Tick(0.05f);
-            Assert.AreEqual(1, a1.Infamy);
+            Assert.IsTrue(a1.IsChaotic, "fora da guerra o abate de inocente dá karma");
         }
     }
 }

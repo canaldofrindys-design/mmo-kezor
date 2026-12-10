@@ -69,8 +69,8 @@ namespace Kezor.Core.Server
             var os = SessionOf(other.Id)!;
             if (_tradeOf.ContainsKey(os.Id)) return "ERR o jogador já está numa troca";
             // loja aberta não recebe nem faz pedido de troca: evita trapaça (decidido por Alex Lima em 2026-11-29)
-            if (ShopOpen(os)) return "ERR o jogador está com a loja aberta";
-            if (ShopOpen(s)) return "ERR feche a sua loja para trocar";
+            if (AnyShopOpen(os)) return "ERR o jogador está com a loja aberta";
+            if (AnyShopOpen(s)) return "ERR feche a sua loja para trocar";
             if (other.MapId != c.MapId || MathK.Dist(c.X, c.Z, other.X, other.Z) > TradeRange) return "ERR chegue mais perto para trocar";
             if (c.IsDead || other.IsDead) return "ERR ninguém caído pode trocar";
             _tradeInvite[os.Id] = s.Id;
@@ -85,7 +85,7 @@ namespace Kezor.Core.Server
             if (!_sessions.TryGetValue(fromId, out var fs) || fs.Character == null) return "ERR o jogador saiu";
             var a = fs.Character;
             if (_tradeOf.ContainsKey(s.Id) || _tradeOf.ContainsKey(fs.Id)) return "ERR alguém já está numa troca";
-            if (ShopOpen(s) || ShopOpen(fs)) return "ERR feche a loja para trocar";
+            if (AnyShopOpen(s) || AnyShopOpen(fs)) return "ERR feche a loja para trocar";
             if (a.MapId != c.MapId || MathK.Dist(c.X, c.Z, a.X, a.Z) > TradeRange) return "ERR chegue mais perto para trocar";
             var t = new Trade();
             t.Sides[0] = new TradeSide { SessionId = fs.Id };

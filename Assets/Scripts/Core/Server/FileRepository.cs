@@ -101,8 +101,8 @@ namespace Kezor.Core.Server
             foreach (var kv in c.Equipment) { var j = ItemToJson(kv.Value); j["slot"] = kv.Key.ToString(); eq.Add(j); }
             var d = new Dictionary<string, object?>
             {
-                ["v"] = Version, ["name"] = c.Name, ["class"] = c.Class.ToString(), ["level"] = c.Level, ["exp"] = c.Experience,
-                ["rebirths"] = c.Rebirths, ["points"] = c.FreePoints, ["gold"] = c.Gold, ["infamy"] = c.Infamy, ["pksec"] = c.PkSeconds,
+                ["v"] = Version, ["name"] = c.Name, ["class"] = c.Class.ToString(), ["race"] = c.Race.ToString(), ["prof"] = c.ProfessionId, ["level"] = c.Level, ["exp"] = c.Experience,
+                ["rebirths"] = c.Rebirths, ["points"] = c.FreePoints, ["gold"] = c.Gold, ["karma"] = c.Karma, ["pkcount"] = c.PkCount,
                 ["str"] = c.Stats.Strength, ["agi"] = c.Stats.Agility, ["vit"] = c.Stats.Vitality, ["ene"] = c.Stats.Energy, ["cmd"] = c.Stats.Command,
                 ["account"] = c.AccountName, ["hp"] = c.Hp, ["mp"] = c.Mp, ["map"] = c.MapId, ["x"] = c.X, ["z"] = c.Z,
                 ["mapv"] = Kezor.Core.World.MapDefinition.Get(c.MapId).LayoutVersion, ["yaw"] = c.Facing,
@@ -126,9 +126,18 @@ namespace Kezor.Core.Server
         {
             if (!Enum.TryParse<CharacterClass>(o.S("class"), out var cls)) cls = CharacterClass.Warden;
             var c = new Character(id, o.S("name"), cls);
+            // Direção 2.0: save sem raça (ou com raça que não aceita a classe) recebe a raça padrão da classe; os atributos salvos
+            // ficam como estão (o bônus de atributo da raça só vale na criação), os bônus percentuais passam a valer
+            // ("None" gravado de propósito, herói de teste, continua sem raça)
+            c.Race = !o.ContainsKey("race") ? RaceDefinition.DefaultFor(cls)
+                   : Enum.TryParse<Race>(o.S("race"), out var race) && (race == Race.None || RaceDefinition.Get(race).Allows(cls)) ? race : RaceDefinition.DefaultFor(cls);
+            var prof = ProfessionCatalog.Get(o.I("prof"));
+            c.ProfessionId = prof != null && prof.Class == cls ? prof.Id : 0;
             c.RestoreProgress(o.I("level", 1), o.L("exp"), o.I("rebirths"), o.I("points"));
             c.Stats = new Attributes { Strength = o.I("str", c.Stats.Strength), Agility = o.I("agi", c.Stats.Agility), Vitality = o.I("vit", c.Stats.Vitality), Energy = o.I("ene", c.Stats.Energy), Command = o.I("cmd", c.Stats.Command) };   // "cmd" novo: save antigo fica com o inicial da classe
-            c.Gold = o.L("gold"); c.Infamy = o.I("infamy"); c.PkSeconds = o.I("pksec", c.Infamy > 0 ? Character.PkStageSeconds : 0); c.AccountName = o.S("account");
+            c.Gold = o.L("gold"); // karma (Direção 2.0); save antigo com graus de PK: cada grau vira um abate e o karma correspondente
+            if (o.ContainsKey("karma")) { c.Karma = Math.Max(0, o.I("karma")); c.PkCount = Math.Max(0, o.I("pkcount")); }
+            else for (int i = Math.Clamp(o.I("infamy"), 0, 3); i > 0; i--) c.AddPlayerKill(); c.AccountName = o.S("account");
             c.MapId = o.I("map", 1); c.X = o.F("x"); c.Z = o.F("z");
             c.Facing = o.F("yaw");
             // (0, 0) = herói que ainda não entrou: nasce na praça. (1, 1) = herói novo que o erro antigo pôs no canto do mapa

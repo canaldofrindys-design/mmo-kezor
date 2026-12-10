@@ -21,11 +21,11 @@ namespace Kezor.Tests
         public void EveryPlayerFieldChangesInfoSig()
         {
             ulong P(int id = 7, string name = "Heroi", int level = 10, int cls = 1, int party = 0, int infamy = 0, int weapon = 5,
-                    string app = "a1", string guild = "", string shop = "", int rebirths = 0)
-                => EntitySig.Player(id, name, level, cls, party, infamy, weapon, app, guild, shop, rebirths);
-            EachFieldChanges(nameof(EntitySig.Player), 11, P(),
+                    string app = "a1", string guild = "", string shop = "", int rebirths = 0, int race = 0, int prof = 0)
+                => EntitySig.Player(id, name, level, cls, party, infamy, weapon, app, guild, shop, rebirths, race, prof);
+            EachFieldChanges(nameof(EntitySig.Player), 13, P(),
                 P(id: 8), P(name: "Heroa"), P(level: 11), P(cls: 2), P(party: 3), P(infamy: 1), P(weapon: 6),
-                P(app: "a2"), P(guild: "Lobos"), P(shop: "Barato"), P(rebirths: 1));
+                P(app: "a2"), P(guild: "Lobos"), P(shop: "Barato"), P(rebirths: 1), P(race: 2), P(prof: 211));
             Assert.AreEqual(P(), P(), "estável");
         }
 
@@ -75,7 +75,7 @@ namespace Kezor.Tests
             Assert.AreEqual(plus, e.PlusBuilds, "andar não refaz a ficha");
             Assert.AreEqual(line + 1, e.MoveBuilds, "andar refaz o ~");
 
-            c.Infamy = 3; Snapshot(gs);
+            c.Karma = Kezor.Core.Characters.Character.HighKarma; Snapshot(gs);
             Assert.AreEqual(plus + 1, e.PlusBuilds, "mudar a infâmia (campo de ficha) refaz a ficha");
             StringAssert.Contains(";3;", e.Plus);
         }

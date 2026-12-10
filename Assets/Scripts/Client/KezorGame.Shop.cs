@@ -9,6 +9,8 @@ namespace Kezor.Client
     public sealed partial class KezorGame
     {
         internal bool _showMyShop;
+        /// <summary>Minha loja de compra (tecla U).</summary>
+        internal bool _showMyBuyShop;
         internal string _shopTitleText = "", _shopPriceText = "10000", _shopRunesText = "";
         /// <summary>Preço do próximo anúncio para o <c>SHOP ADD</c>: ouro e, se houver, as runas ("2 aurora 1 eclipse").</summary>
         internal string ShopPriceArgs => (_shopPriceText.Trim().Length == 0 ? "0" : _shopPriceText.Trim()) + (_shopRunesText.Trim().Length > 0 ? " " + _shopRunesText.Trim() : "");
@@ -18,7 +20,7 @@ namespace Kezor.Client
         internal bool TryOpenShopOf(int entityId)
         {
             if (!State.Entities.TryGetValue(entityId, out var e) || e.Kind != EntityKind.Player || e.Shop == "") return false;
-            Send($"SHOP VIEW {e.Name}");
+            Send(e.Shop.StartsWith("Compra: ", System.StringComparison.Ordinal) ? $"BUYSHOP VIEW {e.Name}" : $"SHOP VIEW {e.Name}");
             return true;
         }
     }

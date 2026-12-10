@@ -17,18 +17,21 @@ namespace Kezor.Tests
         [Test]
         public void DropChance_ByPkGrade_Is0_10_25_50()
         {
-            Assert.AreEqual(0, PkPenalty.ChanceFor(0));
-            Assert.AreEqual(10, PkPenalty.ChanceFor(1));
-            Assert.AreEqual(25, PkPenalty.ChanceFor(2));
-            Assert.AreEqual(50, PkPenalty.ChanceFor(3));
-            Assert.AreEqual(50, PkPenalty.ChanceFor(7), "o grau para no 3");
+            var c = new Character(1, "Rubro", CharacterClass.Warden);
+            Assert.AreEqual(0, PkPenalty.ChanceFor(c), "inocente não perde item");
+            c.Karma = 100; c.PkCount = 1;
+            Assert.AreEqual(PkPenalty.BaseChance + PkPenalty.ChancePerPk, PkPenalty.ChanceFor(c));
+            c.PkCount = 1000;
+            Assert.AreEqual(PkPenalty.MaxChance, PkPenalty.ChanceFor(c), "a chance tem teto");
+            c.Karma = 0;
+            Assert.AreEqual(0, PkPenalty.ChanceFor(c), "karma pago: nada cai");
         }
 
         [Test]
         public void Pick_NeverChoosesABoundItem_AndFailsAboveTheChance()
         {
             // Arrange: herói grau 3 só com um item vinculado e uma poção
-            var c = new Character(1, "Rubro", CharacterClass.Warden) { Infamy = 3 };
+            var c = new Character(1, "Rubro", CharacterClass.Warden) { Karma = 2000, PkCount = 20 };   // chance no teto (60%)
             c.Equipment.Clear();
             while (c.Inventory.Items().Any()) c.Inventory.Remove(c.Inventory.Items().First().slot);
             c.Inventory.TryAdd(new Item(ItemDatabase.LifeStone), out _);
@@ -37,8 +40,8 @@ namespace Kezor.Tests
             // Act / Assert: rolagem 0 (dentro dos 50%) sempre escolhe a poção; 50 (fora) não tira nada
             for (int i = 0; i < 2; i++)
                 Assert.AreEqual(ItemDatabase.HealthPotion, PkPenalty.Pick(c, new FixedRandom(0, i))!.Value.Item.Def);
-            Assert.IsNull(PkPenalty.Pick(c, new FixedRandom(50)));
-            c.Infamy = 0;
+            Assert.IsNull(PkPenalty.Pick(c, new FixedRandom(PkPenalty.MaxChance)));
+            c.Karma = 0;
             Assert.IsNull(PkPenalty.Pick(c, new FixedRandom(0)), "sem PK nada cai");
         }
 
@@ -50,9 +53,9 @@ namespace Kezor.Tests
             gs.Handle(1, "GM LEVEL 46");
             var c = gs.GetCharacter(1)!;
             c.Gold = 1_000_000;
-            c.Infamy = 1;
-            StringAssert.Contains("assassinos", gs.Handle(1, "WARP CRIPTA"));
-            c.Infamy = 0;
+            c.Karma = 1;
+            StringAssert.Contains("caóticos", gs.Handle(1, "WARP CRIPTA"));
+            c.Karma = 0;
             StringAssert.StartsWith("OK", gs.Handle(1, "WARP CRIPTA"));
         }
 
@@ -66,7 +69,7 @@ namespace Kezor.Tests
             var c = gs.GetCharacter(1)!;
             c.Gold = 1_000_000;
             StringAssert.StartsWith("OK", gs.Handle(1, "WARP CRIPTA"));
-            c.Infamy = 3;
+            c.Karma = 2000; c.PkCount = 20;
             int before = c.Equipment.Count + c.Inventory.Items().Count();
             var sentinel = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.GlassSentinel);
             c.X = sentinel.X + 1; c.Z = sentinel.Z; c.Hp = 1;

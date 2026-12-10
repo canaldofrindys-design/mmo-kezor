@@ -38,6 +38,21 @@ namespace Kezor.Core.Net
         public int ItemLevel; public ItemRarity Rarity;
         public double LastSeen;
         public int Rebirths;
+        /// <summary>Player: raça (Direção 2.0; None em heróis antigos).</summary>
+        public Characters.Race Race;
+        /// <summary>Player: profissão (0 = classe de base).</summary>
+        public int ProfessionId;
+
+        /// <summary>Player: nome do papel que aparece no alvo, "Raça · Profissão" (ou a classe quando ainda não trocou de ofício).</summary>
+        public string TitleName
+        {
+            get
+            {
+                string role = Characters.ProfessionCatalog.Get(ProfessionId)?.Name ?? Characters.ClassDefinition.Get((Characters.CharacterClass)TypeId).DisplayName;
+                var r = Characters.RaceDefinition.Get(Race);
+                return Race != Characters.Race.None && r != null ? r.DisplayName + " · " + role : role;
+            }
+        }
     }
 
     public sealed class GameEvent
@@ -66,6 +81,11 @@ namespace Kezor.Core.Net
         public readonly int[] SkillBar = new int[Combat.SkillCatalog.BarSize];
         public bool HasSkill(int id) => id == 0 || Skills.Contains(id);
         public float X, Z;
+        /// <summary>Raça e profissão (0 = classe de base). Nome do papel: <see cref="TitleName"/>.</summary>
+        public Race Race; public int ProfessionId;
+        /// <summary>Karma (&gt; 0 = caótico) e abates de inocentes.</summary>
+        public int Karma, PkCount;
+        public string TitleName => ProfessionCatalog.Get(ProfessionId)?.Name ?? ClassDefinition.Get(Class).DisplayName;
     }
 
     public sealed class LogLine { public string Channel = ""; public string Text = ""; public double Time; }
@@ -121,6 +141,11 @@ namespace Kezor.Core.Net
         public double WarEndsLocal;
         public bool AtWar => WarA != "";
         public bool ShopIsOpen, ShopVisible;
+        /// <summary>Loja de compra vista (@BSHOP): de quem é, título, aberta e os pedidos (item, quantos ainda quer, preço por unidade).</summary>
+        public string BuyShopOwner = "", BuyShopTitle = "";
+        public bool BuyShopIsOpen, BuyShopVisible;
+        public readonly List<(int itemId, int remaining, long unit)> BuyOrders = new List<(int, int, long)>();
+        public int BuyShopVersion;
         public readonly List<(int slot, long price, Item item)> ShopListings = new List<(int, long, Item)>();
         /// <summary>Preço em runas de cada anúncio da vitrine, por espaço, no texto do protocolo ("AURORA:2,ECLIPSE:1").</summary>
         public readonly Dictionary<int, string> ShopRunes = new Dictionary<int, string>();
@@ -221,6 +246,7 @@ namespace Kezor.Core.Net
                 case "@SIEGE": ParseSiege(body); break;
                 case "@ALLY": ParseAlly(body); break;
                 case "@PSHOP": ParseShop(body); break;
+                case "@BSHOP": ParseBuyShop(body); break;
                 case "@RANK":
                 {
                     var rp = body.Split(ListSep);
@@ -298,13 +324,15 @@ namespace Kezor.Core.Net
             e.LastSeen = ServerTime;
             switch (f[1])
             {
-                case "P":   // +;P;id;nome;nível;classe;grupo;infâmia;arma;aparência;guilda;loja;renascimentos
+                case "P":   // +;P;id;nome;nível;classe;grupo;infâmia;arma;aparência;guilda;loja;renascimentos;lado;líder;raça;profissão
                     e.Kind = EntityKind.Player; e.Name = f[3]; e.Level = PI(f[4]); e.TypeId = PI(f[5]); e.PartyId = PI(f[6]); e.Infamy = PI(f[7]);
                     e.WeaponId = PI(f[8]);
                     if (f[9] != e.Look) { e.Look = f[9]; e.Appearance = Appearance.Parse(f[9]); }
                     e.Guild = f[10]; e.Shop = f[11]; e.Rebirths = f.Length > 12 ? PI(f[12]) : 0;
                     e.Side = f.Length > 13 ? PI(f[13]) : -1;   // lado na batalha do cerco (−1 = fora dela)
                     e.SideLeader = f.Length > 14 && f[14] == "1";   // líder do lado (coroa)
+                    e.Race = f.Length > 15 ? (Characters.Race)PI(f[15]) : Characters.Race.None;
+                    e.ProfessionId = f.Length > 16 ? PI(f[16]) : 0;
                     break;
                 case "M":   // +;M;id;def;dono
                 {
@@ -368,6 +396,9 @@ namespace Kezor.Core.Net
                 for (int i = 0; i < m.SkillBar.Length; i++) m.SkillBar[i] = i < b.Length && b[i].Length > 0 ? PI(b[i]) : 0;
             }
             m.Cmd = k < f.Length && f[k].Length > 0 ? PI(f[k++]) : 0;   // Comando (só o Comandante; servidores antigos não mandam)
+            // Direção 2.0: raça e profissão (servidores antigos não mandam)
+            if (k + 1 < f.Length) { m.Race = (Race)PI(f[k++]); m.ProfessionId = PI(f[k++]); }
+            if (k + 1 < f.Length) { m.Karma = PI(f[k++]); m.PkCount = PI(f[k++]); }
         }
 
         // ----- Árvore da Ascensão (@ASC liberado;nível;exp;próximo;pontos;nó:rank,...) -----
@@ -453,6 +484,21 @@ namespace Kezor.Core.Net
             }
             VaultOpen = true;
             VaultVersion++;
+        }
+
+        private void ParseBuyShop(string body)
+        {
+            var p = body.Split(ListSep);
+            BuyShopOwner = p[0]; BuyShopTitle = p.Length > 1 ? p[1] : ""; BuyShopIsOpen = p.Length > 2 && p[2] == "1";
+            BuyOrders.Clear();
+            for (int i = 3; i < p.Length; i++)
+            {
+                var f = p[i].Split(Sep);
+                if (f.Length < 3) continue;
+                BuyOrders.Add((PI(f[0]), PI(f[1]), PL(f[2])));
+            }
+            BuyShopVisible = true;
+            BuyShopVersion++;
         }
 
         private void ParseShop(string body)

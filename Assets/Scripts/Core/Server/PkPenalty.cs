@@ -7,7 +7,7 @@ using Kezor.Core.Items;
 namespace Kezor.Core.Server
 {
     /// <summary>
-    /// Perda de item do PK ao morrer (party-and-pk.md §3.7, decidido por Alex Lima em 2026-11-29): um herói com grau de PK tem chance
+    /// Perda de item do caótico ao morrer (pvp-e-karma.md §3.5): um herói com karma tem chance
     /// de deixar cair <b>um</b> item, sorteado entre o equipamento e a mochila; itens vinculados não caem
     /// (<see cref="ItemRules.CanLeaveOwner(Item, LeaveReason)"/> com <see cref="LeaveReason.PkDrop"/>).
     /// </summary>
@@ -17,11 +17,11 @@ namespace Kezor.Core.Server
     /// </code></example>
     public static class PkPenalty
     {
-        /// <summary>Chance de cair item por grau de PK (0 a 3): 0, 10%, 25% e 50%.</summary>
-        public static readonly int[] DropChancePercent = { 0, 10, 25, 50 };
+        /// <summary>Chance base de o caótico perder um item ao morrer, mais <see cref="ChancePerPk"/> por abate, até <see cref="MaxChance"/>.</summary>
+        public const int BaseChance = 10, ChancePerPk = 3, MaxChance = 60;
 
-        /// <summary>Chance, em %, de o herói com esta infâmia deixar cair um item. Grau = min(infâmia, 3).</summary>
-        public static int ChanceFor(int infamy) => DropChancePercent[Math.Clamp(infamy, 0, DropChancePercent.Length - 1)];
+        /// <summary>Chance, em %, de o herói perder um item ao morrer: só o caótico (karma &gt; 0), pelos abates de inocentes.</summary>
+        public static int ChanceFor(Character c) => !c.IsChaotic ? 0 : Math.Min(MaxChance, BaseChance + ChancePerPk * Math.Max(0, c.PkCount));
 
         /// <summary>O item sorteado: no equipamento (<c>Slot</c> ≠ None) ou na mochila (<c>InvSlot</c> ≥ 0).</summary>
         public readonly struct Dropped
@@ -35,7 +35,7 @@ namespace Kezor.Core.Server
         /// <summary>Rola a chance do grau e sorteia o item que cai; null quando a chance falha ou não há item que possa cair.</summary>
         public static Dropped? Pick(Character c, IRandom rng)
         {
-            int chance = ChanceFor(c.Infamy);
+            int chance = ChanceFor(c);
             if (chance <= 0 || !rng.Roll(chance)) return null;
             var pool = new List<Dropped>();
             foreach (var kv in c.Equipment)

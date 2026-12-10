@@ -230,23 +230,26 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void PkStagesLastThreeHoursEach()
+        public void KarmaGrowsPerKillAndOnlyHuntingPaysIt()
         {
             var c = new Character(1, "pk", CharacterClass.Warden);
             c.AddPlayerKill();
-            Assert.AreEqual(1, c.PkLevel, "1 morte: aviso");
-            Assert.IsFalse(c.IsMurderer);
-            c.AddPlayerKill();
-            Assert.AreEqual(2, c.PkLevel);
+            Assert.AreEqual(Character.KarmaBase, c.Karma, "1º abate: karma base");
+            Assert.AreEqual(2, c.PkLevel, "caótico");
             Assert.IsTrue(c.IsMurderer);
-            c.AddPlayerKill(); c.AddPlayerKill();
-            Assert.AreEqual(3, c.PkLevel, "no máximo 2º grau");
-            Assert.AreEqual(2 * Character.PkStageSeconds, c.PkSeconds, "no 2º grau as mortes somam tempo");
-            c.TickPk(2 * Character.PkStageSeconds);
-            Assert.AreEqual(2, c.PkLevel, "acabou o tempo: cai um grau");
-            c.TickPk(Character.PkStageSeconds); c.TickPk(Character.PkStageSeconds);
+            c.AddPlayerKill();
+            Assert.AreEqual(2 * Character.KarmaBase + Character.KarmaPerPk, c.Karma, "o 2º abate pesa mais");
+            for (int i = 0; i < 3; i++) c.AddPlayerKill();
+            Assert.AreEqual(3, c.PkLevel, "karma alto: vermelho-escuro");
+            c.TickPk(100_000);
+            Assert.IsTrue(c.IsChaotic, "o tempo não apaga karma");
+            int before = c.Karma;
+            Assert.IsFalse(c.BurnKarma(100));
+            Assert.AreEqual(before - Character.KarmaBurnFor(100), c.Karma);
+            c.Karma = 1;
+            Assert.IsTrue(c.BurnKarma(1), "pagou o karma");
             Assert.AreEqual(0, c.PkLevel);
-            Assert.AreEqual(0, c.PkSeconds);
+            Assert.AreEqual(5, c.PkCount, "os abates ficam na ficha");
         }
 
         [Test]
@@ -269,7 +272,7 @@ namespace Kezor.Tests
             for (int i = 0; i < 400 && !b.IsDead && b.MapId == a.MapId && gs.Map.InSafeZone(b.X, b.Z) == false; i++) gs.Tick(0.05f);
 
             // Assert: a legítima defesa (60 s, MU/OpenMU SelfDefensePlugIn) já tinha acabado
-            Assert.AreEqual(1, a.Infamy, "fora dos 60 s o abate dá PK");
+            Assert.IsTrue(a.IsChaotic, "fora dos 60 s (e com a bandeira do agressor vencida) o abate dá karma");
         }
 
         [Test]
@@ -287,19 +290,20 @@ namespace Kezor.Tests
             gs.Handle(2, "STOP");
             StringAssert.StartsWith("OK", gs.Handle(1, $"ATTACK {b.Id}"));
             for (int i = 0; i < 400 && !b.IsDead && b.MapId == a.MapId && gs.Map.InSafeZone(b.X, b.Z) == false; i++) gs.Tick(0.05f);
-            Assert.AreEqual(0, a.Infamy, "legítima defesa não dá PK");
+            Assert.IsFalse(a.IsChaotic, "legítima defesa (e o agressor com bandeira) não dá karma");
+            Assert.AreEqual(1, a.Infamy, "quem revida também levanta a bandeira de combate");
 
             // matar um assassino também não
             var gs2 = NewServer();
             gs2.Handle(1, "CREATE Cacador GUA"); gs2.Handle(2, "CREATE Assassino GUA");
             var h = gs2.GetCharacter(1)!; var m = gs2.GetCharacter(2)!;
             gs2.Handle(1, "GM LEVEL 100"); gs2.Handle(1, "ADD STR 490"); gs2.Handle(2, "GM LEVEL 10");
-            m.Infamy = 2; m.PkSeconds = Character.PkStageSeconds;
+            m.Karma = 500;
             h.X = 30; h.Z = 30; m.X = 31; m.Z = 30;
             gs2.Handle(1, $"ATTACK {m.Id}");
             for (int i = 0; i < 400 && !gs2.Map.InSafeZone(m.X, m.Z); i++) gs2.Tick(0.05f);
             Assert.IsTrue(gs2.Map.InSafeZone(m.X, m.Z), "o assassino caiu e renasceu na vila");
-            Assert.AreEqual(0, h.Infamy);
+            Assert.AreEqual(0, h.Infamy, "bater num caótico não levanta bandeira nem dá karma");
         }
     }
 }

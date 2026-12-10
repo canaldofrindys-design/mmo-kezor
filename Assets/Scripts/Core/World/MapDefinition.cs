@@ -14,7 +14,7 @@ namespace Kezor.Core.World
     {
         public int Id;
         public string Name = "";
-        public string Role = "";   // "shop" | "forge" | "guard" | "vault" | "guild" | "siege" | "deco" (morador)
+        public string Role = "";   // "shop" | "forge" | "craft" (ofícios e crafting) | "guard" | "vault" | "guild" | "siege" | "deco" (morador)
         public float X, Z;
         /// <summary>Fala ao clicar (moradores e guardas).</summary>
         public string Greeting = "";
@@ -478,6 +478,7 @@ namespace Kezor.Core.World
                 PropAt("Estandarte4", C + (float)Math.Cos(a) * 13.5f, C + (float)Math.Sin(a) * 13.5f, 0f, 1f, 0.35f);
             }
             Obstacles.Add(new Obstacle(VaultChestX, VaultChestZ, 0.7f));   // baú da Ilsa (o cliente desenha em BuildVaultChest)
+            Obstacles.Add(new Obstacle(CraftBenchX, CraftBenchZ, CraftBenchRadius));   // bancada da Mestra Oriel (BuildCraftBench)
 
             string[] mix = { "Casa4A", "Casa4B", "Casa4D", "Casa4C", "Casa4B", "Casa4A", "Casa4D", "Casa4B", "Casa4C" };
             int k = 0;
@@ -580,6 +581,8 @@ namespace Kezor.Core.World
             float GD = TownWallRadius - 7f;   // guardas por dentro de cada portão, ao lado da avenida
             m.Npc(1, "Mercadora Tália", "shop", C + 15f, C + 20.6f);                                          // no largo do mercado
             m.Npc(2, "Ferreiro Bram", "forge", C - 31.6f, C - 16.8f);                                          // na frente do galpão da forja
+            m.Npc(15, "Mestra Oriel, dos Ofícios", "craft", C + CraftMasterDX, C + CraftMasterDZ,                             // bancada ao lado da forja (Direção 2.0)
+                  "Materiais viram armas na minha bancada, e heróis viram mestres no meu livro de ofícios.");
             m.Npc(3, "Sentinela Orvo", "guard", C + 2.2f, C - GD, "Lá fora ficam os lodos, bons para começar. E as cinzas rondam este portão: fique atento aos avisos de invasão!");
             m.Npc(4, "Ilsa, a Guardiã", "vault", C + (float)Math.Cos(293 * Math.PI / 180) * 12.8f, C + (float)Math.Sin(293 * Math.PI / 180) * 12.8f);
             m.Npc(5, "Hadrik, o Arauto das Guildas", "guild", C + 17.5f, C - 8.2f);                           // na escadaria do Salão das Guildas
@@ -606,6 +609,12 @@ namespace Kezor.Core.World
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
+        /// <summary>Posição da Mestra Oriel, dos Ofícios, no Vale (deslocamento a partir do centro da vila).</summary>
+        public const float CraftMasterDX = -27.6f, CraftMasterDZ = -19.4f;
+        /// <summary>Bancada de ofícios: 1,9 m atrás da Mestra, no sentido de fora da vila, para ela ficar entre a bancada e a rua.</summary>
+        public static readonly float CraftBenchX = ValeCenter + CraftMasterDX * (1f + 1.9f / 33.74f), CraftBenchZ = ValeCenter + CraftMasterDZ * (1f + 1.9f / 33.74f);
+        /// <summary>Raio de colisão da bancada (ela tem ~1,9 x 0,9 m).</summary>
+        public const float CraftBenchRadius = 0.95f;
         public static readonly float VaultChestX = ValeCenter + (float)Math.Cos(300 * Math.PI / 180) * 12.5f, VaultChestZ = ValeCenter + (float)Math.Sin(300 * Math.PI / 180) * 12.5f;
 
         /// <summary>

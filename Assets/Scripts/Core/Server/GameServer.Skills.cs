@@ -81,15 +81,33 @@ namespace Kezor.Core.Server
                     break;
                 }
                 case SkillKind.Heal:
-                {   // Cura do MU (5 + ENE/5): no aliado do grupo mais ferido ao alcance, ou no próprio herói
+                {   // Cura do MU (5 + ENE/5): no aliado do grupo mais ferido ao alcance, ou no próprio herói; a profissão de cura soma %
+                    int amount = SkillMastery.Boost(sk.BuffValueFor(c.Stats.Energy), mPct);
+                    amount += amount * c.ProfBonus.HealPercent / 100;
+                    if (sk.PartyHeal)
+                    {   // coro: todos do grupo ao alcance (e o próprio herói)
+                        c.Hp = Math.Min(c.MaxHp, c.Hp + amount);
+                        if (_partyOf.TryGetValue(c.Id, out var gp))
+                            foreach (var o in Online.Select(x => x.Character!))
+                                if (o != c && !o.IsDead && o.MapId == c.MapId && _partyOf.TryGetValue(o.Id, out var op2) && op2 == gp && MathK.Dist(o.X, o.Z, c.X, c.Z) <= sk.Range)
+                                    o.Hp = Math.Min(o.MaxHp, o.Hp + amount);
+                        break;
+                    }
                     var who = c;
                     if (_partyOf.TryGetValue(c.Id, out var hp))
                         foreach (var o in Online.Select(x => x.Character!))
                             if (!o.IsDead && o.MapId == c.MapId && _partyOf.TryGetValue(o.Id, out var op) && op == hp && MathK.Dist(o.X, o.Z, c.X, c.Z) <= sk.Range
                                 && (long)o.Hp * who.MaxHp < (long)who.Hp * o.MaxHp) who = o;
-                    int amount = SkillMastery.Boost(sk.BuffValueFor(c.Stats.Energy), mPct);
                     who.Hp = Math.Min(who.MaxHp, who.Hp + amount);
                     if (who != c) Sys(who, $"{c.Name} curou você em {amount}.");
+                    break;
+                }
+                case SkillKind.Taunt:
+                {   // provocação: os monstros em volta (não os ecos de ninguém) passam a atacar este herói
+                    float r = sk.AreaRadius > 0 ? sk.AreaRadius : 6f;
+                    foreach (var m in _monsters.Values)
+                        if (!m.IsDead && m.OwnerId == 0 && !m.Def.Structure && m.MapId == c.MapId && MathK.Dist(m.X, m.Z, c.X, c.Z) <= r)
+                        { m.State = MonsterState.Chase; m.TargetId = c.Id; BroadcastAggro(m); }
                     break;
                 }
                 default: return "ERR skill precisa de alvo";
