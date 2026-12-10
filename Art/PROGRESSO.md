@@ -1028,4 +1028,4 @@ Chão dos planaltos (`kezor_chao_aberto.py`: `build_chao_aberto()` + `export_v2(
 fora da grama da vila e tinham o chão liso. `WorldBuilder.ScatterCover` (lotes de 40 m) espalha tufos de capim com geada e montes
 de neve soprada na Escarpa e no Pico, longe das fendas, das agulhas, dos portais, dos paredões e do anel do cume, e touceiras de
 capim seco com hastes de semente nas Dunas, longe dos poços de sal, das colunas e das muralhas do templo. Prévia:
-`Art/previews/chao_planaltos.png`.
+`Art/previews/chao_planaltos.png`. Cada um dos quatro sentinelas dos portões ganhou um suporte de armas na beira da avenida, do outro lado, de frente para ele.

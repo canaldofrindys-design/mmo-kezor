@@ -595,6 +595,11 @@ namespace Kezor.Core.World
             m.Npc(6, "Sentinela Brena", "guard", C - 2.2f, C + GD, "O portão norte dá para a toca dos lobos. Volte quando tiver uns níveis.");
             m.Npc(7, "Sentinela Caio", "guard", C + GD, C + 2.2f, "Os portais ficam logo depois do portão leste: verde para o pântano, violeta para a cripta.");
             m.Npc(8, "Sentinela Mírian", "guard", C - GD, C - 2.2f, "Do portão oeste se vê a fumaça das tecelãs. Vá em grupo.");
+            // suporte de armas de cada guarda, na beira da avenida do outro lado, de frente para ele (kezor_armas.py)
+            m.PropAt("SuporteArmas", C - 3.5f, C - (GD - 1f), 90f, 1f, 0.4f);
+            m.PropAt("SuporteArmas", C + 3.5f, C + (GD - 1f), -90f, 1f, 0.4f);
+            m.PropAt("SuporteArmas", C + (GD - 1f), C - 3.5f, 0f, 1f, 0.4f);
+            m.PropAt("SuporteArmas", C - (GD - 1f), C + 3.5f, 180f, 1f, 0.4f);
             m.Npc(9, "Irmã Vesna", "deco", C - 15.8f, C + 5.9f, "O lume da capela nunca se apaga. Que ele guie seus passos, viajante.");
             m.Npc(10, "Cavalariço Doran", "deco", C - 46.0f, C - 4.2f, "Lagartos de basalto aguentam qualquer estrada. A Tália vende os filhotes.");
             m.Npc(11, "Velha Moira", "deco", C - 10.5f, C + 3.8f, "Na minha época a fonte era só uma brasa num buraco. Veja como cresceu!");
