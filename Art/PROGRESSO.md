@@ -87,6 +87,9 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Agulha de gelo (Direção 2.0, `kezor_cristais.py`, Escarpa e Pico) | Environment/AgulhaGelo.fbx | 284 |
 | Coluna de sal (Direção 2.0, `kezor_cristais.py`, Dunas) | Environment/ColunaSal.fbx | 240 |
 | Pilar do Templo de Sal (Direção 2.0, `kezor_cristais.py`) | Environment/PilarSal.fbx | 1 090 |
+| Braseiro da muralha (Direção 2.0, `kezor_fortaleza.py`, Fortaleza) | Environment/BraseiroMuralha.fbx | 2 604 |
+| Estandarte da muralha (Direção 2.0, `kezor_fortaleza.py`) | Environment/EstandarteMuralha.fbx | 621 |
+| Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 1 932 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -720,3 +723,9 @@ as agulhas de gelo da Escarpa e do Pico viram feixes de cristais facetados de al
 sal das Dunas viram feixes de cristais branco-rosados sobre crosta e areia, e os oito pilares das passagens do Templo de Sal viram
 tambores de arenito gastos com capitel de sal escorrendo. O cliente gira cada peça e varia a altura (`WorldBuilder.PlacePillar`).
 Prévias: `Art/previews/agulha_gelo.png` e `Art/previews/coluna_sal.png`.
+Fortaleza de Cinzarrubra (`kezor_fortaleza.py`: `build_fortaleza()` + `export_v2(['BraseiroMuralha', 'EstandarteMuralha', 'PedestalSelo'])`):
+os braseiros de cada lado dos portões viram cestos de ferro batido sobre tripé com carvão em brasa, os estandartes viram panos
+pendurados num varão com a torre do selo bordada e a ponta rasgada (frente virada para fora da muralha), e o pedestal do Selo vira
+um plinto de basalto com anel de brasa e quatro garras de ferro segurando o disco com a torre entalhada. Os pedestais laterais
+seguem procedurais (são pisados pelos defensores). Prévias: `Art/previews/braseiro_muralha.png`, `estandarte_muralha.png` e
+`pedestal_selo.png`.

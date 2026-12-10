@@ -87,17 +87,25 @@ namespace Kezor.Client
                 foreach (float side in new[] { -1f, 1f })
                 {
                     var top = new Vector3(gx + side * (FortressLayout.GateHalfWidth + 1.4f), FortressWallHeight, gz);
-                    walls.Cylinder(top, 0.55f, 0.75f, 0.5f, 7, iron);
-                    walls.Cone(top + Vector3.up * 0.5f, 0.5f, 0.9f, 6, KezorLook.Glow(ember, 0.85f));
-                    walls.Box(new Vector3(top.x, FortressWallHeight - 2.2f, gz - FortressLayout.WallHalfThickness - 0.06f), new Vector3(1.4f, 3.6f, 0.08f), banner);
-                    LocalLights.Add(top + Vector3.up * 1.2f, ember, i == 0 ? 10f : 8f);
+                    if (!PlaceModel("Environment/BraseiroMuralha", "Braseiro da muralha", parent, top, Quaternion.Euler(0, side * 30f, 0)))
+                    {
+                        walls.Cylinder(top, 0.55f, 0.75f, 0.5f, 7, iron);
+                        walls.Cone(top + Vector3.up * 0.5f, 0.5f, 0.9f, 6, KezorLook.Glow(ember, 0.85f));
+                    }
+                    // estandarte do Blender: pivô no varão (topo), pano de 3,6 m para baixo, frente bordada virada para fora (-Z)
+                    if (!PlaceModel("Environment/EstandarteMuralha", "Estandarte da muralha", parent,
+                            new Vector3(top.x, FortressWallHeight - 0.4f, gz - FortressLayout.WallHalfThickness - 0.12f), Quaternion.Euler(0, 180f, 0)))
+                        walls.Box(new Vector3(top.x, FortressWallHeight - 2.2f, gz - FortressLayout.WallHalfThickness - 0.06f), new Vector3(1.4f, 3.6f, 0.08f), banner);
+                    LocalLights.Add(top + Vector3.up * 1.6f, ember, i == 0 ? 10f : 8f);
                 }
             }
             // Torre do Selo: base baixa (anda-se por cima) e os três pedestais; brasa contida no anel do escudo
             walls.Cylinder(new Vector3(c, 0f, c), FortressLayout.ShieldRadius, FortressLayout.ShieldRadius, 0.15f, 16, wallB, wallC);
             walls.Ring(new Vector3(c, 0.16f, c), FortressLayout.ShieldRadius - 0.45f, FortressLayout.ShieldRadius - 0.2f, 32, KezorLook.Glow(ember, 0.35f));
             var (px0, pz0) = FortressLayout.SealPedestal;
-            walls.Cylinder(new Vector3(px0, 0.15f, pz0), FortressLayout.PedestalRadius, FortressLayout.PedestalRadius * 0.85f, 0.6f, 8, wallC, wallC);
+            // pedestal do selo do Blender (raio 1,2 m = PedestalRadius): garras de ferro segurando o disco de basalto com a torre em brasa
+            if (!PlaceModel("Environment/PedestalSelo", "Pedestal do Selo", parent, new Vector3(px0, 0.15f, pz0), Quaternion.LookRotation(Vector3.back)))
+                walls.Cylinder(new Vector3(px0, 0.15f, pz0), FortressLayout.PedestalRadius, FortressLayout.PedestalRadius * 0.85f, 0.6f, 8, wallC, wallC);
             foreach (var (px, pz) in FortressLayout.SidePedestals)
                 walls.Cylinder(new Vector3(px, 0.15f, pz), FortressLayout.PedestalRadius * 0.8f, FortressLayout.PedestalRadius * 0.7f, 0.4f, 8, wallB, wallC);
             LocalLights.Add(new Vector3(c, 2f, c), ember, 9f);
@@ -124,6 +132,19 @@ namespace Kezor.Client
                 }
             }
             KezorLook.MakeObject("Fortaleza — muralhas", walls.ToMesh("fortress walls"), parent, occluder: true);
+        }
+
+        /// <summary>
+        /// Peça de cenário feita no Blender, posta numa posição e rotação do mapa. Devolve false se o FBX faltar (o chamador desenha
+        /// a versão procedural).
+        /// </summary>
+        private static bool PlaceModel(string path, string label, Transform parent, Vector3 pos, Quaternion rot)
+        {
+            var go = ModelLibrary.Instantiate(path, label, parent);
+            if (go == null) return false;
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            return true;
         }
     }
 }

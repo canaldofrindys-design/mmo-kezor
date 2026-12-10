@@ -183,13 +183,13 @@ namespace Kezor.Client
             return true;
         }
 
+        /// <summary>Última peça posta por <see cref="PlacePillar"/> (para quem precisa acertar a altura no terreno).</summary>
+        private static GameObject? _lastPlaced;
+
         /// <summary>
         /// Pilar de masmorra feito no Blender (raio 1,2 m) no lugar de um obstáculo do servidor: escala o raio, estica a altura por
         /// <paramref name="heightScale"/> e gira em Y para os pilares não ficarem iguais. Devolve false se o FBX faltar.
         /// </summary>
-        /// <summary>Última peça posta por <see cref="PlacePillar"/> (para quem precisa acertar a altura no terreno).</summary>
-        private static GameObject? _lastPlaced;
-
         private static bool PlacePillar(string path, string label, Transform parent, Obstacle o, float heightScale, float yaw)
         {
             var go = ModelLibrary.Instantiate(path, label, parent);
