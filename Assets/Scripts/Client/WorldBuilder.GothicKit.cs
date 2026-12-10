@@ -105,11 +105,14 @@ namespace Kezor.Client
         /// Troca a peça procedural pelo modelo do Blender (Resources/Models/Environment, kezor_gotico.py), na mesma base e com as
         /// mesmas medidas: as luzes continuam nos mesmos pontos. Devolve false se o FBX faltar ou não for legível (desenha o kit).
         /// </summary>
-        private static bool KitModel(Kit k, string path)
+        private static bool KitModel(Kit k, string path) => KitModel(k, path, Matrix4x4.identity);
+
+        /// <summary>Como <see cref="KitModel(Kit, string)"/>, com uma transformação a mais relativa à base (inclinar, encurtar).</summary>
+        private static bool KitModel(Kit k, string path, Matrix4x4 local)
         {
             var pf = ModelLibrary.Prefab("Environment/" + path);
             if (pf == null || !ModelLibrary.IsReadable(pf)) return false;
-            _gc.AddModel(pf, k.BaseMatrix);
+            _gc.AddModel(pf, k.BaseMatrix * local);
             return true;
         }
 
@@ -117,6 +120,9 @@ namespace Kezor.Client
         /// <summary>Lápide (5 formas: arredondada, ogival, cruz celta, quebrada, obelisco), torta e afundada, com o monte de terra.</summary>
         private static void Tombstone(Kit k)
         {
+            // modelo do Blender: uma das cinco lápides (kezor_gotico2.py), um pouco torta e afundada como a procedural
+            if (KitModel(k, "Lapide" + (1 + k.R.Next(5)), Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(k.F(-6f, 6f), k.F(-12f, 12f), k.F(-5f, 5f)), Vector3.one * k.F(0.9f, 1.1f))))
+                return;
             var t = k.T; var b = k.Base();
             var c = k.Jit(k.Chance(0.4) ? t.StoneLight : t.Stone, 0.12f);
             var dark = k.Jit(t.StoneDark);
@@ -203,6 +209,7 @@ namespace Kezor.Client
         /// <summary>Candelabro alto de ferro com três braços (masmorras e frente de mausoléu).</summary>
         private static void Candelabra(Kit k)
         {
+            if (KitModel(k, "Candelabro")) { AddLight(k.World(new Vector3(0, 2.0f, 0)), k.T.Flame, 6f); return; }
             var t = k.T; var b = k.Base();
             for (int i = 0; i < 3; i++)
             {
@@ -228,6 +235,13 @@ namespace Kezor.Client
         private static void GothicBrazier(Kit k, Transform parent)
         {
             var t = k.T;
+            if (KitModel(k, "BraseiroGotico"))
+            {
+                var mtop = k.World(new Vector3(0, 1.4f, 0));
+                AddLight(mtop + Vector3.up * 0.6f, t.Ember, 8.5f);
+                AmbientFx.Embers(parent, mtop, 0.3f, 6f);
+                return;
+            }
             for (int i = 0; i < 3; i++)
             {
                 float a = i * 120f;
@@ -327,6 +341,7 @@ namespace Kezor.Client
         /// <summary>Obelisco rúnico: três troncos de pedra afinando, runas de brasa nas quatro faces e um rubi.</summary>
         private static void RuneObelisk(Kit k, float scale = 1f)
         {
+            if (KitModel(k, "ObeliscoRunico")) { AddLight(k.World(new Vector3(0, 2.0f, 0)), k.T.Ember, 6.5f * scale); return; }
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.15f, 0), new Vector3(2.1f, 0.3f, 2.1f), k.Jit(t.StoneDark));
             b.Box(new Vector3(0, 0.4f, 0), new Vector3(1.55f, 0.22f, 1.55f), k.Jit(t.Stone));
@@ -356,6 +371,7 @@ namespace Kezor.Client
         /// <summary>Forca com gaiola pendurada e ossada dentro.</summary>
         private static void Gibbet(Kit k)
         {
+            if (KitModel(k, "Forca")) return;
             var t = k.T; var b = k.Base();
             var wood = k.Jit(t.Wood, 0.12f);
             b.Ico(new Vector3(0, 0.05f, 0), new Vector3(0.6f, 0.2f, 0.6f), k.Jit(t.StoneDark), 0.3f, k.R.Next());
@@ -381,6 +397,8 @@ namespace Kezor.Client
         /// <summary>Estandarte rasgado: poste de ferro, travessa e pano carmim com franja desfiada e o emblema da brasa.</summary>
         private static void TatteredBanner(Kit k, float height = 4.2f)
         {
+            // modelo do Blender feito com 4,2 m: os mais baixos encolhem só na altura
+            if (KitModel(k, "EstandarteRasgado", Matrix4x4.Scale(new Vector3(1f, height / 4.2f, 1f)))) return;
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.12f, 0), new Vector3(0.5f, 0.24f, 0.5f), k.Jit(t.StoneDark));
             b.Cylinder(new Vector3(0, 0.2f, 0), 0.06f, 0.05f, height, 6, t.Iron);

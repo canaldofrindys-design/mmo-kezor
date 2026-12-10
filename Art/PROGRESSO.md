@@ -95,6 +95,12 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
 | Lampião de ferro (Direção 2.0, `kezor_gotico.py`) | Environment/LampiaoFerro.fbx | 3 068 |
 | Sarcófago (Direção 2.0, `kezor_gotico.py`, masmorras) | Environment/Sarcofago.fbx | 4 336 |
+| Lápides 1–5 (Direção 2.0, `kezor_gotico2.py`, cemitérios) | Environment/Lapide1..5.fbx | 324–2 288 |
+| Obelisco rúnico (Direção 2.0, `kezor_gotico2.py`) | Environment/ObeliscoRunico.fbx | 3 392 |
+| Forca com gaiola (Direção 2.0, `kezor_gotico2.py`) | Environment/Forca.fbx | 3 130 |
+| Candelabro (Direção 2.0, `kezor_gotico2.py`) | Environment/Candelabro.fbx | 2 252 |
+| Estandarte rasgado (Direção 2.0, `kezor_gotico2.py`) | Environment/EstandarteRasgado.fbx | 1 872 |
+| Braseiro gótico (Direção 2.0, `kezor_gotico2.py`) | Environment/BraseiroGotico.fbx | 854 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Irmã Vesna (Direção 2.0, `kezor_moradores.py`, moradora da vila) | Npcs/IrmaVesna.fbx | 6 260 |
@@ -757,3 +763,10 @@ e lanterna de seis lados; e o sarcófago das masmorras tem pés em garra, arcada
 O cliente junta os modelos por chunk numa malha só (`GothicChunks.AddModel`) e mantém as luzes nos mesmos pontos
 (`WorldBuilder.KitModel`; sem o FBX, desenha o kit). Prévias: `Art/previews/mausoleu.png`, `estatua_carpideira.png`,
 `anjo_cemiterio.png`, `lampiao_ferro.png` e `sarcofago.png`.
+Camada gótica dos mapas, parte 2 (`kezor_gotico2.py`: `build_gotico2()` + `export_v2(GOTICO2)`): cinco lápides (arredondada
+com cruz entalhada, ogival com inscrição, cruz de anel, quebrada com o pedaço caído e obelisco pequeno), cada uma com laje e
+monte de terra; o obelisco rúnico com as runas de brasa nas quatro faces, racha acesa e musgo; a forca com a gaiola de ferro e a
+ossada encolhida; o candelabro de três pés com volutas e cera escorrida; o estandarte rasgado em tiras com fiapos e o anel de
+brasa; e o braseiro de tripé com espinhos e carvão. O cliente sorteia a lápide e a inclinação, encurta o estandarte na altura
+pedida e mantém luzes e fagulhas. Prévias: `Art/previews/lapide1.png`, `lapide3.png`, `obelisco_runico.png`, `forca.png`,
+`candelabro.png`, `estandarte_rasgado.png` e `braseiro_gotico.png`.
