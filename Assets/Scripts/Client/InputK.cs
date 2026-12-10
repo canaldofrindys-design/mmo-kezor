@@ -39,6 +39,14 @@ namespace Kezor.Client
         }
         /// <summary>Ctrl segurado (Ctrl + número põe a skill sob o mouse no atalho, como no MU).</summary>
         public static bool Ctrl => Keyboard.current != null && (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed);
+        /// <summary>Captura de tecla para reconfigurar: só letras, números, F1–F12 e as do <see cref="KeyDown"/>.</summary>
+        public static KeyCode PressedKey()
+        {
+            for (var k = KeyCode.A; k <= KeyCode.Z; k++) if (KeyDown(k)) return k;
+            for (var k = KeyCode.Alpha0; k <= KeyCode.Alpha9; k++) if (KeyDown(k)) return k;
+            foreach (var k in new[] { KeyCode.Space, KeyCode.Tab, KeyCode.Home, KeyCode.Escape, KeyCode.Return, KeyCode.F1 }) if (KeyDown(k)) return k;
+            return KeyCode.None;
+        }
 #else
         public static Vector3 MousePosition => Input.mousePosition;
         public static float Scroll => Input.mouseScrollDelta.y;
@@ -48,6 +56,16 @@ namespace Kezor.Client
         public static bool MouseHeld(int b) => Input.GetMouseButton(b);
         public static bool KeyDown(KeyCode k) => Input.GetKeyDown(k);
         public static bool Ctrl => Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+        private static KeyCode[]? _allKeys;
+        /// <summary>Tecla do teclado apertada neste quadro (para reconfigurar atalhos), ou None. Ignora os botões do mouse e joystick.</summary>
+        public static KeyCode PressedKey()
+        {
+            if (!Input.anyKeyDown) return KeyCode.None;
+            _allKeys ??= (KeyCode[])System.Enum.GetValues(typeof(KeyCode));
+            foreach (var k in _allKeys)
+                if (k != KeyCode.None && k < KeyCode.Mouse0 && Input.GetKeyDown(k)) return k;
+            return KeyCode.None;
+        }
 #endif
     }
 }

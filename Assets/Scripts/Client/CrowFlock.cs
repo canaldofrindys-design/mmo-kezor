@@ -6,7 +6,8 @@ namespace Kezor.Client
 {
     /// <summary>
     /// Bandos de corvos (modelo do Blender, kezor_corvo.py) rodeando no alto: sobre os cemitérios góticos, sobre poças dos
-    /// pântanos e sobre a Fortaleza. Cada corvo gira num círculo próprio, alterna bater de asas e planeio, sobe e desce devagar
+    /// pântanos e sobre a Fortaleza; na Escarpa, no Pico e nas Dunas, águias (kezor_aguia.py), mais altas e em círculos largos.
+    /// Cada ave gira num círculo próprio, alterna bater de asas e planeio, sobe e desce devagar
     /// e inclina na curva. Só enfeite do cliente: nada aqui conversa com o servidor. As posições saem de seeds fixas, então todo
     /// mundo vê os bandos no mesmo lugar (o bater de asas segue o relógio local).
     /// </summary>
@@ -19,6 +20,7 @@ namespace Kezor.Client
             public Quaternion BaseL, BaseR;
             public Vector3 Center;
             public float Radius, Height, Speed, Phase, FlapLen, GlideLen;
+            public bool Eagle;
         }
 
         private readonly List<Crow> _crows = new List<Crow>();
@@ -51,26 +53,29 @@ namespace Kezor.Client
                 centers.Add((new Vector3(c, 4f, c), 6));                       // sobre a Torre do Selo, mais alto
                 centers.Add((new Vector3(c - 40f, 0f, 30f), 4));              // sobre o campo do cerco, do lado dos portões
             }
+            // nos mapas altos e abertos, águias em vez de corvos: menos aves, círculos largos, quase só planando
+            bool eagles = (map.Id == MapDefinition.SaltDunesId || map.Id == MapDefinition.EscarpId || map.Id == MapDefinition.FrostPeakId)
+                          && ModelLibrary.Prefab("Environment/Aguia") != null;
             if (map.Id == MapDefinition.SaltDunesId || map.Id == MapDefinition.EscarpId || map.Id == MapDefinition.FrostPeakId)
                 for (int i = 0; i < 2; i++)
                 {
                     float x = map.Size * (0.25f + (float)rnd.NextDouble() * 0.5f), z = map.Size * (0.25f + (float)rnd.NextDouble() * 0.5f);
-                    centers.Add((new Vector3(x, WorldBuilder.Height(x, z), z), 3 + rnd.Next(2)));
+                    centers.Add((new Vector3(x, WorldBuilder.Height(x, z), z), eagles ? 1 + rnd.Next(2) : 3 + rnd.Next(2)));
                 }
             if (centers.Count == 0) return null;
 
-            var go = new GameObject("Corvos");
+            var go = new GameObject(eagles ? "Águias" : "Corvos");
             go.transform.SetParent(parent, false);
             var flock = go.AddComponent<CrowFlock>();
             foreach (var (c, n) in centers)
                 for (int i = 0; i < n; i++)
-                    flock.Add(c, rnd);
+                    flock.Add(c, rnd, eagles);
             return flock;
         }
 
-        private void Add(Vector3 center, System.Random rnd)
+        private void Add(Vector3 center, System.Random rnd, bool eagle)
         {
-            var go = ModelLibrary.Instantiate("Environment/Corvo", "Corvo", transform);
+            var go = ModelLibrary.Instantiate(eagle ? "Environment/Aguia" : "Environment/Corvo", eagle ? "Águia" : "Corvo", transform);
             if (go == null) return;
             var c = new Crow
             {
@@ -84,6 +89,15 @@ namespace Kezor.Client
                 GlideLen = 2f + (float)rnd.NextDouble() * 2.5f,
             };
             go.transform.localScale = Vector3.one * (0.95f + (float)rnd.NextDouble() * 0.25f);
+            if (eagle)
+            {   // águia: mais alta, círculo largo, devagar, bate as asas pouco e plana muito
+                c.Eagle = true;
+                c.Radius = 14f + (float)rnd.NextDouble() * 12f;
+                c.Height = 18f + (float)rnd.NextDouble() * 8f;
+                c.Speed *= 0.45f;
+                c.FlapLen = 0.8f + (float)rnd.NextDouble() * 0.6f;
+                c.GlideLen = 6f + (float)rnd.NextDouble() * 5f;
+            }
             c.WingL = Find(go.transform, "AsaE");
             c.WingR = Find(go.transform, "AsaD");
             if (c.WingL != null) c.BaseL = c.WingL.localRotation;
@@ -114,7 +128,7 @@ namespace Kezor.Client
                 c.Root.localPosition = pos;
                 // frente do modelo = +Z; inclina para dentro da curva (mais no planeio)
                 c.Root.localRotation = Quaternion.LookRotation(tangent) * Quaternion.AngleAxis((flapping ? 10f : 20f) * sign, Vector3.forward);
-                float flap = flapping ? Mathf.Sin(t * 11f + c.Phase) * 38f + 6f : 7f + Mathf.Sin(t * 1.3f + c.Phase) * 2f;
+                float flap = flapping ? Mathf.Sin(t * (c.Eagle ? 6f : 11f) + c.Phase) * (c.Eagle ? 26f : 38f) + 6f : 7f + Mathf.Sin(t * 1.3f + c.Phase) * 2f;
                 Flap(c.Root, c.WingL, c.BaseL, flap);
                 Flap(c.Root, c.WingR, c.BaseR, -flap);
             }

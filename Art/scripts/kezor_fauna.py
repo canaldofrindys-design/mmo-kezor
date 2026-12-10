@@ -5,6 +5,8 @@
 #   Corca  — a fêmea: mais baixa, sem galhada, orelhas maiores. Mesma hierarquia.
 #   Coelho — coelho-bravo agachado (~0,35 m), peça única: o jogo faz o pulo mexendo o corpo inteiro.
 #   LebreNeve — o mesmo coelho com a pelagem clara de inverno (Pico da Geada).
+#   CabraMontes — cabra-montesa da Escarpa: corpo do cervo mais baixo e cheio, chifres curvos para trás, barbicha; mesmos pivôs.
+#   Rato — rato de masmorra (~0,25 m sem a cauda), peça única: corre em disparadas curtas como o lagarto.
 #   Lagarto— lagarto das dunas (~0,5 m com a cauda), rente ao chão; peça única (o jogo faz a corrida e o rabear).
 #   Sapo   — sapo do brejo (~0,22 m) sentado na margem das poças dos pântanos; peça única (o jogo faz o salto para a água).
 # Origem no chão, entre as patas; frente -Y (focinho). Pelagem em tons de terra dessaturados (paleta sóbria da Direção 2.0).
@@ -17,7 +19,7 @@
 import math
 from mathutils import Matrix, Vector
 
-FAUNA = ['Cervo', 'Corca', 'Coelho', 'Sapo', 'Lagarto', 'LebreNeve']
+FAUNA = ['Cervo', 'Corca', 'Coelho', 'Sapo', 'Lagarto', 'LebreNeve', 'CabraMontes', 'Rato']
 
 
 def _fauna_mats():
@@ -34,6 +36,13 @@ def _fauna_mats():
         hareD=mat('HareFurDark', '#5a4c40', rough=0.9),
         hareL=mat('HareBelly', '#c4b8a4', rough=0.9),
         hareTip=mat('HareEarTip', '#2a2420', rough=0.9),
+        rat=mat('RatFur', '#4a423c', rough=0.9),
+        ratD=mat('RatFurDark', '#302a26', rough=0.9),
+        ratSkin=mat('RatSkin', '#8a6a62', rough=0.6),
+        goat=mat('GoatFur', '#9a948a', rough=0.95),
+        goatD=mat('GoatFurDark', '#5e5850', rough=0.95),
+        goatL=mat('GoatFurLight', '#cfcbc2', rough=0.95),
+        horn=mat('GoatHorn', '#3a342c', rough=0.7),
         snow=mat('SnowHareFur', '#d8d6d0', rough=0.9),
         snowD=mat('SnowHareFurDark', '#b4b0a8', rough=0.9),
         snowL=mat('SnowHareBelly', '#ecebe6', rough=0.9),
@@ -80,7 +89,18 @@ def _antlers(b, M, s):
     ROUND = old
 
 
-def _head(M, buck):
+def _horns(b, M, s):
+    """Chifre de cabra-montesa de um lado: sobe da testa e curva para trás e para fora, em gomos que afinam."""
+    global ROUND
+    old, ROUND = ROUND, False
+    pts = [(s * 0.035, 0.0, 0.06), (s * 0.06, 0.05, 0.16), (s * 0.09, 0.14, 0.22), (s * 0.12, 0.24, 0.2), (s * 0.13, 0.3, 0.13)]
+    ws = [0.042, 0.038, 0.032, 0.024, 0.012]
+    for i in range(len(pts) - 1):
+        b.seg(pts[i], pts[i + 1], ws[i], M['horn'], w2=ws[i + 1], d=ws[i] * 1.15)
+    ROUND = old
+
+
+def _head(M, buck, goat=False):
     """Pescoço e cabeça a partir da base do pescoço (pivô): sobe e vai para a frente; focinho afinado, orelhas, olhos."""
     b = B()
     # pescoço: loft inclinado (base larga no peito, garganta fina)
@@ -100,7 +120,7 @@ def _head(M, buck):
     for s in (-1, 1):
         b.ico((s * 0.062, hy - 0.01, hz + 0.025), (0.016, 0.016, 0.016), M['eye'], seed=6)
         # orelha em folha, dois lados
-        L = 0.13 if buck else 0.15
+        L = 0.09 if goat else 0.13 if buck else 0.15
         base = (s * 0.06, hy + 0.06, hz + 0.06)
         tip = (s * (0.06 + L * 0.9), hy + 0.1, hz + 0.06 + L * 0.45)
         mid = ((base[0] + tip[0]) / 2, (base[1] + tip[1]) / 2, (base[2] + tip[2]) / 2)
@@ -112,7 +132,13 @@ def _head(M, buck):
         f_out = [[0, 1, 2, 3, 4]] if s > 0 else [[4, 3, 2, 1, 0]]
         f_in = [[9, 8, 7, 6, 5]] if s > 0 else [[5, 6, 7, 8, 9]]
         b.poly(verts, f_out + f_in, M['coat'])
-    if buck:
+    if goat:
+        b.tf(loc=(0, hy + 0.02, hz + 0.04), rot=(0, 0, 0))
+        for s in (-1, 1):
+            _horns(b, M, s)
+        b.reset()
+        b.seg((0, hy - 0.16, hz - 0.09), (0, hy - 0.13, hz - 0.22), 0.05, M['belly'], w2=0.012, d=0.03)   # barbicha
+    elif buck:
         b.tf(loc=(0, hy + 0.04, hz + 0.05), rot=(0, 0, 0))
         for s in (-1, 1):
             _antlers(b, M, s)
@@ -120,11 +146,13 @@ def _head(M, buck):
     return b
 
 
-def _deer(coll, name, buck):
+def _deer(coll, name, buck, goat=False):
     M = _fauna_mats()
-    sc = 1.0 if buck else 0.88
+    if goat:   # cabra-montesa: pelagem cinza de pedra, ventre e espelho claros, patas escuras
+        M = dict(M, coat=M['goat'], coatD=M['goatD'], belly=M['goatL'], rump=M['goatL'])
+    sc = 0.8 if goat else 1.0 if buck else 0.88
     b = B()
-    sh = 0.98 * sc                                # altura do dorso
+    sh = (0.86 if goat else 0.98) * sc            # altura do dorso (a cabra tem perna curta e tronco cheio)
     # tronco deitado ao longo de -Y (z local → -Y; y local → +Z): do quadril ao peito
     b.tf(loc=(0, 0.42 * sc, sh - 0.2 * sc), rot=(90, 0, 0))
     loft(b, [(0, 0.0, 0.0, 0.0, 0.0), (0, 0.0, 0.04 * sc, 0.12 * sc, 0.14 * sc, 2.0), (0, 0.01, 0.16 * sc, 0.17 * sc, 0.2 * sc, 2.05),
@@ -145,7 +173,10 @@ def _deer(coll, name, buck):
         y = -0.33 * sc if front else 0.33 * sc
         z = sh_z if front else hip_z
         legs.append(('Pata%d' % i, _leg(M, front, z), (s * 0.1 * sc, y, z)))
-    head = ('Cabeca', _head(M, buck), (0, -0.4 * sc, sh - 0.06 * sc))
+    if goat:   # pelo comprido pendendo da barriga e do peito
+        b.ico((0, 0.0, sh - 0.36 * sc), (0.15 * sc, 0.3 * sc, 0.07 * sc), M['coatD'], jit=0.12, seed=12)
+        b.ico((0, -0.3 * sc, sh - 0.3 * sc), (0.11 * sc, 0.09 * sc, 0.1 * sc), M['coat'], jit=0.12, seed=13)
+    head = ('Cabeca', _head(M, buck, goat), (0, -0.4 * sc, sh - 0.06 * sc))
     parts = [head] + legs
     r = env_single(name, coll, b, parts)
     # env_single trata a malha do filho como montada no espaço do modelo; estas foram montadas a partir do pivô
@@ -154,8 +185,10 @@ def _deer(coll, name, buck):
         pname = ch.name.split('.')[-1]
         if pname in pivots and ch.type == 'MESH':
             ch.data.transform(Matrix.Translation(Vector(pivots[pname])))
-            if not buck and pname == 'Cabeca':
+            if not buck and not goat and pname == 'Cabeca':
                 ch.data.transform(Matrix.Scale(sc, 4))   # corça: cabeça um pouco menor, no mesmo pivô
+            if goat and pname == 'Cabeca':
+                ch.data.transform(Matrix.Scale(0.95, 4))
     return r
 
 
@@ -165,6 +198,10 @@ def cervo(coll, name='Cervo'):
 
 def corca(coll, name='Corca'):
     return _deer(coll, name, False)
+
+
+def cabra(coll, name='CabraMontes'):
+    return _deer(coll, name, False, goat=True)
 
 
 def coelho(coll, name='Coelho', snow=False):
@@ -238,11 +275,35 @@ def lagarto(coll, name='Lagarto'):
         ROUND = old
 
 
+def rato(coll, name='Rato'):
+    M = _fauna_mats()
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        b = B()
+        b.ico((0, 0.02, 0.045), (0.045, 0.085, 0.042), M['rat'], jit=0.08, seed=51, sub=2, m2=M['ratD'], share=0.35)   # corpo em gota
+        b.ico((0, -0.075, 0.04), (0.03, 0.04, 0.028), M['rat'], jit=0.05, seed=52)                                      # cabeça
+        b.seg((0, -0.1, 0.036), (0, -0.135, 0.028), 0.03, M['rat'], w2=0.008, d=0.024, d2=0.008)                        # focinho
+        b.ico((0, -0.138, 0.028), (0.006, 0.006, 0.006), M['ratSkin'], seed=53)                                          # nariz
+        for s in (-1, 1):
+            b.ico((s * 0.016, -0.1, 0.048), (0.005, 0.005, 0.005), M['frogD'], seed=54)                                   # olho
+            b.ico((s * 0.022, -0.07, 0.068), (0.016, 0.006, 0.016), M['ratSkin'], seed=55)                               # orelha redonda
+            b.seg((s * 0.03, -0.045, 0.025), (s * 0.034, -0.06, 0.0), 0.012, M['ratD'], d=0.012)                         # pata da frente
+            b.seg((s * 0.035, 0.06, 0.03), (s * 0.04, 0.05, 0.0), 0.018, M['ratD'], w2=0.012, d=0.02)                    # pata de trás
+        # cauda longa e fina, em curva no chão
+        pts = [(0, 0.1, 0.03), (0.02, 0.16, 0.012), (0.05, 0.22, 0.006), (0.06, 0.28, 0.004), (0.045, 0.33, 0.004)]
+        for i in range(len(pts) - 1):
+            b.seg(pts[i], pts[i + 1], 0.012 - i * 0.002, M['ratSkin'], w2=0.01 - i * 0.002, d=0.01 - i * 0.0018)
+        return env_single(name, coll, b)
+    finally:
+        ROUND = old
+
+
 def build_fauna():
-    """Monta o cervo, a corça, o coelho, o sapo, o lagarto e a lebre da neve na coleção Environment, enfileirados, e devolve os nomes."""
+    """Monta o cervo, a corça, o coelho, o sapo, o lagarto, a lebre da neve, a cabra-montesa e o rato na coleção Environment, enfileirados, e devolve os nomes."""
     c = collection('Environment')
     out = []
-    for i, fn in enumerate((cervo, corca, coelho, sapo, lagarto, lebre_neve)):
+    for i, fn in enumerate((cervo, corca, coelho, sapo, lagarto, lebre_neve, cabra, rato)):
         global BIG_SIZE
         old, BIG_SIZE = BIG_SIZE, 0.9             # caixas com 1 segmento por canto: fauna aparece em bando
         try:

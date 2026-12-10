@@ -8,7 +8,7 @@ namespace Kezor.Client
     {
         private void TryTradeHotkey()
         {
-            if (!InputK.KeyDown(KeyCode.T) || _hoverId == 0 || _hoverKind != EntityKind.Player) return;
+            if (!KeyBinds.Down("trade") || _hoverId == 0 || _hoverKind != EntityKind.Player) return;
             if (State.Entities.TryGetValue(_hoverId, out var e)) Send($"TRADE {e.Name}");
         }
     }

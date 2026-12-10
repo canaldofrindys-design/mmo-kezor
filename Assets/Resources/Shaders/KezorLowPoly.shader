@@ -143,7 +143,10 @@ Shader "Kezor/LowPoly"
                     if (t > 0.0 && t < len - 0.9)
                     {
                         float perp = length(v - dir * t);
-                        float k = saturate(1.25 - perp / 2.8) * saturate((len - 0.9 - t) / 1.5);
+                        // o furo afina perto do herói (raio 2,8 → 1,6 nos últimos ~7 m): assim a quina de uma casa AO LADO
+                        // dele, que não tapa nada, não fica pontilhada; longe do herói o furo continua largo
+                        float rad = lerp(1.6, 2.8, saturate((len - 1.9 - t) / 6.0));
+                        float k = saturate(1.25 - perp / rad) * saturate((len - 0.9 - t) / 1.5);
                         uint2 px = (uint2)i.positionCS.xy % 4;
                         if (kBayer[px.y * 4 + px.x] < k * 0.92) discard;
                     }

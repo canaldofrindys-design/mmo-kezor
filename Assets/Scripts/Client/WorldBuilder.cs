@@ -54,8 +54,10 @@ namespace Kezor.Client
         /// </summary>
         public static bool IsWildGround(float x, float z, float clear, bool avoidRoad = true)
         {
-            if (_map.Id == MapDefinition.SaltDunesId || _map.Id == MapDefinition.FrostPeakId)
-            {   // dunas e pico: longe da borda, dos portais, dos poços de sal, das colunas e das muralhas do templo
+            if (_map.Floors.Count > 0)   // masmorras: dentro dos salões e corredores, longe dos portais e dos pilares
+                return !_map.IsBlocked(x, z) && !NearPortal(x, z, 5f) && !NearObstacle(x, z, clear);
+            if (_map.Id == MapDefinition.SaltDunesId || _map.Id == MapDefinition.FrostPeakId || _map.Id == MapDefinition.EscarpId)
+            {   // dunas, pico e escarpa: longe da borda, dos portais, dos poços de sal, das colunas e das muralhas do templo
                 float e = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
                 return e >= 12f && !NearPortal(x, z, 8f) && !_map.IsBlocked(x, z) && !NearObstacle(x, z, clear);
             }
@@ -121,6 +123,7 @@ namespace Kezor.Client
             AmbientFx.Build(root.transform, map);                                            // vagalumes, poeira
             CrowFlock.Build(root.transform, map);                                            // corvos rodeando cemitérios, pântanos e a Fortaleza
             AmbientFauna.Build(root.transform, map);                                         // cervos e coelhos pastando no Bosque Cinzento
+            BatSwarm.Build(root.transform, map);                                             // morcegos nos salões da Cripta e das Catacumbas
             if (map.Id == MapDefinition.ValeId) TownAmbience.Build(root.transform, map);    // fonte, forja, mercado, grilos, coruja
             return root;
         }
