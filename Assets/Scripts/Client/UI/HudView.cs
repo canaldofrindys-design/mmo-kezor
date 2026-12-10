@@ -500,7 +500,7 @@ namespace Kezor.Client.UI
             {
                 var cls = ClassDefinition.Get((CharacterClass)e.TypeId).DisplayName;
                 bool party = S.Me.PartyId != 0 && e.PartyId == S.Me.PartyId;
-                sub = $"Nível {e.Level} · {cls}" + (e.Guild != "" ? $" · ‹{e.Guild}›" : "") + (e.Infamy >= 2 ? " · <color=#ff6a5a>assassino</color>" : e.Infamy == 1 ? " · <color=#ff9a3c>aviso de PK</color>" : "");
+                sub = $"Nível {e.Level} · {cls}" + (e.Guild != "" ? $" · ‹{e.Guild}›" : "") + (e.Infamy >= 2 ? " · <color=#ff6a5a>caótico</color>" : e.Infamy == 1 ? " · <color=#c48cff>em combate</color>" : "");
                 _targetBar.SetClass("kz-bar--ally", party); _targetBar.RemoveFromClassList("kz-bar--echo");
             }
             _target.SetClass("hud-target--boss", boss);
@@ -559,7 +559,7 @@ namespace Kezor.Client.UI
                     case EntityKind.Banner: Dot(e.X, e.Z, Models.BannerColor(e.TypeId), 5); break;
                     default:
                         bool party = S.Me.PartyId != 0 && e.PartyId == S.Me.PartyId;
-                        Dot(e.X, e.Z, party ? new Color(0.45f, 0.95f, 0.45f) : e.Infamy > 0 ? new Color(1f, 0.35f, 0.3f) : new Color(0.5f, 0.75f, 1f), 5);
+                        Dot(e.X, e.Z, party ? new Color(0.45f, 0.95f, 0.45f) : e.Infamy >= 2 ? new Color(1f, 0.35f, 0.3f) : e.Infamy == 1 ? new Color(0.77f, 0.55f, 1f) : new Color(0.5f, 0.75f, 1f), 5);
                         break;
                 }
             }

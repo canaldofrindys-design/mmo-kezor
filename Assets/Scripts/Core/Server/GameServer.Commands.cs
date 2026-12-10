@@ -353,7 +353,7 @@ namespace Kezor.Core.Server
             var dest = _maps.Values.FirstOrDefault(m => m.WarpCode != "" && (m.WarpCode == arg || m.Id.ToString() == arg));   // Fortaleza: só pelo portal
             if (dest == null) return "ERR destino desconhecido (WARP para listar)";
             if (c.IsDead) return "ERR você está caído";
-            if (c.Infamy > 0) return "ERR assassinos não podem usar o teleporte";   // PK: viagem restrita, os portais seguem abertos (party-and-pk.md §3.7)
+            if (c.IsChaotic) return "ERR caóticos não podem usar o teleporte";   // PK: viagem restrita, os portais seguem abertos (party-and-pk.md §3.7)
             if (c.Level < dest.MinLevel) return $"ERR {dest.Name} exige nível {dest.MinLevel}";
             if (!EventMapOpen(dest)) return dest.Id == MapDefinition.ArenaId ? $"ERR {dest.Name} só abre na hora da {ArenaName} (horas ímpares, :15; a entrada fecha quando a 1ª rodada começa)"
                                                                          : $"ERR {dest.Name} só abre na hora da {VigilName} (horas pares, :45)";

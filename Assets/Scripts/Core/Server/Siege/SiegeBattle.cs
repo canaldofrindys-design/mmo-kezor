@@ -115,6 +115,9 @@ namespace Kezor.Core.Server
 
         public bool CountsAsPk(Character killer, Character victim) => false;
 
+        /// <summary>Na batalha do cerco não há bandeira de combate.</summary>
+        public bool FlagsAttacker(Character attacker, Character target) => false;
+
         /// <summary>Abates na Fortaleza durante o cerco não contam numa guerra por abates (castle-siege.md §3.6).</summary>
         public bool CountsForWar(Character killer, Character victim) => false;
 

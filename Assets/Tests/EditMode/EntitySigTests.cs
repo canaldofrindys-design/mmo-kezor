@@ -75,7 +75,7 @@ namespace Kezor.Tests
             Assert.AreEqual(plus, e.PlusBuilds, "andar não refaz a ficha");
             Assert.AreEqual(line + 1, e.MoveBuilds, "andar refaz o ~");
 
-            c.Infamy = 3; Snapshot(gs);
+            c.Karma = Kezor.Core.Characters.Character.HighKarma; Snapshot(gs);
             Assert.AreEqual(plus + 1, e.PlusBuilds, "mudar a infâmia (campo de ficha) refaz a ficha");
             StringAssert.Contains(";3;", e.Plus);
         }

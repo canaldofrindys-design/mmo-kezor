@@ -12,6 +12,7 @@
 **Verified By**: — (aguardando o autor)
 **Implementation Status**: Implemented
 **Systems**: 15 (Grupo e divisão de experiência) e 16 (PK e infâmia) do `systems-index.md`
+**Direção 2.0**: o PK por graus (§3.5–3.7) foi substituído por karma — ver `pvp-e-karma.md`.
 ---
 
 ## Summary

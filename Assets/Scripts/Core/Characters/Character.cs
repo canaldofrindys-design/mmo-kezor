@@ -27,8 +27,6 @@ namespace Kezor.Core.Characters
         public long Gold { get; set; }
         public int Hp { get; set; }
         public int Mp { get; set; }
-        /// <summary>Contador de abates de jogadores (PvP). Exibido como nome em vermelho.</summary>
-        public int Infamy { get; set; }
         /// <summary>Ritmo da caçada desta entrada no jogo (só na memória; comando RITMO).</summary>
         public HuntTally Hunt { get; } = new HuntTally();
         /// <summary>Guia da primeira hora (design/gdd/first-hour-guide.md). Herói novo começa no passo 1; o save guarda o passo.</summary>
@@ -183,36 +181,67 @@ namespace Kezor.Core.Characters
             Shield = Math.Min(maxSd, Shield + maxSd * ShieldRegenPerSecond * dt);
         }
 
-        // ----- PK (estados do MU) -----
-        /// <summary>Cada grau de PK dura 3 h de jogo; depois cai um grau.</summary>
-        public const int PkStageSeconds = 3 * 3600;
-        /// <summary>Grau de PK: 0 normal, 1 aviso (laranja), 2 assassino 1º grau, 3 assassino 2º grau (vermelho).</summary>
-        public int PkLevel => Math.Min(Infamy, 3);
-        /// <summary>Assassino (2+ mortes): matá-lo não dá PK.</summary>
-        public bool IsMurderer => Infamy >= 2;
-        /// <summary>Segundos que faltam para cair um grau de PK.</summary>
-        public int PkSeconds { get; set; }
-        private float _pkAcc;
+        // ----- PvP aberto com karma (design/gdd/pvp-e-karma.md, Direção 2.0) -----
+        /// <summary>Segundos de bandeira de combate (nome roxo) depois de bater num herói que não é caótico.</summary>
+        public const float FlagSeconds = 30f;
+        /// <summary>Karma do 1º abate de inocente; cada abate seguinte soma mais <see cref="KarmaPerPk"/>, até <see cref="KarmaPerKillCap"/>.</summary>
+        public const int KarmaBase = 240, KarmaPerPk = 60, KarmaPerKillCap = 2000;
+        /// <summary>Karma a partir do qual o caótico aparece no grau mais alto (nome vermelho-escuro).</summary>
+        public const int HighKarma = 1000;
+        /// <summary>Teto do karma (não passa disso, por mais abates que faça).</summary>
+        public const int MaxKarma = 100_000;
 
-        /// <summary>Registra a morte de um jogador inocente: sobe um grau (até o 3º) e o tempo recomeça; no 3º grau o tempo soma.</summary>
+        /// <summary>Karma: dívida de quem matou inocentes. &gt; 0 = caótico (nome vermelho). Cai caçando monstros.</summary>
+        public int Karma { get; set; }
+        /// <summary>Abates de inocentes na vida do herói (não cai): aumenta o karma de cada abate novo e a chance de perder itens.</summary>
+        public int PkCount { get; set; }
+        /// <summary>Tempo restante da bandeira de combate (só na memória).</summary>
+        public float PvpFlagTimer { get; set; }
+
+        /// <summary>Caótico: tem karma. Matá-lo não dá karma; morrer pode fazê-lo perder itens.</summary>
+        public bool IsChaotic => Karma > 0;
+        /// <summary>Bandeira de combate (roxo): atacou alguém há pouco. Matá-lo não dá karma.</summary>
+        public bool IsFlagged => PvpFlagTimer > 0f;
+        /// <summary>Inocente: nem caótico nem com bandeira. Só matar um inocente dá karma.</summary>
+        public bool IsInnocent => !IsChaotic && !IsFlagged;
+        /// <summary>Compatibilidade com o nome antigo (o PK do MU virou karma).</summary>
+        public bool IsMurderer => IsChaotic;
+
+        /// <summary>
+        /// Estado mostrado no nome (vai no snapshot no lugar da antiga infâmia): 0 inocente, 1 bandeira de combate (roxo),
+        /// 2 caótico (vermelho), 3 caótico com karma alto (vermelho-escuro).
+        /// </summary>
+        public int Infamy => IsChaotic ? (Karma >= HighKarma ? 3 : 2) : IsFlagged ? 1 : 0;
+        public int PkLevel => Infamy;
+
+        /// <summary>Karma que o próximo abate de inocente vai dar (<see cref="KarmaBase"/> + <see cref="KarmaPerPk"/>·abates anteriores).</summary>
+        public int NextKillKarma => Math.Min(KarmaPerKillCap, KarmaBase + KarmaPerPk * PkCount);
+
+        /// <summary>Levanta (ou renova) a bandeira de combate.</summary>
+        public void FlagPvp() => PvpFlagTimer = FlagSeconds;
+
+        /// <summary>Registra o abate de um inocente: soma karma e conta o abate.</summary>
         public void AddPlayerKill()
         {
-            if (Infamy < 3) { Infamy++; PkSeconds = Math.Max(PkSeconds, PkStageSeconds); }
-            else PkSeconds += PkStageSeconds;
+            Karma = Math.Min(MaxKarma, Karma + NextKillKarma);
+            PkCount++;
         }
 
-        /// <summary>Conta o tempo do PK (só com o herói online) e baixa um grau quando acaba.</summary>
+        /// <summary>Karma queimado por um monstro do nível dado (que deu experiência): 1 + nível/50.</summary>
+        public static int KarmaBurnFor(int monsterLevel) => 1 + Math.Max(0, monsterLevel) / 50;
+
+        /// <summary>Caçar paga o karma. Retorna true se o herói acabou de deixar de ser caótico.</summary>
+        public bool BurnKarma(int monsterLevel)
+        {
+            if (Karma <= 0) return false;
+            Karma = Math.Max(0, Karma - KarmaBurnFor(monsterLevel));
+            return Karma == 0;
+        }
+
+        /// <summary>Conta o tempo da bandeira de combate.</summary>
         public void TickPk(float dt)
         {
-            if (Infamy <= 0) { PkSeconds = 0; _pkAcc = 0; return; }
-            _pkAcc += dt;
-            int whole = (int)_pkAcc;
-            if (whole <= 0) return;
-            _pkAcc -= whole;
-            PkSeconds -= whole;
-            if (PkSeconds > 0) return;
-            Infamy = Math.Max(0, Math.Min(Infamy, 3) - 1);
-            PkSeconds = Infamy > 0 ? PkStageSeconds + PkSeconds : 0;
+            if (PvpFlagTimer > 0f) PvpFlagTimer = Math.Max(0f, PvpFlagTimer - dt);
         }
 
         /// <summary>Restaura o progresso salvo (persistência).</summary>

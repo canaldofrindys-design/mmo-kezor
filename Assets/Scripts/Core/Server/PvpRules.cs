@@ -38,8 +38,10 @@ namespace Kezor.Core.Server
         string CanAttack(Character attacker, Character target);
         /// <summary>Multiplicador do dano de área de <paramref name="attacker"/> em <paramref name="target"/>; 0 = não atinge.</summary>
         float AreaDamageScale(Character attacker, Character target);
-        /// <summary>O abate sobe o grau de PK do assassino.</summary>
+        /// <summary>O abate dá karma ao assassino (a vítima era inocente).</summary>
         bool CountsAsPk(Character killer, Character victim);
+        /// <summary>Bater em <paramref name="target"/> levanta a bandeira de combate do atacante (pvp-e-karma.md §3.2).</summary>
+        bool FlagsAttacker(Character attacker, Character target);
         /// <summary>Onde o herói caído desperta.</summary>
         (int MapId, float X, float Z) RespawnPoint(Character dead);
         /// <summary>"" = pode bater na estrutura do cerco; senão, o motivo (a batalha recusa o próprio lado defensor).</summary>
@@ -90,8 +92,13 @@ namespace Kezor.Core.Server
 
         public bool CountsForWar(Character killer, Character victim) => true;
 
+        /// <summary>Karma só por inocente (sem karma e sem bandeira), fora de guerra e sem legítima defesa.</summary>
         public bool CountsAsPk(Character killer, Character victim) =>
-            !_ctx.AtWar(killer, victim) && !victim.IsMurderer && !_ctx.SelfDefense(victim, killer);
+            !_ctx.AtWar(killer, victim) && victim.IsInnocent && !_ctx.SelfDefense(victim, killer);
+
+        /// <summary>Bater em quem não é caótico levanta a bandeira (guerra e Arena não contam).</summary>
+        public bool FlagsAttacker(Character attacker, Character target) =>
+            !target.IsChaotic && !_ctx.AtWar(attacker, target) && attacker.MapId != MapDefinition.ArenaId;
 
         /// <summary>Qualquer morte do PK (monstro ou herói), menos por guerra de guildas.</summary>
         public bool CanLoseItem(Character dead, Character? killer) => killer == null || !_ctx.AtWar(killer, dead);

@@ -240,7 +240,7 @@ namespace Kezor.Client.UI
             _head.Set(m.Name);
             _prof.Set(m.ProfessionId == 0 ? $"Ofício: <color=#9a9284>{def.DisplayName} (sem profissão; o 1º ofício abre no nível {ProfessionCatalog.TierLevel(1)})</color>"
                                           : $"Ofício: <b>{m.TitleName}</b> <color=#9a9284>({ProfessionCatalog.Get(m.ProfessionId)!.Role})</color>");
-            _sub.Set($"{RaceDefinition.Get(m.Race).DisplayName} · {m.TitleName}  ·  Nível {m.Level}  ·  Renascimentos {m.Rebirths}" + (m.Infamy >= 2 ? $"  ·  <color=#ff6a5a>Assassino {m.Infamy - 1}º grau</color>" : m.Infamy == 1 ? "  ·  <color=#ff9a3c>Aviso de PK</color>" : ""));
+            _sub.Set($"{RaceDefinition.Get(m.Race).DisplayName} · {m.TitleName}  ·  Nível {m.Level}  ·  Renascimentos {m.Rebirths}" + (m.Karma > 0 ? $"  ·  <color=#ff6a5a>Caótico (karma {m.Karma})</color>" : m.Infamy == 1 ? "  ·  <color=#c48cff>Em combate</color>" : "") + (m.PkCount > 0 ? $"  ·  <color=#7d7366>{m.PkCount} abate(s) de inocentes</color>" : ""));
             _free.Set(m.FreePoints > 0 ? $"Pontos livres: <color=#ffb347><b>{m.FreePoints}</b></color>" : "Pontos livres: <color=#7d7366>0</color>");
             _stat["STR"].Set(m.Str.ToString()); _stat["AGI"].Set(m.Agi.ToString()); _stat["VIT"].Set(m.Vit.ToString()); _stat["ENE"].Set(m.Ene.ToString());
             _stat["CMD"].Set(m.Cmd.ToString());

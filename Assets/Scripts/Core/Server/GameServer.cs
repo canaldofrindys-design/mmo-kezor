@@ -980,6 +980,7 @@ namespace Kezor.Core.Server
                 {
                     v.WearEquipment(false, _rng);
                     if (h.Type != HitType.Miss) _pvpHits[(c.Id, v.Id)] = _time;   // para a legítima defesa
+                    if (_pvp.FlagsAttacker(c, v)) c.FlagPvp();                     // bandeira de combate (roxo, 30 s)
                     if (h.Damage > 0) Reflect(v, c, h.Damage);
                     if (h.Killed) OnPlayerKilled(v, c);
                 }
@@ -1065,6 +1066,7 @@ namespace Kezor.Core.Server
                 long exp = Math.Max(1, (long)(pool * r.Level / sumLv));
                 if (r == owner) ownerExp = exp;
                 int ascBefore = r.Ascension.Level;
+                if (r.BurnKarma(m.Def.Level)) Sys(r, "Seu karma foi pago: você não é mais caótico.");   // caçar paga o karma
                 if (r.AtMaxLevelWithoutGain)
                 {   // MU: no nível máximo a experiência para; aviso no máximo a cada 60 s
                     var rs = SessionOf(r.Id);
@@ -1129,13 +1131,13 @@ namespace Kezor.Core.Server
             if (victim.MapId == MapDefinition.FortressBattleId) _siegeBattle?.OnPlayerKilled(victim, killer);
             if (killer != null)
             {
-                // PK do MU: matar um inocente sobe um grau; guerra de guilda, legítima defesa e matar assassinos não contam
+                // karma: matar um inocente dá karma; guerra de guilda, legítima defesa, bandeira e caóticos não contam
                 if (_pvp.CountsForWar(killer, victim)) CountWarKill(killer, victim);   // ponto de guerra (sem PK: as regras olham a guerra)
                 if (_pvp.CountsAsPk(killer, victim)) killer.AddPlayerKill();
                 SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
             else Sys(victim, DeathNote.Text(victim.Level, byMonster?.Def));
-            if (victim.Infamy > 0 && victim.MapId != MapDefinition.FortressBattleId && _pvp.CanLoseItem(victim, killer)) DropPkItem(victim);
+            if (victim.IsChaotic && victim.MapId != MapDefinition.FortressBattleId && _pvp.CanLoseItem(victim, killer)) DropPkItem(victim);
             var vs = SessionOf(victim.Id);
             vs?.ClearIntent();
             vs?.Combo.Reset();
@@ -1515,7 +1517,7 @@ namespace Kezor.Core.Server
             return $"@ME {c.Id};{Clean(c.Name)};{(int)c.Class};{c.Level};{c.Experience};{Character.ExpToNext(c.Level)};{c.Hp};{c.MaxHp};{c.Mp};{c.MaxMp};{c.Gold};{c.FreePoints};" +
                    $"{c.Stats.Strength};{c.Stats.Agility};{c.Stats.Vitality};{c.Stats.Energy};{c.Rebirths};{cs.MinDamage};{cs.MaxDamage};{cs.MinMagic};{cs.MaxMagic};{cs.Defense};{cs.AttackRate};{cs.DefenseRate};{party};{c.Infamy};;;{c.MapId};{EffectsField(s, c)};" +
                    $"{(int)c.Vigor};{c.MaxVigor};{(int)c.Shield};{c.MaxShield};{string.Join(",", c.QuickSlots)};" +
-                   $"{string.Join(",", c.KnownSkills().Select(k => k.Id))};{string.Join(",", c.SkillBar)};{c.Stats.Command};{(int)c.Race};{c.ProfessionId}";
+                   $"{string.Join(",", c.KnownSkills().Select(k => k.Id))};{string.Join(",", c.SkillBar)};{c.Stats.Command};{(int)c.Race};{c.ProfessionId};{c.Karma};{c.PkCount}";
         }
 
         public static string ItemFields(Item it) =>

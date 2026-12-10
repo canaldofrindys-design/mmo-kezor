@@ -22,6 +22,7 @@ namespace Kezor.Tests
             public string CanAttack(Character a, Character b) => a == b ? "não pode atacar a si mesmo" : "";
             public float AreaDamageScale(Character a, Character b) => 0.5f;
             public bool CountsAsPk(Character killer, Character victim) => false;
+            public bool FlagsAttacker(Character attacker, Character target) => false;
             public (int MapId, float X, float Z) RespawnPoint(Character dead) => (_ctx.Town.Id, WakeX, WakeZ);
             public string CanAttackStructure(Character a, SiegeStructureState s) => "";
             public bool IsSiegeAttacker(Character c) => false;
