@@ -3174,6 +3174,107 @@ def build_bruto_escoria():
     return r.name
 
 
+def devorador_brasas(coll, name='DevoradorBrasas', cat='Monsters'):
+    """Chefe da Vigília da Chama: gigante corcunda de casca carbonizada que come o fogo da Pira. A peça marcante é a bocarra
+    vertical que rasga a barriga de alto a baixo, com dentes de obsidiana dos dois lados e a garganta acesa por dentro. Cabeça
+    pequena e baixa com chifres de carvão que fumegam nas pontas acesas, chaminés de carvão nas costas, braços longos com garras
+    de obsidiana; a mão esquerda leva um punhado de brasas até a boca. Placas de casca com rachaduras acesas, pernas curtas e
+    grossas. Pivôs do golem."""
+    bark = mat('DevourerBark', '#2a2220', rough=0.95)
+    barkD = mat('DevourerBarkDark', '#181412', rough=0.95)
+    ashC = mat('DevourerAsh', '#5c544c', rough=0.95)
+    obs = mat('EmberHoundObsidian', '#141414', rough=0.4)
+    gum = mat('DevourerGum', '#5a1e14', rough=0.8)
+    bone = mat('Fang', '#e8e2d0')
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    b = B()
+    # tronco corcunda de casca, mais largo embaixo (barriga)
+    loft(b, [(0, 0.0, 0.7, 0.36, 0.3, 2.0), (0, -0.04, 0.95, 0.5, 0.42, 2.0), (0, -0.02, 1.3, 0.56, 0.44, 2.0),
+             (0, 0.04, 1.65, 0.6, 0.42, 2.0), (0, 0.1, 1.95, 0.5, 0.36, 2.0), (0, 0.12, 2.1, 0.24, 0.2, 2.0)],
+         [barkD, bark, bark, bark, barkD], n=20, arc=(18, 342))
+    # a bocarra: garganta acesa, gengivas e duas fileiras de dentes de obsidiana
+    loft(b, [(0, -0.1, 0.8, 0.0, 0.0), (0, -0.14, 0.86, 0.08, 0.12, 2.0), (0, -0.16, 1.3, 0.14, 0.2, 2.0), (0, -0.12, 1.74, 0.08, 0.12, 2.0),
+             (0, -0.08, 1.8, 0.0, 0.0)], core, n=12)
+    for xs in (-1, 1):
+        b.tf(loc=(xs * 0.11, -0.45, 0.0), rot=(0, 0, 0))
+        for k in range(9):
+            z = 0.9 + k * 0.1
+            w = 0.05 + 0.08 * math.sin(math.pi * (k + 0.5) / 9)
+            b.seg((xs * (w + 0.06), 0.02, z), (xs * (w - 0.08), -0.03, z - 0.04), 0.06, bone, w2=0.008, d=0.045)
+        b.reset()
+        loft(b, [(xs * 0.14, -0.36, 0.86, 0.04, 0.04, 2.0), (xs * 0.22, -0.4, 1.3, 0.05, 0.05, 2.0), (xs * 0.13, -0.36, 1.76, 0.04, 0.04, 2.0)],
+             gum, n=8)
+        # lábios de casca grossa
+        loft(b, [(xs * 0.17, -0.38, 0.82, 0.06, 0.06, 2.0), (xs * 0.27, -0.42, 1.3, 0.07, 0.08, 2.0), (xs * 0.16, -0.38, 1.8, 0.06, 0.06, 2.0)],
+             barkD, n=8)
+    blob(b, (0, 0.1, 2.06), 0.27, barkD, n=12, rings=6, sq=(1.0, 0.85, 0.5))   # fecha o alto do tronco
+    # placas de casca com rachaduras acesas
+    rnd = random.Random(800)
+    for k in range(10):
+        t = math.radians(30 + k * 32) - math.pi / 2
+        z = 1.0 + (k % 4) * 0.25
+        x, y = math.cos(t) * 0.55, -0.02 + math.sin(t) * 0.43
+        b.ico((x, y, z), (0.14, 0.12, 0.16), bark if k % 2 else barkD, jit=0.25, seed=801 + k)
+    for k, (p0, p1) in enumerate((((0.45, -0.25, 1.85), (0.52, -0.2, 1.1)), ((-0.48, -0.2, 1.8), (-0.55, -0.15, 1.05)),
+                                   ((0.2, 0.42, 1.9), (0.3, 0.45, 1.0)), ((-0.25, 0.42, 1.85), (-0.2, 0.44, 1.1)))):
+        _ember_crack(b, p0, p1, ember, w=0.03, seed=812 + k, n=5)
+    # chaminés de carvão nas costas, bocas acesas
+    for k, (x, y, z, h, tilt) in enumerate(((0.25, 0.35, 1.95, 0.5, 15), (-0.2, 0.38, 1.9, 0.4, -12), (0.02, 0.4, 2.0, 0.62, 3))):
+        b.tf(loc=(x, y, z), rot=(-25, tilt, 0))
+        loft(b, [(0, 0, -0.1, 0.11, 0.11, 2.0), (0, 0, h, 0.08, 0.08, 2.0), (0, 0, h + 0.04, 0.1, 0.1, 2.0)], barkD, n=8, caps=False)
+        loft(b, [(0, 0, h - 0.02, 0.0, 0.0), (0, 0, h, 0.075, 0.075, 2.0)], core, n=8)
+        b.reset()
+    # ombros de cinza
+    for xs in (-1, 1):
+        b.ico((xs * 0.66, 0.05, 1.98), (0.3, 0.28, 0.2), ashC if xs > 0 else bark, jit=0.2, seed=820 + xs)
+    # cabeça pequena e baixa com chifres de carvão fumegando
+    h = B()
+    h.ico((0, -0.3, 2.12), (0.2, 0.2, 0.16), bark, jit=0.15, seed=830, sub=2)
+    h.box((0, -0.47, 2.15), (0.3, 0.06, 0.06), barkD, top=(0.8, 1.0))
+    for xs in (-1, 1):
+        blob(h, (xs * 0.07, -0.47, 2.1), 0.025, core, n=8, rings=4, sq=(1.3, 0.5, 0.7))
+        pts = [(xs * 0.12, -0.3, 2.22), (xs * 0.26, -0.28, 2.38), (xs * 0.3, -0.2, 2.58), (xs * 0.26, -0.12, 2.72)]
+        for k in range(3):
+            h.seg(pts[k], pts[k + 1], 0.09 - k * 0.025, barkD, w2=0.07 - k * 0.025)
+        h.ico(pts[3], (0.03, 0.03, 0.05), core, jit=0.3, seed=832 + xs)
+    h.seg((0.02, -0.46, 2.02), (0.0, -0.5, 1.94), 0.12, barkD, w2=0.06, d=0.04)       # queixo
+    parts = [('Head', h, (0, -0.12, 2.1))]
+    # braços longos com garras; a esquerda leva brasas à boca
+    for side, pn in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = B(); x = 0.88 * side
+        loft(a, [(x, 0, 1.95, 0.18, 0.18, 2.0), (x * 1.03, -0.04, 1.6, 0.15, 0.15, 2.0), (x * 1.04, -0.08, 1.4, 0.11, 0.11, 2.0),
+                 (x * 1.05, -0.1, 1.2, 0.13, 0.13, 2.0), (x * 1.04, -0.14, 0.95, 0.15, 0.14, 2.0), (x * 1.03, -0.18, 0.75, 0.1, 0.1, 2.0),
+                 (x * 1.02, -0.2, 0.6, 0.14, 0.12, 2.0)], [bark, bark, barkD, bark, bark, barkD], n=12)
+        blob(a, (x * 1.05, -0.24, 1.2), 0.05, core, n=8, rings=4)
+        _ember_crack(a, (x * 1.12, -0.1, 1.75), (x * 1.13, -0.2, 0.9), ember, w=0.02, seed=840 + side, n=4)
+        for f in (-1.5, -0.5, 0.5, 1.5):
+            a.seg((x * 1.02 + f * 0.05, -0.28, 0.58), (x * 1.02 + f * 0.07, -0.4, 0.4), 0.04, obs, w2=0.006, d=0.035)
+        parts.append((pn, a, (x, 0, 1.9)))
+    a = parts[1][1]   # ArmL
+    for k in range(5):
+        a.ico((0.9 + (k % 3 - 1) * 0.06, -0.36 - (k // 3) * 0.05, 0.62 + (k % 2) * 0.05), (0.04, 0.04, 0.035), core if k % 2 else ember,
+              jit=0.3, seed=845 + k)
+    for side, pn in ((1, 'LegL'), (-1, 'LegR')):
+        l = B(); x = 0.32 * side
+        loft(l, [(x, 0, 0.8, 0.22, 0.24, 2.0), (x, -0.03, 0.45, 0.18, 0.2, 2.0), (x, -0.02, 0.2, 0.17, 0.19, 2.0)], [bark, barkD], n=12)
+        l.ico((x, -0.1, 0.1), (0.24, 0.3, 0.12), barkD, jit=0.15, seed=850 + side, zmin=0.0)
+        for f in (-1, 0, 1):
+            l.seg((x + f * 0.08, -0.32, 0.08), (x + f * 0.1, -0.44, 0.02), 0.045, obs, w2=0.008, d=0.04)
+        blob(l, (x, -0.21, 0.45), 0.04, core, n=6, rings=3)
+        parts.append((pn, l, (x, 0, 0.8)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_devorador():
+    """Monta o Devorador de Brasas na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = devorador_brasas(c)
+    r.location = (184, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

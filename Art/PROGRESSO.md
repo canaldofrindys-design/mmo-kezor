@@ -64,6 +64,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Carvoeiro Oco (Direção 2.0, `kezor_monsters2.py`, id 39; pivôs humanos) | Monsters/CarvoeiroOco.fbx | 3 966 |
 | Atiçador de Cinzas (Direção 2.0, `kezor_monsters2.py`, id 40; pivôs humanos) | Monsters/AticadorCinzas.fbx | 5 086 |
 | Bruto de Escória (Direção 2.0, `kezor_monsters2.py`, id 41; pivôs do golem) | Monsters/BrutoEscoria.fbx | 3 600 |
+| Devorador de Brasas (Direção 2.0, `kezor_monsters2.py`, id 62, chefe; pivôs do golem) | Monsters/DevoradorBrasas.fbx | 8 568 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -638,3 +639,9 @@ Bruto de Escória (`build_bruto_escoria()` + `export_v2(['BrutoEscoria'])`): cor
 (pardo-escuro, crosta e preto vítreo), escorridos pingando dos ombros e do queixo, uma cratera de escória ainda líquida nas costas e
 a cabeça baixa com a boca acesa. O braço direito arrasta uma massa incandescente como clava; o esquerdo é curto e grosso. Uma cor
 por caroço, sem mistura por face (evita o xadrez de triângulos). Prévia: `Art/previews/bruto_escoria.png`.
+Devorador de Brasas (`build_devorador()` + `export_v2(['DevoradorBrasas'])`): gigante corcunda de casca carbonizada que come o
+fogo da Pira. A peça marcante de chefe é a bocarra vertical que rasga a barriga de alto a baixo, com lábios de casca, gengiva,
+duas fileiras de dentes e a garganta acesa. Cabeça baixa com chifres de carvão fumegando nas pontas, chaminés acesas nas costas,
+braços longos com garras de obsidiana e um punhado de brasas na mão esquerda. Antes ele usava o modelo do Arauto das Cinzas
+(flutuante); agora anda com pivôs do golem. Prévia: `Art/previews/devorador_brasas.png`. Com ele, a Vigília da Chama não usa
+mais nenhum recolor.
