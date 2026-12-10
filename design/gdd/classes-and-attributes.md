@@ -205,7 +205,7 @@ Variáveis: Nv = nível; FOR, AGI, VIT, ENE = atributos totais (base + pontos ga
 | Constantes de vida, mana, AG, dano, defesa | tabela 4 | MU | ❌ |
 | `MaxStatValue` | 32 767 | MU | ❌ |
 | `RecoveryInterval` | 3 s | MU (OpenMU `Regeneration.Interval`) | ✅ |
-| `MoveSpeed` | 6,8 para todas (era 5,5; `movimento-e-camera.md`) | Kezor (decidido em 2026-12-10) | ❌ |
+| `MoveSpeed` | 5,0 para todas (era 5,5; foi a 6,8 e voltou; `movimento-e-camera.md`) | Kezor (decidido em 2026-12-10) | ❌ |
 | `BasicRange` por classe | 1,9 a 8 u | Kezor | ⚠️ |
 | `CombatSeconds` | 5 s | Kezor | ⚠️ |
 

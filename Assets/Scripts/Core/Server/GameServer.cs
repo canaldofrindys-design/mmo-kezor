@@ -907,7 +907,7 @@ namespace Kezor.Core.Server
 
         /// <summary>
         /// Metros percorridos em linha reta, saindo parado, em <paramref name="seconds"/> com velocidade máxima
-        /// <paramref name="top"/> (sem contar o freio da chegada). Ex.: <c>DistanceFromRest(6.8f, 1f)</c> ≈ 5,75 m.
+        /// <paramref name="top"/> (sem contar o freio da chegada). Ex.: <c>DistanceFromRest(5f, 1f)</c> ≈ 4,43 m.
         /// </summary>
         public static float DistanceFromRest(float top, float seconds)
         {
