@@ -1016,7 +1016,7 @@ pivô. Prévia: `Art/previews/pedra_refeita.png`.
 
 Vila: três modelos antigos que estavam no projeto sem uso entram na rua. A bigorna fica ao lado do Ferreiro Bram, na frente do
 galpão da forja; duas mesas de taverna ficam na frente da varanda da Taverna do Lume Velho; a lenha empilhada fica no oitão leste da
-taverna. O feno e o varal antigos (amarelo e cores de bandeira saturados) foram refeitos na paleta sóbria (`kezor_feno_varal.py`: monte de feno com fardos amarrados e forcado; varal de quintal com lençol, camisa, panos, prendedores e cesto de vime) e entram também: o feno no lado norte do Estábulo do Doran, os varais em dois quintais dos cantos. Prévia: `Art/previews/feno_varal.png`.
+taverna. O feno e o varal antigos (amarelo e cores de bandeira saturados) foram refeitos na paleta sóbria (`kezor_feno_varal.py`: monte de feno com fardos amarrados e forcado; varal de quintal com lençol, camisa, panos, prendedores e cesto de vime) e entram também: o feno no lado norte do Estábulo do Doran, os varais em dois quintais dos cantos. Prévia: `Art/previews/feno_varal.png`. Cada um dos quatro sentinelas dos portões ganhou um suporte de armas na beira da avenida, do outro lado, de frente para ele.
 
 Corvos (`kezor_corvo.py`: `build_corvo()` + `export_v2(CORVO)`): corvo em voo com as asas como filhos separados (AsaE e AsaD,
 pivô no ombro). `CrowFlock.cs` monta bandos de 3 a 6 corvos rodeando no alto dos cemitérios góticos, de duas poças dos pântanos,
@@ -1028,4 +1028,4 @@ Chão dos planaltos (`kezor_chao_aberto.py`: `build_chao_aberto()` + `export_v2(
 fora da grama da vila e tinham o chão liso. `WorldBuilder.ScatterCover` (lotes de 40 m) espalha tufos de capim com geada e montes
 de neve soprada na Escarpa e no Pico, longe das fendas, das agulhas, dos portais, dos paredões e do anel do cume, e touceiras de
 capim seco com hastes de semente nas Dunas, longe dos poços de sal, das colunas e das muralhas do templo. Prévia:
-`Art/previews/chao_planaltos.png`. Cada um dos quatro sentinelas dos portões ganhou um suporte de armas na beira da avenida, do outro lado, de frente para ele.
+`Art/previews/chao_planaltos.png`.
