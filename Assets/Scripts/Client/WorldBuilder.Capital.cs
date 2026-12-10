@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Kezor.Client
 {
     /// <summary>
-    /// Vale v5 (mundo aberto): o Rio Cinzento com as três pontes e as luzes do castelo e do templo da capital. O leito e as pontes
+    /// Vale v5 (mundo aberto): o Rio Cinzento com as três pontes. O leito e as pontes
     /// seguem os mesmos dados do servidor (<see cref="MapDefinition.RiverCenterX"/>, <see cref="MapDefinition.BridgeCenters"/>).
     /// </summary>
     public static partial class WorldBuilder
@@ -110,33 +110,6 @@ namespace Kezor.Client
             foreach (var (bx, bz) in _map.BridgeCenters)
                 if (Mathf.Abs(x - bx) < MapDefinition.BridgeHalfLength + r && Mathf.Abs(z - bz) < MapDefinition.BridgeHalfWidth + r) return true;
             return false;
-        }
-
-        /// <summary>Luzes dos prédios grandes da capital (braseiros da porta, janelas e rosácea), no espaço local do modelo.</summary>
-        private static void CapitalLights(Transform parent, string kind, Vector3 hp, Quaternion hr, float scale)
-        {
-            var warm = new Color(1f, 0.56f, 0.24f);
-            if (kind == "Castelo5")
-            {
-                foreach (var sx in new[] { -5.2f, 5.2f })
-                {
-                    var p = hp + hr * (new Vector3(sx, 1.9f, 9.6f) * scale);
-                    LocalLights.Add(p, warm, 9f);
-                    AmbientFx.Embers(parent, p, 0.25f, 6f);
-                }
-                LocalLights.Add(hp + hr * (new Vector3(0f, 9f, 7.4f) * scale), warm, 10f);       // janelões do salão
-                foreach (var sx in new[] { -12.5f, 12.5f }) LocalLights.Add(hp + hr * (new Vector3(sx, 17f, -5f) * scale), warm, 8f);   // torres
-            }
-            else if (kind == "Templo5")
-            {
-                foreach (var sx in new[] { -5.6f, 5.6f })
-                {
-                    var p = hp + hr * (new Vector3(sx, 1.8f, 11.7f) * scale);
-                    LocalLights.Add(p, warm, 8f);
-                    AmbientFx.Embers(parent, p, 0.25f, 6f);
-                }
-                LocalLights.Add(hp + hr * (new Vector3(0f, 9.4f, 9.4f) * scale), new Color(1f, 0.62f, 0.3f), 11f);   // rosácea
-            }
         }
     }
 }

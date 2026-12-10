@@ -60,10 +60,8 @@ namespace Kezor.Client
                 }
                 return Mathf.Max(r, Soft(Vector2.Distance(new Vector2(x, z), new Vector2(_map.SafeX, _map.SafeZ)), MapDefinition.PlazaRadius, 0.6f));
             }
-            if (IsValeCity && CityLayout.Inside(x - c, z - _map.SafeZ)) return CityStreet(x - c, z - _map.SafeZ);
             if (_map.OnBridge(x, z)) return 1f;
-            float ns = _map.NorthSouthRoadAt(z) ? Soft(Mathf.Abs(x - _map.RoadCenterX(z)), RoadHalf - 0.5f, 1.2f) : 0f;
-            return Mathf.Max(ns, Soft(Mathf.Abs(z - _map.RoadCenterZ(x)), RoadHalf - 0.5f, 1.2f));
+            return Mathf.Max(Soft(Mathf.Abs(x - _map.RoadCenterX(z)), RoadHalf - 0.5f, 1.2f), Soft(Mathf.Abs(z - _map.RoadCenterZ(x)), RoadHalf - 0.5f, 1.2f));
         }
 
         /// <summary>Cor base e pesos (grama, terra, calçamento, cascalho) de um ponto do terreno.</summary>
@@ -94,7 +92,7 @@ namespace Kezor.Client
             var gravel = Color.Lerp(KezorLook.Hex("#6e6a64"), KezorLook.Hex("#57534e"), jit);
             if (dTown < TownWallRadius + 0.5f)
             {   // vila: calçamento nas ruas e na praça, quintais de grama com terra
-                bool plaza = Vector2.Distance(new Vector2(x, z), new Vector2(_map.SafeX, _map.SafeZ)) < (IsValeCity ? CityLayout.PlazaRadius : MapDefinition.PlazaRadius) + 0.6f;
+                bool plaza = Vector2.Distance(new Vector2(x, z), new Vector2(_map.SafeX, _map.SafeZ)) < MapDefinition.PlazaRadius + 0.6f;
                 var cobble = plaza ? Color.Lerp(KezorLook.Hex("#8a8174"), KezorLook.Hex("#7a7266"), jit) : Color.Lerp(KezorLook.Hex("#6f665a"), KezorLook.Hex("#5f574d"), jit);
                 float yardDirt = Smooth(0.35f, 0.7f, Mathf.PerlinNoise(x * 0.15f, z * 0.15f));
                 var yard = Color.Lerp(grass, dirt, yardDirt * 0.7f);

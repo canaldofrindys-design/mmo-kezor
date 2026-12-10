@@ -22,6 +22,10 @@ Nada de outro jogo é copiado peça por peça.
 
 ### Princípio 1: O equipamento é o placar
 
+> **Revogado em 2026-12-10.** O equipamento não aparece mais no corpo do herói: o herói é sempre o corpo da classe com a
+> arma inicial, e o progresso fica nos atributos e nos ícones. Tudo nesta bíblia que fala de sets no corpo, asas, brilho de
+> refino e aura vale só como histórico até a nova direção de arte ser decidida.
+
 - **Pilar**: Progressão longa e grind recompensador.
 - **Teste**: quando o nível de detalhe ou de brilho de uma peça for ambíguo, escolha o que deixa claro em que ponto da
   curva o herói está, mesmo que a peça fique mais pesada ou mais ornamentada.

@@ -95,12 +95,12 @@ As asas de classe saem conforme a classe de quem forja e só essa classe veste: 
 Arcana, Punho de Brasa), **Asas do Grifo** (Patrulheiro, Comandante) e **Asas da Fada Celeste** (Arcanista,
 Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, toda asa ganha +2% de dano (as do Crepúsculo, +1%) e +0,5% de absorção.
 
-## Equipamento visível, asas, montarias e mascotes
-- O herói aparece com o que veste: arma, escudo, elmo, armadura, calças, luvas, botas, asas, montaria e mascote.
-  O servidor manda a aparência no snapshot (`@S`, campo `id.nível.asc,...,/montado`), então todos veem o mesmo.
-- **Brilho de runa**: +7 brilho azulado, +9 dourado com faíscas, +11 alaranjado, +13 violeta, +15 ciano intenso
-  (a arma brilha mais; armaduras e asas brilham pela metade; armadura +11 ou mais solta faíscas pelo corpo).
-  Qualquer peça **Ascendente** acende uma aura verde nos pés.
+## Equipamento, asas, montarias e mascotes
+- **O equipamento não aparece no corpo do herói** (decisão de 2026-12-10: não cabe num jogo feito por uma pessoa). O herói é
+  sempre o corpo da classe com a arma inicial da classe na mão. Arma, escudo, elmo, armadura, calças, luvas, botas e asas
+  valem pelos atributos e aparecem como ícone no inventário; o refino (+7 a +15) e a opção Ascendente não acendem brilho nem aura.
+- Montaria e mascote continuam visíveis (são companheiros, não peças do corpo). O servidor manda a aparência no snapshot
+  (`@S`, campo `id.nível.asc,...,/montado`) e o cliente só usa a montaria e o mascote.
 - **Asas** (slot próprio, aceitam runas): dano +12/+32/+39% e absorção 12/25/39% (valores do MU; por nível de runa +2% de dano, +1% nas do Crepúsculo, e +0,5% de absorção)
   e defesa 8/16/28. Absorção total limitada a 80%.
 - **Montarias** (loja da Tália; **X** monta/desmonta): Lagarto de Basalto (nível 20, +35% de velocidade, 1,5 kk) e
@@ -133,7 +133,7 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, to
   Os prédios v2 já vêm em tamanho real do Blender (`Art/scripts/kezor_town2.py`). Alcance do baú e da guilda 6,5 m;
   área de visão (AOI) 60 m.
 - **Noite do Vale**: luar azul fraco; a luz quente vem de até 8 luzes locais (braseiros dos portões, postes, forja, fonte,
-  portais) somadas no shader. Emissivo acima de 1 no buffer HDR (refino +11/+13/+15, épicas, asas de 3º nível, faíscas)
+  portais) somadas no shader. Emissivo acima de 1 no buffer HDR (faíscas, brasas, magias)
   com o Bloom da URP; liga/desliga e intensidade nas Opções.
 - **Bosque Cinzento**: quanto mais longe da vila, mais forte. Estradas nos 4 sentidos; cantos queimados no sudeste e noroeste.
 

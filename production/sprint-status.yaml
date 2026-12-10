@@ -21,7 +21,7 @@ stories:
     name: "Brilho do refino visível no herói e para outros"
     file: "production/epics/itens-runas-forja/story-006-brilho-no-heroi.md"
     priority: must-have
-    status: in-progress
+    status: cancelled   # 2026-12-10: equipamento não aparece mais no corpo do herói
     owner: "Alex Lima"
     estimate_days: 0.3
     blocker: ""
