@@ -56,8 +56,9 @@ namespace Kezor.Core.Combat
         public override string ToString() => Type == HitType.Miss ? "MISS" : $"{Type}:{Damage}{(Killed ? ":KILL" : "")}";
     }
 
-    /// <summary>Tipo de skill: dano no alvo, buff em si mesmo, estandarte (aura de grupo no chão) ou invocação.</summary>
-    public enum SkillKind { Damage, SelfBuff, Banner, Summon, Heal }
+    /// <summary>Tipo de skill: dano no alvo, buff em si mesmo, estandarte (aura de grupo no chão), invocação, cura ou provocação
+    /// (os monstros em volta passam a atacar o herói). Os novos vão sempre no fim.</summary>
+    public enum SkillKind { Damage, SelfBuff, Banner, Summon, Heal, Taunt }
 
     /// <summary>Efeito de buff/aura: % de dano, defesa (pontos) + taxa de defesa (%), % de velocidade ou dano fixo a mais.
     /// Os novos vão sempre no fim (o número vai no protocolo).</summary>
@@ -125,6 +126,11 @@ namespace Kezor.Core.Combat
         public int MaxSummons = 2;
         /// <summary>Buff de dano extra junto do buff principal (Passo da Chama: velocidade + dano).</summary>
         public int ExtraDamageBuff;
+        /// <summary>Skill de profissão (Direção 2.0): só quem chegou a este ofício (1–3) no caminho <see cref="ProfessionPath"/> tem.
+        /// 0 = skill da classe de base.</summary>
+        public int ProfessionTier, ProfessionPath;
+        /// <summary>Cura: todos do grupo ao alcance (em vez do mais ferido).</summary>
+        public bool PartyHeal;
         public bool NeedsTarget => Kind == SkillKind.Damage;
         /// <summary>AG gasto (nome antigo, usado pela HUD e pelos testes).</summary>
         public int VigorCost => Id == 0 ? 0 : AgCost;
@@ -254,6 +260,12 @@ namespace Kezor.Core.Combat
             new SkillDefinition { Id = 32, Name = "Coluna de Cinzas", Description = "Quatro golpes no chão que erguem cinzas em volta do alvo.", Classes = ClassMask.EmberFist, ManaCost = 50, AgCost = 30, FlatDamage = 40, Range = 2.5f, AreaRadius = 2.5f, Hits = 4, ReqLevel = 150, BookDropLevel = 90, BookPrice = 265_000 },
             new SkillDefinition { Id = 33, Name = "Fúria do Núcleo", Description = "Um soco com todo o calor do núcleo.", Classes = ClassMask.EmberFist, ManaCost = 100, AgCost = 100, FlatDamage = 50, Range = 2.5f, ReqLevel = 200, BookDropLevel = 100, BookPrice = 345_000 },
 
+            // ---------------------------------------------------------------- Skills de profissão (Direção 2.0, racas-e-profissoes.md §3.4)
+            new SkillDefinition { Id = 60, Name = "Badalada Curativa", Description = "O sino fecha feridas: cura 30 + energia/3 no aliado do grupo mais ferido a até 8 m.", Classes = ClassMask.Invoker, Source = SkillSource.Innate, ProfessionTier = 1, ProfessionPath = 1, ManaCost = 25, Kind = SkillKind.Heal, BuffValue = 30, BuffEnergyDiv = 3, Range = 8f, Cooldown = 1.5f },
+            new SkillDefinition { Id = 61, Name = "Coro da Aurora", Description = "Badaladas que curam 20 + energia/4 em todo o grupo a até 10 m.", Classes = ClassMask.Invoker, Source = SkillSource.Innate, ProfessionTier = 2, ProfessionPath = 1, ManaCost = 60, Kind = SkillKind.Heal, PartyHeal = true, BuffValue = 20, BuffEnergyDiv = 4, Range = 10f, Cooldown = 6f },
+            new SkillDefinition { Id = 62, Name = "Grito de Reunião", Description = "O grupo a até 10 m ganha +15 de defesa por 30 s.", Classes = ClassMask.Commander, Source = SkillSource.Innate, ProfessionTier = 1, ProfessionPath = 1, ManaCost = 40, Kind = SkillKind.SelfBuff, Buff = BuffKind.Defense, BuffValue = 15, PartyBuff = true, AuraRadius = 10f, Duration = 30f, Cooldown = 20f },
+            new SkillDefinition { Id = 63, Name = "Desafio Rúnico", Description = "Os monstros a até 6 m deixam o grupo e atacam você.", Classes = ClassMask.Warden, Source = SkillSource.Innate, ProfessionTier = 1, ProfessionPath = 1, ManaCost = 15, Kind = SkillKind.Taunt, AreaRadius = 6f, Cooldown = 8f },
+
             // ---------------------------------------------------------------- Skills de arma (opção Skill do item, enquanto equipado)
             new SkillDefinition { Id = 50, Name = "Golpe Descendente", Description = "Golpe de cima para baixo (espada ou manoplas com Skill).", Classes = ClassMask.Warden | ClassMask.Bladeweaver | ClassMask.Commander | ClassMask.EmberFist, Source = SkillSource.Weapon, ManaCost = 9, Range = 2.6f, ComboStarter = true },
             new SkillDefinition { Id = 51, Name = "Talho Ascendente", Description = "Golpe de baixo para cima (machado com Skill).", Classes = ClassMask.Warden | ClassMask.Bladeweaver | ClassMask.Commander, Source = SkillSource.Weapon, ManaCost = 8, Range = 2.6f, ComboStarter = true },
@@ -269,7 +281,7 @@ namespace Kezor.Core.Combat
         public static System.Collections.Generic.IEnumerable<SkillDefinition> ForClass(CharacterClass c)
         {
             var mask = ClassDefinition.MaskOf(c);
-            foreach (var s in All) if (s.Id != 0 && s.Source != SkillSource.Weapon && (s.Classes & mask) != 0) yield return s;
+            foreach (var s in All) if (s.Id != 0 && s.Source != SkillSource.Weapon && s.ProfessionTier == 0 && (s.Classes & mask) != 0) yield return s;
         }
 
         /// <summary>Skill que uma arma/escudo com a opção Skill dá (0 = nenhuma), pelo tipo do item, como no MU.</summary>

@@ -955,6 +955,7 @@ namespace Kezor.Client.UI
                 "• Bater em quem não é caótico deixa seu nome roxo por 30 s. Matar um inocente dá karma (nome vermelho): só caçando ele vai embora.\n" +
                 "• Cair custa um pouco da experiência do nível (o dobro para caóticos).\n" +
                 "• N abre o crafting: monstros deixam materiais que viram equipamento na vila.\n" +
+                "• Tab trava no monstro mais perto (de novo: o próximo). F ataca o alvo travado; com alvo travado, 1–0 já usam a skill nele. Y assiste o líder do grupo.\n" +
                 "• B monta a loja de venda e U a loja de compra (anuncie o que quer comprar; os outros vendem direto da mochila).");
             Section("Progressão",
                 "• Cada nível dá 5 pontos de atributo (C). No nível 400, renasça para recomeçar mais forte.\n" +

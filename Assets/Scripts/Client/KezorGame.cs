@@ -715,8 +715,9 @@ namespace Kezor.Client
             {
                 if (!InputK.KeyDown(i == 9 ? KeyCode.Alpha0 : KeyCode.Alpha1 + i)) continue;
                 if (InputK.Ctrl && HoverSkillId != 0) Send($"SKILLBAR {i} {HoverSkillId}");
-                else _skillSlot = i;
+                else { _skillSlot = i; CastOnLockedTarget(i); }   // com alvo travado, o número já usa a skill (Direção 2.0)
             }
+            TickTargeting();
             if (InputK.KeyDown(KeyCode.Q)) UseQuick(0);      // atalhos de consumível Q W E R (HUD v4)
             if (InputK.KeyDown(KeyCode.W)) UseQuick(1);
             if (InputK.KeyDown(KeyCode.E)) UseQuick(2);

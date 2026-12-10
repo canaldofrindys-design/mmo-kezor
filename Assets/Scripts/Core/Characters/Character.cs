@@ -63,6 +63,7 @@ namespace Kezor.Core.Characters
             Gold -= p.GoldCost;
             ProfessionId = p.Id;
             Hp = MaxHp; Mp = MaxMp;
+            SyncSkillBar();   // skills do ofício novo entram nos atalhos livres
             return "";
         }
 
@@ -322,6 +323,11 @@ namespace Kezor.Core.Characters
         {
             if (s.Id == 0) return true;
             if ((s.Classes & ClassDefinition.MaskOf(Class)) == 0) return false;
+            if (s.ProfessionTier > 0)
+            {   // skill de profissão: o ofício e o caminho do herói
+                var p = Profession;
+                if (p == null || p.Tier < s.ProfessionTier || (s.ProfessionPath != 0 && p.Path != s.ProfessionPath)) return false;
+            }
             return s.Source switch
             {
                 SkillSource.Innate => true,
