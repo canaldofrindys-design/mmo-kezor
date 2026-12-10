@@ -139,6 +139,12 @@ namespace Kezor.Client
 
         /// <summary>Clareiras do kit gótico (cemitérios e ruínas): o bosque do Vale não planta árvore dentro delas.</summary>
         private static readonly List<(float x, float z, float r)> _clearings = new List<(float, float, float)>();
+        /// <summary>Centros dos cemitérios góticos do mapa atual (as clareiras grandes), na ordem em que foram postos.</summary>
+        public static IEnumerable<Vector2> GothicCemeteries()
+        {
+            foreach (var c in _clearings) if (c.r >= 10f) yield return new Vector2(c.x, c.z);
+        }
+
         public static bool InGothicClearing(float x, float z)
         {
             foreach (var c in _clearings) if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < c.r * c.r) return true;

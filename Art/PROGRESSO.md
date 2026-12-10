@@ -151,6 +151,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Tronco caído com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TroncoMusgo.fbx | 956 |
 | Nenúfares (Direção 2.0, `kezor_brejo.py`) | Environment/NenufaresBrejo.fbx | 1 852 |
 | Joelhos de raiz (Direção 2.0, `kezor_brejo.py`) | Environment/RaizesBrejo.fbx | 2 930 |
+| Corvo (Direção 2.0, `kezor_corvo.py`, asas AsaE/AsaD separadas) | Environment/Corvo.fbx | 606 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -1013,3 +1014,9 @@ pivô. Prévia: `Art/previews/pedra_refeita.png`.
 Vila: três modelos antigos que estavam no projeto sem uso entram na rua. A bigorna fica ao lado do Ferreiro Bram, na frente do
 galpão da forja; duas mesas de taverna ficam na frente da varanda da Taverna do Lume Velho; a lenha empilhada fica no oitão leste da
 taverna. O feno e o varal antigos (amarelo e cores de bandeira saturados) foram refeitos na paleta sóbria (`kezor_feno_varal.py`: monte de feno com fardos amarrados e forcado; varal de quintal com lençol, camisa, panos, prendedores e cesto de vime) e entram também: o feno no lado norte do Estábulo do Doran, os varais em dois quintais dos cantos. Prévia: `Art/previews/feno_varal.png`.
+
+Corvos (`kezor_corvo.py`: `build_corvo()` + `export_v2(CORVO)`): corvo em voo com as asas como filhos separados (AsaE e AsaD,
+pivô no ombro). `CrowFlock.cs` monta bandos de 3 a 6 corvos rodeando no alto dos cemitérios góticos, de duas poças dos pântanos,
+da Torre do Selo e do campo do cerco na Fortaleza, e de dois pontos das dunas, da Escarpa e do Pico. Cada corvo gira no seu
+círculo, alterna bater de asas e planeio, sobe e desce devagar e inclina na curva. Nada em masmorras nem nos mapas de evento.
+Prévia: `Art/previews/corvo.png`.
