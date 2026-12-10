@@ -6,6 +6,9 @@
 >
 > **Revisão de 2026-11-30 (Proposed).** A seção "Revisão de 2026-11-30" decide regras novas e corrige o corpo. Onde a revisão e o corpo
 > discordarem, vale a revisão.
+>
+> **Nota de 2026-12-10.** O equipamento saiu do corpo do herói: não há mais peças de conjunto, asas, texturas assadas por peça,
+> brilho de refino nem aura de Ascendente (TR-items-006 cancelado). O que este ADR diz sobre isso é histórico.
 
 ---
 **Status**: Reverse-Documented; revisão de 2026-11-30 **Proposed**

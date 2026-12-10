@@ -31,19 +31,6 @@ namespace Kezor.Client
             var a = go.AddComponent<TownAmbience>();
             float cx = map.SafeX, cz = map.SafeZ;
             a.Spot("Fonte", new Vector3(cx, 1.2f, cz), "fonte", 0.9f, 3f, 24f);
-            foreach (var p in map.Props)
-                if (p.Kind == "Poco4") a.Spot("Poço", new Vector3(p.X, 1.2f, p.Z), "poco", 0.7f, 1.5f, 9f);
-            foreach (var h in map.Houses)
-                if (h.Kind == "Ferraria4")
-                {   // a forja fica no telheiro lateral da ferraria
-                    var (fx, fz) = MapDefinition.LocalToWorld(h.X, h.Z, h.Yaw, h.Scale, 6.8f, -0.9f);
-                    a.Spot("Forja", new Vector3(fx, 1.2f, fz), "forja", 0.75f, 3f, 26f);
-                }
-            if (map.Squares.Count > 0)   // a primeira pracinha é o mercado
-            {
-                var m = map.Squares[0];
-                a.Spot("Mercado", new Vector3(m.X, 1.5f, m.Z), "mercado", 1f, 5f, 26f);
-            }
             a._bed = a.Source("Fundo", Vector3.zero, null, false, true);
             a.SetBed(KezorLook.Day);
             a._bird = a.Source("Pássaro", Vector3.zero, null, false, false);

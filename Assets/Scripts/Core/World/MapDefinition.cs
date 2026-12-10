@@ -49,16 +49,6 @@ namespace Kezor.Core.World
         }
     }
 
-    /// <summary>Prédio da cidade: posição, giro (graus do Unity: a frente +Z do modelo vira para a rua), escala e modelo.</summary>
-    public struct TownHouse
-    {
-        public float X, Z, Yaw, Scale;
-        /// <summary>Modelo (Casa4A..D, Loja4, Taverna4, Ferraria4, Capela4, Guilda4, Estabulo4).</summary>
-        public string Kind;
-        /// <summary>Variação da cor do telhado de telha (0 = original).</summary>
-        public int Tint;
-    }
-
     /// <summary>Peça de cenário da vila (barraca, forja, templo, poste, banco...). R &gt; 0 bloqueia o passo.</summary>
     public struct TownProp
     {
@@ -117,16 +107,13 @@ namespace Kezor.Core.World
         public Func<float, float, bool>? ExtraBlocked;
 
         // Muralha quadrada com 4 portões (L, N, O, S) e obstáculos. O servidor usa para bloquear o movimento;
-        // o cliente (WorldBuilder) usa os mesmos dados para posicionar muralha, torres, casas e peças.
+        // o cliente (WorldBuilder) usa os mesmos dados. Nenhum mapa tem muralha desde que a capital saiu (2026-12-10).
         public bool HasWall;
         /// <summary>Metade do lado da muralha quadrada (do centro até a linha da muralha), meia espessura e meia largura do vão andável do portão.</summary>
         public float WallRadius, WallHalfThickness, GateHalfWidth;
         public readonly List<Obstacle> Obstacles = new List<Obstacle>();
         /// <summary>Obstáculos retangulares (prédios, torres do portão, barracas).</summary>
         public readonly List<ObstacleBox> Boxes = new List<ObstacleBox>();
-        public readonly List<TownHouse> Houses = new List<TownHouse>();
-        /// <summary>Torres da muralha (cantos e meio dos lados): posição, giro (frente para fora) e escala.</summary>
-        public readonly List<TownProp> Towers = new List<TownProp>();
         /// <summary>Raio do corpo de personagens e monstros para a colisão.</summary>
         public const float BodyRadius = 0.35f;
         /// <summary>
@@ -316,55 +303,6 @@ namespace Kezor.Core.World
             return (px + (float)(lx * cs + lz * sn), pz + (float)(-lx * sn + lz * cs));
         }
 
-        /// <summary>
-        /// Planta de cada prédio da cidade v4 em retângulos (centro x, z e meias medidas), no espaço local do modelo
-        /// (x à direita, z para a frente = rua), já em metros na escala 1. Medidas tiradas dos modelos do kezor_city4.py.
-        /// </summary>
-        public static (float X, float Z, float HX, float HZ)[] HouseFootprint(string kind) => kind switch
-        {
-            "Casa4A" => new[] { (0f, 0f, 3.65f, 3.2f), (-2.2f, 3.65f, 0.85f, 0.45f) },
-            "Casa4B" => new[] { (0f, 0f, 2.9f, 3.45f) },
-            "Casa4C" => new[] { (0f, 0f, 4.1f, 3.3f) },
-            "Casa4D" => new[] { (0f, 0f, 3.3f, 3.15f), (4.4f, -0.4f, 1.15f, 2.05f), (3.9f, 3.2f, 0.85f, 0.3f) },
-            "Taverna4" => new[] { (0f, 0f, 5.65f, 3.95f), (0f, 4.95f, 5.5f, 1.2f), (6.0f, 2.85f, 0.45f, 0.6f) },
-            "Loja4" => new[] { (0f, 0f, 3.6f, 3.3f), (-0.3f, 3.85f, 3.1f, 0.5f) },
-            "Ferraria4" => new[] { (0f, 0f, 3.6f, 3.3f), (5.8f, 0f, 2.45f, 3.3f) },
-            "Capela4" => new[] { (0f, 0f, 4.6f, 7.3f), (0f, -0.9f, 4.95f, 5.9f), (-2.6f, 8.4f, 0.5f, 0.5f), (2.6f, 8.4f, 0.5f, 0.5f) },
-            "Guilda4" => new[] { (0f, 0f, 6.8f, 4.8f), (0f, 6.1f, 3.0f, 0.45f), (-6.7f, 4.7f, 1.6f, 1.6f), (6.7f, 4.7f, 1.6f, 1.6f), (-4.2f, 6.9f, 0.5f, 0.5f), (4.2f, 6.9f, 0.5f, 0.5f) },
-            "Estabulo4" => new[] { (0f, 0f, 5.65f, 3.65f), (-6.4f, -0.3f, 0.6f, 1.2f) },
-            // v5 (kezor_capital5.py): torreão do Castelo de Brasalume (corpo, escadaria da porta e as torres de trás) e o Templo do Lume
-            "Castelo5" => new[] { (0f, 0f, 13f, 7f), (0f, 8.5f, 4f, 1.5f), (-12.5f, -5f, 3.2f, 3.2f), (12.5f, -5f, 3.2f, 3.2f), (-5.2f, 9.6f, 0.55f, 0.55f), (5.2f, 9.6f, 0.55f, 0.55f) },
-            "Templo5" => new[] { (0f, -1.5f, 8f, 11f), (0f, 10.4f, 6.5f, 0.9f), (-5.6f, 11.7f, 0.5f, 0.5f), (5.6f, 11.7f, 0.5f, 0.5f) },   // corpo, colunata do pórtico e os braseiros (a escadaria é andável)
-            _ => new[] { (0f, 0f, 3f, 3f) },
-        };
-
-        /// <summary>Raio que cobre o prédio inteiro a partir do centro (grama, flores e minimapa evitam essa área).</summary>
-        public static float HouseExtent(string kind)
-        {
-            float m = 0;
-            foreach (var (x, z, hx, hz) in HouseFootprint(kind)) m = Math.Max(m, (float)Math.Sqrt((Math.Abs(x) + hx) * (Math.Abs(x) + hx) + (Math.Abs(z) + hz) * (Math.Abs(z) + hz)));
-            return m + 0.6f;
-        }
-
-        /// <summary>Retângulos de colisão de uma casa já em mundo (o servidor guarda todos em Boxes).</summary>
-        public static IEnumerable<ObstacleBox> HouseBoxes(TownHouse h)
-        {
-            foreach (var (x, z, hx, hz) in HouseFootprint(h.Kind))
-            {
-                var (wx, wz) = LocalToWorld(h.X, h.Z, h.Yaw, h.Scale, x, z);
-                yield return new ObstacleBox(wx, wz, hx * h.Scale, hz * h.Scale, h.Yaw);
-            }
-        }
-
-        /// <summary>Casa com a frente virada para (fx, fz). Retorna a casa (para conferir a planta).</summary>
-        private TownHouse House(string kind, float x, float z, float fx, float fz, float scale = 1f, int tint = 0)
-        {
-            var h = new TownHouse { X = x, Z = z, Yaw = YawTo(fx, fz), Scale = scale, Kind = kind, Tint = tint };
-            Houses.Add(h);
-            foreach (var b in HouseBoxes(h)) Boxes.Add(b);
-            return h;
-        }
-
         /// <summary>Peça solta (yaw em graus do Unity). block = raio do obstáculo (0 = passa por cima/ao lado).</summary>
         private void PropAt(string kind, float x, float z, float yaw, float scale = 1f, float block = 0f)
         {
@@ -447,7 +385,7 @@ namespace Kezor.Core.World
             m.Portals.Add(new Portal { X = FortressLayout.ValePortalX, Z = FortressLayout.ValePortalZ, TargetMap = FortressId,
                                        TargetX = FortressLayout.ArrivalX, TargetZ = FortressLayout.ArrivalZ, Label = "Fortaleza de Cinzarrubra" });
             m.WarpCode = "VALE";
-            m.LayoutVersion = 6;   // v6: a capital saiu, fica a clareira da Fonte; quem saiu no Vale numa planta antiga volta à Fonte
+            m.LayoutVersion = 8;   // v8 (2026-12-10): saiu de novo a capital em terraços (v7), fica a clareira da Fonte; quem saiu no Vale numa planta antiga volta à Fonte
             return m;
         }
 

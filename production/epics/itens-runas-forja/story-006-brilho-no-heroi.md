@@ -1,7 +1,7 @@
 # Story 006: Brilho do refino visível no herói e para outros
 
 > **Epic**: Itens, runas e Forja Arcana
-> **Status**: In Progress (dados conferidos por teste; faltam as capturas e a assinatura do Alex na Unity)
+> **Status**: Cancelada (2026-12-10: o equipamento não aparece mais no corpo do herói; o teste RefineGlowVisibilityTests saiu)
 > **Layer**: Core
 > **Type**: Visual/Feel
 > **Estimate**: S (1–2 h)

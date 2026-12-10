@@ -278,8 +278,8 @@ requirements:
   gdd: design/gdd/items-and-forge.md
   requirement: "Brilho de refino e aura de Ascendente desenhados pelo cliente a partir dos campos do item"
   created: 2026-11-30
-  revised: ""
-  status: active
+  revised: 2026-12-10
+  status: cancelled   # o equipamento não aparece mais no corpo do herói
 
 - id: TR-items-007
   system: items

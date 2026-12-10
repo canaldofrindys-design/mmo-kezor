@@ -58,8 +58,6 @@ namespace Kezor.Tests
             // a capital v5 saiu inteira (2026-12-10): sem muralha, sem prédios, sem ruas; fica a clareira da Fonte
             var m = MapDefinition.Get(MapDefinition.ValeId);
             Assert.IsFalse(m.HasWall, "sem muralha");
-            Assert.IsEmpty(m.Houses, "sem prédios");
-            Assert.IsEmpty(m.Towers, "sem torres");
             Assert.IsEmpty(m.Props, "sem peças da cidade");
             Assert.IsEmpty(m.Squares); Assert.IsEmpty(m.Paved);
             Assert.IsTrue(m.IsBlocked(m.SafeX, m.SafeZ), "a Fonte continua no centro");
