@@ -366,17 +366,25 @@ namespace Kezor.Client
             float cx = (look.CarpetX0 + look.CarpetX1) / 2f, cw = look.CarpetX1 - look.CarpetX0;
             floor.Box(new Vector3(cx, 0.01f, look.CarpetZ), new Vector3(cw, 0.02f, 2.4f), KezorLook.Hex(look.Carpet));
             floor.Box(new Vector3(cx, 0.02f, look.CarpetZ), new Vector3(cw, 0.02f, 0.2f), KezorLook.Glow(KezorLook.Hex(look.Glow), 0.6f));
-            // velas (Catacumbas): castiçal baixo com chama emissiva e luz quente fraca
+            // velas (Catacumbas): o candelabro de ferro do kit gótico (kezor_gotico.py); sem ele, castiçal baixo com chama emissiva
+            var candelabra = Env("Candelabro");
+            var candleBatch = new StaticBatch();
             foreach (var (vx, vz) in look.Candles)
             {
-                floor.Cylinder(new Vector3(vx, 0, vz), 0.18f, 0.12f, 0.9f, 6, KezorLook.Hex(look.Throne[1]));
-                floor.Gem(new Vector3(vx, 1.05f, vz), 0.07f, 0.18f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+                if (candelabra != null) candleBatch.Add(candelabra, new Vector3(vx, 0, vz), Quaternion.Euler(0, (vx * 31f + vz * 17f) % 360f, 0), Vector3.one, Color.white);
+                else
+                {
+                    floor.Cylinder(new Vector3(vx, 0, vz), 0.18f, 0.12f, 0.9f, 6, KezorLook.Hex(look.Throne[1]));
+                    floor.Gem(new Vector3(vx, 1.05f, vz), 0.07f, 0.18f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+                }
                 LocalLights.Add(new Vector3(vx, 1.4f, vz), KezorLook.Hex(look.Glow), 7f);
             }
+            if (candleBatch.VertexCount > 0) candleBatch.Build(look.Name + " — candelabros (Blender)", parent);
             KezorLook.MakeObject(look.Name + " — chão", floor.ToMesh("dungeon floor"), parent);
 
             // paredes: blocos de 2 m nas bordas dos retângulos onde o lado de fora é parede (não há outro chão)
             var walls = new StaticBatch { Building = true };
+            var decor = new StaticBatch();   // miudezas de salão (entulho, crânios, caixões, velas): sem a troca de material das paredes
             var wallPf = Env("ParedeCripta");
             var proc = new MeshBuilder();
             var wallCol = KezorLook.Hex(look.Wall);
@@ -435,6 +443,7 @@ namespace Kezor.Client
                 var stoneA = KezorLook.Hex(look.SlabA); var stoneB = KezorLook.Hex(look.SlabB);
                 var ember = KezorLook.Glow(KezorLook.Hex(look.Glow), 0.5f);
                 var rrnd = new System.Random(7171);
+                var rubbleRock = Env("Pedra");
                 foreach (var o in _map.Obstacles)
                 {
                     float h = 1.6f + (float)rrnd.NextDouble() * 3.4f;
@@ -451,7 +460,10 @@ namespace Kezor.Client
                         float x = side ? (rrnd.NextDouble() < 0.5 ? f.X0 + 1f : f.X1 - 1f) : Mathf.Lerp(f.X0 + 2, f.X1 - 2, (float)rrnd.NextDouble());
                         float z = side ? Mathf.Lerp(f.Z0 + 2, f.Z1 - 2, (float)rrnd.NextDouble()) : (rrnd.NextDouble() < 0.5 ? f.Z0 + 1f : f.Z1 - 1f);
                         float s = 0.6f + (float)rrnd.NextDouble() * 0.7f;
-                        throne.Ico(new Vector3(x, 0.25f * s, z), new Vector3(1.1f, 0.5f, 0.9f) * s, (i & 1) == 0 ? stoneA : stoneB, 0.25f, i * 31 + (int)x);
+                        if (rubbleRock != null)   // entulho: a pedra do Blender com a cor das lajes
+                            decor.Add(rubbleRock, new Vector3(x, -0.1f, z), Quaternion.Euler(0, (float)rrnd.NextDouble() * 360f, 0), new Vector3(1.1f, 0.6f, 0.95f) * s,
+                                      ((i & 1) == 0 ? stoneA : stoneB) * 1.6f);
+                        else throne.Ico(new Vector3(x, 0.25f * s, z), new Vector3(1.1f, 0.5f, 0.9f) * s, (i & 1) == 0 ? stoneA : stoneB, 0.25f, i * 31 + (int)x);
                     }
                 }
             }
@@ -465,6 +477,7 @@ namespace Kezor.Client
                     for (int k = 0; k < 4; k++) throne.Box(new Vector3(o.X, 0.6f + k * 0.8f, o.Z), new Vector3(o.R * 1.9f, 0.18f, o.R * 1.9f), bone);
                 }
                 var brnd = new System.Random(6161);
+                var skulls = Env("PilhaCranios"); var coffin = Env("Caixao"); var floorCandles = Env("VelasChao");
                 foreach (var f in _map.Floors)
                 {
                     if (f.X1 - f.X0 < 12 || f.Z1 - f.Z0 < 12) continue;
@@ -474,13 +487,23 @@ namespace Kezor.Client
                         float x = side ? (brnd.NextDouble() < 0.5 ? f.X0 + 0.9f : f.X1 - 0.9f) : Mathf.Lerp(f.X0 + 2, f.X1 - 2, (float)brnd.NextDouble());
                         float z = side ? Mathf.Lerp(f.Z0 + 2, f.Z1 - 2, (float)brnd.NextDouble()) : (brnd.NextDouble() < 0.5 ? f.Z0 + 0.9f : f.Z1 - 0.9f);
                         float s = 0.5f + (float)brnd.NextDouble() * 0.5f;
-                        throne.Box(new Vector3(x, 0.2f * s, z), new Vector3(1.2f * s, 0.4f * s, 1.0f * s), boneDark);
-                        throne.Gem(new Vector3(x, 0.55f * s, z), 0.22f * s, 0.3f * s, bone);
+                        // junto da parede: pilhas de crânios, caixões encostados e velas no chão (kit gótico); sem eles, caixa e gema de osso
+                        bool alongZ = side;   // na parede oeste/leste o caixão corre em Z
+                        double pick = brnd.NextDouble();
+                        if (pick < 0.5 && skulls != null) decor.Add(skulls, new Vector3(x, 0, z), Quaternion.Euler(0, (float)brnd.NextDouble() * 360f, 0), Vector3.one * (0.8f + s * 0.4f), Color.white);
+                        else if (pick < 0.75 && coffin != null) decor.Add(coffin, new Vector3(x, 0, z), Quaternion.Euler(0, (alongZ ? 0f : 90f) + (float)brnd.NextDouble() * 16f - 8f, 0), Vector3.one, Color.white);
+                        else if (floorCandles != null) decor.Add(floorCandles, new Vector3(x, 0, z), Quaternion.Euler(0, (float)brnd.NextDouble() * 360f, 0), Vector3.one, Color.white);
+                        else
+                        {
+                            throne.Box(new Vector3(x, 0.2f * s, z), new Vector3(1.2f * s, 0.4f * s, 1.0f * s), boneDark);
+                            throne.Gem(new Vector3(x, 0.55f * s, z), 0.22f * s, 0.3f * s, bone);
+                        }
                     }
                 }
             }
             KezorLook.MakeObject("Trono", throne.ToMesh("throne"), parent);
             walls.Build(look.Name + " (Blender)", parent, occluder: true);
+            if (decor.VertexCount > 0) decor.Build(look.Name + " — miudezas (Blender)", parent);
             if (proc.VertexCount > 0) KezorLook.MakeObject(look.Name + " — paredes", proc.ToMesh("dungeon walls"), parent, occluder: true);
         }
     }

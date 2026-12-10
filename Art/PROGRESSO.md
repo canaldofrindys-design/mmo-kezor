@@ -940,3 +940,8 @@ Lúgubre vira a árvore do brejo, em pé sobre raízes em arco, com copa rala e 
 até três barcos de pesca meio afundados, com a proa para dentro da água, o remo caído e a rede podre; e longe das trilhas, duas
 cabanas de palafita desabando, com o telhado de junco cedendo e uma lanterna de fungo aceso. No Lúgubre tudo fica cinzento e
 longe da Ilha do Afogador (`WorldBuilder.BuildSwampLandmarks`). Prévia: `Art/previews/pantano_marcos.png`.
+
+Masmorras (sem modelo novo, reaproveitando o kit gótico): nas Catacumbas, as velas do chão viram o candelabro de ferro e as
+caixas com gema junto das paredes viram pilhas de crânios, caixões encostados e velas no chão; na Cidadela Partida, o entulho dos
+salões passa a ser a pedra do Blender com a cor das lajes. Ficam num lote próprio (`— miudezas`), fora da troca de material das
+paredes; sem os modelos, volta o procedural.
