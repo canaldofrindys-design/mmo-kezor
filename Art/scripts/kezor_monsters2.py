@@ -1691,6 +1691,84 @@ def build_vidente():
     return r.name
 
 
+def tirano_sal(coll, name='TiranoSalRubro', cat='Monsters'):
+    """Chefe das Dunas: rei esculpido em sal rubro e arenito, largo e pesado, com rachaduras acesas no peito, manto de arenito
+    rasgado nas costas e barba de cristais. A peça marcante: uma coroa-espinha de cristal rubro gigante que brota das costas e
+    sobe acima da cabeça, torta para um lado. Marreta de pedra com cristais na direita. Pivôs humanos."""
+    salt = mat('RedSalt', '#e6c2b8', rough=0.35)
+    saltR = mat('RedSaltDeep', '#c0605a', rough=0.35)
+    stone = mat('TyrantSandstone', '#a8735a', rough=0.95)
+    stoneD = mat('TyrantSandstoneDark', '#7a4e3e', rough=0.95)
+    cloak = mat('TyrantCloak', '#6e2e28')
+    glow = mat('RedSaltGlow', '#ff5a4a', emit=4.0)
+    vein = mat('TyrantVein', '#ff7a4a', emit=2.0)
+    P = hparts(1.0)
+    b = P['Body']
+    # tronco de blocos de arenito com sal
+    b.ico((0, 0.0, 1.2), (0.3, 0.22, 0.26), stone, jit=0.12, seed=571, m2=stoneD)
+    b.ico((0, -0.02, 0.96), (0.24, 0.19, 0.16), stoneD, jit=0.12, seed=572)
+    b.ico((0, 0.02, 1.38), (0.34, 0.22, 0.1), saltR, jit=0.15, seed=573)
+    for k in range(6):   # rachaduras acesas no peito
+        a = math.radians(-60 + k * 24)
+        b.seg((0, -0.2, 1.22), (math.sin(a) * 0.22, -0.2 + abs(math.sin(a)) * 0.05, 1.22 + math.cos(a) * 0.16), 0.02, vein, w2=0.006, d=0.02)
+    b.gem((0, -0.22, 1.22), 0.05, 0.12, glow)
+    # saiote de placas de arenito
+    for k in range(7):
+        a = -math.pi / 2 + math.radians(-75 + k * 25)
+        b.seg((math.cos(a) * 0.2, math.sin(a) * 0.16, 0.92), (math.cos(a) * 0.3, math.sin(a) * 0.24, 0.6), 0.1, stone if k % 2 else stoneD, w2=0.12, d=0.03)
+    # manto de arenito rasgado nas costas
+    b.seg((0, 0.2, 1.42), (0, 0.34, 0.28), 0.6, cloak, w2=0.7, d=0.025)
+    for k in range(6):
+        x = -0.3 + k * 0.12
+        b.seg((x, 0.335, 0.34), (x * 1.06, 0.35, 0.16 - 0.06 * (k % 2)), 0.09, cloak, w2=0.02, d=0.015)
+    # coroa-espinha de cristal brotando das costas, torta para a esquerda
+    _crystal_cluster(b, (0.06, 0.3, 1.36), 7, 0.62, saltR, seed=574, up=(0.3, 0.75, 1))
+    _crystal_cluster(b, (-0.16, 0.28, 1.34), 4, 0.36, salt, seed=575, up=(-0.4, 0.7, 1))
+    blob(b, (0.04, 0.27, 1.4), 0.07, glow, n=8, rings=5)
+    # ombros de pedra com sal
+    for xs in (-1, 1):
+        b.ico((xs * 0.34, 0.0, 1.4), (0.16, 0.16, 0.11), stoneD, jit=0.2, seed=576 + xs)
+        _crystal_cluster(b, (xs * 0.38, 0.02, 1.48), 3, 0.22, salt, seed=578 + xs, up=(xs * 0.5, 0.1, 1))
+    # braços grossos de pedra
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.36 * side
+        a.ico((x, 0.0, 1.2), (0.1, 0.1, 0.16), stone, jit=0.15, seed=580 + side)
+        a.ico((x * 1.04, -0.03, 0.94), (0.11, 0.11, 0.14), stoneD, jit=0.15, seed=582 + side)
+        a.ico((x * 1.05, -0.06, 0.74), (0.1, 0.1, 0.08), stone, jit=0.15, seed=584 + side)                 # punho
+        a.seg((x * 1.04 + side * 0.06, -0.08, 1.05), (x * 1.04 + side * 0.07, -0.1, 0.86), 0.012, vein, d=0.012)
+    # marreta de pedra com cristais na direita
+    a = P['ArmR']
+    a.seg((-0.38, -0.08, 0.95), (-0.38, -0.12, 0.1), 0.05, stoneD)
+    a.ico((-0.38, -0.12, 0.12), (0.2, 0.16, 0.14), stone, jit=0.15, seed=586, m2=stoneD)
+    _crystal_cluster(a, (-0.38, -0.12, 0.18), 5, 0.3, saltR, seed=587, up=(0, -0.4, 1))
+    a.gem((-0.38, -0.28, 0.12), 0.04, 0.1, glow)
+    # pernas de pedra
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.14 * side
+        l.ico((x, 0.0, 0.72), (0.11, 0.11, 0.18), stone, jit=0.15, seed=590 + side)
+        l.ico((x, -0.01, 0.4), (0.1, 0.1, 0.18), stoneD, jit=0.15, seed=592 + side)
+        l.ico((x, -0.05, 0.08), (0.12, 0.17, 0.08), stone, jit=0.15, seed=594 + side)
+    # cabeça: máscara de pedra, olhos acesos, barba de cristais
+    h = P['Head']
+    h.ico((0, -0.06, 1.64), (0.14, 0.14, 0.15), stoneD, jit=0.1, seed=596)
+    h.ico((0, -0.15, 1.64), (0.12, 0.06, 0.13), salt, jit=0.12, seed=598)                       # máscara de sal
+    h.box((0, -0.21, 1.7), (0.24, 0.05, 0.04), stoneD, top=(0.85, 1))                            # sobrolho
+    for xs in (-1, 1):
+        h.box((xs * 0.05, -0.215, 1.65), (0.055, 0.02, 0.026), glow)
+    _crystal_cluster(h, (0, -0.15, 1.52), 5, 0.2, saltR, seed=597, up=(0, -0.4, -1))
+    _crystal_cluster(h, (0, -0.04, 1.76), 3, 0.18, saltR, seed=599, up=(0, 0.2, 1))             # pontas da coroa na testa
+    return finish(name, cat, coll, P)
+
+
+def build_tirano():
+    """Monta o Tirano de Sal Rubro na coleção Monsters (facetado: pedra e cristal) e devolve o nome."""
+    c = collection('Monsters')
+    r = tirano_sal(c)
+    r.location = (118, 10, 0)
+    midpoly(r, level=0, sharp_deg=35)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

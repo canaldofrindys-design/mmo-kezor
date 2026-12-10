@@ -48,6 +48,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Arquiconde de Ossário (Direção 2.0, `kezor_monsters2.py`, id 55, chefe; pivôs humanos) | Monsters/ArquicondeOssario.fbx | 9 754 |
 | Nômade Ressequido (Direção 2.0, `kezor_monsters2.py`, id 27; pivôs humanos) | Monsters/NomadeRessequido.fbx | 4 512 |
 | Vidente das Areias (Direção 2.0, `kezor_monsters2.py`, id 28; pivôs humanos) | Monsters/VidenteAreias.fbx | 3 892 |
+| Tirano de Sal Rubro (Direção 2.0, `kezor_monsters2.py`, id 57, chefe; pivôs humanos) | Monsters/TiranoSalRubro.fbx | 3 376 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -557,3 +558,7 @@ rubro brotando das costas e foice curva de cristal num cabo de osso. Prévia: `A
 Vidente das Areias (`build_vidente()` + `export_v2(['VidenteAreias'])`): camadas de véu cor de areia e vermelho, máscara
 lisa de sal com um rasgo de luz e terceiro olho, colar de lascas de sal, coque alto de faixas e cajado com ampulheta de areia
 rubra acesa (sem vidro opaco, para a areia aparecer de longe). Prévia: `Art/previews/vidente_areias.png`.
+Tirano de Sal Rubro (`build_tirano()` + `export_v2(['TiranoSalRubro'])`): rei de arenito e sal rubro, facetado de
+propósito (pedra e cristal), com rachaduras acesas no peito, manto rasgado, máscara de sal com olhos acesos e marreta de
+pedra com cristais. A peça marcante de chefe é a coroa-espinha de cristal rubro que brota das costas e sobe acima da cabeça.
+Prévia: `Art/previews/tirano_sal_rubro.png`. Com ele, as Dunas de Sal Rubro não usam mais nenhum recolor.
