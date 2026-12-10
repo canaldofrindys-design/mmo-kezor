@@ -69,6 +69,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Colosso da Geada Rubra (Direção 2.0, `kezor_monsters2.py`, id 53, chefe; pivôs humanos) | Monsters/ColossoGeadaRubra.fbx | 1 920 |
 | Traços de raça (Direção 2.0, `kezor_racas.py`; Piece no osso Head, só sem elmo) | Equip/Raca_Silvano, Raca_Umbral, Raca_Cinzano, Raca_Rochano.fbx | 2 774 / 864 / 2 052 / 1 964 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
+| Pira da Vigília (Direção 2.0, `kezor_vigilia.py`, mapa 11) | Environment/PiraVigilia.fbx | 14 022 |
+| Arco da Vigília (Direção 2.0, `kezor_vigilia.py`, portões das ondas) | Environment/ArcoVigilia.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -666,3 +668,9 @@ usava o modelo da sentinela. Veterano de couraça de aço escurecido sobre gibã
 torre da Fortaleza no peito, ombreira pesada em lâminas só do lado do escudo e espaldar de couro do lado da espada, meia-capa no
 ombro direito, elmo pendurado no cinto (fala de rosto à mostra), cabelo grisalho, barba rente e cicatriz na face. Espada longa
 apontada para o chão e escudo de pipa com a mesma torre. Prévia: `Art/previews/npc_capitao_varek.png`.
+Pira e arcos do Santuário da Vigília (`kezor_vigilia.py`: `build_vigilia()` + `export_v2(['PiraVigilia', 'ArcoVigilia'])`):
+trocam os cilindros, cones e caixas procedurais de `WorldBuilder.Vigil` (que ficam como reserva se o FBX faltar). A Pira tem dois
+degraus de blocos de pedra queimada com manchas de fuligem, a bacia de ferro com costelas e seis pés de garra, a cama de brasas
+com carvão, uma fogueira cruzada de toras carbonizadas com rachaduras acesas e as línguas de fogo; cinza e ossos de oferenda no pé.
+O arco tem pilares de blocos com plinto e capitel, frisos de brasa nas juntas, uma rachadura acesa, viga com pedra-chave, um
+braseiro aceso em cima e correntes penduradas. Prévias: `Art/previews/pira_vigilia.png` e `Art/previews/arco_vigilia.png`.

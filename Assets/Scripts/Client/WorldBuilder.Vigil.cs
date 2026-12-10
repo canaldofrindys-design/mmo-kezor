@@ -53,18 +53,14 @@ namespace Kezor.Client
             var core = KezorLook.Hex(KezorPalette.SantuarioVigilia.Nucleo);
             float cx = MapDefinition.PyreX, cz = MapDefinition.PyreZ, r = MapDefinition.PyreRadius;
 
-            // Pira: três degraus de pedra, a bacia de ferro e as chamas em cones (emissivas)
-            b.Cylinder(new Vector3(cx, 0f, cz), r + 1.2f, r + 1.0f, 0.35f, 16, stoneB, stoneA);
-            b.Cylinder(new Vector3(cx, 0.35f, cz), r + 0.5f, r + 0.3f, 0.35f, 16, stoneA, stoneB);
-            b.Cylinder(new Vector3(cx, 0.7f, cz), r, r * 0.8f, 0.9f, 14, iron);
-            for (int k = 0; k < 9; k++)
-            {
-                float a = k * 0.7f + (float)rnd.NextDouble(), rr = k == 0 ? 0f : r * (0.25f + 0.45f * (float)rnd.NextDouble());
-                float h = k == 0 ? 4.2f : 1.6f + (float)rnd.NextDouble() * 1.8f;
-                b.Cone(new Vector3(cx + Mathf.Cos(a) * rr, 1.5f, cz + Mathf.Sin(a) * rr), k == 0 ? 1.3f : 0.6f, h, 6, KezorLook.Glow(k % 3 == 0 ? core : flame, 0.85f));
-            }
+            // Pira: modelo do Blender (kezor_vigilia.py) com degraus de blocos, bacia de ferro, toras e fogo; sem ele,
+            // três degraus de pedra, a bacia de ferro e as chamas em cones (emissivas)
+            var pyre = ModelLibrary.Instantiate("Environment/PiraVigilia", "Pira da Vigília", parent);
+            if (pyre != null) pyre.transform.localPosition = new Vector3(cx, 0f, cz);
+            else BuildPyreProcedural(b, rnd, cx, cz, r, stoneA, stoneB, iron, flame, core);
             b.Ring(new Vector3(cx, 0.03f, cz), r + 2.5f, r + 3.0f, 32, KezorLook.Glow(flame, 0.35f));
             LocalLights.Add(new Vector3(cx, 4f, cz), flame, 16f);
+
 
             // braseiros (os obstáculos pequenos): pé de ferro e brasa
             foreach (var o in _map.Obstacles)
@@ -90,13 +86,22 @@ namespace Kezor.Client
                     b.Box(new Vector3(x, h / 2f, z), size, ((int)t & 2) == 0 ? stoneA : stoneB, stoneB);
                 }
 
-            // arcos dos portões das ondas: dois pilares, a viga e uma brasa no topo
+            // arcos dos portões das ondas: modelo do Blender (vão ao longo de X, girado 90° nos portões leste/oeste); sem ele,
+            // dois pilares, a viga e uma brasa no topo
             foreach (var (gx, gz) in MapDefinition.VigilGates)
             {
                 bool ns = Mathf.Abs(gx - cx) < 1f;   // portão norte/sul: o vão corre em X
                 float px = ns ? cx : (gx > cx ? cx + half : cx - half), pz = ns ? (gz > cz ? cz + half : cz - half) : cz;
                 var off = ns ? new Vector3(3.6f, 0, 0) : new Vector3(0, 0, 3.6f);
                 var basePos = new Vector3(px, 0, pz);
+                var arch = ModelLibrary.Instantiate("Environment/ArcoVigilia", "Arco da Vigília", parent);
+                if (arch != null)
+                {
+                    arch.transform.localPosition = basePos;
+                    if (!ns) arch.transform.localRotation = Quaternion.Euler(0, 90, 0);
+                    LocalLights.Add(basePos + Vector3.up * 6.4f, flame, 8f);
+                    continue;
+                }
                 b.Box(basePos + off + Vector3.up * 2.6f, new Vector3(1.4f, 5.2f, 1.4f), stoneB, stoneA);
                 b.Box(basePos - off + Vector3.up * 2.6f, new Vector3(1.4f, 5.2f, 1.4f), stoneB, stoneA);
                 b.Box(basePos + Vector3.up * 5.6f, ns ? new Vector3(8.8f, 0.9f, 1.6f) : new Vector3(1.6f, 0.9f, 8.8f), stoneA, stoneB);
@@ -104,6 +109,21 @@ namespace Kezor.Client
                 LocalLights.Add(basePos + Vector3.up * 5f, flame, 8f);
             }
             KezorLook.MakeObject("Santuário da Vigília", b.ToMesh("vigil"), parent, occluder: true);
+        }
+
+        /// <summary>Pira procedural (sem o FBX): três degraus de pedra, a bacia de ferro e as chamas em cones emissivos.</summary>
+        private static void BuildPyreProcedural(MeshBuilder b, System.Random rnd, float cx, float cz, float r, Color stoneA, Color stoneB,
+                                                Color iron, Color flame, Color core)
+        {
+            b.Cylinder(new Vector3(cx, 0f, cz), r + 1.2f, r + 1.0f, 0.35f, 16, stoneB, stoneA);
+            b.Cylinder(new Vector3(cx, 0.35f, cz), r + 0.5f, r + 0.3f, 0.35f, 16, stoneA, stoneB);
+            b.Cylinder(new Vector3(cx, 0.7f, cz), r, r * 0.8f, 0.9f, 14, iron);
+            for (int k = 0; k < 9; k++)
+            {
+                float a = k * 0.7f + (float)rnd.NextDouble(), rr = k == 0 ? 0f : r * (0.25f + 0.45f * (float)rnd.NextDouble());
+                float h = k == 0 ? 4.2f : 1.6f + (float)rnd.NextDouble() * 1.8f;
+                b.Cone(new Vector3(cx + Mathf.Cos(a) * rr, 1.5f, cz + Mathf.Sin(a) * rr), k == 0 ? 1.3f : 0.6f, h, 6, KezorLook.Glow(k % 3 == 0 ? core : flame, 0.85f));
+            }
         }
     }
 }
