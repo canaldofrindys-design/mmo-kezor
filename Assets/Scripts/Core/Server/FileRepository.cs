@@ -77,7 +77,7 @@ namespace Kezor.Core.Server
         {
             var map = Kezor.Core.World.MapDefinition.Get(c.MapId);
             if (map.Id != c.MapId) { c.MapId = map.Id; c.X = map.RespawnX; c.Z = map.RespawnZ; return; }   // mapa que não existe mais
-            // Vale de antes da v5 (mapa de 340 m ou menor): a planta mudou por inteiro, então quem saiu no Vale volta à Fonte
+            // Vale de uma planta antiga (LayoutVersion menor): a planta mudou por inteiro, então quem saiu no Vale volta à Fonte
             if (map.Id == Kezor.Core.World.MapDefinition.ValeId && savedLayout < map.LayoutVersion)
             {
                 c.X = map.RespawnX; c.Z = map.RespawnZ;

@@ -42,7 +42,7 @@ namespace Kezor.Client
         public static bool IsRoad(float x, float z)
         {
             if (_map.Id != MapDefinition.ValeId) return false;
-            if (TownDist(x, z) < TownWallRadius + 1f) return _map.IsTownStreet(x, z) || Mathf.Abs(TownDist(x, z) - TownWallRadius) < 1.5f;
+            if (_map.HasWall && TownDist(x, z) < TownWallRadius + 1f) return _map.IsTownStreet(x, z) || Mathf.Abs(TownDist(x, z) - TownWallRadius) < 1.5f;
             if (_map.OnBridge(x, z)) return true;
             return Mathf.Abs(x - _map.RoadCenterX(z)) < RoadHalf || Mathf.Abs(z - _map.RoadCenterZ(x)) < RoadHalf;
         }
@@ -189,7 +189,7 @@ namespace Kezor.Client
 
             // ---- muralha: em cada lado, o portão no meio e segmentos de 8 m esticados até o canto (lado de fora = +Z local)
             float gateEnd = MapDefinition.GateTowerOffset + MapDefinition.GateTowerHalfW;
-            for (int g = 0; g < 4; g++)
+            for (int g = 0; g < (_map.HasWall ? 4 : 0); g++)   // sem muralha (clareira da Fonte): nem portões nem trechos
             {
                 float nx = g == 0 ? 1 : g == 2 ? -1 : 0, nz = g == 1 ? 1 : g == 3 ? -1 : 0;
                 float tx = -nz, tz = nx;
