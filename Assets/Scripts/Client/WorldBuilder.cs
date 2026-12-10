@@ -89,6 +89,7 @@ namespace Kezor.Client
                     BuildTown(root.transform);
                     BuildGothic(root.transform);      // antes do bosque: as clareiras dos cemitérios e ruínas ficam sem árvore
                     BuildNature(root.transform);
+                    BuildValeLandmarks(root.transform);
                     BuildVaultChest(root.transform);
                     BuildCraftBench(root.transform);
                     gothicDone = true;
@@ -333,6 +334,56 @@ namespace Kezor.Client
                     if (chunks[i, j].VertexCount > 0) KezorLook.MakeObject($"Natureza {i},{j}", chunks[i, j].ToMesh("nature"), parent, occluder: true);
                     batches[i, j].Build($"Natureza (Blender) {i},{j}", parent, occluder: true);
                 }
+        }
+
+        /// <summary>
+        /// Marcos das estradas e da mata do Vale (kezor_vale.py): marcos de pedra a cada ~38 m dos dois lados das estradas, um
+        /// altarzinho de beira de estrada no lugar de cada terceiro marco, uma placa de encruzilhada em cada saída da vila e
+        /// acampamentos abandonados no meio do mato. Só visuais (sem colisão no servidor). Sem os modelos, nada é desenhado.
+        /// </summary>
+        private static void BuildValeLandmarks(Transform parent)
+        {
+            if (_map.Id != MapDefinition.ValeId) return;
+            var stone = Env("MarcoEstrada"); var shrine = Env("SantuarioBeira"); var sign = Env("PlacaEncruzilhada"); var camp = Env("AcampamentoAbandonado");
+            if (stone == null && shrine == null && sign == null && camp == null) return;
+            var batch = new StaticBatch();
+            var rnd = new System.Random(4343);
+            float cx = _map.SafeX, cz = _map.SafeZ;
+            // centro da estrada: a vertical serpenteia em x (sen z), a horizontal em z (sen x), como em IsRoad
+            Vector2 RoadAt(bool vertical, float t) => vertical ? new Vector2(cx + Mathf.Sin(t * 0.11f) * 1.5f, t) : new Vector2(t, cz + Mathf.Sin(t * 0.09f) * 1.5f);
+            void Put(GameObject? pf, Vector2 at, Vector2 faceTo, float scale)
+            {
+                if (pf == null || NearPortal(at.x, at.y, 4f) || InGothicClearing(at.x, at.y)) return;
+                var dir = faceTo - at;
+                var rot = Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.y)) * Quaternion.Euler(0, (float)rnd.NextDouble() * 16f - 8f, 0);   // frente (+Z) para a estrada
+                batch.Add(pf, new Vector3(at.x, Height(at.x, at.y) - 0.05f, at.y), rot, Vector3.one * scale, Color.white);
+            }
+            float start = TownWallRadius + 16f;
+            foreach (bool vertical in new[] { true, false })
+                foreach (float sgn in new[] { -1f, 1f })
+                {
+                    float c0 = vertical ? cz : cx;
+                    // placa na saída da vila, à direita de quem sai
+                    var exit = RoadAt(vertical, c0 + sgn * (TownWallRadius + 7f));
+                    var side0 = vertical ? new Vector2(sgn * -3.9f, 0) : new Vector2(0, sgn * 3.9f);
+                    Put(sign, exit + side0, exit, 1f);
+                    int i = 0;
+                    for (float d = start; ; d += 38f, i++)
+                    {
+                        float t = c0 + sgn * d;
+                        if (t < 14f || t > _map.Size - 14f) break;
+                        var c = RoadAt(vertical, t);
+                        float side = (i & 1) == 0 ? 1f : -1f;
+                        var off = vertical ? new Vector2(side * 4.3f, 0) : new Vector2(0, side * 4.3f);
+                        if (i % 3 == 2) Put(shrine ?? stone, c + off * 1.2f, c, 1f);
+                        else Put(stone, c + off, c, 0.9f + (float)rnd.NextDouble() * 0.25f);
+                    }
+                }
+            // acampamentos: longe da vila, das estradas e das clareiras góticas
+            ScatterLandmarks(batch, rnd, new System.Collections.Generic.List<Vector3>(), camp, 4, 3f, 18f, 150f, 0.95f, 1.1f, 0.05f,
+                (x, z, c) => TownDist(x, z) < TownWallRadius + 30f || InGothicClearing(x, z)
+                             || Mathf.Abs(x - cx - Mathf.Sin(z * 0.11f) * 1.5f) < c + 8f || Mathf.Abs(z - cz - Mathf.Sin(x * 0.09f) * 1.5f) < c + 8f);
+            batch.Build("Vale — marcos de estrada e acampamentos (Blender)", parent, occluder: true);
         }
     }
 }
