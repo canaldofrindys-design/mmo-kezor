@@ -103,6 +103,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Sentinela Brena (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaBrena.fbx | 6 382 |
 | Sentinela Caio (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaCaio.fbx | 6 814 |
 | Sentinela Mírian (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaMirian.fbx | 7 184 |
+| Grade de ferro do cemitério (Direção 2.0, `kezor_grade.py`) | Environment/GradeFerro.fbx | 968 |
+| Pilar da grade (Direção 2.0, `kezor_grade.py`) | Environment/PilarGrade.fbx | 1 184 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -844,3 +846,9 @@ de chifre no cinto; Caio, no leste, cota de malha, elmo de nasal com crista, lan
 chama; Mírian, no oeste, é a veterana de cabelo grisalho, tapa-olho e cicatriz, com arco longo e aljava. O cliente escolhe o
 modelo pelo nome (`Models.GuardModels`) e volta ao do Orvo se faltar o FBX. Prévias: `Art/previews/npc_sentinela_brena.png`,
 `npc_sentinela_caio.png` e `npc_sentinela_mirian.png`.
+Grade dos cemitérios (`kezor_grade.py`: `build_grade()` + `export_v2(GRADE)`): a cerca de ferro em volta dos túmulos troca
+as caixas finas por lances de 2 m sobre mureta de pedra com capa chanfrada: barras de ferro batido em alturas alternadas com
+ponta de lança e farpas, duas travessas com braçadeiras, volutas no alto e barras curtas no pé, mais o pilar de pedra com painel
+rebaixado e pinha de bronze em cada ponta. A grade fica facetada (sem o arredondamento do mid poly, menos de mil triângulos por
+lance) porque se repete muito; o cliente estica cada lance até o fim do trecho e na altura pedida. Prévias:
+`Art/previews/grade_ferro.png` e `pilar_grade.png`.

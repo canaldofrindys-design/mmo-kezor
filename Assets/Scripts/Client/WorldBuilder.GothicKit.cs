@@ -170,6 +170,18 @@ namespace Kezor.Client
             float len = d.magnitude;
             if (len < 0.3f) return;
             k.At(mb, a, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+            // modelos do Blender (kezor_grade.py): lances de 2 m esticados até a ponta e um pilar em cada extremo
+            var lance = ModelLibrary.Prefab("Environment/GradeFerro"); var post = ModelLibrary.Prefab("Environment/PilarGrade");
+            if (lance != null && post != null && ModelLibrary.IsReadable(lance) && ModelLibrary.IsReadable(post))
+            {
+                int segs = Mathf.Max(1, Mathf.RoundToInt(len / 2f));
+                float segLen = len / segs, hk = h / 1.5f;
+                for (int i = 0; i < segs; i++)
+                    KitModel(k, "GradeFerro", Matrix4x4.TRS(new Vector3(0, 0, segLen * (i + 0.5f)), Quaternion.identity, new Vector3(1f, hk, segLen / 2f)));
+                foreach (var z in new[] { 0f, len })
+                    KitModel(k, "PilarGrade", Matrix4x4.TRS(new Vector3(0, 0, z), Quaternion.identity, new Vector3(1f, hk, 1f)));
+                return;
+            }
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.12f, len / 2f), new Vector3(0.32f, 0.3f, len + 0.2f), k.Jit(t.StoneDark));
             int n = Mathf.Max(2, Mathf.RoundToInt(len / 0.32f));
