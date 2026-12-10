@@ -209,7 +209,7 @@ namespace Kezor.Tests
             Assert.AreEqual(walk * 1.6f, c.MoveSpeed, 0.001f);
 
             // O servidor anda exatamente velocidade × tempo, mesmo pedindo um destino longe
-            c.X = gs.Map.SafeX + 4; c.Z = gs.Map.SafeZ;
+            c.X = gs.Map.SafeX - 14f; c.Z = gs.Map.SafeZ - 9f;   // na praça, ao sul da Fonte (fora dela), rumo ao leste
             float x0 = c.X;
             gs.Handle(1, $"MOVE {Protocol.F(x0 + 40)} {Protocol.F(c.Z)}");
             Run(gs, 1f);

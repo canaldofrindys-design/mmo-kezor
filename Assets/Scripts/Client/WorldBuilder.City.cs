@@ -159,7 +159,7 @@ namespace Kezor.Client
                 foreach (var sx in new[] { -1f, 1f })
                     foreach (var sz in new[] { -1f, 1f })
                         mb.Box(basePos + new Vector3(sx * 2.4f, y + 2f, sz * 2.4f), new Vector3(0.6f, 4f, 0.6f), stone);
-                mb.Box(basePos + Vector3.up * (y + 1.6f), new Vector3(2.6f, 2.2f, 2.6f), KezorLook.Glow(KezorLook.Hex("#ff8a30")));
+                mb.Box(basePos + Vector3.up * (y + 1.6f), new Vector3(2.6f, 2.2f, 2.6f), KezorLook.Glow(KezorLook.Hex("#ff5a1a")));
                 mb.Box(basePos + Vector3.up * (y + 4.4f), new Vector3(6.4f, 0.8f, 6.4f), slate);
                 mb.Box(basePos + Vector3.up * (y + 6.2f), new Vector3(3.6f, 2.8f, 3.6f), slate);
                 KezorLook.MakeObject("Farol da Brasa", mb.ToMesh("farol"), parent, occluder: true);

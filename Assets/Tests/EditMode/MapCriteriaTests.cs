@@ -101,7 +101,7 @@ namespace Kezor.Tests
             Assert.IsTrue(c.Inventory.TryAdd(wolf, out var slot));
             Assert.IsTrue(c.Equip(slot, out var err), err);
             StringAssert.StartsWith("OK", gs.Handle(1, "MOUNT"));
-            float d = WalkOneSecond(gs, c, gs.Map.SafeX + 4, gs.Map.SafeZ);
+            float d = WalkOneSecond(gs, c, gs.Map.SafeX - 14f, gs.Map.SafeZ - 9f);   // na praça, ao sul da Fonte
             Assert.That(d, Is.GreaterThan(GameServer.TownWalkSpeed * 1.5f), "montado na vila não fica no trote");
             Assert.AreEqual(GameServer.DistanceFromRest(c.MoveSpeed, 1f), d, 0.4f);
         }
