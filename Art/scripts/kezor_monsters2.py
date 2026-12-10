@@ -1840,6 +1840,94 @@ def build_sanguessuga():
     return r.name
 
 
+def ogro_lodo(coll, name='OgroLodo', cat='Monsters'):
+    """Ogro gordo do pântano: pele cinza-esverdeada coberta de lodo que escorre, barriga enorme, cabeça pequena e baixa com
+    presas e olhos amarelos, musgo e juncos crescendo nos ombros, folhas de nenúfar grudadas, tanga de juncos trançados e um
+    machado de pedra chata amarrada num galho torto. Pivôs humanos."""
+    skin = mat('OgreSkin', '#5e6650')
+    skinD = mat('OgreSkinDark', '#454c3a')
+    belly = mat('OgreBelly', '#7d8266')
+    mud = mat('PeatMud', '#3e3326')
+    moss = mat('PeatMoss', '#4a5a2a')
+    reed = mat('Reed', '#8a8a4a')
+    pad = mat('LilyPad', '#3f6a34')
+    fang = mat('Fang', '#e8e2d0')
+    eye = mat('OgreEyeGlow', '#ffe06a', emit=3.5)
+    stone = mat('OgreStone', '#6a6a62', rough=0.95)
+    wood = mat('Wood', '#6b4a2e')
+    rope = mat('BruteRope', '#8a7457')
+    P = hparts(1.0)
+    b = P['Body']
+    # tronco: barriga enorme, peito largo, ombros caídos
+    loft(b, [(0, 0.0, 0.8, 0.0, 0.0), (0, 0.0, 0.82, 0.24, 0.2, 2.0), (0, -0.06, 0.98, 0.36, 0.34, 2.0), (0, -0.07, 1.12, 0.38, 0.35, 2.0),
+             (0, -0.02, 1.3, 0.34, 0.26, 2.0), (0, 0.02, 1.42, 0.3, 0.2, 2.0), (0, 0.03, 1.48, 0.12, 0.1, 2.0)], skin, n=18)
+    blob(b, (0, -0.28, 1.04), 0.2, belly, n=12, rings=7, sq=(1.3, 0.5, 1.1))
+    blob(b, (0, -0.37, 1.02), 0.025, skinD, n=6, rings=3)                                          # umbigo
+    # lodo escorrendo
+    rnd = random.Random(30)
+    for k in range(8):
+        a = -math.pi / 2 + 2 * math.pi * k / 8 + 0.3
+        x, y = math.cos(a) * 0.32, -0.04 + math.sin(a) * 0.28
+        z = 1.3 - 0.1 * rnd.random()
+        b.seg((x, y, z), (x * 1.05, y * 1.05, z - 0.2 - 0.12 * rnd.random()), 0.05, mud, w2=0.015, d=0.035)
+    # tanga de juncos
+    loft(b, [(0, 0.0, 0.82, 0.25, 0.21, 2.0), (0, 0.0, 0.88, 0.27, 0.23, 2.0)], rope, n=16)
+    for k in range(14):
+        a = -math.pi / 2 + 2 * math.pi * k / 14
+        b.seg((math.cos(a) * 0.26, math.sin(a) * 0.22, 0.84), (math.cos(a) * 0.3, math.sin(a) * 0.26, 0.56 - 0.05 * (k % 2)), 0.035, reed, w2=0.012, d=0.012)
+    # ombros de musgo com juncos e nenúfares
+    for xs in (-1, 1):
+        b.ico((xs * 0.28, 0.02, 1.44), (0.16, 0.14, 0.07), moss, jit=0.25, seed=300 + xs)
+        for k in range(4):
+            b.seg((xs * (0.24 + k * 0.03), 0.06, 1.46), (xs * (0.28 + k * 0.05), 0.1 + 0.02 * k, 1.68 + 0.05 * (k % 2)), 0.016, reed, w2=0.006)
+        loft(b, [(xs * 0.2, -0.16, 1.36, 0.07, 0.06, 2.0), (xs * 0.2, -0.165, 1.37, 0.07, 0.06, 2.0)], pad, n=10, arc=(30, 330))
+    # braços grossos, mãos enormes
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.36 * side
+        blob(a, (x, 0.0, 1.38), 0.11, skin, n=10, rings=6)
+        loft(a, [(x, 0.0, 1.36, 0.1, 0.1, 2.0), (x * 1.04, -0.02, 1.08, 0.085, 0.085, 2.0), (x * 1.06, -0.05, 0.86, 0.1, 0.1, 2.0),
+                 (x * 1.07, -0.06, 0.74, 0.08, 0.08, 2.0)], skin, n=12)
+        blob(a, (x * 1.07, -0.08, 0.68), 0.08, skinD, n=10, rings=6, sq=(1.0, 1.1, 0.9))
+        for f in range(3):
+            a.seg((x * 1.07 + (f - 1) * 0.04, -0.14, 0.66), (x * 1.07 + (f - 1) * 0.045, -0.17, 0.58), 0.03, skinD, w2=0.02)
+        a.seg((x * 1.05, -0.04, 1.2), (x * 1.06, -0.06, 1.0), 0.035, mud, w2=0.012, d=0.03)
+    # machado de pedra chata num galho torto
+    a = P['ArmR']
+    pts = [(-0.39, -0.08, 0.95), (-0.4, -0.1, 0.65), (-0.38, -0.14, 0.35), (-0.4, -0.16, 0.12)]
+    for i in range(3):
+        a.seg(pts[i], pts[i + 1], 0.045, wood)
+    a.ico((-0.4, -0.3, 0.2), (0.05, 0.2, 0.17), stone, jit=0.15, seed=305)
+    for k in range(2):
+        loft(a, [(-0.4, -0.16, 0.16 + k * 0.08, 0.055, 0.055, 2.0), (-0.4, -0.16, 0.19 + k * 0.08, 0.055, 0.055, 2.0)], rope, n=8)
+    # pernas curtas e grossas
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.15 * side
+        loft(l, [(x, 0.0, 0.9, 0.0, 0.0), (x, 0.0, 0.86, 0.13, 0.13, 2.0), (x, -0.01, 0.5, 0.12, 0.12, 2.0), (x, 0.0, 0.14, 0.1, 0.1, 2.0)], skin, n=12)
+        loft(l, [(x, -0.06, 0.0, 0.12, 0.17, 2.2), (x, -0.06, 0.08, 0.12, 0.17, 2.2), (x, -0.02, 0.16, 0.1, 0.11, 2.1), (x, 0.0, 0.2, 0.0, 0.0)], skinD, n=12)
+        l.seg((x, 0.0, 0.42), (x * 1.1, -0.02, 0.22), 0.04, mud, w2=0.012, d=0.03)
+    # cabeça pequena e baixa, presas, olhos amarelos, juba de musgo
+    h = P['Head']
+    blob(h, (0, -0.16, 1.5), 0.13, skin, n=12, rings=7, sq=(1.05, 1.0, 0.9))
+    loft(h, [(0, -0.2, 1.38, 0.1, 0.07, 2.0), (0, -0.26, 1.42, 0.12, 0.08, 2.0), (0, -0.28, 1.48, 0.11, 0.07, 2.0)], skinD, n=12)    # queixada
+    for xs in (-1, 1):
+        h.seg((xs * 0.07, -0.32, 1.42), (xs * 0.085, -0.33, 1.53), 0.03, fang, w2=0.006)
+        blob(h, (xs * 0.05, -0.28, 1.56), 0.02, eye, n=8, rings=4)
+        h.seg((xs * 0.02, -0.29, 1.59), (xs * 0.1, -0.27, 1.58), 0.03, skinD, w2=0.015)
+    h.ico((0, -0.08, 1.6), (0.13, 0.12, 0.05), moss, jit=0.3, seed=310)
+    for k in range(3):
+        h.seg((-0.05 + k * 0.05, -0.08, 1.62), (-0.07 + k * 0.07, -0.04, 1.78), 0.014, reed, w2=0.005)
+    return finish(name, cat, coll, P)
+
+
+def build_ogro():
+    """Monta o Ogro do Lodo na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = ogro_lodo(c)
+    r.location = (126, 10, 0)
+    midpoly(r, level=0, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

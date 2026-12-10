@@ -50,6 +50,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Vidente das Areias (Direção 2.0, `kezor_monsters2.py`, id 28; pivôs humanos) | Monsters/VidenteAreias.fbx | 3 892 |
 | Tirano de Sal Rubro (Direção 2.0, `kezor_monsters2.py`, id 57, chefe; pivôs humanos) | Monsters/TiranoSalRubro.fbx | 3 376 |
 | Sanguessuga Lúgubre (Direção 2.0, `kezor_monsters2.py`, id 29; Body → Head, Leg0..5) | Monsters/SanguessugaLugubre.fbx | 6 958 |
+| Ogro do Lodo (Direção 2.0, `kezor_monsters2.py`, id 30; pivôs humanos) | Monsters/OgroLodo.fbx | 5 710 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -566,3 +567,6 @@ Prévia: `Art/previews/tirano_sal_rubro.png`. Com ele, as Dunas de Sal Rubro nã
 Sanguessuga Lúgubre (`build_sanguessuga()` + `export_v2(['SanguessugaLugubre'])`): primeira do Pântano Lúgubre.
 Sanguessuga do tamanho de um homem, corpo em anéis, ventre claro, pintas pálidas acesas e bolhas de lodo nas costas, seis
 abas carnudas que ondulam (Leg0..5) e cabeça em ventosa com anel de dentes. Prévia: `Art/previews/sanguessuga_lugubre.png`.
+Ogro do Lodo (`build_ogro()` + `export_v2(['OgroLodo'])`): ogro gordo de pele cinza-esverdeada, barriga enorme, cabeça
+baixa com presas e olhos amarelos, musgo, juncos e nenúfares nos ombros, tanga de juncos e machado de pedra chata num galho
+torto. Prévia: `Art/previews/ogro_lodo.png`.
