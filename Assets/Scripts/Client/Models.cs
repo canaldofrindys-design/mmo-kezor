@@ -678,6 +678,21 @@ namespace Kezor.Client
                 _ => null
             };
             if (def.IsSkillBook) return def.Name.StartsWith("Orbe") ? "Loot/Orbe_Skill" : "Loot/Pergaminho_Skill";
+            if (def.IsJewel) return def.Id switch
+            {
+                600 => "Loot/Joia_AnelBasalto",
+                601 => "Loot/Joia_AnelPulsoVivo",
+                602 => "Loot/Joia_AnelMareArcana",
+                603 => "Loot/Joia_AnelBrasaAfiada",
+                604 => "Loot/Joia_AmuletoLume",
+                605 => "Loot/Joia_AmuletoCinzaRunica",
+                606 => "Loot/Joia_AnelGeadaRubra",
+                607 => "Loot/Joia_AmuletoColosso",
+                608 => "Loot/Joia_AnelOssario",
+                609 => "Loot/Joia_AmuletoMiragemSal",
+                610 => "Loot/Joia_SeloReiPartido",
+                _ => null
+            };
             if (def.Kind != ItemKind.Material) return null;
             return def.Id switch
             {
@@ -712,7 +727,7 @@ namespace Kezor.Client
             if (rs.Length == 0) { Object.Destroy(holder.gameObject); return false; }
             go.transform.localPosition = Vector3.zero;
             go.transform.localRotation = Quaternion.identity;
-            holder.localScale = Vector3.one * 1.6f;
+            holder.localScale = Vector3.one * (def.IsJewel ? 2.2f : 1.6f);   // joias têm ~0,15 m: um pouco maiores para ler no chão
             holder.localRotation = Quaternion.Euler(0, Random.Range(-35f, 35f), 0);
             rig.Renderers.AddRange(rs);
             return true;

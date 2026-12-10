@@ -15,6 +15,10 @@ ICONS = {
     1100: 'Mat_CouroCurtido', 1101: 'Mat_MinerioFerroNegro', 1102: 'Mat_FioVeu', 1103: 'Mat_CinzaArdente',
     1104: 'Mat_EssenciaSombria', 1110: 'Mat_LingoteAcoRunico', 1111: 'Mat_TecidoEncantado',
     # escudos das faixas altas (kezor_escudos.py): 2 × 2 casas
+    # joias (kezor_joias.py): anéis e amuletos 1 × 1
+    600: 'Joia_AnelBasalto', 601: 'Joia_AnelPulsoVivo', 602: 'Joia_AnelMareArcana', 603: 'Joia_AnelBrasaAfiada',
+    604: 'Joia_AmuletoLume', 605: 'Joia_AmuletoCinzaRunica', 606: 'Joia_AnelGeadaRubra', 607: 'Joia_AmuletoColosso',
+    608: 'Joia_AnelOssario', 609: 'Joia_AmuletoMiragemSal', 610: 'Joia_SeloReiPartido',
     122: ('Escudo_PavesOssos', 2), 123: ('Escudo_SalRubro', 2), 124: ('Escudo_BaluarteRachado', 2), 125: ('Escudo_PantanoLugubre', 2),
 }
 SIZE, PAD, OUTLINE = 96, 6, (18, 14, 12)

@@ -112,6 +112,17 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Escudo do Sal Rubro (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_SalRubro.fbx | 456 |
 | Escudo do Pântano Lúgubre (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_PantanoLugubre.fbx | 780 |
 | Baluarte Partido (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_BaluarteRachado.fbx | 1 108 |
+| Anel de Basalto (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelBasalto.fbx | 308 |
+| Anel do Pulso Vivo (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelPulsoVivo.fbx | 452 |
+| Anel da Maré Arcana (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelMareArcana.fbx | 692 |
+| Anel da Brasa Afiada (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelBrasaAfiada.fbx | 198 |
+| Amuleto do Lume (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoLume.fbx | 1 924 |
+| Amuleto da Cinza Rúnica (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoCinzaRunica.fbx | 1 696 |
+| Anel da Geada Rubra (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelGeadaRubra.fbx | 222 |
+| Amuleto do Coração do Colosso (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoColosso.fbx | 1 814 |
+| Anel do Ossário (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelOssario.fbx | 308 |
+| Amuleto da Miragem de Sal (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoMiragemSal.fbx | 1 824 |
+| Selo do Rei Partido (Direção 2.0, `kezor_joias.py`) | Loot/Joia_SeloReiPartido.fbx | 268 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -881,3 +892,12 @@ limo, algas e o olho fátuo na bossa; e o Baluarte Partido, um escudo-torre de f
 canto perdido. A tinta da faixa sai desses quatro (a cor já está no modelo), e os ícones de 2 × 2 casas vêm do mesmo render
 (`Art/icons/items/item_122` a `125`, no atlas). Prévias: `Art/previews/escudo_paves_ossos.png`, `escudo_sal_rubro.png`,
 `escudo_pantano_lugubre.png` e `escudo_baluarte_rachado.png`.
+
+Joias (`kezor_joias.py`: `build_joias()` + `export_v2(JOIAS)`): os onze anéis e amuletos (itens 600 a 610) eram desenhados em 2D
+no ícone e caíam no chão como gema procedural; agora cada um tem modelo próprio. Anéis: basalto com pedra bruta presa em grampos,
+ouro com o rubi pulsante, prata com a gota da maré em garras, ferro negro com a brasa em espinhos, prata com cristais de geada
+rubra, osso com o crânio pequeno e o selo de ouro partido com a brasa na fenda. Amuletos, numa corrente fechada em gota que nasce
+na argola do pingente: a lanterninha do lume acesa, a pedra de cinza com a runa ciano, o coração de pedra com brasa preso em garra
+de ferro e o sol de sal com raios de cristal. No chão saem por `Models.LootModelPath` (escala 2,2 para ler na câmera), e os ícones
+vêm do mesmo render (`Art/icons/items/item_600` a `610`; 600–607 trocam os desenhos 2D no atlas, 608–610 ganham casas livres).
+Prévia: `Art/previews/joias_folha.png`.
