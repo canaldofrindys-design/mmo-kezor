@@ -1389,6 +1389,8 @@ def build_carniceiro():
     return r.name
 
 
+# Desde 2026-12-10 o Monsters/SacerdoteOssario.fbx é o xamã convertido por kezor_cavaleiro.py --monstro (com esqueleto e
+# texturas). Não reexporte este modelo por cima dele sem decidir trocar de volta.
 def sacerdote(coll, name='SacerdoteOssario', cat='Monsters'):
     """Sacerdote morto da capela das Catacumbas: túnica cor de sangue seco com estola de placas de osso, coroa de velas acesas
     sobre o crânio, gola alta, cajado com relicário (crânio pequeno entre velas) e um incensário de crânio pendurado por um

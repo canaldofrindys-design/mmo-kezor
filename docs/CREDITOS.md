@@ -6,6 +6,7 @@ que também deve aparecer na tela de créditos do jogo.
 | Uso no jogo | Modelo | Autor | Licença | Fonte |
 |---|---|---|---|---|
 | **Herói base: Guardião Rúnico** (corpo inteiro, desde 2026-12-10) | knight warrior 3d model | gerado por Alex Lima no Tripo AI (convertido por `Art/scripts/kezor_cavaleiro.py`) | conforme o plano do Tripo de quem gerou (uso comercial só nos planos pagos: confirmar antes de lançar) | `Art/fontes/cavaleiro/knight_warrior.glb` |
+| **Sacerdote Ossário** (monstro, desde 2026-12-10) | xamã de máscara de crânio ("Tripo Demo Model") | arquivo enviado por Alex Lima, do Tripo AI (convertido por `Art/scripts/kezor_cavaleiro.py --monstro`) | **a confirmar**: o nome do arquivo sugere modelo de demonstração do Tripo, não gerado pela conta; confirmar a licença antes de lançar | `Art/fontes/sacerdote/xama_cranio.glb` |
 | Set Rúnica (Guardião): elmo, armadura, luvas, calças e botas | Modular Medieval Armor | jhonjpanesso | CC BY 4.0 | https://sketchfab.com/3d-models/f4156f249ea34c19afb57519f6b032af |
 | Set Bastião (Comandante): elmo, armadura, luvas, calças e botas | Judgement Armor | GarrettMarshallArt | CC BY 4.0 | https://sketchfab.com/3d-models/5551916126a44228b4b2a8125af0128b |
 | Set Véu (Arcanista): gola, túnica, mangas e caudas do casaco | Monarch's Gamble - Full Outfit | RealityRoller | CC BY 4.0 | https://sketchfab.com/3d-models/19ea6f600fe346cf9baacabebc644fad |

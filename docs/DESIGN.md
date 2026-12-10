@@ -27,6 +27,9 @@ o script endireita quadril, coluna e ombros, gira a cabeça para a frente (vinha
 calcula os pesos das pernas pela altura com as juntas padrão do jogo (o esqueleto do Tripo tinha a perna esquerda 10% mais curta).
 Pedaços da capa presos aos braços e às pernas passam para o peito e o quadril. Não é T-pose: o esqueleto do jogo
 (`Anim/Heroi.txt`) tem os braços para baixo no repouso, e o modelo segue esse repouso.
+**Sacerdote Ossário** (2026-12-10): o modelo é um xamã de máscara de crânio com chifres (Tripo), convertido pelo mesmo script com
+`--monstro`. Monstro cujo modelo tem a junta marcada `Chest` usa o esqueleto e as animações do herói (`EntityView.Create`);
+penduricalhos soltos ficam rígidos no osso que mais pesa neles.
 A capa tem 3 ossos próprios (Cape0..2) e balança por mola no cliente (`CapeSway.cs`, só visual): andar e correr
 levantam a capa para trás (até 55°), andar de lado e virar jogam a barra para o lado (até 28°), parado ela ondula de leve;
 para a frente ela não passa de 4°, então não atravessa as pernas. Sem física da Unity: algumas contas por herói por quadro.
