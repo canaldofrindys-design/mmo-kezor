@@ -46,6 +46,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Carniceiro de Ossos (Direção 2.0, `kezor_monsters2.py`, id 19; pivôs do golem) | Monsters/CarniceiroOssos.fbx | 20 612 |
 | Sacerdote Ossário (Direção 2.0, `kezor_monsters2.py`, id 20; pivôs humanos) | Monsters/SacerdoteOssario.fbx | 5 988 |
 | Arquiconde de Ossário (Direção 2.0, `kezor_monsters2.py`, id 55, chefe; pivôs humanos) | Monsters/ArquicondeOssario.fbx | 9 754 |
+| Nômade Ressequido (Direção 2.0, `kezor_monsters2.py`, id 27; pivôs humanos) | Monsters/NomadeRessequido.fbx | 4 512 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -549,3 +550,6 @@ Arquiconde de Ossário (`build_arquiconde()` + `export_v2(['ArquicondeOssario'])
 roxo-negro aberta sobre as costelas, gola alta, ombreiras de crânios e espada larga de osso de gigante. A peça marcante de
 chefe é a roda de ossário nas costas: anel de crânios e velas acesas, como um lustre de capela.
 Prévia: `Art/previews/arquiconde_ossario.png`. Com ele, as Catacumbas de Ossário não usam mais nenhum recolor.
+Nômade Ressequido (`build_nomade()` + `export_v2(['NomadeRessequido'])`): primeiro das Dunas de Sal Rubro. Andarilho seco
+pelo deserto, pele de couro sobre as costelas, faixas cruzadas, turbante e véu, olhos rubros, faixa vermelha, cristais de sal
+rubro brotando das costas e foice curva de cristal num cabo de osso. Prévia: `Art/previews/nomade_ressequido.png`.

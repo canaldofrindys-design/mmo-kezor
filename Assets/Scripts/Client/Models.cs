@@ -189,7 +189,8 @@ namespace Kezor.Client
             { 10, "Monsters/SentinelaVidro" }, { 11, "Monsters/AranhaObsidiana" }, { 12, "Monsters/EspectroVitreo" }, { 52, "Monsters/SoberanoVidroNegro" },
             { 60, "Monsters/EcoSombrio" }, { 61, "Monsters/EcoLuminoso" },
             { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" }, { 21, "Monsters/HarpiaNevasca" }, { 24, "Monsters/CavaleiroHibernal" }, { 26, "Monsters/GiganteSal" }, { 16, "Monsters/SerpeGeada" }, { 14, "Monsters/VigiaGeloRubro" }, { 15, "Monsters/OssadaCongelada" }, { 23, "Monsters/EremitaGeada" }, { 22, "Monsters/BrutamontesPico" }, { 56, "Monsters/RainhaGeada" },
-            { 17, "Monsters/VigiaOssudo" }, { 18, "Monsters/MortalhaErrante" }, { 19, "Monsters/CarniceiroOssos" }, { 20, "Monsters/SacerdoteOssario" }, { 55, "Monsters/ArquicondeOssario" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
+            { 17, "Monsters/VigiaOssudo" }, { 18, "Monsters/MortalhaErrante" }, { 19, "Monsters/CarniceiroOssos" }, { 20, "Monsters/SacerdoteOssario" }, { 55, "Monsters/ArquicondeOssario" },
+            { 27, "Monsters/NomadeRessequido" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -201,7 +202,6 @@ namespace Kezor.Client
             { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
             { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
             // Dunas de Sal Rubro (design/gdd/map-salt-dunes.md §3.3), até os modelos próprios
-            { 27, (8, new Color(1.25f, 1.0f, 0.75f)) },    // Nômade Ressequido: carniçal cor de areia
             { 28, (7, new Color(1.3f, 0.8f, 0.65f)) },     // Vidente das Areias: bruxa vermelho-areia
             { 57, (51, new Color(1.3f, 0.85f, 0.8f)) },    // Tirano de Sal Rubro: arauto rubro e branco
             // Pântano Lúgubre (design/gdd/map-gloom-marsh.md §3.3), até os modelos próprios

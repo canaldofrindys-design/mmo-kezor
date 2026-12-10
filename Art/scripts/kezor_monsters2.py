@@ -1517,6 +1517,90 @@ def build_arquiconde():
     return r.name
 
 
+# ================================================================ Dunas de Sal Rubro
+def nomade(coll, name='NomadeRessequido', cat='Monsters'):
+    """Andarilho que o deserto secou: pele de couro esticada sobre os ossos, envolto em faixas de pano desbotado, turbante
+    com véu e olhos rubros, faixa vermelha na cintura, cristais de sal rubro brotando dos ombros e das costas, e uma foice
+    curva de cristal de sal amarrada com tendão num cabo de osso. Corcunda leve. Pivôs humanos."""
+    skin = mat('NomadSkin', '#7a5a44')
+    skinD = mat('NomadSkinDark', '#5a4232')
+    wrap = mat('NomadWrap', '#c9b393')
+    wrapD = mat('NomadWrapDark', '#9e8a6c')
+    sash = mat('NomadSash', '#8a3a2e')
+    salt = mat('RedSalt', '#e6c2b8', rough=0.35)
+    saltR = mat('RedSaltDeep', '#c0605a', rough=0.35)
+    glow = mat('RedSaltGlow', '#ff5a4a', emit=4.0)
+    bone = mat('OldBone', '#cdbf9c')
+    P = hparts(1.0)
+    b = P['Body']
+    # tronco magro com costelas marcadas sob a pele e faixas enroladas
+    loft(b, [(0, 0.0, 0.86, 0.0, 0.0), (0, 0.0, 0.88, 0.15, 0.11, 2.1), (0, 0.0, 1.0, 0.14, 0.1, 2.1), (0, 0.02, 1.18, 0.17, 0.12, 2.1),
+             (0, 0.05, 1.34, 0.2, 0.13, 2.1), (0, 0.04, 1.42, 0.12, 0.09, 2.1), (0, 0.03, 1.46, 0.0, 0.0)], skin, n=16)
+    for k in range(4):
+        z = 1.12 + k * 0.055
+        loft(b, [(0, 0.0, z - 0.01, 0.165 + k * 0.008, 0.125, 2.1), (0, 0.0, z + 0.01, 0.17 + k * 0.008, 0.128, 2.1)], skinD, n=14, arc=(-60, 60))
+    for xs in (-1, 1):   # faixas cruzadas no peito
+        b.seg((xs * 0.17, -0.1, 1.38), (-xs * 0.13, -0.15, 0.92), 0.07, wrap if xs > 0 else wrapD, d=0.02)
+        b.seg((xs * 0.17, 0.12, 1.38), (-xs * 0.13, 0.15, 0.92), 0.07, wrapD, d=0.02)
+    loft(b, [(0, 0.0, 0.84, 0.17, 0.13, 2.1), (0, 0.0, 0.94, 0.165, 0.125, 2.1)], sash, n=16)
+    b.seg((0.08, -0.12, 0.88), (0.12, -0.15, 0.56), 0.08, sash, w2=0.05, d=0.01)                  # ponta da faixa
+    b.seg((0, 0.0, 0.88), (0, 0.0, 0.56), 0.3, wrapD, w2=0.34, d=0.24)                             # saiote de pano
+    for k in range(6):
+        x = -0.15 + k * 0.06
+        b.seg((x, -0.13, 0.6), (x * 1.1, -0.14, 0.48 - 0.04 * (k % 2)), 0.05, wrapD, w2=0.012, d=0.01)
+    # manto curto rasgado nos ombros
+    loft(b, [(0, 0.05, 1.08, 0.25, 0.2, 2.2), (0, 0.06, 1.28, 0.25, 0.19, 2.2), (0, 0.04, 1.42, 0.2, 0.14, 2.2)], wrap, n=16, arc=(70, 290))
+    # cristais de sal rubro brotando
+    for (c, sc, up, sd) in (((0.16, 0.12, 1.38), 0.16, (0.4, 0.4, 1), 271), ((-0.08, 0.17, 1.28), 0.2, (-0.2, 0.6, 1), 272),
+                            ((0.05, 0.16, 1.1), 0.12, (0.1, 0.8, 0.6), 273)):
+        _crystal_cluster(b, c, 5, sc * 1.6, salt, seed=sd, up=up)
+    b.gem((0.16, 0.06, 1.38), 0.03, 0.08, glow)
+    # braços finos de pele com faixas nos pulsos
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.25 * side
+        blob(a, (x, 0.0, 1.38), 0.055, skinD, n=10, rings=5)
+        loft(a, [(x, 0.0, 1.36, 0.045, 0.045, 2.0), (x * 1.04, -0.01, 1.08, 0.04, 0.04, 2.0), (x * 1.06, -0.05, 0.84, 0.035, 0.035, 2.0)], skin, n=10)
+        loft(a, [(x * 1.06, -0.05, 0.84, 0.045, 0.045, 2.0), (x * 1.06, -0.05, 0.98, 0.045, 0.045, 2.0)], wrap, n=10)
+        blob(a, (x * 1.06, -0.07, 0.78), 0.035, skinD, n=8, rings=4)
+        for f in (-1, 0, 1):
+            a.seg((x * 1.06 + f * 0.016, -0.08, 0.76), (x * 1.06 + f * 0.02, -0.11, 0.66), 0.012, skinD, w2=0.006)
+    # foice de cristal na direita
+    a = P['ArmR']
+    a.seg((-0.27, -0.08, 0.95), (-0.27, -0.12, 0.35), 0.03, bone)
+    for k in range(3):
+        loft(a, [(-0.27, -0.1, 0.84 - k * 0.07, 0.035, 0.035, 2.0), (-0.27, -0.1, 0.86 - k * 0.07, 0.035, 0.035, 2.0)], skinD, n=8)
+    pts = [(-0.27, -0.08, 0.95), (-0.27, -0.3, 1.02), (-0.27, -0.5, 0.94), (-0.27, -0.6, 0.78)]
+    for i in range(3):
+        a.seg(pts[i], pts[i + 1], 0.09 - i * 0.025, saltR if i == 0 else salt, w2=0.06 - i * 0.025, d=0.025)
+    # pernas de pele com faixas e sandálias de couro
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.1 * side
+        loft(l, [(x, 0.0, 0.88, 0.06, 0.06, 2.0), (x, -0.01, 0.5, 0.045, 0.045, 2.0), (x, 0.0, 0.1, 0.035, 0.035, 2.0)], skin, n=10)
+        for k in range(3):
+            loft(l, [(x, 0.0, 0.16 + k * 0.08, 0.048, 0.048, 2.0), (x, 0.0, 0.2 + k * 0.08, 0.048, 0.048, 2.0)], wrapD, n=10)
+        loft(l, [(x, -0.05, 0.0, 0.05, 0.11, 2.3), (x, -0.05, 0.03, 0.05, 0.11, 2.3), (x, -0.02, 0.07, 0.035, 0.05, 2.3)], skinD, n=10)
+    # cabeça: crânio de pele seca, turbante e véu, olhos rubros
+    h = P['Head']
+    h.seg((0, 0.03, 1.42), (0, 0.0, 1.5), 0.035, skin)
+    blob(h, (0, -0.03, 1.6), 0.095, skinD, n=12, rings=7, sq=(0.9, 1.0, 1.1))
+    for xs in (-1, 1):
+        blob(h, (xs * 0.036, -0.115, 1.62), 0.014, glow, n=8, rings=4)
+    loft(h, [(0, -0.02, 1.64, 0.11, 0.115, 2.1), (0, -0.01, 1.7, 0.12, 0.125, 2.1), (0, 0.0, 1.76, 0.11, 0.115, 2.1),
+             (0, 0.01, 1.8, 0.07, 0.07, 2.1), (0, 0.02, 1.82, 0.0, 0.0)], wrap, n=14)
+    h.seg((0, -0.01, 1.68), (0.0, 0.12, 1.4), 0.08, wrapD, w2=0.05, d=0.012)                          # ponta do turbante nas costas
+    loft(h, [(0, -0.07, 1.46, 0.08, 0.06, 2.0), (0, -0.09, 1.52, 0.1, 0.06, 2.0), (0, -0.09, 1.58, 0.1, 0.06, 2.0)], wrapD, n=12, arc=(-90, 90))   # véu
+    return finish(name, cat, coll, P)
+
+
+def build_nomade():
+    """Monta o Nômade Ressequido na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = nomade(c)
+    r.location = (110, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
