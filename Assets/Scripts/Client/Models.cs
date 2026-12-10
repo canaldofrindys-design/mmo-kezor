@@ -192,7 +192,7 @@ namespace Kezor.Client
             { 17, "Monsters/VigiaOssudo" }, { 18, "Monsters/MortalhaErrante" }, { 19, "Monsters/CarniceiroOssos" }, { 20, "Monsters/SacerdoteOssario" }, { 55, "Monsters/ArquicondeOssario" },
             { 27, "Monsters/NomadeRessequido" }, { 28, "Monsters/VidenteAreias" }, { 57, "Monsters/TiranoSalRubro" },
             { 29, "Monsters/SanguessugaLugubre" }, { 30, "Monsters/OgroLodo" }, { 31, "Monsters/Lamentadora" }, { 32, "Monsters/GuardiaoAfogado" }, { 58, "Monsters/AfogadorAncestral" },
-            { 33, "Monsters/SentinelaPartida" }, { 34, "Monsters/CaoBrasaNegra" }, { 35, "Monsters/ColossoRachado" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
+            { 33, "Monsters/SentinelaPartida" }, { 34, "Monsters/CaoBrasaNegra" }, { 35, "Monsters/ColossoRachado" }, { 36, "Monsters/JuizSemRosto" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -204,7 +204,6 @@ namespace Kezor.Client
             { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
             { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
             // Cidadela Partida (design/gdd/map-broken-citadel.md §3.3), até os modelos próprios
-            { 36, (4, new Color(0.8f, 0.8f, 0.82f)) },     // Juiz Sem Rosto: ossada cinza
             { 37, (12, new Color(1.35f, 0.85f, 0.55f)) },  // Arauto da Ruptura: espectro cor de brasa
             { 59, (52, new Color(0.95f, 0.8f, 0.7f)) },    // Rei Partido: soberano cinza e brasa
             // Vigília da Chama (design/gdd/event-vigil.md §3.6), até os modelos próprios

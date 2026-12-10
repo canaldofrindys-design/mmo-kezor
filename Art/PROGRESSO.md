@@ -57,6 +57,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Sentinela Partida (Direção 2.0, `kezor_monsters2.py`, id 33; pivôs da sentinela) | Monsters/SentinelaPartida.fbx | 4 940 |
 | Cão de Brasa Negra (Direção 2.0, `kezor_monsters2.py`, id 34; hierarquia do lobo) | Monsters/CaoBrasaNegra.fbx | 15 712 |
 | Colosso Rachado (Direção 2.0, `kezor_monsters2.py`, id 35; pivôs do golem) | Monsters/ColossoRachado.fbx | 3 896 |
+| Juiz Sem Rosto (Direção 2.0, `kezor_monsters2.py`, id 36; pivôs humanos) | Monsters/JuizSemRosto.fbx | 6 748 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -601,3 +602,7 @@ abre o peito e mostra o coração de brasa. Colunas hexagonais de basalto (`_bas
 costas, algumas acesas como chaminés com fuligem escorrendo. Cabeça pequena afundada entre os ombros com uma fresta só. Braço
 direito enorme com punho de marreta; o esquerdo quebrou no antebraço e a mão é um punhado de pedras soltas presas pela brasa.
 Prévia: `Art/previews/colosso_rachado.png`.
+Juiz Sem Rosto (`build_juiz()` + `export_v2(['JuizSemRosto'])`): juiz do tribunal em túnica cinza de cinzas com faixa
+de pedra rachada, ombreiras de pedra em degraus (mais altas na esquerda), máscara oval lisa sem feição partida por uma fresta de
+brasa e chapéu de lajes empilhadas. Na direita, o malho do veredito de cabo longo (o golpe de 2,4 m); na esquerda, uma balança
+partida com um prato só, cheio de brasa. Grilhões pendem do cinto. Prévia: `Art/previews/juiz_sem_rosto.png`.

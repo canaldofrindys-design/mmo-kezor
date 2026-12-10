@@ -2486,6 +2486,108 @@ def build_colosso_rachado():
     return r.name
 
 
+def juiz_sem_rosto(coll, name='JuizSemRosto', cat='Monsters'):
+    """Juiz do tribunal da Cidadela que perdeu o rosto: túnica cinza de cinzas até o chão com faixas de pedra, manto de
+    ombreiras de pedra em degraus (mais alto na esquerda), rosto que é só uma máscara oval lisa de pedra clara rachada por uma
+    fresta de brasa, chapéu alto de lajes empilhadas. Na direita, o malho do veredito: cabo longo e cabeça de pedra com brasa
+    nas rachaduras (golpe de 2,4 m). Na esquerda, uma balança partida pendurada, um prato só. Grilhões pendem do cinto. Pivôs humanos."""
+    robe = mat('JudgeRobe', '#3a3a40', rough=0.95)
+    robeD = mat('JudgeRobeDark', '#26262b', rough=0.95)
+    mask = mat('JudgeMask', '#8a8a8e', rough=0.9)
+    stone = mat('CitadelStone', '#4a4a50', rough=0.95)
+    stoneD = mat('CitadelStoneDark', '#34343a', rough=0.95)
+    basalt = mat('CitadelBasalt', '#1f1f23', rough=0.95)
+    soot = mat('CitadelSoot', '#2a2624', rough=0.95)
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    P = hparts(1.0)
+    b = P['Body']
+    # túnica longa e estreita
+    loft(b, [(0, 0.03, 0.0, 0.32, 0.28, 2.2), (0, 0.02, 0.35, 0.27, 0.23, 2.2), (0, 0.0, 0.82, 0.2, 0.16, 2.2),
+             (0, 0.0, 1.12, 0.21, 0.15, 2.2), (0, 0.0, 1.36, 0.2, 0.14, 2.2), (0, 0.0, 1.43, 0.09, 0.08, 2.2)],
+         [robeD, robe, robe, robe, robe], n=16)
+    for k in range(9):   # barra rasgada e chamuscada
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 9
+        b.seg((math.cos(a) * 0.31, 0.03 + math.sin(a) * 0.27, 0.14), (math.cos(a) * 0.335, 0.03 + math.sin(a) * 0.29, 0.0),
+              0.1 + 0.03 * (k % 3), soot if k % 2 else robeD, w2=0.03, d=0.012)
+    # faixa de pedra descendo na frente, com rachadura acesa
+    for k in range(6):
+        z = 1.3 - k * 0.17
+        b.box((0.01 * (k % 2), -0.165 - 0.015 * k, z), (0.13 - 0.006 * k, 0.025, 0.15), stone if k % 2 else stoneD, top=(0.9, 1.0))
+    _ember_crack(b, (0.02, -0.2, 1.1), (-0.02, -0.25, 0.55), ember, w=0.014, seed=460, n=5)
+    loft(b, [(0, 0.0, 0.8, 0.215, 0.17, 2.2), (0, 0.0, 0.86, 0.215, 0.17, 2.2)], basalt, n=16)              # cinto
+    # grilhões pendurados do cinto
+    for xs, sd in ((1, 461), (-1, 462)):
+        for k in range(4):
+            blob(b, (xs * 0.2, -0.08, 0.76 - k * 0.06), 0.018, stoneD, n=6, rings=3, sq=(1.0, 0.5, 1.4))
+        loft(b, [(xs * 0.2, -0.08, 0.5, 0.05, 0.05, 2.0), (xs * 0.2, -0.08, 0.53, 0.05, 0.05, 2.0)], basalt, n=10)
+    # manto de ombreiras de pedra em degraus, mais alto na esquerda
+    for xs, hgt in ((1, 3), (-1, 2)):
+        for k in range(hgt):
+            b.tf(loc=(xs * (0.2 + k * 0.035), 0.0, 1.38 + k * 0.07), rot=(0, xs * (18 + k * 6), 0))
+            b.box((0, 0, 0), (0.24 - k * 0.04, 0.3 - k * 0.04, 0.05), stone if k % 2 else stoneD, top=(0.9, 0.9))
+            b.reset()
+    # gola alta de pedra atrás da máscara
+    loft(b, [(0, 0.03, 1.38, 0.19, 0.14, 2.1), (0, 0.07, 1.6, 0.2, 0.12, 2.1), (0, 0.1, 1.78, 0.17, 0.07, 2.1)], stoneD, n=14, arc=(105, 255))
+    # braços em mangas largas, mãos de fuligem
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.27 * side
+        loft(a, [(x, 0.0, 1.38, 0.08, 0.08, 2.0), (x * 1.04, -0.03, 1.1, 0.09, 0.09, 2.0), (x * 1.06, -0.07, 0.9, 0.12, 0.11, 2.0),
+                 (x * 1.07, -0.08, 0.82, 0.13, 0.12, 2.0)], robe, n=14, caps=False)
+        loft(a, [(x * 1.07, -0.08, 0.86, 0.125, 0.115, 2.0), (x * 1.07, -0.08, 0.82, 0.13, 0.12, 2.0)], soot, n=14)
+        blob(a, (x * 1.07, -0.11, 0.74), 0.04, soot, n=8, rings=4, sq=(0.8, 1.0, 1.2))
+    # malho do veredito na direita
+    a = P['ArmR']
+    a.seg((-0.29, -0.13, 0.15), (-0.29, -0.14, 1.75), 0.04, basalt)
+    for z in (0.7, 1.2):
+        loft(a, [(-0.29, -0.135, z, 0.03, 0.03, 2.0), (-0.29, -0.135, z + 0.04, 0.03, 0.03, 2.0)], stone, n=8)
+    a.tf(loc=(-0.29, -0.14, 1.82), rot=(0, 0, 8))
+    a.box((0, 0, 0), (0.42, 0.2, 0.2), stoneD, top=(0.9, 0.9))
+    a.box((0.23, 0, 0), (0.06, 0.22, 0.22), stone)
+    a.box((-0.23, 0, 0), (0.06, 0.22, 0.22), stone)
+    a.reset()
+    _ember_crack(a, (-0.42, -0.245, 1.88), (-0.18, -0.245, 1.76), ember, w=0.016, seed=463, n=4)
+    _ember_crack(a, (-0.3, -0.04, 1.92), (-0.25, -0.04, 1.72), ember, w=0.014, seed=464, n=3)
+    # balança partida pendurada na esquerda: um prato só, o outro braço quebrado
+    a = P['ArmL']
+    a.seg((0.29, -0.12, 0.72), (0.29, -0.12, 0.6), 0.02, basalt)
+    a.seg((0.15, -0.12, 0.6), (0.44, -0.12, 0.62), 0.03, stone, d=0.03)
+    a.seg((0.44, -0.12, 0.62), (0.5, -0.12, 0.56), 0.025, stoneD, w2=0.01)          # ponta quebrada
+    for k in range(3):
+        a.seg((0.17 + (k - 1) * 0.035, -0.12 + (k - 1) * 0.02, 0.6), (0.17, -0.12, 0.38), 0.006, stoneD, d=0.006)
+    loft(a, [(0.17, -0.12, 0.31, 0.0, 0.0), (0.17, -0.12, 0.33, 0.12, 0.12, 2.0), (0.17, -0.12, 0.38, 0.14, 0.14, 2.0)], stone, n=12)
+    blob(a, (0.17, -0.12, 0.37), 0.08, core, n=8, rings=4, sq=(1.4, 1.4, 0.3))          # brasa no prato
+    # pés de pedra sob a túnica
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.1 * side
+        l.seg((x, 0.0, 0.3), (x, -0.02, 0.06), 0.05, robeD, w2=0.045)
+        l.box((x, -0.06, 0.035), (0.11, 0.22, 0.07), basalt, top=(0.85, 0.7))
+    # cabeça: máscara oval lisa sem feição, rachada por uma fresta de brasa, chapéu de lajes empilhadas
+    h = P['Head']
+    h.seg((0, 0.02, 1.42), (0, 0.02, 1.5), 0.05, robeD)
+    loft(h, [(0, 0.0, 1.48, 0.0, 0.0), (0, -0.01, 1.5, 0.07, 0.07, 2.2), (0, -0.02, 1.58, 0.095, 0.1, 2.2),
+             (0, 0.0, 1.7, 0.1, 0.11, 2.2), (0, 0.01, 1.78, 0.08, 0.09, 2.2), (0, 0.01, 1.8, 0.0, 0.0)], robeD, n=14)
+    h.tf(loc=(0, -0.1, 1.65), rot=(90, 0, 0))
+    loft(h, [(0, 0, -0.02, 0.085, 0.13, 2.0), (0, 0, 0.0, 0.095, 0.14, 2.0), (0, 0, 0.025, 0.08, 0.125, 2.0), (0, 0, 0.035, 0.0, 0.0)], mask, n=16)
+    h.reset()
+    _ember_crack(h, (0.02, -0.14, 1.77), (-0.015, -0.14, 1.54), core, w=0.012, seed=465, n=4)
+    for k, (w, d, z) in enumerate(((0.26, 0.24, 1.8), (0.22, 0.2, 1.86), (0.24, 0.17, 1.93), (0.16, 0.15, 2.01), (0.18, 0.11, 2.07))):
+        h.tf(loc=(0.01 * ((k % 2) * 2 - 1), 0.02, z), rot=(0, 0, (k % 3 - 1) * 7))
+        h.box((0, 0, 0), (w, d, 0.06), stone if k % 2 else stoneD, top=(0.92, 0.92))
+        h.reset()
+    h.seg((0.0, -0.075, 1.88), (0.0, -0.065, 2.02), 0.012, ember, d=0.01)
+    return finish(name, cat, coll, P)
+
+
+def build_juiz():
+    """Monta o Juiz Sem Rosto na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = juiz_sem_rosto(c)
+    r.location = (154, 10, 0)
+    midpoly(r, level=0, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
