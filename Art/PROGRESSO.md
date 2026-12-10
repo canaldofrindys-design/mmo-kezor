@@ -62,6 +62,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Rei Partido (Direção 2.0, `kezor_monsters2.py`, id 59, chefe; pivôs humanos) | Monsters/ReiPartido.fbx | 9 616 |
 | Faísca Faminta (Direção 2.0, `kezor_monsters2.py`, id 38; rig da mariposa) | Monsters/FaiscaFaminta.fbx | 5 304 |
 | Carvoeiro Oco (Direção 2.0, `kezor_monsters2.py`, id 39; pivôs humanos) | Monsters/CarvoeiroOco.fbx | 3 966 |
+| Atiçador de Cinzas (Direção 2.0, `kezor_monsters2.py`, id 40; pivôs humanos) | Monsters/AticadorCinzas.fbx | 5 086 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -628,3 +629,7 @@ finas penduradas e três faíscas que orbitam. Prévia: `Art/previews/faisca_fam
 Carvoeiro Oco (`build_carvoeiro()` + `export_v2(['CarvoeiroOco'])`): carvoeiro que queimou com a carvoaria e ficou oco,
 corpo curvado de carvão com o peito aberto como boca de forno e brasas dentro, capuz de fuligem com o rosto vazio e dois olhos
 de brasa, cesto de vime queimado cheio de carvão aceso nas costas e uma pá de cabo comprido. Prévia: `Art/previews/carvoeiro_oco.png`.
+Atiçador de Cinzas (`build_aticador()` + `export_v2(['AticadorCinzas'])`): a que mantém os fogos acesos, magra e alta, de
+casaco longo cinza com a barra em tiras chamuscadas e acesas, avental de couro queimado com um fole pendurado, rosto de cinza
+clara de faces fundas e nariz comprido, olhos de brasa e cabelo de fios que sobem como fumaça com pontas acesas. Na direita, o
+atiçador de madeira carbonizada com a ponta curva em brasa. Prévia: `Art/previews/aticador_cinzas.png`.

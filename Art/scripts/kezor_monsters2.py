@@ -3002,6 +3002,99 @@ def build_carvoeiro():
     return r.name
 
 
+def aticador_cinzas(coll, name='AticadorCinzas', cat='Monsters'):
+    """Atiçadora da Vigília da Chama, a que mantém os fogos acesos: magra e alta, casaco longo de pano cinza de cinzas com a
+    barra em tiras chamuscadas e acesas, avental de couro queimado com um fole pendurado, rosto de cinza clara com as faces
+    fundas, nariz comprido e olhos de brasa nas órbitas, cabelo de fios de cinza com pontas acesas que sobem como fumaça.
+    Na direita, o atiçador: vara longa de madeira carbonizada com a ponta curva em brasa. Mãos de dedos longos pretos de
+    fuligem. Pivôs humanos."""
+    coat = mat('StokerCoat', '#4a4440', rough=0.95)
+    coatD = mat('StokerCoatDark', '#2e2a28', rough=0.95)
+    leather = mat('StokerLeather', '#3a2a22', rough=0.9)
+    skin = mat('StokerSkin', '#8a827a', rough=0.9)
+    skinD = mat('StokerSkinDark', '#5a524c', rough=0.9)
+    char = mat('CollierChar', '#1e1a18', rough=0.95)
+    wood = mat('CollierWood', '#3a2a1e', rough=0.9)
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    P = hparts(1.0)
+    b = P['Body']
+    loft(b, [(0, 0.03, 0.0, 0.3, 0.26, 2.2), (0, 0.02, 0.4, 0.24, 0.2, 2.2), (0, 0.0, 0.84, 0.17, 0.13, 2.2),
+             (0, 0.0, 1.15, 0.19, 0.13, 2.2), (0, 0.0, 1.38, 0.19, 0.12, 2.2), (0, 0.0, 1.45, 0.08, 0.07, 2.2)],
+         [coatD, coat, coat, coat, coatD], n=16)
+    rnd = random.Random(650)
+    for k in range(10):   # barra em tiras chamuscadas, algumas acesas
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 10
+        L = 0.1 + 0.12 * rnd.random()
+        b.seg((math.cos(a) * 0.29, 0.03 + math.sin(a) * 0.25, 0.14), (math.cos(a) * 0.32, 0.03 + math.sin(a) * 0.28, 0.14 - L),
+              0.1, coatD, w2=0.03, d=0.012)
+        if k % 3 == 0:
+            b.seg((math.cos(a) * 0.322, 0.03 + math.sin(a) * 0.282, 0.06 - L * 0.4), (math.cos(a) * 0.325, 0.03 + math.sin(a) * 0.285, 0.14 - L),
+                  0.04, ember, w2=0.012, d=0.014)
+    # lapelas e gola alta
+    for xs in (-1, 1):
+        b.seg((xs * 0.05, -0.13, 1.4), (xs * 0.14, -0.12, 0.95), 0.07, coatD, w2=0.04, d=0.02)
+    loft(b, [(0, 0.02, 1.36, 0.17, 0.12, 2.1), (0, 0.05, 1.55, 0.16, 0.1, 2.1)], coatD, n=12, arc=(100, 260))
+    # avental de couro queimado e fole pendurado
+    b.box((0, -0.15, 0.62), (0.28, 0.03, 0.5), leather, top=(0.7, 1.0))
+    _ember_crack(b, (0.06, -0.17, 0.8), (-0.04, -0.17, 0.45), ember, w=0.014, seed=651, n=4)
+    loft(b, [(0, 0.0, 0.86, 0.175, 0.135, 2.2), (0, 0.0, 0.92, 0.175, 0.135, 2.2)], leather, n=16)
+    b.tf(loc=(0.2, -0.06, 0.66), rot=(0, 0, 25))
+    b.box((0, 0, 0), (0.06, 0.18, 0.24), leather, top=(1.0, 0.45))
+    b.box((0, 0, 0.0), (0.075, 0.16, 0.06), wood)
+    b.seg((0, -0.04, -0.12), (0, -0.06, -0.24), 0.025, char, w2=0.012)
+    b.reset()
+    # braços longos e finos, dedos pretos
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.24 * side
+        loft(a, [(x, 0.0, 1.38, 0.06, 0.06, 2.0), (x * 1.08, -0.04, 1.08, 0.06, 0.06, 2.0), (x * 1.12, -0.08, 0.84, 0.07, 0.065, 2.0)],
+             coat, n=10, caps=False)
+        a.seg((x * 1.12, -0.08, 0.86), (x * 1.13, -0.1, 0.72), 0.03, skinD, w2=0.025)
+        for f in (-1.5, -0.5, 0.5, 1.5):
+            a.seg((x * 1.13 + f * 0.014, -0.11, 0.71), (x * 1.15 + f * 0.022, -0.14, 0.58), 0.011, char, w2=0.004)
+    # o atiçador
+    a = P['ArmR']
+    a.seg((-0.27, -0.12, 0.1), (-0.27, -0.13, 1.7), 0.035, wood)
+    a.seg((-0.27, -0.13, 1.7), (-0.25, -0.2, 1.82), 0.03, char, w2=0.02)
+    a.seg((-0.25, -0.2, 1.82), (-0.24, -0.3, 1.8), 0.022, core, w2=0.008)
+    for z in (0.5, 1.0, 1.4):
+        _ember_crack(a, (-0.285, -0.145, z), (-0.27, -0.15, z + 0.12), ember, w=0.008, seed=655 + int(z * 10), n=2)
+    # pernas finas sob o casaco, botas de couro
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.09 * side
+        l.seg((x, 0.0, 0.4), (x, -0.01, 0.08), 0.05, coatD, w2=0.045)
+        l.box((x, -0.06, 0.04), (0.09, 0.24, 0.08), leather, top=(0.8, 0.6))
+    # cabeça de cinza clara, faces fundas, olhos de brasa, cabelo que sobe como fumaça
+    h = P['Head']
+    h.seg((0, 0.01, 1.42), (0, 0.0, 1.5), 0.05, skinD)
+    loft(h, [(0, 0.0, 1.48, 0.0, 0.0), (0, -0.02, 1.5, 0.05, 0.05, 2.2), (0, -0.02, 1.56, 0.07, 0.08, 2.2),
+             (0, 0.0, 1.66, 0.085, 0.095, 2.2), (0, 0.01, 1.75, 0.08, 0.09, 2.2), (0, 0.01, 1.79, 0.0, 0.0)], skin, n=14)
+    for xs in (-1, 1):
+        blob(h, (xs * 0.035, -0.075, 1.67), 0.024, char, n=8, rings=4, sq=(1.0, 0.5, 0.8))
+        blob(h, (xs * 0.035, -0.083, 1.67), 0.011, core, n=6, rings=3)
+        blob(h, (xs * 0.05, -0.065, 1.58), 0.02, skinD, n=6, rings=3, sq=(0.6, 0.4, 1.4))     # faces fundas
+    h.seg((0, -0.085, 1.66), (0, -0.13, 1.58), 0.022, skin, w2=0.008, d=0.02)                     # nariz comprido
+    h.box((0, -0.085, 1.54), (0.04, 0.01, 0.008), char)
+    rnd = random.Random(660)
+    for k in range(9):   # cabelo de fios de cinza subindo como fumaça
+        t = math.radians(100 + k * 20) - math.pi / 2
+        x0, y0 = math.cos(t) * 0.07, math.sin(t) * 0.08 + 0.01
+        tip = (x0 * 1.8 + (rnd.random() - 0.5) * 0.06, y0 * 1.6 + 0.08, 1.92 + rnd.random() * 0.12)
+        h.seg((x0, y0, 1.74), tip, 0.03, coatD if k % 2 else skinD, w2=0.006, d=0.01)
+        if k % 2 == 0:
+            h.seg(tip, (tip[0] + 0.01, tip[1] + 0.02, tip[2] + 0.06), 0.01, ember, w2=0.003, d=0.008)
+    return finish(name, cat, coll, P)
+
+
+def build_aticador():
+    """Monta a Atiçadora de Cinzas na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = aticador_cinzas(c)
+    r.location = (174, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
