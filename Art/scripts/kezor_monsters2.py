@@ -1601,6 +1601,96 @@ def build_nomade():
     return r.name
 
 
+def vidente(coll, name='VidenteAreias', cat='Monsters'):
+    """Vidente das Dunas: alta e magra em camadas de véus cor de areia e vermelho, máscara lisa de sal com um único rasgo de luz
+    e um terceiro olho aceso na testa, colar de lascas de sal que tilintam, cabelos presos num coque alto de faixas e um
+    cajado com uma ampulheta de areia rubra que brilha. Pivôs humanos."""
+    veil = mat('SeerVeil', '#c9a27c')
+    veilD = mat('SeerVeilDark', '#9a7458')
+    red = mat('SeerRed', '#8a3a2e')
+    skin = mat('NomadSkin', '#7a5a44')
+    mask = mat('SeerMask', '#ece0d6')
+    salt = mat('RedSalt', '#e6c2b8', rough=0.35)
+    glow = mat('RedSaltGlow', '#ff5a4a', emit=4.0)
+    sand = mat('SeerSandGlow', '#ff7a4a', emit=2.2)
+    glass = mat('SeerGlass', '#f2e6dc', rough=0.15)
+    wood = mat('SeerStaff', '#4a3426')
+    P = hparts(1.04)
+    b = P['Body']
+    # três camadas de véu, a de baixo arrastando
+    loft(b, [(0, 0.03, 0.0, 0.36, 0.33, 2.1), (0, 0.02, 0.35, 0.3, 0.27, 2.1), (0, 0.0, 0.8, 0.2, 0.16, 2.1), (0, 0.0, 0.96, 0.17, 0.13, 2.1)],
+         [veilD, veil, veil], n=18, caps=False)
+    loft(b, [(0, 0.02, 0.48, 0.3, 0.27, 2.1), (0, 0.01, 0.75, 0.23, 0.19, 2.1), (0, 0.0, 1.0, 0.18, 0.14, 2.1)], red, n=18, caps=False, arc=(40, 320))
+    loft(b, [(0, 0.0, 0.95, 0.17, 0.13, 2.1), (0, 0.0, 1.2, 0.18, 0.13, 2.1), (0, 0.0, 1.38, 0.2, 0.13, 2.1), (0, 0.0, 1.44, 0.1, 0.08, 2.1)],
+         veil, n=16)
+    rnd = random.Random(28)
+    for k in range(10):   # pontas do véu de baixo
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 10
+        b.seg((math.cos(a) * 0.35, 0.03 + math.sin(a) * 0.32, 0.12), (math.cos(a) * 0.38, 0.03 + math.sin(a) * 0.36, 0.0), 0.12, veilD, w2=0.03, d=0.01)
+    # colar de lascas de sal
+    for k in range(9):
+        t = math.radians(-70 + k * 17.5) - math.pi / 2
+        x, y = math.cos(t) * 0.17, math.sin(t) * 0.12 - 0.01
+        z = 1.36 - 0.1 * math.cos(math.radians(-70 + k * 17.5)) ** 4
+        b.gem((x, y - 0.01, z - 0.04), 0.018, 0.07 + 0.03 * (k % 2), salt)
+    b.gem((0, -0.15, 1.22), 0.03, 0.09, glow)
+    # xale vermelho caindo pelas costas
+    b.seg((0, 0.1, 1.42), (0, 0.24, 0.5), 0.34, red, w2=0.24, d=0.015)
+    # braços longos em mangas largas, mãos de pele escura
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.26 * side
+        loft(a, [(x, 0.0, 1.4, 0.07, 0.07, 2.0), (x * 1.05, -0.03, 1.12, 0.08, 0.08, 2.0), (x * 1.08, -0.08, 0.92, 0.12, 0.11, 2.0),
+                 (x * 1.1, -0.1, 0.86, 0.13, 0.12, 2.0)], veil, n=14, caps=False)
+        loft(a, [(x * 1.1, -0.1, 0.86, 0.13, 0.12, 2.0), (x * 1.1, -0.1, 0.85, 0.1, 0.1, 2.0), (x * 1.1, -0.1, 0.9, 0.04, 0.04, 2.0)], red, n=14, caps=False)
+        a.seg((x * 1.1, -0.1, 0.9), (x * 1.1, -0.12, 0.76), 0.03, skin, w2=0.026)
+        blob(a, (x * 1.1, -0.13, 0.74), 0.03, skin, n=8, rings=4)
+        for f in (-1, 0, 1):
+            a.seg((x * 1.1 + f * 0.015, -0.14, 0.72), (x * 1.1 + f * 0.02, -0.17, 0.63), 0.01, skin, w2=0.005)
+        for k in range(3):   # pulseiras de sal
+            loft(a, [(x * 1.1, -0.11, 0.8 + k * 0.03, 0.032, 0.032, 2.0), (x * 1.1, -0.11, 0.81 + k * 0.03, 0.032, 0.032, 2.0)], salt, n=8)
+    # cajado com ampulheta de areia rubra
+    a = P['ArmR']
+    gx, gy = -0.29, -0.15
+    a.seg((gx, gy, 0.0), (gx, gy, 1.62), 0.028, wood)
+    for zz in (1.62, 1.98):
+        loft(a, [(gx, gy, zz - 0.02, 0.08, 0.08, 2.0), (gx, gy, zz + 0.02, 0.08, 0.08, 2.0)], wood, n=10)
+    for k in range(3):
+        t = 2 * math.pi * k / 3
+        a.seg((gx + math.cos(t) * 0.07, gy + math.sin(t) * 0.07, 1.62), (gx + math.cos(t) * 0.07, gy + math.sin(t) * 0.07, 1.98), 0.014, wood)
+    # ampulheta sem vidro opaco: só a areia acesa, que é o que se lê de longe
+    loft(a, [(gx, gy, 1.64, 0.055, 0.055, 2.0), (gx, gy, 1.75, 0.03, 0.03, 2.0), (gx, gy, 1.79, 0.012, 0.012, 2.0)], sand, n=10)
+    loft(a, [(gx, gy, 1.81, 0.012, 0.012, 2.0), (gx, gy, 1.86, 0.02, 0.02, 2.0), (gx, gy, 1.88, 0.0, 0.0)], sand, n=10)
+    a.seg((gx, gy, 1.79), (gx, gy, 1.81), 0.012, glass)
+    a.gem((gx, gy, 2.06), 0.03, 0.1, glow)
+    # pés descalços sob o véu
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.1 * side
+        loft(l, [(x, -0.08, 0.0, 0.04, 0.09, 2.3), (x, -0.08, 0.03, 0.04, 0.09, 2.3), (x, -0.03, 0.07, 0.035, 0.045, 2.3), (x, 0.0, 0.3, 0.035, 0.035, 2.0)], skin, n=10)
+    # cabeça: máscara lisa de sal com rasgo de luz, terceiro olho e coque alto de faixas
+    h = P['Head']
+    h.seg((0, 0.02, 1.43), (0, 0.0, 1.52), 0.035, skin)
+    blob(h, (0, -0.02, 1.62), 0.1, veilD, n=12, rings=7, sq=(0.9, 1.0, 1.15))
+    loft(h, [(0, -0.07, 1.5, 0.07, 0.05, 2.0), (0, -0.1, 1.58, 0.085, 0.05, 2.0), (0, -0.1, 1.68, 0.085, 0.05, 2.0),
+             (0, -0.08, 1.74, 0.06, 0.04, 2.0)], mask, n=12, arc=(-85, 85))
+    h.seg((-0.055, -0.15, 1.625), (0.055, -0.15, 1.625), 0.012, glow, d=0.01)                        # rasgo de luz
+    h.gem((0, -0.14, 1.71), 0.018, 0.05, glow)                                                      # terceiro olho
+    loft(h, [(0, 0.04, 1.7, 0.07, 0.07, 2.0), (0, 0.05, 1.8, 0.065, 0.065, 2.0), (0, 0.04, 1.92, 0.045, 0.045, 2.0),
+             (0, 0.03, 1.96, 0.0, 0.0)], red, n=12)
+    for k in range(3):
+        loft(h, [(0, 0.045, 1.74 + k * 0.06, 0.072, 0.072, 2.0), (0, 0.045, 1.76 + k * 0.06, 0.072, 0.072, 2.0)], veil, n=12)
+    loft(h, [(0, 0.04, 1.6, 0.13, 0.12, 2.0), (0, 0.06, 1.72, 0.12, 0.11, 2.0), (0, 0.08, 1.78, 0.06, 0.06, 2.0)], veil, n=14, arc=(70, 290))   # véu da cabeça
+    return finish(name, cat, coll, P)
+
+
+def build_vidente():
+    """Monta a Vidente das Areias na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = vidente(c)
+    r.location = (114, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
