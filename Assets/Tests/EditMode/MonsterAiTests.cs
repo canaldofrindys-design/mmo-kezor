@@ -85,7 +85,7 @@ namespace Kezor.Tests
         public void MonstersNeverWalkIntoTheVillage()
         {
             var gs = NewServer();
-            gs.Handle(1, "CREATE Abrigo PAT");
+            gs.Handle(1, "CREATE Abrigo GUA");
             var c = gs.GetCharacter(1)!;
             var wolf = gs.Monsters.Values.First(x => x.Def == MonsterCatalog.AshWolf && x.MapId == MapDefinition.ValeId);
             c.X = gs.Map.SafeX; c.Z = gs.Map.SafeZ - 12;        // dentro da vila, perto do portão sul

@@ -52,9 +52,9 @@ requirements:
 - id: TR-classes-001
   system: classes
   gdd: design/gdd/classes-and-attributes.md
-  requirement: "7 classes com definição estática (ClassDefinition: atributos iniciais, pontos por nível, constantes, alcance, movimento) lida por servidor e cliente"
+  requirement: "Classe única (Guardião Rúnico) com definição estática (ClassDefinition: atributos iniciais, pontos por nível, constantes, alcance, movimento) lida por servidor e cliente; números 1 a 6 do enum reservados"
   created: 2026-11-30
-  revised: ""
+  revised: 2026-12-10
   status: active
 
 - id: TR-classes-002
@@ -86,8 +86,8 @@ requirements:
   gdd: design/gdd/classes-and-attributes.md
   requirement: "5º atributo Comando só para o Comandante (inicial 25, máx. 32 767, volta a 25 no renascimento) no modelo, no comando de pontos e na janela Personagem"
   created: 2026-11-30
-  revised: ""
-  status: active
+  revised: 2026-12-10
+  status: cancelled   # o Comandante saiu do jogo (classe única desde 2026-12-10)
 
 - id: TR-classes-006
   system: classes
@@ -166,8 +166,8 @@ requirements:
   gdd: design/gdd/combat-and-skills.md
   requirement: "Ecos da Invocadora como entidades aliadas do servidor (A*, até 2, 30 s), sem ser alvo, escalando com o Power de quem invocou; abate e DoT creditados a ela"
   created: 2026-11-30
-  revised: ""
-  status: active
+  revised: 2026-12-10
+  status: cancelled   # a Invocadora saiu do jogo (classe única desde 2026-12-10)
 
 - id: TR-combat-009
   system: combat

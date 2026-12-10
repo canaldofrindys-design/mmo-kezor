@@ -238,7 +238,7 @@ namespace Kezor.Server.Data
                 return root.A("entries").OfType<IDictionary<string, object?>>().Select(Ranking.FromJson).ToList();
             // sem ranking salvo: monta a partir dos personagens
             return Query(c, "SELECT data FROM characters").Select(r => MiniJson.Read((string)r[0]!)).OfType<IDictionary<string, object?>>()
-                .Select(o => { Enum.TryParse<CharacterClass>(o.S("class"), out var cls); return new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp") }; })
+                .Select(o => { Enum.TryParse<CharacterClass>(o.S("class"), out var cls); return new RankingEntry { Name = o.S("name"), Class = ClassDefinition.FromSaved((int)cls), Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp") }; })
                 .ToList();
         }
 

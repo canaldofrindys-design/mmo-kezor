@@ -63,7 +63,7 @@ namespace Kezor.Tests
             Assert.AreEqual(2, st.Channel); Assert.AreEqual(0, st.Players); Assert.AreEqual(2, st.MaxPlayers);
             Assert.AreEqual(Protocol.GameVersion, st.Version);
             gs.Handle(1, "CREATE Primo GUA");
-            gs.Handle(2, "CREATE Dois ARC");
+            gs.Handle(2, "CREATE Dois GUA");
             st = ServerStatus.ParseReply(gs.Handle(7, "STATUS"))!;
             Assert.AreEqual(2, st.Players);
             Assert.AreEqual("lotado", st.Load);
@@ -76,7 +76,7 @@ namespace Kezor.Tests
         {
             var gs = new GameServer(new SystemRandom(4), options: new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0, RequireAccounts = true, PasswordIterations = 2000, MaxPlayers = 1 });
             gs.Handle(1, "REGISTER primeira segredo1"); gs.Handle(1, "CREATE Ana GUA"); StringAssert.StartsWith("OK", gs.Handle(1, "PLAY Ana"));
-            gs.Handle(2, "REGISTER segunda segredo1"); gs.Handle(2, "CREATE Bia ARC");
+            gs.Handle(2, "REGISTER segunda segredo1"); gs.Handle(2, "CREATE Bia GUA");
             StringAssert.Contains("lotado", gs.Handle(2, "PLAY Bia"));
             Assert.AreEqual(1, ServerStatus.ParseReply(gs.Handle(3, "STATUS"))!.Players);
         }

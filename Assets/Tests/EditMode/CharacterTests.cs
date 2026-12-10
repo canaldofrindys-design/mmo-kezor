@@ -7,20 +7,9 @@ namespace Kezor.Tests
     public class CharacterTests
     {
         [Test]
-        public void ClassesHaveDistinctBaseStats()
-        {
-            var dk = new Character(1, "dk", CharacterClass.Warden);
-            var dw = new Character(2, "dw", CharacterClass.Arcanist);
-            Assert.Greater(dk.MaxHp, dw.MaxHp);
-            Assert.Greater(dw.MaxMp, dk.MaxMp);
-            Assert.Greater(dw.GetCombatStats().MaxMagic, 0);
-            Assert.AreEqual(0, dk.GetCombatStats().MaxMagic);
-        }
-
-        [Test]
         public void LevelUpGrantsPoints()
         {
-            var c = new Character(1, "a", CharacterClass.Ranger);
+            var c = new Character(1, "a", CharacterClass.Warden);
             int lv = c.GainExperience(Character.ExpToNext(1) + Character.ExpToNext(2));
             Assert.AreEqual(2, lv);
             Assert.AreEqual(3, c.Level);
@@ -56,14 +45,9 @@ namespace Kezor.Tests
         [Test]
         public void EquipChecksClassAndRequirements()
         {
-            var dw = new Character(1, "a", CharacterClass.Arcanist);
-            dw.Inventory.TryAdd(new Item(ItemDatabase.IronBlade), out var s);
-            Assert.IsFalse(dw.Equip(s, out var err));
-            StringAssert.Contains("classe", err);
-
             var dk = new Character(2, "b", CharacterClass.Warden);
-            dk.Inventory.TryAdd(new Item(ItemDatabase.StormBlade), out s);
-            Assert.IsFalse(dk.Equip(s, out err));
+            dk.Inventory.TryAdd(new Item(ItemDatabase.StormBlade), out var s);
+            Assert.IsFalse(dk.Equip(s, out var err));
             StringAssert.Contains("força", err);
             dk.Inventory.TryAdd(new Item(ItemDatabase.IronBlade), out s);
             int before = dk.GetCombatStats().MaxDamage;

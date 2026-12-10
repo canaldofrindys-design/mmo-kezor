@@ -72,10 +72,7 @@ namespace Kezor.Core.Characters
 
         public static string ClassBranchName(CharacterClass c) => c switch
         {
-            CharacterClass.Warden => "Juramento Rúnico", CharacterClass.Arcanist => "Profundezas do Véu",
-            CharacterClass.Ranger => "Lei da Mata", CharacterClass.Bladeweaver => "Trama da Lâmina",
-            CharacterClass.Commander => "Legião", CharacterClass.Invoker => "Coro dos Ecos",
-            CharacterClass.EmberFist => "Forja Viva", _ => "Classe",
+            CharacterClass.Warden => "Juramento Rúnico", _ => "Classe",
         };
 
         public static string BranchName(int branch, CharacterClass c) => branch == 2 ? ClassBranchName(c) : BranchNames[branch];
@@ -141,42 +138,6 @@ namespace Kezor.Core.Characters
                 "Runa do Juramento", "Placa Gravada", "Vigília Rúnica", "Selo de Pedra", "Marca do Escudo", "Ritmo do Martelo",
                 "Runa Ardente", "Égide Rúnica", "Marcha Rúnica", "Golpe do Juramento", "Pacto de Ferro", "Runa Sedenta",
                 "Sentença Rúnica", "Guardião Eterno", "Olho do Juramento",
-            }, false, false));
-            Branch(2100, 2, ClassMask.Arcanist, Pattern(new[]
-            {
-                "Véu Desperto", "Poço Arcano", "Respiração Calma", "Fio do Véu", "Manto de Névoa", "Olhar Além",
-                "Maré Arcana", "Reserva Profunda", "Passo Etéreo", "Eco do Véu", "Véu Protetor", "Mente Serena",
-                "Ruptura do Véu", "Muralha de Névoa", "Abismo Arcano",
-            }, true, false));
-            Branch(2200, 2, ClassMask.Ranger, Pattern(new[]
-            {
-                "Pena Afiada", "Couro Curtido", "Trilha Longa", "Olho de Falcão", "Pele de Lobo", "Corda Tensa",
-                "Flecha Funda", "Camuflagem", "Pés de Raposa", "Ponta Serrilhada", "Casca de Carvalho", "Caçada Viva",
-                "Chuva de Penas", "Espírito da Mata", "Tiro do Predador",
-            }, false, false));
-            Branch(2300, 2, ClassMask.Bladeweaver, Pattern(new[]
-            {
-                "Fio Rúnico", "Trama Arcana", "Dança Leve", "Corte Marcado", "Malha do Véu", "Ritmo da Lâmina",
-                "Gume Encantado", "Bainha de Mana", "Passo Cortante", "Lâmina Dupla", "Guarda Tecida", "Sede do Fio",
-                "Corte do Véu", "Trama Viva", "Tempestade de Fios",
-            }, false, true));
-            Branch(2400, 2, ClassMask.Commander, Pattern(new[]
-            {
-                "Voz de Comando", "Estandarte Firme", "Marcha Longa", "Ordem de Ataque", "Formação Cerrada", "Tambor de Guerra",
-                "Carga do Estandarte", "Bandeira de Lume", "Avanço da Tropa", "Golpe de Honra", "Linha de Escudos", "Saque de Guerra",
-                "Brado Rubro", "Legião de Ferro", "Comando Absoluto",
-            }, false, false));
-            Branch(2500, 2, ClassMask.Invoker, Pattern(new[]
-            {
-                "Eco Primeiro", "Lago de Ecos", "Sopro Antigo", "Voz Dupla", "Véu dos Mortos", "Sussurro Certeiro",
-                "Coro de Ecos", "Memória Funda", "Guarda Espectral", "Lamento Agudo", "Selo do Silêncio", "Fôlego dos Ecos",
-                "Sinfonia Morta", "Abrigo Fantasma", "Grande Coro",
-            }, true, false));
-            Branch(2600, 2, ClassMask.EmberFist, Pattern(new[]
-            {
-                "Nó dos Dedos", "Pele Endurecida", "Fôlego de Forja", "Brasa no Punho", "Calo de Ferro", "Golpe em Cadeia",
-                "Punho Rubro", "Couraça Viva", "Passo de Brasa", "Gancho Fundo", "Postura de Forja", "Punho Sedento",
-                "Fluxo Ardente", "Corpo de Bigorna", "Punho do Vulcão",
             }, false, false));
         }
     }

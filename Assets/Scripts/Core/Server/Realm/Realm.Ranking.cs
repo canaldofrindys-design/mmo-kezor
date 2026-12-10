@@ -80,10 +80,10 @@ namespace Kezor.Core.Server.Realm
             {
                 case RankingSubmit sub:
                     var row = sub.Row;
-                    _ranking.Update(row.Name, (CharacterClass)row.Class, row.Level, row.Rebirths, row.Experience, row.Command, row.Ascension);
+                    _ranking.Update(row.Name, ClassDefinition.FromSaved((int)row.Class), row.Level, row.Rebirths, row.Experience, row.Command, row.Ascension);
                     return true;
                 case ArenaPointsSubmit ap:
-                    _ranking.AddArena(ap.Hero, (CharacterClass)ap.Class, ap.Week, ap.Points);
+                    _ranking.AddArena(ap.Hero, ClassDefinition.FromSaved((int)ap.Class), ap.Week, ap.Points);
                     return true;
                 case RankingRemove rm:
                     _ranking.Remove(rm.Hero);
@@ -91,7 +91,7 @@ namespace Kezor.Core.Server.Realm
                 case RankingQuery q:
                 {
                     IEnumerable<GuildRankingEntry> guilds = _guildSvc == null ? Array.Empty<GuildRankingEntry>() : _ranking.Guilds(_guildSvc.Guilds.Values);
-                    var text = _ranking.Answer(q.Kind, q.Hero, (CharacterClass)q.HeroClass, h => _guildSvc?.GuildOf(h)?.Name, guilds, out var line, q.ArenaWeek);
+                    var text = _ranking.Answer(q.Kind, q.Hero, ClassDefinition.FromSaved((int)q.HeroClass), h => _guildSvc?.GuildOf(h)?.Name, guilds, out var line, q.ArenaWeek);
                     if (line != null) Reply(new SessionLines(q.WorldId, q.SessionId, new[] { line }));
                     Reply(new GuildReply(q.WorldId, q.SessionId, text));
                     return true;

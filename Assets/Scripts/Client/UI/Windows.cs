@@ -248,7 +248,7 @@ namespace Kezor.Client.UI
             _free.Set(m.FreePoints > 0 ? $"Pontos livres: <color=#ffb347><b>{m.FreePoints}</b></color>" : "Pontos livres: <color=#7d7366>0</color>");
             _stat["STR"].Set(m.Str.ToString()); _stat["AGI"].Set(m.Agi.ToString()); _stat["VIT"].Set(m.Vit.ToString()); _stat["ENE"].Set(m.Ene.ToString());
             _stat["CMD"].Set(m.Cmd.ToString());
-            _cmdRow.style.display = m.Class == CharacterClass.Commander ? DisplayStyle.Flex : DisplayStyle.None;
+            _cmdRow.style.display = DisplayStyle.None;
             foreach (var b in _plus) b.SetEnabled(m.FreePoints > 0);
             _derived.Set($"Vida <b>{m.Hp}/{m.MaxHp}</b>     Mana <b>{m.Mp}/{m.MaxMp}</b>\n" +
                          $"Dano físico <b>{m.MinDmg}~{m.MaxDmg}</b>" + (m.MaxMag > 0 ? $"     Dano mágico <b>{m.MinMag}~{m.MaxMag}</b>" : "") + "\n" +
@@ -285,9 +285,6 @@ namespace Kezor.Client.UI
                 _note.Set(m.Class switch
                 {
                     CharacterClass.Warden => "<color=#ffb347>Combo (nível 10+): 3 skills seguidas, com 2 diferentes, em até 3 s (Corte Rúnico, skills de arma e as de orbe).</color>",
-                    CharacterClass.EmberFist => "<color=#ff8a3a>Fluxo de Brasa (nível 10+): 5 golpes no mesmo alvo, até 1,5 s entre eles, soltam uma explosão (FOR+AGI).</color>",
-                    CharacterClass.Commander => "<color=#ffd36a>Estandartes: um de cada tipo; a aura vale para você e o grupo no raio. Energia fortalece a aura.</color>",
-                    CharacterClass.Invoker => "<color=#b8f0ff>Ecos: até 2 ao mesmo tempo; lutam pelo seu alvo e somem se você trocar de mapa.</color>",
                     _ => "",
                 } + "\n<color=#7d7366>Skills novas: use o orbe/pergaminho (cai de monstros; os básicos a Mercadora Tália vende). Arma ou escudo com Skill dá a skill dele enquanto equipado.</color>");
             }

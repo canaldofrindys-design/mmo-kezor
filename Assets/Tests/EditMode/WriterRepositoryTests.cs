@@ -135,7 +135,7 @@ namespace Kezor.Tests
                 // Act: o caminho inteiro de um jogador
                 StringAssert.StartsWith("OK", t.Ask(1, $"REGISTER alex {Pass}"));
                 StringAssert.StartsWith("OK criado", t.Ask(1, "CREATE Ana GUA"));
-                StringAssert.StartsWith("OK criado", t.Ask(1, "CREATE Bia ARC"));
+                StringAssert.StartsWith("OK criado", t.Ask(1, "CREATE Bia GUA"));
                 StringAssert.Contains("Ana", t.Ask(1, "CHARS"));
                 StringAssert.StartsWith("OK", t.Ask(1, "PLAY Ana"));
                 t.W.GetCharacter(1)!.Gold = 4321;

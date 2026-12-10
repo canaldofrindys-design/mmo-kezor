@@ -27,7 +27,7 @@ namespace Kezor.Tests
             Assert.IsNotNull(CraftingCatalog.Get(1));
             Assert.AreEqual(CraftingCatalog.All.Count, CraftingCatalog.All.Select(r => r.Id).Distinct().Count());
             var gear = CraftingCatalog.All.Where(r => r.IsGear).ToList();
-            Assert.Greater(gear.Count, 50);
+            Assert.Greater(gear.Count, 20);   // só o equipamento do Guardião Rúnico (classe única desde 2026-12-10)
             Assert.IsTrue(gear.All(r => r.Result.DropLevel >= 15 && r.Result.DropLevel <= 65 && !r.Result.Epic));
             Assert.IsTrue(gear.All(r => r.SuccessPercent >= 55 && r.SuccessPercent <= 90));
             // mais alto pede mais ofício

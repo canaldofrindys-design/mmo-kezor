@@ -19,41 +19,25 @@ namespace Kezor.Client
         public static int ClassWeaponId(CharacterClass c) => c switch
         {
             CharacterClass.Warden => 1,         // Lâmina de Ferro
-            CharacterClass.Arcanist => 10,      // Cajado de Aprendiz
-            CharacterClass.Bladeweaver => 50,   // Lâmina Rúnica Curta
-            CharacterClass.Commander => 53,     // Lança de Recruta
-            CharacterClass.Invoker => 56,       // Tomo do Eco Menor
-            CharacterClass.EmberFist => 59,     // Manoplas de Couro Cru
-            _ => 20,                            // Arco de Caça
+            _ => 1,
         };
 
         /// <summary>Modelos das armas (Resources/Models/Equip), usados no chão, no ícone e na prévia do inventário.</summary>
         internal static readonly Dictionary<int, string> WeaponModels = new Dictionary<int, string>
         {
             { 1, "Arma_LaminaFerro" }, { 3, "Arma_MachadoGuerra" }, { 2, "Arma_MontanteTempestade" }, { 30, "Arma_LaminaVortice" }, { 40, "Arma_FendenteRubro" },
-            { 10, "Arma_CajadoAprendiz" }, { 12, "Arma_VarinhaAmbar" }, { 11, "Arma_CajadoOraculo" }, { 41, "Arma_CetroAuroraVelada" },
-            { 20, "Arma_ArcoCaca" }, { 21, "Arma_ArcoComposto" }, { 22, "Arma_ArcoVentoNorte" }, { 42, "Arma_ArcoSussurroBrasa" },
             { 120, "Escudo_Bronze" }, { 121, "Escudo_PavesJuramento" },
-            { 50, "Arma_LaminaRunicaCurta" }, { 51, "Arma_SabreCrepusculo" }, { 52, "Arma_EspadaMarePrismatica" }, { 43, "Arma_LaminaAstralPartida" },
-            { 53, "Arma_LancaRecruta" }, { 54, "Arma_LancaVanguarda" }, { 55, "Arma_AlabardaBastiao" }, { 44, "Arma_HasteJuramentoSolar" },
-            { 56, "Arma_TomoEcoMenor" }, { 57, "Arma_SinoPrataVelada" }, { 58, "Arma_GrimorioMilEcos" }, { 45, "Arma_SinoSilencioEterno" },
-            { 59, "Arma_ManoplasCouroCru" }, { 60, "Arma_ManoplasFerroFundido" }, { 61, "Arma_PunhosMagma" }, { 46, "Arma_NucleoBrasaViva" },
             // Geada Rubra (Colosso da Escarpa): modelos existentes, recoloridos em vermelho-gelo (WeaponTints)
-            { 70, "Arma_MontanteTempestade" }, { 71, "Arma_CajadoOraculo" }, { 72, "Arma_ArcoVentoNorte" }, { 73, "Arma_EspadaMarePrismatica" },
-            { 74, "Arma_AlabardaBastiao" }, { 75, "Arma_GrimorioMilEcos" }, { 76, "Arma_PunhosMagma" },
+            { 70, "Arma_MontanteTempestade" },
             // Armas do roteiro (design/gdd/items-high-tier.md §3.4): modelos existentes com tinta própria de cada faixa
             // Ossário (tier 4): modelos da Geada Rubra cor de osso
-            { 77, "Arma_MontanteTempestade" }, { 78, "Arma_CajadoOraculo" }, { 79, "Arma_ArcoVentoNorte" }, { 80, "Arma_EspadaMarePrismatica" },
-            { 81, "Arma_AlabardaBastiao" }, { 82, "Arma_GrimorioMilEcos" }, { 83, "Arma_PunhosMagma" },
+            { 77, "Arma_MontanteTempestade" },
             // Sal Rubro (tier 5): modelos das épicas cor de sal rosado
-            { 84, "Arma_FendenteRubro" }, { 85, "Arma_CetroAuroraVelada" }, { 86, "Arma_ArcoSussurroBrasa" }, { 87, "Arma_LaminaAstralPartida" },
-            { 88, "Arma_HasteJuramentoSolar" }, { 89, "Arma_SinoSilencioEterno" }, { 90, "Arma_NucleoBrasaViva" },
+            { 84, "Arma_FendenteRubro" },
             // Pântano Lúgubre (tier 6): modelos das épicas cor de lodo esverdeado
-            { 98, "Arma_FendenteRubro" }, { 99, "Arma_CetroAuroraVelada" }, { 105, "Arma_ArcoSussurroBrasa" }, { 106, "Arma_LaminaAstralPartida" },
-            { 107, "Arma_HasteJuramentoSolar" }, { 108, "Arma_SinoSilencioEterno" }, { 109, "Arma_NucleoBrasaViva" },
+            { 98, "Arma_FendenteRubro" },
             // Cidadela Partida (tier 7): modelos das épicas em brasa negra
-            { 91, "Arma_FendenteRubro" }, { 92, "Arma_CetroAuroraVelada" }, { 93, "Arma_ArcoSussurroBrasa" }, { 94, "Arma_LaminaAstralPartida" },
-            { 95, "Arma_HasteJuramentoSolar" }, { 96, "Arma_SinoSilencioEterno" }, { 97, "Arma_NucleoBrasaViva" },
+            { 91, "Arma_FendenteRubro" },
             // escudos das faixas altas: modelos próprios (Art/scripts/kezor_escudos.py), sem tinta por cima
             { 122, "Escudo_PavesOssos" }, { 123, "Escudo_SalRubro" }, { 124, "Escudo_BaluarteRachado" }, { 125, "Escudo_PantanoLugubre" },
         };
@@ -114,12 +98,7 @@ namespace Kezor.Client
         /// <summary>Armas que reaproveitam um modelo com outra cor (Geada Rubra: vermelho com reflexo de gelo).</summary>
         internal static readonly Dictionary<int, Color> WeaponTints = new Dictionary<int, Color>
         {
-            { 70, new Color(1.25f, 0.62f, 0.7f) }, { 71, new Color(1.25f, 0.62f, 0.7f) }, { 72, new Color(1.25f, 0.62f, 0.7f) }, { 73, new Color(1.25f, 0.62f, 0.7f) },
-            { 74, new Color(1.25f, 0.62f, 0.7f) }, { 75, new Color(1.25f, 0.62f, 0.7f) }, { 76, new Color(1.25f, 0.62f, 0.7f) },
-            { 77, Bone }, { 78, Bone }, { 79, Bone }, { 80, Bone }, { 81, Bone }, { 82, Bone }, { 83, Bone },
-            { 84, Salt }, { 85, Salt }, { 86, Salt }, { 87, Salt }, { 88, Salt }, { 89, Salt }, { 90, Salt },
-            { 98, Mire }, { 99, Mire }, { 105, Mire }, { 106, Mire }, { 107, Mire }, { 108, Mire }, { 109, Mire },
-            { 91, BlackEmber }, { 92, BlackEmber }, { 93, BlackEmber }, { 94, BlackEmber }, { 95, BlackEmber }, { 96, BlackEmber }, { 97, BlackEmber },
+            { 70, new Color(1.25f, 0.62f, 0.7f) }, { 77, Bone }, { 84, Salt }, { 98, Mire }, { 91, BlackEmber },
         };
 
         /// <summary>

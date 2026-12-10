@@ -33,7 +33,7 @@ namespace Kezor.Core.Server
             var kind = p.Length > 1 ? p[1].ToUpperInvariant() : "GERAL";
             if (_realm != null)
             {
-                if (!Ranking.ValidKind(kind)) return "ERR use RANKING GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN";
+                if (!Ranking.ValidKind(kind)) return "ERR use RANKING GERAL|GUILDAS|ARENA|GUA";
                 return BeginGuild(s, new RankingQuery(WorldId, s.Id, c.Name, (int)c.Class, kind, ArenaWeekNow));
             }
             var text = _ranking.Answer(kind, c.Name, c.Class, h => GuildOf(h)?.Name, _ranking.Guilds(_guildDir.All.Values), out var line, ArenaWeekNow);

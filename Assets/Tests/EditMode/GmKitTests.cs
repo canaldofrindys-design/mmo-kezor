@@ -24,7 +24,7 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void Kit_EveryClass_WieldsTheWeaponOfItsBand([Values("GUA", "ARC", "PAT", "LAM", "COM", "INV", "PUN")] string cls,
+        public void Kit_EveryClass_WieldsTheWeaponOfItsBand([Values("GUA")] string cls,
                                                              [Values(275, 350)] int level)
         {
             // Arrange: a arma da faixa do nível (a de maior nível de drop até o nível + 10) da classe
@@ -37,16 +37,6 @@ namespace Kezor.Tests
 
             // Assert: os pontos pagam os requisitos da arma antes do resto
             Assert.AreEqual(band.Id, c.Equipment[EquipSlot.RightHand].Def.Id, $"{cls} {level} segura {band.Name}");
-        }
-
-        [Test]
-        public void Kit_Bladeweaver_GetsSomeAgility_ToBeHitLessOften()
-        {
-            var (gs, c) = HeroAt(275, cls: "LAM");
-
-            gs.Handle(1, "GM KIT");
-
-            Assert.GreaterOrEqual(c.GetCombatStats().DefenseRate, 60, "a Lâmina não fica com taxa de defesa quase zero");
         }
 
         [Test]

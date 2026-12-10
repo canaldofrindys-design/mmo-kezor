@@ -103,18 +103,5 @@ namespace Kezor.Tests
             Assert.AreEqual((100 + 60 + 40) / 2, ComboTracker.ComboDamage(s));
         }
 
-        [Test]
-        public void EmberFlowNeedsFiveHitsOnTheSameTargetWithinOnePointFiveSeconds()
-        {
-            var f = new EmberFlow();
-            for (int i = 0; i < 4; i++) Assert.IsFalse(f.Register(7, i * 1.0));
-            Assert.IsTrue(f.Register(7, 4.0), "5º acerto");
-            var gap = new EmberFlow();
-            gap.Register(7, 0); gap.Register(7, 1); gap.Register(7, 2);
-            gap.Register(7, 3.6);                                    // 1,6 s: zera e conta 1
-            Assert.AreEqual(1, gap.Embers);
-            var s = new Attributes(100, 50, 30, 10);
-            Assert.AreEqual((100 + 50) * 4 / 5, EmberFlow.FlowDamage(s));
-        }
     }
 }

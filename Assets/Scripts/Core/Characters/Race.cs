@@ -14,7 +14,6 @@ namespace Kezor.Core.Characters
     /// </summary>
     /// <example><code>
     /// var def = RaceDefinition.Get(Race.Rochan);
-    /// if (!def.Allows(CharacterClass.Arcanist)) { /* "Rochanos não seguem o caminho do Arcanista" */ }
     /// </code></example>
     public sealed class RaceDefinition
     {
@@ -49,7 +48,7 @@ namespace Kezor.Core.Characters
             Race = Race.Human, DisplayName = "Humano", Code = "HUM",
             Lore = "O povo de Brasalume, que reergueu a vila depois das Cinzas. Aprende qualquer ofício de armas ou de saber.",
             StatBonus = new Attributes(2, 2, 2, 2), HpPercent = 0, MpPercent = 0, DefenseRatePercent = 5,
-            Classes = ClassMask.Warden | ClassMask.Arcanist | ClassMask.Ranger | ClassMask.Bladeweaver | ClassMask.Commander,
+            Classes = ClassMask.Warden,
             Trait = "Versátil: +2 em todos os atributos e +5% de taxa de defesa"
         };
 
@@ -58,7 +57,7 @@ namespace Kezor.Core.Characters
             Race = Race.Silvan, DisplayName = "Silvano", Code = "SIL",
             Lore = "Guardiões do Bosque Cinzento, de vida longa e passos leves. Ouvem o Véu como quem ouve o vento.",
             StatBonus = new Attributes(0, 4, 0, 4), MpPercent = 5, MoveSpeedPercent = 5,
-            Classes = ClassMask.Ranger | ClassMask.Arcanist | ClassMask.Invoker,
+            Classes = ClassMask.All,
             BodyHeight = 1.04f, BodyWidth = 0.94f,
             Trait = "Ágil: +5% de velocidade de movimento e +5% de mana"
         };
@@ -68,7 +67,7 @@ namespace Kezor.Core.Characters
             Race = Race.Umbral, DisplayName = "Umbral", Code = "UMB",
             Lore = "Nascidos à sombra do Véu, de pele cinza-azulada. Golpeiam primeiro e perguntam depois.",
             StatBonus = new Attributes(3, 3, -2, 4), HpPercent = -5, CritPercent = 5,
-            Classes = ClassMask.Bladeweaver | ClassMask.Invoker | ClassMask.Arcanist | ClassMask.Ranger,
+            Classes = ClassMask.All,
             BodyHeight = 1.0f, BodyWidth = 0.96f,
             Trait = "Letal: +5% de chance de crítico, −5% de vida"
         };
@@ -78,7 +77,7 @@ namespace Kezor.Core.Characters
             Race = Race.Cinzan, DisplayName = "Cinzano", Code = "CIN",
             Lore = "Tribos das planícies queimadas que sobreviveram às Cinzas. Corpos enormes, vozes de trovão.",
             StatBonus = new Attributes(4, -2, 6, 0), HpPercent = 10, MoveSpeedPercent = -3,
-            Classes = ClassMask.Warden | ClassMask.EmberFist | ClassMask.Commander | ClassMask.Invoker,
+            Classes = ClassMask.Warden,
             BodyHeight = 1.08f, BodyWidth = 1.1f,
             Trait = "Robusto: +10% de vida, −3% de velocidade de movimento"
         };
@@ -88,7 +87,7 @@ namespace Kezor.Core.Characters
             Race = Race.Rochan, DisplayName = "Rochano", Code = "ROC",
             Lore = "Mineiros e ferreiros das encostas de pedra. Baixos, teimosos e os melhores artesãos de Kezor.",
             StatBonus = new Attributes(3, 0, 5, 0), HpPercent = 5, CraftBonusPercent = 10,
-            Classes = ClassMask.Warden | ClassMask.EmberFist | ClassMask.Commander,
+            Classes = ClassMask.Warden,
             BodyHeight = 0.86f, BodyWidth = 1.12f,
             Trait = "Artesão: +10% de sucesso no crafting e +5% de vida"
         };

@@ -498,18 +498,11 @@ namespace Kezor.Client
                                         _fx.ClawSlash(t.transform.position + Vector3.up * t.Height * 0.55f, a.transform.position, ClawColor(a.TypeId), Mathf.Clamp(def?.Scale ?? 1f, 0.8f, 2.4f));
                                     }));
                                 }
-                                if (a.Kind == EntityKind.Player && State.Entities.TryGetValue(a.Id, out var ae))
+                                if (a.Kind == EntityKind.Player && State.Entities.ContainsKey(a.Id))
                                 {
-                                    var cls = (CharacterClass)ae.TypeId;
-                                    if (type == HitType.Combo) { _vfx.Combo(t); _fx.Text(TopOf(t) + Vector3.up * 0.4f, "FLUXO!", KezorLook.Hex(KezorPalette.Efeitos.Fogo[1]), 1.3f); }
+                                    if (type == HitType.Combo) { _vfx.Combo(t); _fx.Text(TopOf(t) + Vector3.up * 0.4f, "COMBO!", KezorLook.Hex(KezorPalette.Efeitos.Fogo[1]), 1.3f); }
                                     else if (hsk != null && hsk.AreaRadius > 0) _vfx.AreaVictim(skillId, t);   // o efeito grande vem no FX
-                                    else if (hsk == null || !_vfx.Hit(skillId, a, t, type, NextHitSeq(a.Id, skillId)))
-                                    {   // ataque básico: flecha, orbe ou dardo
-                                        var from = a.transform.position; var to = t.transform.position + Vector3.up * t.Height * 0.6f;
-                                        if (cls == CharacterClass.Ranger) _fx.Projectile(from + Vector3.up * 1.3f, to, true, KezorLook.Hex("#e8d9a8"));
-                                        if (cls == CharacterClass.Invoker) _fx.Projectile(from + Vector3.up * 1.4f, to, false, KezorLook.Hex(KezorPalette.Efeitos.Gelo[1]));
-                                        if (cls == CharacterClass.Arcanist) _fx.Projectile(from + Vector3.up * 1.6f, to, false, KezorLook.Hex(KezorPalette.Efeitos.Raio[1]));
-                                    }
+                                    else if (hsk != null) _vfx.Hit(skillId, a, t, type, NextHitSeq(a.Id, skillId));   // o ataque básico corpo a corpo não tem projétil
                                 }
                             }
                             if (t != null)
@@ -529,7 +522,7 @@ namespace Kezor.Client
                             if (sk == null) break;
                             if (!_vfx.Area(sk.Id, View(ev.I(0)), GroundPos(ev.Fl(2), ev.Fl(3)), sk.AreaRadius))
                             {
-                                var col = sk.Magic ? KezorLook.Hex("#ff7a2a") : (sk.Classes == ClassMask.Ranger ? KezorLook.Hex("#e8d9a8") : KezorLook.Hex("#7fb2ff"));
+                                var col = sk.Magic ? KezorLook.Hex("#ff7a2a") : KezorLook.Hex("#7fb2ff");
                                 _fx.AreaRing(GroundPos(ev.Fl(2), ev.Fl(3)), sk.AreaRadius, col);
                             }
                             _sfx.Play("area", GroundPos(ev.Fl(2), ev.Fl(3)), 0.9f);
@@ -545,7 +538,7 @@ namespace Kezor.Client
                             {
                                 SkillKind.Banner => Models.BannerColor((int)sk.Buff),
                                 SkillKind.Summon => KezorLook.Hex(KezorPalette.Efeitos.Sombra[2]),
-                                _ => sk.Classes == ClassMask.EmberFist ? KezorLook.Hex("#ff6a1a") : KezorLook.Hex("#8fd0ff"),
+                                _ => KezorLook.Hex("#8fd0ff"),
                             };
                             if (!_vfx.Cast(sk, v, pos)) _fx.AreaRing(pos, sk.Kind == SkillKind.Banner ? sk.AuraRadius : 1.6f, col);
                             _sfx.Play(sk.Kind == SkillKind.Banner ? "cast_banner" : sk.Kind == SkillKind.Summon ? "spell_summon" : "cast_buff", pos, 0.9f);

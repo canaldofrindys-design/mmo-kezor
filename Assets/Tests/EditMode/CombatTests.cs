@@ -40,17 +40,6 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void ArcanistSkillUsesMagic()
-        {
-            var a = new Character(1, "a", CharacterClass.Arcanist);
-            var m = new Monster(1, MonsterCatalog.MossSlime, 0, 0);
-            var skill = SkillCatalog.Find(3)!;
-            var r = CombatResolver.Resolve(a, m, skill, new FixedRandom(0, 99, 99, 0));
-            var cs = a.GetCombatStats();
-            Assert.AreEqual(cs.MinMagic + skill.FlatDamage - MonsterCatalog.MossSlime.Defense, r.Damage);
-        }
-
-        [Test]
         public void UpgradedWeaponHitsHarder()
         {
             var a = new Item(ItemDatabase.IronBlade, 0);

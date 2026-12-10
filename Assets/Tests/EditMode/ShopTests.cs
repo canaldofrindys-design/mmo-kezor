@@ -16,7 +16,7 @@ namespace Kezor.Tests
         {
             var gs = new GameServer(new SystemRandom(5), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999 });
             gs.Handle(1, "CREATE Vendedor GUA");
-            gs.Handle(2, "CREATE Freguesa ARC");
+            gs.Handle(2, "CREATE Freguesa GUA");
             var s = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
             s.X = MapDefinition.ValeCenter - 2; s.Z = MapDefinition.ValeCenter - 7; b.X = MapDefinition.ValeCenter - 0.5f; b.Z = MapDefinition.ValeCenter - 7;
             b.Gold = 1_000_000;

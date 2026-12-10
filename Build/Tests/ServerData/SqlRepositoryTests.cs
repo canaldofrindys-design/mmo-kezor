@@ -56,8 +56,8 @@ namespace Kezor.Tests
             a.BannedUntil = DateTime.UtcNow.AddDays(2); a.BanReason = "teste";
             db.Save(a);
 
-            var c = new Character(1, "Heroi", CharacterClass.Arcanist) { Gold = 12345, AccountName = "Conta1" };
-            c.Inventory.TryAdd(new Item(ItemDatabase.ApprenticeStaff, 7), out var slot); c.Equip(slot, out _);
+            var c = new Character(1, "Heroi", CharacterClass.Warden) { Gold = 12345, AccountName = "Conta1" };
+            c.Inventory.TryAdd(new Item(ItemDatabase.IronBlade, 7), out var slot); c.Equip(slot, out _);
             db.Save(c);
             c.Gold = 999; db.Save(c);   // atualizar a mesma linha
 
@@ -71,7 +71,7 @@ namespace Kezor.Tests
 
             var c2 = again.Load("HEROI")!;
             Assert.AreEqual(999, c2.Gold);
-            Assert.AreEqual(CharacterClass.Arcanist, c2.Class);
+            Assert.AreEqual(CharacterClass.Warden, c2.Class);
             Assert.AreEqual(7, c2.Equipment[EquipSlot.RightHand].Level);
             Assert.AreEqual(1, again.CountCharacters());
 
@@ -109,7 +109,7 @@ namespace Kezor.Tests
         {
             var gs = new GameServer(new SystemRandom(1), repo: Open(), options: Opt());
             StringAssert.StartsWith("OK", gs.Handle(1, "REGISTER jogador segredo1"));
-            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Duradouro LAM"));
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Duradouro GUA"));
             StringAssert.StartsWith("OK", gs.Handle(1, "PLAY Duradouro"));
             gs.GetCharacter(1)!.Gold = 777_777;
             gs.Disconnect(1);   // salva no banco
@@ -140,7 +140,7 @@ namespace Kezor.Tests
             var gs = new GameServer(new SystemRandom(1), repo: new JsonFileRepository(jsonDir), options: Opt());
             gs.Handle(1, "REGISTER antigo segredo1");
             gs.Handle(1, "CREATE Veterano GUA");
-            gs.Handle(1, "CREATE Segundo PAT");
+            gs.Handle(1, "CREATE Segundo GUA");
             gs.Handle(1, "PLAY Veterano");
             gs.GetCharacter(1)!.Gold = 4242;
             gs.Disconnect(1);

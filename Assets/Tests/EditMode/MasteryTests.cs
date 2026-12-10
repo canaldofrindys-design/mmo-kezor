@@ -54,7 +54,6 @@ namespace Kezor.Tests
             Assert.IsFalse(locked.Ascension.LearnMastery(locked, 1, out var e0)); StringAssert.Contains("nível 400", e0);
             var c = Ascended(CharacterClass.Warden, 50);
             Assert.IsFalse(c.Ascension.LearnMastery(c, 2, out var e1), "Ciclone de Aço é de livro e não foi aprendida"); StringAssert.Contains("aprenda", e1);
-            Assert.IsFalse(c.Ascension.LearnMastery(c, 3, out var e2), "Dardo Etéreo é do Arcanista"); StringAssert.Contains("classe", e2);
             Assert.IsFalse(c.Ascension.LearnMastery(c, 0, out _), "o ataque básico não tem Maestria");
             c.LearnedSkills.Add(2);
             Assert.IsTrue(c.Ascension.LearnMastery(c, 2, out _));
@@ -65,12 +64,12 @@ namespace Kezor.Tests
         [Test]
         public void ManaCostDropsOnePercentPerRank()
         {
-            var c = Ascended(CharacterClass.Arcanist, 50);
-            var furnace = SkillCatalog.Find(42)!;   // Fornalha do Véu, 160 de mana
-            c.LearnedSkills.Add(42);
-            Assert.AreEqual(160, c.ManaCostOf(furnace));
-            for (int i = 0; i < 10; i++) c.Ascension.LearnMastery(c, 42, out _);
-            Assert.AreEqual(144, c.ManaCostOf(furnace));
+            var c = Ascended(CharacterClass.Warden, 50);
+            var cyclone = SkillCatalog.Find(2)!;   // Ciclone de Aço, 10 de mana
+            c.LearnedSkills.Add(2);
+            Assert.AreEqual(10, c.ManaCostOf(cyclone));
+            for (int i = 0; i < 10; i++) c.Ascension.LearnMastery(c, 2, out _);
+            Assert.AreEqual(9, c.ManaCostOf(cyclone));
         }
 
         [Test]
@@ -86,22 +85,6 @@ namespace Kezor.Tests
             for (int i = 0; i < 10; i++) c.Ascension.LearnMastery(c, 1, out _);
             int after = Hit(seedHit);
             Assert.AreEqual(before * 1.2, after, before * 0.012 + 1, "rank 10: +20% no mesmo sorteio");
-        }
-
-        [Test]
-        public void BuffValueAndDurationGrowThreePercentPerRank()
-        {
-            var gs = Server();
-            gs.Handle(1, "CREATE Tecela LAM");
-            var c = gs.GetCharacter(1)!;
-            gs.Handle(1, "GM LEVEL 400"); gs.Handle(1, "GM ASC 40");
-            c.LearnedSkills.Add(12);   // Lâmina Ressonante: +15% de dano por 15 s
-            for (int i = 0; i < 10; i++) StringAssert.StartsWith("OK", gs.Handle(1, "MST LEARN 12"));
-            c.Mp = c.MaxMp;
-            StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 12"));
-            var b = c.Buffs.Single(x => x.kind == BuffKind.Damage);
-            Assert.AreEqual(15 + 15 * 30 / 100, b.value, "rank 10: +30% de efeito");
-            Assert.AreEqual(gs.Time + 15 * 1.3, b.expires, 0.05, "e +30% de duração");
         }
 
         [Test]

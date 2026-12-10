@@ -108,20 +108,12 @@ namespace Kezor.Client
             switch (cls)
             {
                 case CharacterClass.Warden: Play("swing_heavy", pos, 0.9f, skillId != 0 ? 0.9f : 1f); break;
-                case CharacterClass.Commander: Play("swing_spear", pos, 0.9f); break;
-                case CharacterClass.Bladeweaver: Play("swing_light", pos, 0.9f); if (skillId != 0) Play("swing_light2", pos, 0.75f, 1.05f, 0.08f); break;
-                case CharacterClass.Ranger: Play("bow", pos, 0.9f); break;
-                case CharacterClass.Arcanist: Play(skillId == 4 ? "spell_fire" : "spell_arcane", pos, 0.85f); break;
-                case CharacterClass.Invoker: Play("spell_summon", pos, 0.8f); break;
-                case CharacterClass.EmberFist: Play("punch", pos, 0.9f); break;
             }
         }
 
         /// <summary>Tempo até o golpe encostar (projéteis voam antes de acertar).</summary>
         public static float ImpactDelay(CharacterClass? cls, HitType type) => type == HitType.Combo ? 0f : cls switch
         {
-            CharacterClass.Ranger => 0.18f,
-            CharacterClass.Invoker or CharacterClass.Arcanist => 0.28f,
             _ => 0.07f,
         };
 
@@ -131,10 +123,7 @@ namespace Kezor.Client
             if (type == HitType.Miss) { Play("miss", pos, 0.8f, 1f, delay); return; }
             KezorAudio.NotifyCombat();
             if (type == HitType.Combo) { Play("hit_fire", pos, 1f, 1f, delay); return; }
-            bool magic = attacker is CharacterClass.Arcanist or CharacterClass.Invoker;
-            string k = magic ? "hit_magic"
-                : attacker == CharacterClass.Ranger ? "hit_arrow"
-                : targetVoice is MonsterVoice.Stone ? "hit_stone"
+            string k = targetVoice is MonsterVoice.Stone ? "hit_stone"
                 : targetVoice is MonsterVoice.Crystal ? "hit_glass"
                 : "hit_flesh";
             bool crit = type == HitType.Critical || type == HitType.Surge;
@@ -184,8 +173,8 @@ namespace Kezor.Client
             if (death) Play("death_me", pos, 0.9f, 1f, delay + 0.25f);
         }
 
-        /// <summary>Voz feminina? (a Invocadora; as outras classes usam a voz masculina)</summary>
-        public static bool FemaleVoice(CharacterClass cls) => cls == CharacterClass.Invoker;
+        /// <summary>Voz feminina? Hoje a única classe (Guardião Rúnico) usa a voz masculina.</summary>
+        public static bool FemaleVoice(CharacterClass cls) => false;
 
         // ---------------------------------------------------------------- interface e mundo
         /// <summary>Som de interface (clique, abrir e fechar janela): sem distância nem pan.</summary>

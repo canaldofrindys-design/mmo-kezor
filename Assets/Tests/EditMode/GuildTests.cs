@@ -93,7 +93,7 @@ namespace Kezor.Tests
             StringAssert.StartsWith("ERR", gs.Handle(3, "GUILD PROMOTE Recruta"));
 
             // Chat de guilda chega só aos membros; o nome aparece no snapshot de quem vê
-            gs.Handle(4, "CREATE Estranho ARC");
+            gs.Handle(4, "CREATE Estranho GUA");
             var stranger = gs.GetCharacter(4)!; stranger.X = mem.X; stranger.Z = mem.Z;
             foreach (var id in new[] { 1, 2, 3, 4 }) gs.DrainOutbox(id);
             StringAssert.StartsWith("OK", gs.Handle(3, "GSAY reunião na fonte"));

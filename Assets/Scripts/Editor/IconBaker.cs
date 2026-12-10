@@ -371,9 +371,7 @@ namespace Kezor.EditorTools
         // ------------------------------------------------------------------ skills 2D
         private static Color ClassColor(ClassMask m) => m switch
         {
-            ClassMask.Warden => R.Hex("#3d5a80"), ClassMask.Arcanist => R.Hex("#5a3580"), ClassMask.Ranger => R.Hex("#3f6b3a"),
-            ClassMask.Bladeweaver => R.Hex("#23646f"), ClassMask.Commander => R.Hex("#7a2a22"), ClassMask.Invoker => R.Hex("#2e2e6a"),
-            ClassMask.EmberFist => R.Hex("#8a3a10"), _ => R.Hex("#5a4c38"),   // skills de arma (várias classes): bronze
+            ClassMask.Warden => R.Hex("#3d5a80"), _ => R.Hex("#5a4c38"),   // skills de arma: bronze
         };
 
         private static Color Accent(SkillDefinition s)
@@ -385,7 +383,6 @@ namespace Kezor.EditorTools
             if (s.SlowPercent > 0 || s.DotPercent > 0) return R.Hex("#b8ff8a");
             if (s.Hybrid) return R.Hex("#8fe8ff");
             if (s.Magic) return R.Hex("#ffb36a");
-            if (s.Classes == ClassMask.EmberFist) return R.Hex("#ffa04a");
             return R.Hex("#f2ead8");
         }
 
@@ -409,7 +406,7 @@ namespace Kezor.EditorTools
                 case SkillKind.Banner: Flag(g, acc, dark); break;
                 case SkillKind.Summon: Ghost(g, acc, dark, s.SummonId == 61); break;
                 case SkillKind.Heal:
-                    if (s.Classes == ClassMask.Invoker) Bell(g, acc, dark, s.PartyHeal); else Cross(g, acc, dark);
+                    Cross(g, acc, dark);
                     break;
                 case SkillKind.Taunt: Shout(g, acc, dark); break;
                 default:
@@ -572,14 +569,7 @@ namespace Kezor.EditorTools
 
         private static void ClassGlyph(R g, SkillDefinition s, Color acc, Color dark)
         {
-            switch (s.Classes)
-            {
-                case ClassMask.Ranger: Arrow(g, acc, dark); break;
-                case ClassMask.Arcanist: case ClassMask.Invoker: Orb(g, acc, dark); break;
-                case ClassMask.Commander: Lance(g, acc, dark); break;
-                case ClassMask.EmberFist: Fist(g, acc, dark); break;
-                default: Sword(g, acc, dark, s.Hybrid); break;
-            }
+            Sword(g, acc, dark, s.Hybrid);   // só o Guardião Rúnico tem skills de classe
         }
 
         private static Vector2[] Rot(Vector2[] p, float deg, float cx = 64, float cy = 64)

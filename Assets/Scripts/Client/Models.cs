@@ -76,12 +76,7 @@ namespace Kezor.Client
             var o = c switch
             {
                 CharacterClass.Warden => new Outfit { Main = KezorLook.Hex("#3d5a80"), Accent = KezorLook.Hex("#9b2c2c"), Pants = KezorLook.Hex("#2b2f3a"), Head = Steel, Helmet = true, Weapon = ItemKind.Sword, Shield = true },
-                CharacterClass.Arcanist => new Outfit { Main = KezorLook.Hex("#4b2d6b"), Accent = KezorLook.Hex("#d4a94a"), Pants = KezorLook.Hex("#2a1d3a"), Head = KezorLook.Hex("#3a2252"), Robe = true, Hood = true, Weapon = ItemKind.Staff },
-                CharacterClass.Bladeweaver => new Outfit { Main = KezorLook.Hex("#3d6f7a"), Accent = KezorLook.Hex("#8fd0ff"), Pants = KezorLook.Hex("#2a2f3a"), Head = KezorLook.Hex("#2a4f5c"), Weapon = ItemKind.Sword },
-                CharacterClass.Commander => new Outfit { Main = KezorLook.Hex("#5a3a2a"), Accent = KezorLook.Hex("#8a2a24"), Pants = KezorLook.Hex("#2e2a28"), Head = Steel, Helmet = true, Weapon = ItemKind.Lance },
-                CharacterClass.Invoker => new Outfit { Main = KezorLook.Hex("#2f2f5a"), Accent = KezorLook.Hex("#c8ccd8"), Pants = KezorLook.Hex("#1a1f3d"), Head = KezorLook.Hex("#a8b4d0"), Robe = true, Weapon = ItemKind.Tome },
-                CharacterClass.EmberFist => new Outfit { Main = KezorLook.Hex("#6a3a22"), Accent = KezorLook.Hex("#c4421a"), Pants = KezorLook.Hex("#3a2a22"), Head = Skin, Weapon = ItemKind.Gauntlet },
-                _ => new Outfit { Main = KezorLook.Hex("#3f6b3a"), Accent = KezorLook.Hex("#8a6a3a"), Pants = KezorLook.Hex("#4a3a28"), Head = KezorLook.Hex("#2f4f2c"), Cap = true, Weapon = ItemKind.Bow },
+                _ => new Outfit { Main = KezorLook.Hex("#3d5a80"), Accent = KezorLook.Hex("#9b2c2c"), Pants = KezorLook.Hex("#2b2f3a"), Head = Steel, Helmet = true, Weapon = ItemKind.Sword, Shield = true },
             };
             if (w != null) o.Weapon = w.Kind;
             return o;
@@ -162,12 +157,7 @@ namespace Kezor.Client
         public static string ClassModel(CharacterClass c) => c switch
         {
             CharacterClass.Warden => "Classes/GuardiaoRunico",
-            CharacterClass.Arcanist => "Classes/ArcanistaDoVeu",
-            CharacterClass.Bladeweaver => "Classes/LaminaArcana",
-            CharacterClass.Commander => "Classes/ComandanteEstandarte",
-            CharacterClass.Invoker => "Classes/InvocadoraEcos",
-            CharacterClass.EmberFist => "Classes/PunhoBrasa",
-            _ => "Classes/PatrulheiroSelvagem",
+            _ => "Classes/GuardiaoRunico",
         };
 
         public static string NpcModel(string role) => role switch

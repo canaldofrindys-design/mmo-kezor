@@ -75,89 +75,11 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void ALearnedSkillWhoseRequirementIsNoLongerMetDoesNotFire()
-        {
-            var gs = NewServer();
-            var a = Hero(gs, 1, CharacterClass.Arcanist);
-            a.Stats.Energy = 40;
-            a.LearnSkill(36);                                            // Centelha Rubra: energia 40
-            a.X = FieldX; a.Z = FieldZ;
-            var slime = Slime(gs, FieldX + 3, FieldZ);
-            a.Stats.Energy = 39;
-            a.Mp = 50;
-            StringAssert.Contains("energia 40", gs.Handle(1, $"SKILL 36 {slime.Id}"));
-            Assert.AreEqual(50, a.Mp);
-
-            // aceita com 40 e perde o requisito antes de o golpe sair: não sai
-            a.Stats.Energy = 40;
-            StringAssert.StartsWith("OK", gs.Handle(1, $"SKILL 36 {slime.Id}"));
-            a.Stats.Energy = 39;
-            gs.Tick(0.05f);
-            Assert.AreEqual(50, a.Mp, "a skill não saiu nem gastou mana");
-            Assert.IsFalse(gs.DrainOutbox(1)!.Any(l => l.StartsWith($"@EV HIT;{a.Id};{slime.Id};") && l.EndsWith(";36")));
-        }
-
-        [Test]
-        public void TwoBannersOfTheSameKindGiveOnlyTheBiggestAndDifferentKindsAdd()
-        {
-            var gs = NewServer();
-            var weak = Hero(gs, 1, CharacterClass.Commander);
-            var strong = Hero(gs, 2, CharacterClass.Commander);
-            var ally = Hero(gs, 3, CharacterClass.Ranger);
-            weak.Stats.Energy = 200; strong.Stats.Energy = 400; weak.Stats.Command = 300; strong.Stats.Command = 600;
-            foreach (var c in new[] { weak, strong }) { c.Stats.Strength = 200; c.Mp = c.MaxMp; c.Vigor = c.MaxVigor; }
-            gs.Handle(1, $"PARTY INVITE {strong.Name}"); gs.Handle(2, "PARTY ACCEPT");
-            gs.Handle(1, $"PARTY INVITE {ally.Name}"); gs.Handle(3, "PARTY ACCEPT");
-            strong.X = weak.X + 1; strong.Z = weak.Z;
-            ally.X = weak.X + 2; ally.Z = weak.Z;
-
-            StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 17 0"));
-            StringAssert.StartsWith("OK", gs.Handle(2, "SKILL 17 0"));
-            gs.Tick(0.05f);
-            Assert.AreEqual(2, gs.Banners.Count);
-            Assert.AreEqual(15 + (600 / 25 + 400 / 30) / 4, ally.AuraDamagePercent, "vale só o maior, não a soma");
-
-            // tipos diferentes somam: o do vento junta velocidade ao dano
-            for (int i = 0; i < 20; i++) gs.Tick(0.05f);
-            weak.Mp = weak.MaxMp; weak.Vigor = weak.MaxVigor;
-            StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 20 0"));
-            gs.Tick(0.05f);
-            Assert.AreEqual(15 + (600 / 25 + 400 / 30) / 4, ally.AuraDamagePercent);
-            Assert.AreEqual(20 + (300 / 25 + 200 / 30) / 10, ally.AuraSpeedPercent);
-        }
-
-        [Test]
-        public void CommanderSkills_AskForTheCommandOfTheMuSkill_AndBannersGrowWithCommandUpToTheCap()
-        {
-            // Arrange: Comandante com energia para a Fúria, mas comando inicial (25)
-            var gs = NewServer();
-            var com = Hero(gs, 1, CharacterClass.Commander);
-            com.Stats.Energy = 200; com.Stats.Strength = 200; com.Mp = com.MaxMp; com.Vigor = com.MaxVigor;
-
-            // Act + Assert: Fúria pede comando 300 (Aumento de Dano Crítico) e Cerco de Ferro 70 (Grito de Fogo), como no OpenMU
-            StringAssert.Contains("requer comando 300", gs.Handle(1, "SKILL 17 0"));
-            Assert.AreEqual(300, SkillCatalog.Find(17)!.ReqCommand);
-            Assert.AreEqual(70, SkillCatalog.Find(21)!.ReqCommand);
-            Assert.AreEqual(0, SkillCatalog.Find(19)!.ReqCommand, "a Muralha é do Kezor: sem comando");
-            StringAssert.Contains("comando 300", SkillCatalog.Find(17)!.RequirementText());
-            com.Stats.Command = 300;
-            StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 17 0"));
-
-            // tetos: com comando e energia no máximo a aura para em +50% de dano, +100 de defesa e +35% de velocidade
-            Assert.AreEqual(SkillDefinition.BannerDamageCap, SkillDefinition.BannerValue(BuffKind.Damage, 15, 32767, 32767));
-            Assert.AreEqual(SkillDefinition.BannerDefenseCap, SkillDefinition.BannerValue(BuffKind.Defense, 20, 32767, 32767));
-            Assert.AreEqual(SkillDefinition.BannerSpeedCap, SkillDefinition.BannerValue(BuffKind.Speed, 20, 32767, 32767));
-            Assert.AreEqual(36, SkillDefinition.BannerValue(BuffKind.Damage, 15, 1500, 800));
-        }
-
-        [Test]
         public void AreaSkillHitsOnlyMonstersInsideTheRadius()
         {
             var gs = NewServer();
-            var a = Hero(gs, 1, CharacterClass.Arcanist, 200);
-            a.Stats.Energy = 400; a.Mp = a.MaxMp;
-            var inv = Hero(gs, 2, CharacterClass.Invoker);
-            inv.Stats.Energy = 200; inv.Mp = inv.MaxMp;
+            var a = Hero(gs, 1, CharacterClass.Warden, 200);
+            a.Stats.Strength = 600; a.Stats.Energy = 400; a.Mp = a.MaxMp; a.Vigor = a.MaxVigor;
             var bystander = Hero(gs, 3, CharacterClass.Warden);
 
             float tx = FieldX, tz = FieldZ;
@@ -166,50 +88,19 @@ namespace Kezor.Tests
             var target = Slime(gs, tx, tz);
             var near = Slime(gs, tx + 2, tz, target);                     // dentro do raio de 3,5
             var far = Slime(gs, tx + 6, tz, target, near);                // fora
-            inv.X = tx - 3; inv.Z = tz + 3;
-            StringAssert.StartsWith("OK", gs.Handle(2, "SKILL 23 0"));
-            gs.Tick(0.05f);
-            var echo = gs.Monsters.Values.Single(m => m.OwnerId == inv.Id);
-            echo.X = tx + 1; echo.Z = tz;
             bystander.X = tx; bystander.Z = tz + 1;
-            a.X = tx - 5; a.Z = tz;
+            a.X = tx - 2.5f; a.Z = tz;
 
             gs.DrainOutbox(1);
-            StringAssert.StartsWith("OK", gs.Handle(1, $"SKILL 4 {target.Id}"));   // Chuva de Brasas, raio 3,5
+            StringAssert.StartsWith("OK", gs.Handle(1, $"SKILL 35 {target.Id}"));   // Fúria Rúnica, raio 3,5
             gs.Tick(0.05f);
-            var hit = new HashSet<int>(gs.DrainOutbox(1)!.Where(l => l.StartsWith($"@EV HIT;{a.Id};") && l.EndsWith(";4"))
+            var hit = new HashSet<int>(gs.DrainOutbox(1)!.Where(l => l.StartsWith($"@EV HIT;{a.Id};") && l.EndsWith(";35"))
                                                         .Select(l => int.Parse(l.Split(';')[2])));
             Assert.IsTrue(hit.Contains(target.Id));
             Assert.IsTrue(hit.Contains(near.Id), "monstro dentro do raio");
             Assert.IsFalse(hit.Contains(far.Id), "monstro fora do raio");
-            Assert.IsFalse(hit.Contains(echo.Id), "eco não");
             Assert.IsFalse(hit.Contains(bystander.Id), "herói não");
         }
 
-        [Test]
-        public void EchoesVanishWhenTheOwnerLeavesOrDies()
-        {
-            var gs = NewServer();
-            var inv = Hero(gs, 1, CharacterClass.Invoker);
-            inv.Stats.Energy = 200; inv.Mp = inv.MaxMp;
-            inv.X = FieldX; inv.Z = FieldZ;
-            StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 23 0"));
-            gs.Tick(0.05f);
-            Assert.AreEqual(1, gs.Monsters.Values.Count(m => m.OwnerId == inv.Id));
-            inv.Hp = 0;                                                  // morreu
-            gs.Tick(0.05f);
-            Assert.AreEqual(0, gs.Monsters.Values.Count(m => m.OwnerId == inv.Id), "some quando a dona morre");
-
-            var inv2 = Hero(gs, 2, CharacterClass.Invoker);
-            inv2.Stats.Energy = 200; inv2.Mp = inv2.MaxMp;
-            inv2.X = FieldX; inv2.Z = FieldZ;
-            StringAssert.StartsWith("OK", gs.Handle(2, "SKILL 23 0"));
-            gs.Tick(0.05f);
-            int id = inv2.Id;
-            Assert.AreEqual(1, gs.Monsters.Values.Count(m => m.OwnerId == id));
-            gs.Disconnect(2);                                            // saiu do jogo
-            gs.Tick(0.05f);
-            Assert.AreEqual(0, gs.Monsters.Values.Count(m => m.OwnerId == id), "some quando a dona sai");
-        }
     }
 }

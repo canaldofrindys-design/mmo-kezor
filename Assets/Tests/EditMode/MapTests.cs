@@ -91,7 +91,7 @@ namespace Kezor.Tests
         public void WarpCostsGoldAndNeedsLevel()
         {
             var gs = NewServer();
-            gs.Handle(1, "CREATE Mago ARC");
+            gs.Handle(1, "CREATE Mago GUA");
             var c = gs.GetCharacter(1)!;
             StringAssert.Contains("CRIPTA", gs.Handle(1, "WARP"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "WARP CRIPTA"));              // nível 1
@@ -135,7 +135,7 @@ namespace Kezor.Tests
         public void PathfindingCrossesTheCryptAndTheTown()
         {
             var gs = NewServer();
-            gs.Handle(1, "CREATE Explorador PAT");
+            gs.Handle(1, "CREATE Explorador GUA");
             gs.Handle(1, "GM LEVEL 300");
             var c = gs.GetCharacter(1)!;
             c.Gold = 1_000_000;
@@ -298,7 +298,7 @@ namespace Kezor.Tests
         {
             var gs = new GameServer(new SystemRandom(8), options: new ServerOptions { RequireAccounts = true, EventFirstDelay = 99999, PasswordIterations = 2000, AutosaveSeconds = 0, AllowGm = true });
             gs.Handle(1, "REGISTER viajante segredo1");
-            gs.Handle(1, "CREATE Errante PAT");
+            gs.Handle(1, "CREATE Errante GUA");
             StringAssert.StartsWith("OK", gs.Handle(1, "PLAY Errante"));
             var c = gs.GetCharacter(1)!;
             gs.Handle(1, "GM LEVEL 300"); c.Gold = 10_000_000;

@@ -11,7 +11,7 @@ namespace Kezor.Tests
     public class HighTierItemTests
     {
         private static readonly ClassMask[] Classes =
-        { ClassMask.Warden, ClassMask.Arcanist, ClassMask.Ranger, ClassMask.Bladeweaver, ClassMask.Commander, ClassMask.Invoker, ClassMask.EmberFist };
+        { ClassMask.Warden };
 
         private static ItemDefinition WeaponOf(int tier, ClassMask cls)
             => ItemDatabase.All.Single(d => d.IsWeapon && d.Tier == tier && d.AllowedClasses == cls && !d.Epic);
@@ -20,11 +20,11 @@ namespace Kezor.Tests
         [TestCase(5, 210)]
         [TestCase(6, 260)]
         [TestCase(7, 310)]
-        public void EachBand_HasOneWeaponPerClass_AtTheBandDropLevel(int tier, int dropLevel)
+        public void EachBand_HasOneWardenWeapon_AtTheBandDropLevel(int tier, int dropLevel)
         {
             var weapons = ItemDatabase.All.Where(d => d.IsWeapon && d.Tier == tier).ToList();
 
-            Assert.AreEqual(7, weapons.Count);
+            Assert.AreEqual(Classes.Length, weapons.Count);
             foreach (var cls in Classes) Assert.AreEqual(1, weapons.Count(w => w.AllowedClasses == cls), cls.ToString());
             Assert.IsTrue(weapons.All(w => w.DropLevel == dropLevel && w.DropLevel == ItemDatabase.HighTierDropLevel(tier)));
         }
@@ -39,16 +39,6 @@ namespace Kezor.Tests
             Assert.AreEqual(228, w.ReqStrength);
             Assert.AreEqual(76, w.BaseDurability);
             Assert.AreEqual(ItemKind.Sword, w.Kind);
-        }
-
-        [Test]
-        public void MagicWeapons_GainMagicPowerPerBand()
-        {
-            Assert.AreEqual(70, ItemDatabase.FuneralCandleStaff.MagicPowerPercent);   // 58 + 12
-            Assert.AreEqual(94, ItemDatabase.LamenterStaff.MagicPowerPercent);        // 58 + 36
-            Assert.AreEqual(106, ItemDatabase.BrokenKingStaff.MagicPowerPercent);     // 58 + 48
-            Assert.AreEqual(66, ItemDatabase.FacelessJudgeBlade.MagicPowerPercent);   // 34 + 4 × 8 (espada do Lâmina)
-            Assert.AreEqual(0, ItemDatabase.RuptureGreatsword.MagicPowerPercent);
         }
 
         [Test]
@@ -76,9 +66,9 @@ namespace Kezor.Tests
         public void RoadmapBoss_SpecialDropComesFromItsBand(int bossId, int tier)
         {
             var boss = MonsterCatalog.Get(bossId)!;
-            var weapons = boss.SpecialDrops.Select(id => ItemDatabase.Get(id)!).Where(d => d.IsWeapon).ToList();
+            var weapons = boss.SpecialDrops.Select(id => ItemDatabase.Get(id)!).Where(d => d.IsWeapon).Distinct().ToList();
 
-            Assert.AreEqual(7, weapons.Count);
+            Assert.AreEqual(Classes.Length, weapons.Count);
             Assert.IsTrue(weapons.All(w => w.Tier == tier), boss.Name);
             Assert.LessOrEqual(weapons[0].DropLevel, boss.Level + 5);
         }

@@ -16,12 +16,6 @@ namespace Kezor.Tests
             new GameServer(new SystemRandom(seed), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999, AutosaveSeconds = 0, ExperienceRate = expRate });
 
         [TestCase(CharacterClass.Warden, 28, 20, 25, 10, 5)]
-        [TestCase(CharacterClass.Arcanist, 18, 18, 15, 30, 5)]
-        [TestCase(CharacterClass.Ranger, 22, 25, 20, 15, 5)]
-        [TestCase(CharacterClass.Bladeweaver, 26, 26, 26, 26, 7)]
-        [TestCase(CharacterClass.Commander, 26, 20, 20, 15, 7)]
-        [TestCase(CharacterClass.Invoker, 21, 21, 18, 23, 5)]
-        [TestCase(CharacterClass.EmberFist, 32, 27, 25, 20, 7)]
         public void BaseStatsAndPointsPerLevelMatchMu(CharacterClass cls, int str, int agi, int vit, int ene, int points)
         {
             var d = ClassDefinition.Get(cls);
@@ -34,12 +28,6 @@ namespace Kezor.Tests
 
         // vida e mana no nível 1 com os atributos iniciais (fórmula linear do MU)
         [TestCase(CharacterClass.Warden, 112, 20)]       // 35 + 2 + 3·25 · 10 + 0,5 + 10
-        [TestCase(CharacterClass.Arcanist, 61, 62)]      // 30 + 1 + 2·15 · 2 + 2·30
-        [TestCase(CharacterClass.Ranger, 80, 30)]        // 39 + 1 + 2·20 · 6 + 1,5 + 1,5·15
-        [TestCase(CharacterClass.Bladeweaver, 110, 60)]  // 57 + 1 + 2·26 · 7 + 1 + 2·26
-        [TestCase(CharacterClass.Commander, 90, 39)]     // 48,5 + 1,5 + 2·20 · 38 + 1 + 1,5·(15−15)
-        [TestCase(CharacterClass.Invoker, 76, 46)]       // 39 + 1 + 2·18 · 6 + 1,5 + 1,7·23
-        [TestCase(CharacterClass.EmberFist, 108, 34)]    // 57 + 1,3 + 2·25 · 7 + 1 + 1,3·20
         public void LifeAndManaFollowMuFormulas(CharacterClass cls, int hp, int mp)
         {
             var c = new Character(1, "a", cls);
@@ -56,27 +44,6 @@ namespace Kezor.Tests
             Assert.AreEqual(5 * 1 + 30 + 28 / 4, dk.AttackRate);
             Assert.AreEqual(20 / 3, dk.DefenseRate);
             Assert.AreEqual(2.01f, dk.SkillMultiplier, 0.0001f, "200% + ENE/10%");
-
-            var mg = new Character(2, "mg", CharacterClass.Bladeweaver).GetCombatStats();
-            Assert.AreEqual((26 / 6 + 26 / 12, 26 / 4 + 26 / 8), (mg.MinDamage, mg.MaxDamage));
-            Assert.AreEqual((26 / 9, 26 / 4), (mg.MinMagic, mg.MaxMagic));
-
-            var dl = new Character(3, "dl", CharacterClass.Commander).GetCombatStats();
-            Assert.AreEqual((26 / 7 + 15 / 14, 26 / 5 + 15 / 10), (dl.MinDamage, dl.MaxDamage));
-            Assert.AreEqual((int)(5 + 2.5f * 20) + 26 / 6, dl.AttackRate);
-            Assert.AreEqual(20 / 7, dl.DefenseRate);
-
-            var sum = new Character(4, "su", CharacterClass.Invoker).GetCombatStats();
-            Assert.AreEqual((42 / 7, 42 / 4), (sum.MinDamage, sum.MaxDamage), "(FOR+AGI)/7 ~ /4");
-
-            var rf = new Character(5, "rf", CharacterClass.EmberFist).GetCombatStats();
-            Assert.AreEqual((32 / 7 + 25 / 15, 32 / 5 + 25 / 12), (rf.MinDamage, rf.MaxDamage));
-            Assert.AreEqual((int)(3 + 1.25f * 27) + 32 / 6, rf.AttackRate);
-            Assert.AreEqual(27 / 10, rf.DefenseRate);
-
-            var elf = new Character(6, "elf", CharacterClass.Ranger).GetCombatStats();
-            Assert.AreEqual(25 / 10 / 2, elf.Defense);
-            Assert.AreEqual(25 / 4, elf.DefenseRate);
         }
 
         [Test]
@@ -88,9 +55,6 @@ namespace Kezor.Tests
             Assert.AreEqual(Character.AttackIntervalFor(20), dk.AttackCooldown);
             dk.Equipment[EquipSlot.RightHand] = new Item(ItemDatabase.IronBlade) { Ascended = AscendedOption.AttackSpeed };
             Assert.AreEqual(300 / 15 + 7, dk.AttackSpeed, "opção excelente +7");
-            var dw = new Character(2, "dw", CharacterClass.Arcanist);
-            dw.Stats.Agility = 300;
-            Assert.AreEqual(300 / 10, dw.AttackSpeed, "magia: AGI/10");
             Assert.Greater(Character.AttackIntervalFor(0), Character.AttackIntervalFor(50));
             Assert.AreEqual(0.2f, Character.AttackIntervalFor(10_000), "limite mínimo");
         }

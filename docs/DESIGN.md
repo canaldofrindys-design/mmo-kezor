@@ -4,45 +4,30 @@
 a Fonte de Brasas, a última chama que repele as Cinzas. Heróis caçam no Bosque Cinzento ao redor para ficar fortes antes
 que a próxima Invasão chegue ao portão sul.
 
-## Classes
-As regras e fórmulas das classes (atributos, pontos por nível, vida, mana, AG, dano, defesa, taxas e velocidade de ataque)
-são as do MU Online clássico. A tabela completa, com a equivalência de cada classe, está em `docs/MECANICAS_MU.md`.
+## Classe: só o Guardião Rúnico
+**Decisão de 2026-12-10**: o jogo recomeça com **uma classe só**, o Guardião Rúnico (o guerreiro de armadura pesada), para a
+progressão de um herói ficar boa antes de pensar em outras. As outras seis classes (Arcanista do Véu, Patrulheiro Selvagem,
+Lâmina Arcana, Comandante do Estandarte, Invocadora de Ecos e Punho de Brasa) saíram do jogo com as skills, os conjuntos, as
+armas, as asas de classe, as profissões e os ramos da Árvore da Ascensão delas. Heróis salvos com uma dessas classes carregam
+como Guardião; os números 1 a 6 do enum de classe ficam reservados.
+
+As regras e fórmulas (atributos, pontos por nível, vida, mana, AG, dano, defesa, taxas e velocidade de ataque) são as do MU
+Online clássico (`docs/MECANICAS_MU.md`; as seções das outras classes ficaram como histórico).
 
 | Classe | Código | FOR/AGI/VIT/ENE | Pontos/nível | Alcance básico |
 |---|---|---|---|---|
 | Guardião Rúnico | GUA | 28/20/25/10 | 5 | 2,3 (corpo a corpo) |
-| Arcanista do Véu | ARC | 18/18/15/30 | 5 | 7 |
-| Patrulheiro Selvagem | PAT | 22/25/20/15 | 5 | 8 |
-| Lâmina Arcana | LAM | 26/26/26/26 | 7 | 2,4 |
-| Comandante do Estandarte | COM | 26/20/20/15 | 7 | 2,9 (lança) |
-| Invocadora de Ecos | INV | 21/21/18/23 | 5 | 6,5 |
-| Punho de Brasa | PUN | 32/27/25/20 | 7 | 1,9 |
-
-As quatro classes novas são **originais do Kezor** (arquétipos genéricos do gênero: híbrido, suporte de auras, invocador e lutador
-desarmado). Nenhuma copia nome, kit, visual ou regra de desbloqueio de outro jogo; todas podem ser criadas desde o início.
 
 Nível máx. 400 · tabela de experiência do MU (ver `docs/MECANICAS_MU.md`).
 **Renascimento**: no nível 400, custa 1.000.000 × (renascimentos+1) de ouro; volta ao nível 1 com atributos base e 500 pontos por renascimento (máx. 50).
 Acerto (MU): se TA > TD, 1 − TD/TA; senão 3%. Skills somam o seu dano ao dano base e usam o multiplicador da classe.
 
 ### Skills
-Dano das skills (regra do MU): o valor soma de `dano` a `dano × 1,5` ao dano base e o total é multiplicado pela classe
-(Guardião 200% + ENE/10%, Lâmina 200%, Comandante 200% + ENE/20%, Punho 50% + ENE/10%, demais 100%).
+Dano das skills (regra do MU): o valor soma de `dano` a `dano × 1,5` ao dano base e o total é multiplicado por 200% + ENE/10%.
 
-Como no MU, cada classe nasce com suas skills iniciais e aprende as outras com **orbes e pergaminhos** (requisitos de nível e
-atributos, item cai de monstros ou a loja vende os básicos); armas e escudos com a opção **Skill** dão a skill do tipo enquanto
-equipados. Cada skill tem a sua mana e o seu AG. A lista completa, com números e de onde vem cada uma, está em
-[`MECANICAS_MU.md`, seção 10](MECANICAS_MU.md#10-skills).
-
-**Estandartes** (Comandante): objetos no chão (`B` no snapshot), um de cada tipo por Comandante; a aura vale para o dono e o grupo
-dentro do raio de 6 m (não soma dois estandartes do mesmo tipo: vale o maior). O valor cresce com o Comando e a energia, `(COM/25 + ENE/30)` como no MU: Fúria 15% + ¼ disso (até +50%), Muralha 20 + ½ (até +100 de defesa), Vento 20% + 1/10 (até +35%). A Fúria pede comando 300 e a Ordem: Cerco de Ferro, comando 70 (`design/gdd/classes-and-attributes.md` §3.4).
-**Ecos** (Invocadora): monstros aliados controlados pelo servidor (A*), força = 1 + ENE/110 + nível/10 (era nível/100 até 2026-12-02: o eco deixava de ferir os monstros da faixa a partir do ~100); atacam o alvo da dona,
-não podem ser alvo, e somem ao acabar o tempo, se a dona sair, morrer ou trocar de mapa. O abate conta para a dona.
-**Skills sem alvo** (buff, estandarte, eco) pedidas no meio do golpe automático entram numa fila e saem no próximo intervalo, sem parar o ataque.
-**Maldições**: lentidão reduz a velocidade do monstro; chaga dá dano por segundo creditado a quem lançou.
-**Fluxo de Brasa** (Punho, nv 10+): 5 golpes no mesmo alvo com no máximo 1,5 s entre eles → explosão extra de (FOR+AGI)×0,8 (acerto Combo).
-
-**Equilíbrio**: como no MU, as classes não são equilibradas entre si em cada fase (o antigo teste de equilíbrio entre classes foi removido).
+Como no MU, o Guardião nasce com o Corte Rúnico e aprende as outras com **orbes** (requisitos de nível, o item cai de monstros):
+Ciclone de Aço (nível 80), Estocada Mortal (160) e Fúria Rúnica (170). Armas e escudos com a opção **Skill** dão a skill do
+tipo enquanto equipados. O Desafio Rúnico vem com a 1ª profissão do caminho de tanque. Cada skill tem a sua mana e o seu AG.
 
 **Combo do Guardião** (nv 10+): 3 skills seguidas, com pelo menos 2 diferentes, em até 3 s → golpe extra de (FOR+AGI+ENE)÷2 (fórmula do MU).
 
@@ -57,8 +42,8 @@ Dano = base × %skill + fixo − defesa − redução%; piso = max(1, nível/10)
   mana ao abater) ou as 6 da armadura (+4% de vida, +4% de mana, −4% de dano recebido, 5% de reflexo, +10% de taxa de defesa,
   +40% de ouro dos monstros). Uma 2ª opção sai em 1 de cada 1000 itens (máximo 2, como no MU).
 - Requisito de FOR/AGI cresce 3% por nível. Durabilidade < 20% = status pela metade; 0 = item não conta.
-- Conjuntos: Couro (todas), Escamas (Guardião/Patrulheiro), Véu (Arcanista), Placas Rúnicas (Guardião).
-- **Itens do roteiro (120–400)**: três faixas de armas, uma por classe (Ossário, nível de drop 140; Sal Rubro, 210; Cidadela Partida,
+- Conjuntos: Couro, Escamas, Placas Rúnicas, Placas do Cavaleiro, do Templário e do Soberano.
+- **Itens do roteiro (120–400)**: três faixas de armas do Guardião (Ossário, nível de drop 140; Sal Rubro, 210; Cidadela Partida,
   310), escaladas das armas da Geada Rubra por `(nível de drop + 40) / 118`; um escudo do Guardião por faixa; Anel do Ossário,
   Amuleto da Miragem de Sal e o Selo do Rei Partido (só do Rei). Cada chefe do roteiro sempre deixa uma arma da sua faixa.
   Detalhes em `design/gdd/items-high-tier.md`.
@@ -91,9 +76,8 @@ Falha destrói o item; runas sempre consumidas. Chance de levar +9 a +15 sem Sor
 | Asas de Brasalume (nível 150) | Asas do Crepúsculo +7 + 20 Penas + 2 Vórtice + 1 Aurora + 1 Eclipse | 30% + 4%/nível acima de +7, máx. 60% | 20 kk | as asas voltam |
 | Asas de classe (nível 220) | Asas de Brasalume +9 + 30 Penas + 2 Vórtice + 2 Aurora + 2 Eclipse | 25% + 5%/nível acima de +9 (+10% Sorte), máx. 55% | 50 kk | as asas voltam |
 
-As asas de classe saem conforme a classe de quem forja e só essa classe veste: **Asas Demoníacas** (Guardião, Lâmina
-Arcana, Punho de Brasa), **Asas do Grifo** (Patrulheiro, Comandante) e **Asas da Fada Celeste** (Arcanista,
-Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, toda asa ganha +2% de dano (as do Crepúsculo, +1%) e +0,5% de absorção.
+As asas de classe da Forja são as **Asas Demoníacas** (a única classe é o Guardião). Defesa 40, +46% de dano e 42% de absorção.
+Por nível de runa, toda asa ganha +2% de dano (as do Crepúsculo, +1%) e +0,5% de absorção.
 
 ## Equipamento, asas, montarias e mascotes
 - **O equipamento não aparece no corpo do herói** (decisão de 2026-12-10: não cabe num jogo feito por uma pessoa). O herói é
@@ -113,8 +97,7 @@ Invocadora). Defesa 40, +46% de dano e 42% de absorção. Por nível de runa, to
   Amuleto do Lume (+120 de vida, -3% de dano recebido), Amuleto da Cinza Rúnica (+80 de mana, +6% de dano, só cai).
   O anel entra no primeiro dedo livre; com os dois ocupados troca o Anel 1. Caem com 1,2% de chance (chefe 25%) até o nível do
   monstro + 5; os comuns e o Amuleto do Lume estão na loja da Tália.
-- **Armas épicas** (caem do Golem de Basalto e do Arauto): Fendente Rubro (Guardião), Cetro da Aurora Velada (Arcanista)
-  e Arco Sussurro de Brasa (Patrulheiro), com faíscas próprias e rastro no golpe.
+- **Arma épica** (cai do Golem de Basalto e do Arauto): Fendente Rubro, com faíscas próprias e rastro no golpe.
 
 ## Mapa: Vale de Brasalume (340 × 340)
 - **Vila de Brasalume v2** (centro do Vale de 340 m; a área segura é o miolo dentro da muralha): muralha a 52 m do centro com quatro portões em arco
@@ -168,22 +151,14 @@ Grupo: até 5 no raio de 25 u; bônus do MU de 160/180/200/220% (2 a 5 membros) 
 (Detalhes em `design/gdd/maps-and-events.md` §3.7–3.9; conjuntos, joias, montarias e mascotes em `design/gdd/sets-and-accessories.md`.)
 
 ## Conjuntos de armadura (bônus com as 5 peças)
-| Conjunto | Classes | Bônus |
-|---|---|---|
-| Couro | todas | defesa +5, taxa de defesa +5% |
-| Escamas | Guardião, Patrulheiro | defesa +12, taxa de defesa +10% |
-| Véu | Arcanista | defesa +6, poder mágico +15% |
-| Placas Rúnicas | Guardião | defesa +20, −5% dano recebido, dano +5% |
-| Trama Arcana | Lâmina Arcana | defesa +10, dano +6%, poder mágico +8% |
-| Bastião | Comandante | defesa +18, −4% dano recebido, taxa de defesa +5% |
-| Véu dos Ecos | Invocadora | defesa +8, poder mágico +12%, −2% dano recebido |
-| Couro Ígneo | Punho de Brasa | defesa +8, dano +10% |
-
-Armas novas: espadas da Lâmina (Lâmina Rúnica Curta, Sabre do Crepúsculo Arcano, Espada da Maré Prismática), lanças do Comandante
-(Lança do Recruta, Lança de Vanguarda, Alabarda do Bastião), tomos e sinos da Invocadora (Tomo do Eco Menor, Sino de Prata Velada,
-Grimório dos Mil Ecos) e manoplas do Punho (Couro Cru, Ferro Fundido, Punhos de Magma, usadas nas duas mãos). Épicas com rastro e
-partículas: **Lâmina Astral Partida** (violeta), **Haste do Juramento Solar** (dourada), **Sino do Silêncio Eterno** (lilás) e
-**Núcleo de Brasa Viva** (brasa).
+| Conjunto | Bônus |
+|---|---|
+| Couro | defesa +5, taxa de defesa +5% |
+| Escamas | defesa +12, taxa de defesa +10% |
+| Placas do Cavaleiro | defesa +12, −3% dano recebido |
+| Placas Rúnicas | defesa +20, −5% dano recebido, dano +5% |
+| Placas do Templário | defesa +30, −7% dano recebido, dano +6% |
+| Placas do Soberano | defesa +42, −10% dano recebido, dano +8%, taxa de defesa +5% |
 
 ## Mapas
 | Mapa | Nível | Como chegar | Destaques |
@@ -226,7 +201,7 @@ Itens vinculados não são trocados. A troca é cancelada se alguém se afastar,
 confere de novo cada item oferecido: se a pilha diminuiu ou o item mudou depois da trava, os dois lados destravam e conferem outra vez.
 
 ## Guildas
-Fundar com Hadrik, o Arauto das Guildas (nível 100, sem custo em ouro, como no MU); entrar pede nível 6. O limite de membros é o nível do líder ÷ 10 (o Comandante soma Comando ÷ 10), até 80.
+Fundar com Hadrik, o Arauto das Guildas (nível 100, sem custo em ouro, como no MU); entrar pede nível 6. O limite de membros é o nível do líder ÷ 10, até 80.
 Aliança de até 3 guildas (chat `/a`) e cofre da guilda (qualquer membro deposita; só o líder saca, até 50 000 000 por vez).
 Guildas, guerra, aliança, cofre e ranking valem para todos os canais (são do Realm). Cargos: **Líder** (tudo), **Oficial**
 (convida e expulsa membros), **Membro**. Se o líder sair, a liderança passa a um oficial. Chat de guilda: `/g`. O nome da guilda
@@ -303,8 +278,7 @@ Saves antigos são reempacotados ao carregar; o que não couber na mochila vai p
 - **Três ramos por classe**, cada um com 15 nós em 5 linhas × 3 colunas (ranks 5; última linha rank 3):
   - **Bastião** (comum): vida %, defesa, taxa de defesa, redução de dano, vigor, escudo;
   - **Fúria** (comum): dano %, taxa de ataque, crítico, vida por abate, velocidade;
-  - **ramo da classe**, exclusivo: Juramento Rúnico, Profundezas do Véu, Lei da Mata, Trama da Lâmina, Legião, Coro dos
-    Ecos e Forja Viva. As classes mágicas recebem poder mágico e mana; a Lâmina Arcana mistura dano e magia.
+  - **ramo da classe**: Juramento Rúnico (os ramos das classes removidas saíram em 2026-12-10).
 - **Regras**: cada nó pede o de cima (mesma coluna) e cada linha pede 5 pontos gastos no ramo por linha (0, 5, 10, 15, 20).
   45 nós e 207 ranks por classe, então dá para gastar os 200 pontos.
 - **Protocolo**: `ASC INFO`, `ASC LEARN <nó>`, `ASC RESET` (redistribui por 500 mil de ouro por ponto gasto, mínimo 1 milhão).
@@ -324,8 +298,8 @@ Saves antigos são reempacotados ao carregar; o que não couber na mochila vai p
   grande no centro (câmera em close); os vizinhos aparecem menores nas laterais. Troca com as setas na tela, ←/→ (ou A/D) ou
   clicando na faixa dos 5 lugares embaixo; a câmera desliza pela fila e os heróis andam até o lugar. Ficha à esquerda (nível,
   renascimentos, guilda e cargo, história da classe). Arrastar gira o herói; duplo clique ou Enter entra.
-- **Criação de herói**: no mesmo pátio, o herói de amostra da classe grande no centro; as 7 classes numa coluna à esquerda
-  (↑/↓ também trocam), ficha com papel, história e atributos iniciais à direita (opção de ver com o conjunto +9), nome e
+- **Criação de herói**: no mesmo pátio, o herói de amostra da classe grande no centro; a lista de classes à esquerda (hoje só o
+  Guardião Rúnico), ficha com papel, história e atributos iniciais à direita (opção de ver com o conjunto +9), nome e
   Criar embaixo. O herói criado já volta escolhido na seleção.
 - Lista: **Servidor deste PC** (abre um servidor de verdade aqui ou entra no que já estiver aberto na porta), **Entrar por IP** e os servidores do
   `servers.json`. O jogo procura primeiro em `persistentDataPath/kezor/servers.json` e depois no `StreamingAssets/servers.json`

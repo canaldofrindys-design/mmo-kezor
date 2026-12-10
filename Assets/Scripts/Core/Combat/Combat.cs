@@ -208,69 +208,14 @@ namespace Kezor.Core.Combat
             new SkillDefinition { Id = 34, Name = "Estocada Mortal", Description = "Estocada funda que também fere quem está colado no alvo.", Classes = ClassMask.Warden, ManaCost = 15, AgCost = 12, FlatDamage = 70, Range = 2.6f, AreaRadius = 1.5f, ReqLevel = 160, BookDropLevel = 72, BookPrice = 85_000, ComboStarter = true },
             new SkillDefinition { Id = 35, Name = "Fúria Rúnica", Description = "Golpe no chão que racha a terra em volta do alvo.", Classes = ClassMask.Warden, ManaCost = 25, AgCost = 20, FlatDamage = 60, Range = 3f, AreaRadius = 3.5f, ReqLevel = 170, BookDropLevel = 78, BookPrice = 150_000, ComboStarter = true },
 
-            // ---------------------------------------------------------------- Arcanista do Véu (papel do Dark Wizard)
-            new SkillDefinition { Id = 3, Name = "Dardo Etéreo", Description = "Projétil de energia do Véu.", Classes = ClassMask.Arcanist, Source = SkillSource.Innate, ManaCost = 1, FlatDamage = 3, Magic = true, Range = 7.5f },
-            new SkillDefinition { Id = 36, Name = "Centelha Rubra", Description = "Bola de fogo pequena e barata.", Classes = ClassMask.Arcanist, ManaCost = 3, FlatDamage = 8, Magic = true, Range = 7.5f, ReqEnergy = 40, BookDropLevel = 5, BookPrice = 300 },
-            new SkillDefinition { Id = 37, Name = "Onda do Véu", Description = "Onda de força que corre pelo chão até o alvo.", Classes = ClassMask.Arcanist, ManaCost = 5, FlatDamage = 14, Magic = true, Range = 7.5f, ReqEnergy = 56, BookDropLevel = 9, BookPrice = 1_100 },
-            new SkillDefinition { Id = 38, Name = "Raio do Véu", Description = "Raio que cai do céu sobre o alvo.", Classes = ClassMask.Arcanist, ManaCost = 15, FlatDamage = 17, Magic = true, Range = 7.5f, ReqEnergy = 72, BookDropLevel = 13, BookPrice = 3_000 },
-            new SkillDefinition { Id = 39, Name = "Queda de Astro", Description = "Uma pedra em brasa despenca no alvo.", Classes = ClassMask.Arcanist, ManaCost = 12, FlatDamage = 21, Magic = true, Range = 7.5f, ReqEnergy = 104, BookDropLevel = 21, BookPrice = 11_000 },
-            new SkillDefinition { Id = 4, Name = "Chuva de Brasas", Description = "Brasas caem numa área em volta do alvo.", Classes = ClassMask.Arcanist, ManaCost = 50, FlatDamage = 25, Magic = true, Range = 8f, AreaRadius = 3.5f, ReqEnergy = 160, BookDropLevel = 35, BookPrice = 21_000 },
-            new SkillDefinition { Id = 40, Name = "Tormenta Espiral", Description = "Redemoinho de vento cortante em área.", Classes = ClassMask.Arcanist, ManaCost = 60, FlatDamage = 35, Magic = true, Range = 8f, AreaRadius = 3.5f, ReqEnergy = 180, BookDropLevel = 40, BookPrice = 25_000 },
-            new SkillDefinition { Id = 41, Name = "Espíritos do Véu", Description = "Espíritos uivantes varrem uma área grande.", Classes = ClassMask.Arcanist, ManaCost = 90, FlatDamage = 45, Magic = true, Range = 7f, AreaRadius = 4.5f, ReqEnergy = 220, BookDropLevel = 50, BookPrice = 35_000 },
-            new SkillDefinition { Id = 42, Name = "Fornalha do Véu", Description = "Anel de fogo que explode em volta do alvo.", Classes = ClassMask.Arcanist, ManaCost = 160, FlatDamage = 120, Magic = true, Range = 5f, AreaRadius = 4f, ReqEnergy = 260, BookDropLevel = 60, BookPrice = 60_000 },
-
-            // ---------------------------------------------------------------- Patrulheiro Selvagem (papel da Fairy Elf)
-            new SkillDefinition { Id = 5, Name = "Disparo Perfurante", Description = "Flecha pesada que atravessa armaduras.", Classes = ClassMask.Ranger, Source = SkillSource.Innate, ManaCost = 5, FlatDamage = 10, Range = 8.5f },
-            new SkillDefinition { Id = 6, Name = "Saraivada", Description = "Três flechas de uma vez numa área (arco com Skill).", Classes = ClassMask.Ranger, Source = SkillSource.Weapon, ManaCost = 5, Range = 8.5f, AreaRadius = 3f },
-            new SkillDefinition { Id = 47, Name = "Cura", Description = "Cura 5 + energia/5 de vida no aliado mais ferido do grupo a até 6 m (ou em você).", Classes = ClassMask.Ranger, ManaCost = 20, Kind = SkillKind.Heal, BuffValue = 5, BuffEnergyDiv = 5, Range = 6f, ReqEnergy = 52, BookDropLevel = 8, BookPrice = 800 },
-            new SkillDefinition { Id = 45, Name = "Casca do Bosque", Description = "Você e o grupo por perto ganham 2 + energia/8 de defesa por 60 s.", Classes = ClassMask.Ranger, ManaCost = 30, Kind = SkillKind.SelfBuff, Buff = BuffKind.Defense, BuffValue = 2, BuffEnergyDiv = 8, PartyBuff = true, AuraRadius = 8f, Duration = 60f, ReqEnergy = 72, BookDropLevel = 13, BookPrice = 3_000 },
-            new SkillDefinition { Id = 46, Name = "Fúria do Bosque", Description = "Você e o grupo por perto ganham 3 + energia/7 de dano por 60 s.", Classes = ClassMask.Ranger, ManaCost = 40, Kind = SkillKind.SelfBuff, Buff = BuffKind.FlatDamage, BuffValue = 3, BuffEnergyDiv = 7, PartyBuff = true, AuraRadius = 8f, Duration = 60f, ReqEnergy = 92, BookDropLevel = 18, BookPrice = 7_000 },
-            new SkillDefinition { Id = 43, Name = "Flecha Trespassante", Description = "Flecha que atravessa a fila de inimigos atrás do alvo.", Classes = ClassMask.Ranger, ManaCost = 7, AgCost = 9, FlatDamage = 70, Range = 8.5f, AreaRadius = 2f, ReqLevel = 130, BookDropLevel = 64, BookPrice = 72_000 },
-            new SkillDefinition { Id = 44, Name = "Flecha de Geada", Description = "Flecha gelada que deixa o alvo 50% mais lento por 3 s.", Classes = ClassMask.Ranger, ManaCost = 10, AgCost = 12, FlatDamage = 105, Range = 8.5f, SlowPercent = 50, SlowSeconds = 3f, ReqAgility = 646, BookDropLevel = 81, BookPrice = 195_000 },
-
-            // ---------------------------------------------------------------- Lâmina Arcana (papel do Magic Gladiator; dano híbrido)
-            new SkillDefinition { Id = 10, Name = "Fio Encantado", Description = "Corte com a lâmina tomada de runas.", Classes = ClassMask.Bladeweaver, Source = SkillSource.Innate, ManaCost = 6, FlatDamage = 12, Range = 2.6f, Hybrid = true },
-            new SkillDefinition { Id = 11, Name = "Onda Arcana", Description = "Onda curta de energia que atinge tudo em volta do alvo.", Classes = ClassMask.Bladeweaver, Source = SkillSource.Innate, ManaCost = 15, Range = 4f, AreaRadius = 2.5f, Hybrid = true },
-            new SkillDefinition { Id = 12, Name = "Lâmina Ressonante", Description = "Encanta a espada: +15% de dano por 15 s.", Classes = ClassMask.Bladeweaver, ManaCost = 20, AgCost = KezorAgCost, Kind = SkillKind.SelfBuff, Buff = BuffKind.Damage, BuffValue = 15, Duration = 15f, Cooldown = 20f, ReqLevel = 10, BookDropLevel = 10, BookPrice = 8_000 },
-            new SkillDefinition { Id = 13, Name = "Corte Estelar", Description = "Golpe em espiral que rasga com luz das estrelas.", Classes = ClassMask.Bladeweaver, ManaCost = 20, AgCost = 15, FlatDamage = 75, Range = 2.6f, Hybrid = true, ReqLevel = 20, BookDropLevel = 20, BookPrice = 30_000 },
-            new SkillDefinition { Id = 14, Name = "Maré de Lâminas", Description = "Redemoinho de lâminas em brasa em área.", Classes = ClassMask.Bladeweaver, ManaCost = 15, AgCost = 20, FlatDamage = 80, Range = 3f, AreaRadius = 3.5f, Hybrid = true, ReqStrength = 596, BookDropLevel = 60, BookPrice = 51_000 },
-            new SkillDefinition { Id = 15, Name = "Eclipse da Lâmina", Description = "Corte devastador que deixa o alvo lento.", Classes = ClassMask.Bladeweaver, ManaCost = 20, AgCost = 25, FlatDamage = 140, Range = 2.6f, Hybrid = true, SlowPercent = 30, SlowSeconds = 3f, ReqLevel = 220, BookDropLevel = 100, BookPrice = 380_000 },
-
-            // ---------------------------------------------------------------- Comandante do Estandarte (papel do Dark Lord)
-            new SkillDefinition { Id = 16, Name = "Estocada de Lança", Description = "Estocada longa com a lança.", Classes = ClassMask.Commander, Source = SkillSource.Innate, ManaCost = 10, FlatDamage = 10, Range = 3.1f },
-            new SkillDefinition { Id = 17, Name = "Estandarte da Fúria", Description = "Finca um estandarte: o grupo perto dele causa +15% de dano, mais 1% a cada 100 de comando e a cada 120 de energia (até +50%).", Classes = ClassMask.Commander, ManaCost = 50, AgCost = 50, Kind = SkillKind.Banner, Buff = BuffKind.Damage, BuffValue = 15, Duration = 20f, Cooldown = 6f, ReqEnergy = 102, ReqCommand = 300, BookDropLevel = 82, BookPrice = 220_000 },
-            new SkillDefinition { Id = 18, Name = "Ordem: Investida!", Description = "Ordem de ataque: explosão no alvo que pega quem está do lado.", Classes = ClassMask.Commander, ManaCost = 25, FlatDamage = 100, Range = 3.1f, AreaRadius = 1.5f, ReqEnergy = 79, BookDropLevel = 74, BookPrice = 115_000 },
-            new SkillDefinition { Id = 19, Name = "Estandarte da Muralha", Description = "Finca um estandarte: o grupo perto dele ganha +20 de defesa (e metade disso em % de taxa de defesa), mais 1 a cada 50 de comando e a cada 60 de energia (até +100).", Classes = ClassMask.Commander, ManaCost = 25, AgCost = KezorAgCost, Kind = SkillKind.Banner, Buff = BuffKind.Defense, BuffValue = 20, Duration = 20f, Cooldown = 6f, ReqLevel = 20, BookDropLevel = 20, BookPrice = 30_000 },
-            new SkillDefinition { Id = 20, Name = "Estandarte do Vento", Description = "Finca um estandarte: o grupo perto dele anda 20% mais rápido, mais 1% a cada 250 de comando e a cada 300 de energia (até +35%).", Classes = ClassMask.Commander, ManaCost = 25, AgCost = KezorAgCost, Kind = SkillKind.Banner, Buff = BuffKind.Speed, BuffValue = 20, Duration = 20f, Cooldown = 6f, ReqLevel = 40, BookDropLevel = 40, BookPrice = 60_000 },
-            new SkillDefinition { Id = 21, Name = "Ordem: Cerco de Ferro", Description = "Ordem de cerco: dano em área grande e lentidão.", Classes = ClassMask.Commander, ManaCost = 45, AgCost = 10, FlatDamage = 130, Range = 3.1f, AreaRadius = 4f, SlowPercent = 25, SlowSeconds = 3f, ReqEnergy = 150, ReqCommand = 70, BookDropLevel = 102, BookPrice = 300_000 },
-
-            // ---------------------------------------------------------------- Invocadora de Ecos (papel da Summoner)
-            new SkillDefinition { Id = 22, Name = "Sussurro do Eco", Description = "Um sussurro cortante de longe.", Classes = ClassMask.Invoker, Source = SkillSource.Innate, ManaCost = 4, FlatDamage = 8, Magic = true, Range = 7f },
-            new SkillDefinition { Id = 23, Name = "Eco Sombrio", Description = "Chama um eco que luta por você por 30 s (até 2).", Classes = ClassMask.Invoker, ManaCost = 40, Kind = SkillKind.Summon, SummonId = 60, Duration = 30f, Cooldown = 4f, MaxSummons = 2, ReqEnergy = 45, BookDropLevel = 3, BookPrice = 150 },
-            new SkillDefinition { Id = 24, Name = "Maldição do Peso", Description = "Gelo que deixa o alvo 40% mais lento por 5 s.", Classes = ClassMask.Invoker, ManaCost = 38, FlatDamage = 10, Magic = true, Range = 7f, SlowPercent = 40, SlowSeconds = 5f, ReqEnergy = 120, BookDropLevel = 25, BookPrice = 14_000 },
-            new SkillDefinition { Id = 25, Name = "Chaga Ecoante", Description = "Ferida que corrói: dano agora e a cada segundo por 6 s.", Classes = ClassMask.Invoker, ManaCost = 50, FlatDamage = 35, Magic = true, Range = 7f, DotPercent = 30, DotSeconds = 6f, ReqEnergy = 150, BookDropLevel = 35, BookPrice = 100_000 },
-            new SkillDefinition { Id = 26, Name = "Eco Luminoso", Description = "Chama um eco guardião mais resistente por 30 s (até 2).", Classes = ClassMask.Invoker, ManaCost = 70, Kind = SkillKind.Summon, SummonId = 61, Duration = 30f, Cooldown = 4f, MaxSummons = 2, ReqEnergy = 170, BookDropLevel = 30, BookPrice = 10_000 },
-            new SkillDefinition { Id = 27, Name = "Coro dos Ecos", Description = "Coro de vozes em área que deixa uma chaga.", Classes = ClassMask.Invoker, ManaCost = 110, AgCost = 10, FlatDamage = 65, Magic = true, Range = 7f, AreaRadius = 4f, DotPercent = 20, DotSeconds = 4f, ReqEnergy = 99, ReqLevel = 80, BookDropLevel = 80, BookPrice = 200_000 },
-
-            // ---------------------------------------------------------------- Punho de Brasa (papel do Rage Fighter; cada golpe conta para o Fluxo)
-            new SkillDefinition { Id = 28, Name = "Jab de Brasa", Description = "Quatro jabs curtos e rápidos.", Classes = ClassMask.EmberFist, Source = SkillSource.Innate, ManaCost = 9, Range = 2f, Hits = 4 },
-            new SkillDefinition { Id = 29, Name = "Gancho Ígneo", Description = "Dois ganchos que levantam faíscas.", Classes = ClassMask.EmberFist, Source = SkillSource.Innate, ManaCost = 9, Range = 2f, Hits = 2 },
-            new SkillDefinition { Id = 30, Name = "Passo da Chama", Description = "+15% de dano e +25% de velocidade por 10 s.", Classes = ClassMask.EmberFist, ManaCost = 15, AgCost = KezorAgCost, Kind = SkillKind.SelfBuff, Buff = BuffKind.Speed, BuffValue = 25, ExtraDamageBuff = 15, Duration = 10f, Cooldown = 15f, ReqLevel = 10, BookDropLevel = 10, BookPrice = 8_000 },
-            new SkillDefinition { Id = 31, Name = "Rajada de Punhos", Description = "Quatro socos seguidos em corrente.", Classes = ClassMask.EmberFist, ManaCost = 15, AgCost = 20, FlatDamage = 4, Range = 2.5f, Hits = 4, ReqLevel = 150, BookDropLevel = 80, BookPrice = 175_000 },
-            new SkillDefinition { Id = 32, Name = "Coluna de Cinzas", Description = "Quatro golpes no chão que erguem cinzas em volta do alvo.", Classes = ClassMask.EmberFist, ManaCost = 50, AgCost = 30, FlatDamage = 40, Range = 2.5f, AreaRadius = 2.5f, Hits = 4, ReqLevel = 150, BookDropLevel = 90, BookPrice = 265_000 },
-            new SkillDefinition { Id = 33, Name = "Fúria do Núcleo", Description = "Um soco com todo o calor do núcleo.", Classes = ClassMask.EmberFist, ManaCost = 100, AgCost = 100, FlatDamage = 50, Range = 2.5f, ReqLevel = 200, BookDropLevel = 100, BookPrice = 345_000 },
-
             // ---------------------------------------------------------------- Skills de profissão (Direção 2.0, racas-e-profissoes.md §3.4)
-            new SkillDefinition { Id = 60, Name = "Badalada Curativa", Description = "O sino fecha feridas: cura 30 + energia/3 no aliado do grupo mais ferido a até 8 m.", Classes = ClassMask.Invoker, Source = SkillSource.Innate, ProfessionTier = 1, ProfessionPath = 1, ManaCost = 25, Kind = SkillKind.Heal, BuffValue = 30, BuffEnergyDiv = 3, Range = 8f, Cooldown = 1.5f },
-            new SkillDefinition { Id = 61, Name = "Coro da Aurora", Description = "Badaladas que curam 20 + energia/4 em todo o grupo a até 10 m.", Classes = ClassMask.Invoker, Source = SkillSource.Innate, ProfessionTier = 2, ProfessionPath = 1, ManaCost = 60, Kind = SkillKind.Heal, PartyHeal = true, BuffValue = 20, BuffEnergyDiv = 4, Range = 10f, Cooldown = 6f },
-            new SkillDefinition { Id = 62, Name = "Grito de Reunião", Description = "O grupo a até 10 m ganha +15 de defesa por 30 s.", Classes = ClassMask.Commander, Source = SkillSource.Innate, ProfessionTier = 1, ProfessionPath = 1, ManaCost = 40, Kind = SkillKind.SelfBuff, Buff = BuffKind.Defense, BuffValue = 15, PartyBuff = true, AuraRadius = 10f, Duration = 30f, Cooldown = 20f },
             new SkillDefinition { Id = 63, Name = "Desafio Rúnico", Description = "Os monstros a até 6 m deixam o grupo e atacam você.", Classes = ClassMask.Warden, Source = SkillSource.Innate, ProfessionTier = 1, ProfessionPath = 1, ManaCost = 15, Kind = SkillKind.Taunt, AreaRadius = 6f, Cooldown = 8f },
 
             // ---------------------------------------------------------------- Skills de arma (opção Skill do item, enquanto equipado)
-            new SkillDefinition { Id = 50, Name = "Golpe Descendente", Description = "Golpe de cima para baixo (espada ou manoplas com Skill).", Classes = ClassMask.Warden | ClassMask.Bladeweaver | ClassMask.Commander | ClassMask.EmberFist, Source = SkillSource.Weapon, ManaCost = 9, Range = 2.6f, ComboStarter = true },
-            new SkillDefinition { Id = 51, Name = "Talho Ascendente", Description = "Golpe de baixo para cima (machado com Skill).", Classes = ClassMask.Warden | ClassMask.Bladeweaver | ClassMask.Commander, Source = SkillSource.Weapon, ManaCost = 8, Range = 2.6f, ComboStarter = true },
-            new SkillDefinition { Id = 52, Name = "Arremetida", Description = "Avanço com a ponta da arma (lança com Skill).", Classes = ClassMask.Warden | ClassMask.Bladeweaver | ClassMask.Commander, Source = SkillSource.Weapon, ManaCost = 9, Range = 3.1f, ComboStarter = true },
-            new SkillDefinition { Id = 53, Name = "Postura de Escudo", Description = "Firma o escudo: +20 de defesa por 10 s (escudo com Skill).", Classes = ClassMask.Warden | ClassMask.Bladeweaver | ClassMask.Commander, Source = SkillSource.Weapon, ManaCost = 30, Kind = SkillKind.SelfBuff, Buff = BuffKind.Defense, BuffValue = 20, Duration = 10f, Cooldown = 10f },
+            new SkillDefinition { Id = 50, Name = "Golpe Descendente", Description = "Golpe de cima para baixo (espada ou manoplas com Skill).", Classes = ClassMask.Warden, Source = SkillSource.Weapon, ManaCost = 9, Range = 2.6f, ComboStarter = true },
+            new SkillDefinition { Id = 51, Name = "Talho Ascendente", Description = "Golpe de baixo para cima (machado com Skill).", Classes = ClassMask.Warden, Source = SkillSource.Weapon, ManaCost = 8, Range = 2.6f, ComboStarter = true },
+            new SkillDefinition { Id = 52, Name = "Arremetida", Description = "Avanço com a ponta da arma (lança com Skill).", Classes = ClassMask.Warden, Source = SkillSource.Weapon, ManaCost = 9, Range = 3.1f, ComboStarter = true },
+            new SkillDefinition { Id = 53, Name = "Postura de Escudo", Description = "Firma o escudo: +20 de defesa por 10 s (escudo com Skill).", Classes = ClassMask.Warden, Source = SkillSource.Weapon, ManaCost = 30, Kind = SkillKind.SelfBuff, Buff = BuffKind.Defense, BuffValue = 20, Duration = 10f, Cooldown = 10f },
             new SkillDefinition { Id = 54, Name = "Redemoinho do Vórtice", Description = "A Lâmina do Vórtice gira e puxa tudo em volta.", Classes = ClassMask.All, Source = SkillSource.Weapon, ManaCost = 10, AgCost = 10, FlatDamage = 20, Range = 2.6f, AreaRadius = 3f },
         };
 
@@ -298,7 +243,7 @@ namespace Kezor.Core.Combat
 
         /// <summary>Nome do item que ensina a skill: orbe (Guardião, Patrulheiro) ou pergaminho (demais), como no MU.</summary>
         public static string BookName(SkillDefinition s) =>
-            ((s.Classes & (ClassMask.Warden | ClassMask.Ranger)) != 0 ? "Orbe: " : "Pergaminho: ") + s.Name;
+            ((s.Classes & (ClassMask.Warden)) != 0 ? "Orbe: " : "Pergaminho: ") + s.Name;
     }
 
     /// <summary>
@@ -327,31 +272,6 @@ namespace Kezor.Core.Combat
         }
         public void Reset() => _seq.Clear();
         public static int ComboDamage(Attributes s) => (s.Strength + s.Agility + s.Energy) / 2;
-    }
-
-    /// <summary>
-    /// Fluxo de Brasa (Punho de Brasa, nível 10+): cada acerto no mesmo alvo em até 1,5 s do anterior soma uma brasa;
-    /// na 5ª brasa sai o Golpe do Fluxo, um golpe extra de (FOR + AGI) × 0,8, e o contador zera. Trocar de alvo ou demorar zera.
-    /// </summary>
-    public sealed class EmberFlow
-    {
-        public const int MinLevel = 10, Needed = 5;
-        public const double Gap = 1.5;
-        private int _target, _count;
-        private double _last = -99;
-        public int Embers => _count;
-
-        public bool Register(int targetId, double time)
-        {
-            if (targetId != _target || time - _last > Gap) _count = 0;
-            _target = targetId; _last = time;
-            if (++_count < Needed) return false;
-            _count = 0;
-            return true;
-        }
-
-        public void Reset() { _count = 0; _target = 0; }
-        public static int FlowDamage(Attributes s) => (s.Strength + s.Agility) * 4 / 5;
     }
 
     /// <summary>

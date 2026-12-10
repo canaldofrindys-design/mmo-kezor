@@ -6,16 +6,14 @@ using UnityEngine;
 namespace Kezor.Client
 {
     /// <summary>
-    /// Vitrine de desenvolvimento: monta as 7 classes com o conjunto típico de cada uma, lado a lado, e salva uma foto
+    /// Vitrine de desenvolvimento: monta a classe jogável (Guardião Rúnico) com a arma inicial, e salva uma foto
     /// (comparação antes/depois do visual mid poly). Só em play mode (o Gear usa Destroy).
     /// </summary>
     public static class HeroLineup
     {
         private static readonly (CharacterClass cls, int set, int weapon, int off)[] Kits =
         {
-            (CharacterClass.Warden, 140, 1, 120), (CharacterClass.Arcanist, 130, 11, 0), (CharacterClass.Ranger, 110, 21, 0),
-            (CharacterClass.Bladeweaver, 150, 51, 0), (CharacterClass.Commander, 160, 54, 0), (CharacterClass.Invoker, 170, 57, 0),
-            (CharacterClass.EmberFist, 180, 60, 0),
+            (CharacterClass.Warden, 140, 1, 120),
         };
 
         public static GameObject Build(Vector3 origin, int level = 9, bool gear = true)
@@ -33,8 +31,8 @@ namespace Kezor.Client
                 }
                 var rig = Gear.Player(k.cls.ToString(), k.cls, a);
                 rig.Root.SetParent(root.transform, false);
-                rig.Root.localPosition = new Vector3((i - 3) * 1.55f, 0, (i % 2) * 0.35f);
-                rig.Root.localRotation = Quaternion.Euler(0, 180f + (i - 3) * 6f, 0);
+                rig.Root.localPosition = new Vector3(i * 1.55f, 0, (i % 2) * 0.35f);
+                rig.Root.localRotation = Quaternion.Euler(0, 180f, 0);
             }
             return root;
         }

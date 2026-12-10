@@ -51,15 +51,5 @@ namespace Kezor.Tests
             Assert.That(exp[2], Is.InRange(exp[0] * 3 - 3, exp[0] * 3 + 3), "o de nível 6 recebe o triplo do de nível 2");
         }
 
-        [Test]
-        public void ThreeDifferentClasses_Get230Percent_SplitByLevel()
-        {
-            var exp = KillWithParty("GUA", "ARC", "PAT");
-            AssertShare(exp, 230);
-            // mesmo sorteio do servidor (mesma semente) com classes iguais: a razão é exatamente 230/180
-            var same = KillWithParty("GUA", "GUA", "GUA");
-            AssertShare(same, 180);
-            Assert.AreEqual(230.0 / 180.0, exp.Sum() / (double)same.Sum(), 0.01, "classes diferentes rendem 230% contra 180%");
-        }
     }
 }

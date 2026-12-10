@@ -143,7 +143,6 @@ namespace Kezor.Tests
             StringAssert.Contains("10 pontos", e3);
             Assert.IsTrue(c.Ascension.Learn(c.Class, 1001, out _));                                   // Postura Firme
             Assert.AreEqual(def0 + 5, c.GetCombatStats().DefenseBase);
-            Assert.IsFalse(c.Ascension.Learn(CharacterClass.Arcanist, 2000, out var e4), "ramo de outra classe");
             Assert.IsTrue(c.Ascension.Learn(c.Class, 2000, out var e5), e5);                          // ramo do Guardião
             Assert.AreEqual(12 - 8, c.Ascension.Points);
             for (int i = 0; i < 4; i++) c.Ascension.Learn(c.Class, 1100, out _);

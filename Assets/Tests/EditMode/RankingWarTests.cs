@@ -27,8 +27,8 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             Make(gs, 1, "Alto", "GUA", 120);
-            Make(gs, 2, "Medio", "ARC", 80);
-            var reborn = Make(gs, 3, "Renato", "PAT", 30);
+            Make(gs, 2, "Medio", "GUA", 80);
+            var reborn = Make(gs, 3, "Renato", "GUA", 30);
             reborn.RestoreProgress(30, 0, 1, 0);                           // 1 renascimento vale mais que nível 120
             gs.Handle(4, "CREATE Baixo GUA");
             var reply = gs.Handle(2, "RANKING");
@@ -41,7 +41,7 @@ namespace Kezor.Tests
             gs.Handle(1, "RANKING GUA");
             var v2 = new ClientState();
             foreach (var l in gs.DrainOutbox(1)!) v2.Process(l);
-            Assert.AreEqual(new[] { "Alto", "Baixo" }, v2.RankRows.Select(r => r[1]).ToArray());
+            Assert.AreEqual(new[] { "Renato", "Alto", "Medio", "Baixo" }, v2.RankRows.Select(r => r[1]).ToArray());
             StringAssert.StartsWith("ERR", gs.Handle(1, "RANKING XYZ"));
         }
 
@@ -51,7 +51,7 @@ namespace Kezor.Tests
             // Arrange: dois heróis no 400 com 50 renascimentos; só um tem Ascensão
             var r = new Ranking();
             r.Update("Topo", CharacterClass.Warden, 400, 50, 1000, 0, ascension: 0);
-            r.Update("Ascendido", CharacterClass.Arcanist, 400, 50, 10, 0, ascension: 3);
+            r.Update("Ascendido", CharacterClass.Warden, 400, 50, 10, 0, ascension: 3);
 
             // Act
             var top = r.Top();
@@ -61,7 +61,7 @@ namespace Kezor.Tests
             Assert.AreEqual("Ascendido", top[0].Name);
             Assert.AreEqual(400L * 50 + 400 + 300, top[0].Score);
             Assert.AreEqual(3, back.Ascension);
-            Assert.IsTrue(r.Update("Ascendido", CharacterClass.Arcanist, 400, 50, 10, 0, ascension: 4), "subir a Ascensão muda a linha");
+            Assert.IsTrue(r.Update("Ascendido", CharacterClass.Warden, 400, 50, 10, 0, ascension: 4), "subir a Ascensão muda a linha");
         }
 
         [Test]
@@ -72,7 +72,7 @@ namespace Kezor.Tests
             {
                 var gs = NewServer(new JsonFileRepository(dir));
                 Make(gs, 1, "Lenda", "GUA", 200);
-                Make(gs, 2, "Aprendiz", "ARC", 10);
+                Make(gs, 2, "Aprendiz", "GUA", 10);
                 gs.SaveAll();
                 Assert.IsTrue(File.Exists(Path.Combine(dir, "ranking.json")));
                 var gs2 = NewServer(new JsonFileRepository(dir));
@@ -101,7 +101,7 @@ namespace Kezor.Tests
         {
             var gs = guilds == null ? NewServer()
                 : new GameServer(new SystemRandom(6), null, new ServerOptions { AllowGm = true, EventFirstDelay = 99999, AutosaveSeconds = 0, PasswordIterations = 2000 }, guilds: guilds);
-            var a1 = Make(gs, 1, "Aldo", "GUA", 120); var a2 = Make(gs, 2, "Aria", "ARC", 120); var b1 = Make(gs, 3, "Bruno", "PAT", 120);
+            var a1 = Make(gs, 1, "Aldo", "GUA", 120); var a2 = Make(gs, 2, "Aria", "GUA", 120); var b1 = Make(gs, 3, "Bruno", "GUA", 120);
             var hadrik = gs.Map.Npcs.Single(n => n.Role == "guild");
             foreach (var c in new[] { a1, b1 }) { c.X = hadrik.X + 1; c.Z = hadrik.Z; c.Gold = 1_000_000; }
             gs.Handle(1, "GUILD CREATE Alvorada");

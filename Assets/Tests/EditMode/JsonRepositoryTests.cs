@@ -115,7 +115,7 @@ namespace Kezor.Tests
             var list = r.LoadCharacterList("conta");
             CollectionAssert.AreEqual(new[] { "Ana", "Bia" }, list.Select(i => i.Name).ToArray());
             Assert.AreEqual(7, list[0].Level);
-            Assert.AreEqual((int)CharacterClass.Ranger, list[0].Class);
+            Assert.AreEqual((int)CharacterClass.Warden, list[0].Class);
 
             var bkp = Path.Combine(_dir, "..", Path.GetFileName(_dir) + "_bkp");
             try

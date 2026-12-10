@@ -80,7 +80,7 @@ namespace Kezor.Tests
 
             // Act: os dois pedem o mesmo nome (com maiúsculas diferentes) antes de qualquer um gravar
             var a = t.W1.Handle(1, "CREATE Ana GUA");
-            var b = t.W2.Handle(1, "CREATE ANA ARC");
+            var b = t.W2.Handle(1, "CREATE ANA GUA");
             Assert.AreSame(GameServer.Deferred, a);
             Assert.AreSame(GameServer.Deferred, b);
             var ra = t.Wait(t.W1, 1);
@@ -106,7 +106,7 @@ namespace Kezor.Tests
             StringAssert.StartsWith("OK criado", t.Ask(t.W1, 1, "CREATE Ana GUA"));
             t.Round();
 
-            Assert.AreEqual("ERR nome em uso", t.Ask(t.W2, 1, "CREATE ana ARC"));
+            Assert.AreEqual("ERR nome em uso", t.Ask(t.W2, 1, "CREATE ana GUA"));
         }
 
         [Test]

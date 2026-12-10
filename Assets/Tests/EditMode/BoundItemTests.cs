@@ -33,7 +33,7 @@ namespace Kezor.Tests
         {
             var gs = new GameServer(new SystemRandom(5), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999 });
             gs.Handle(1, "CREATE Ana GUA");
-            gs.Handle(2, "CREATE Beto PAT");
+            gs.Handle(2, "CREATE Beto GUA");
             var a = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
             a.X = MapDefinition.ValeCenter - 2; a.Z = MapDefinition.ValeCenter - 7; b.X = MapDefinition.ValeCenter - 0.5f; b.Z = MapDefinition.ValeCenter - 7;
             Assert.IsTrue(a.Inventory.TryAdd(new Item(QuestSeal), out var slot));

@@ -19,9 +19,6 @@ namespace Kezor.Tests
             var w = new Character(1, "Guardiao", CharacterClass.Warden);
             Assert.AreEqual(25, w.Stats.Vitality); Assert.AreEqual(10, w.Stats.Energy);
             Assert.AreEqual(112, w.MaxHp); Assert.AreEqual(20, w.MaxMp);
-            var a = new Character(2, "Arcanista", CharacterClass.Arcanist);
-            Assert.AreEqual(15, a.Stats.Vitality); Assert.AreEqual(30, a.Stats.Energy);
-            Assert.AreEqual(61, a.MaxHp); Assert.AreEqual(62, a.MaxMp);
         }
 
         [TestCaseSource(nameof(All))]
@@ -105,7 +102,7 @@ namespace Kezor.Tests
         [Test]
         public void ManaRecoversThreePointSevenPercentEveryThreeSeconds()
         {
-            var c = new Character(8, "Mana", CharacterClass.Arcanist);
+            var c = new Character(8, "Mana", CharacterClass.Warden);
             for (int i = 0; i < 40; i++) c.GainExperience(Character.ExpToNext(c.Level));
             int max = c.MaxMp;
             c.Mp = 0;

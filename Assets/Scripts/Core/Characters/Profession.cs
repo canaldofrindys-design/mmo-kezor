@@ -37,14 +37,11 @@ namespace Kezor.Core.Characters
         public ProfessionBonus Bonus;
 
         /// <summary>
-        /// Papel que conta no bônus de grupo: os caminhos de linha de frente (Guardião 1, Punho 1), de cura (Invocadora 1) e de
-        /// suporte (Comandante 1) são papéis-chave; o resto é dano.
+        /// Papel que conta no bônus de grupo: o caminho de linha de frente (Guardião 1) é papel-chave; o resto é dano.
         /// </summary>
         public PartyRole PartyRole => (Class, Path) switch
         {
-            (CharacterClass.Warden, 1) or (CharacterClass.EmberFist, 1) => PartyRole.Front,
-            (CharacterClass.Invoker, 1) => PartyRole.Healer,
-            (CharacterClass.Commander, 1) => PartyRole.Support,
+            (CharacterClass.Warden, 1) => PartyRole.Front,
             _ => PartyRole.Damage,
         };
 
@@ -52,7 +49,7 @@ namespace Kezor.Core.Characters
         public long GoldCost => ProfessionCatalog.TierCost(Tier);
     }
 
-    /// <summary>Catálogo das 42 profissões (7 classes × 2 caminhos × 3 ofícios) e as regras de troca.</summary>
+    /// <summary>Catálogo das 6 profissões (o Guardião × 2 caminhos × 3 ofícios) e as regras de troca.</summary>
     public static class ProfessionCatalog
     {
         /// <summary>Nível mínimo de cada ofício (1º, 2º, 3º).</summary>
@@ -141,84 +138,6 @@ namespace Kezor.Core.Characters
                 ("Ceifador de Juramentos", "Cada juramento quebrado vira força no próximo golpe."),
                 ("Senhor da Ruína", "Golpes que racham a terra e a armadura de quem estiver na frente."),
             }, Scale(new ProfessionBonus { DamagePercent = 7, CritPercent = 2, HpPercent = 3 }));
-            // ---- Arcanista do Véu
-            Add(CharacterClass.Arcanist, 1, "Dano mágico", new[]
-            {
-                ("Piromante do Véu", "Puxa do Véu o fogo que queimou as planícies."),
-                ("Arquimago da Brasa", "Chamas que ficam no chão e consomem grupos inteiros."),
-                ("Chama Primordial", "O fogo do princípio do mundo, que nenhuma armadura detém."),
-            }, Scale(new ProfessionBonus { MagicPercent = 8, CritPercent = 1 }));
-            Add(CharacterClass.Arcanist, 2, "Controle", new[]
-            {
-                ("Tecelão de Geada", "Gelo que prende e retarda: o inimigo chega devagar ao grupo."),
-                ("Vidente do Inverno", "Lê o frio do Véu e congela a vontade dos inimigos."),
-                ("Soberano da Geada", "Tempestades de gelo que param exércitos."),
-            }, Scale(new ProfessionBonus { MagicPercent = 5, MpPercent = 6, DefensePercent = 3 }));
-            // ---- Patrulheiro Selvagem
-            Add(CharacterClass.Ranger, 1, "Dano à distância", new[]
-            {
-                ("Flecha Silenciosa", "Um disparo, um abate: precisão acima de tudo."),
-                ("Mira Fantasma", "A flecha encontra o ponto fraco que ninguém viu."),
-                ("Arqueiro do Crepúsculo", "Atira da linha do horizonte antes de ser visto."),
-            }, Scale(new ProfessionBonus { DamagePercent = 6, CritPercent = 3 }));
-            Add(CharacterClass.Ranger, 2, "Batedor e velocidade", new[]
-            {
-                ("Batedor das Trilhas", "Conhece cada atalho do bosque e corre como o vento."),
-                ("Caçador de Sombras", "Armadilhas e disparos rápidos na retaguarda inimiga."),
-                ("Lobo Cinzento", "O predador do Bosque Cinzento: rápido, incansável, letal."),
-            }, Scale(new ProfessionBonus { AttackSpeed = 4, MoveSpeedPercent = 3, DamagePercent = 3 }));
-            // ---- Lâmina Arcana
-            Add(CharacterClass.Bladeweaver, 1, "Duelista", new[]
-            {
-                ("Duelista Arcano", "Esgrima pura, com runas só no fio da lâmina."),
-                ("Lâmina Espectral", "A espada corta o corpo e o eco da alma."),
-                ("Mestre do Fio", "Um corte tão rápido que o Véu demora a fechar."),
-            }, Scale(new ProfessionBonus { DamagePercent = 6, AttackSpeed = 3, CritPercent = 1 }));
-            Add(CharacterClass.Bladeweaver, 2, "Híbrido mágico", new[]
-            {
-                ("Feiticeiro de Aço", "Solta ondas arcanas pela espada, de média distância."),
-                ("Runa Viva", "As runas da lâmina ganham vontade própria."),
-                ("Tempestade de Aço", "Aço e magia em redemoinho ao redor do herói."),
-            }, Scale(new ProfessionBonus { MagicPercent = 5, DamagePercent = 4, MpPercent = 3 }));
-            // ---- Comandante do Estandarte
-            Add(CharacterClass.Commander, 1, "Suporte de grupo", new[]
-            {
-                ("Arauto de Guerra", "Gritos de guerra e estandartes que fortalecem o grupo."),
-                ("Marechal", "Coordena o grupo: as auras ficam maiores e mais fortes."),
-                ("Voz do Estandarte", "Onde o estandarte tremula, ninguém recua."),
-            }, Scale(new ProfessionBonus { HpPercent = 4, DefensePercent = 4, HealPercent = 5, MpPercent = 3 }));
-            Add(CharacterClass.Commander, 2, "Lanceiro", new[]
-            {
-                ("Lanceiro de Ferro", "Lança longa contra a linha inimiga."),
-                ("Rompe-Linhas", "Investidas que abrem caminho no meio da batalha."),
-                ("Senhor da Lança", "A lança chega antes de qualquer espada."),
-            }, Scale(new ProfessionBonus { DamagePercent = 6, DefensePercent = 3 }));
-            // ---- Invocadora de Ecos
-            Add(CharacterClass.Invoker, 1, "Cura e proteção", new[]
-            {
-                ("Sineira da Aurora", "O sino que acorda os ecos também fecha feridas."),
-                ("Oráculo do Sino", "Badaladas que curam o grupo inteiro de uma vez."),
-                ("Santa do Último Badalo", "Seu sino traz de volta quem já caía."),
-            }, Scale(new ProfessionBonus { HealPercent = 12, MpPercent = 6, HpPercent = 2 }));
-            Add(CharacterClass.Invoker, 2, "Maldições e invocações", new[]
-            {
-                ("Pastora de Ecos", "Guia espíritos que lutam ao seu lado."),
-                ("Coro dos Mortos", "Muitas vozes, muitos espíritos, uma maldição só."),
-                ("Tecelã da Agonia", "Maldições que pesam e corroem até o último fôlego."),
-            }, Scale(new ProfessionBonus { MagicPercent = 7, CritPercent = 1, MpPercent = 2 }));
-            // ---- Punho de Brasa
-            Add(CharacterClass.EmberFist, 1, "Monge resistente", new[]
-            {
-                ("Monge da Fornalha", "Treina o corpo no calor até não sentir dor."),
-                ("Punho de Magma", "Cada soco deixa a pele do inimigo em brasa."),
-                ("Coração Vulcânico", "Uma fornalha viva que não cai."),
-            }, Scale(new ProfessionBonus { HpPercent = 6, ReductionPercent = 2, DamagePercent = 3 }));
-            Add(CharacterClass.EmberFist, 2, "Velocidade e combos", new[]
-            {
-                ("Rasga-Ventos", "Socos tão rápidos que levantam poeira."),
-                ("Tufão de Cinzas", "Combos em redemoinho que não deixam o inimigo respirar."),
-                ("Furacão Rubro", "Uma tempestade de punhos em brasa."),
-            }, Scale(new ProfessionBonus { AttackSpeed = 4, DamagePercent = 4, CritPercent = 1 }));
         }
     }
 }

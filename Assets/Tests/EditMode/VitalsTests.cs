@@ -20,13 +20,10 @@ namespace Kezor.Tests
         public void SkillsSpendVigorAndBasicAttacksDoNot()
         {
             var gs = Server();
-            gs.Handle(1, "CREATE Folego ARC");
+            gs.Handle(1, "CREATE Folego GUA");
             var mage = gs.GetCharacter(1)!;
             Assert.AreEqual(mage.MaxVigor, (int)mage.Vigor, "começa com o vigor cheio");
-            // AG do MU (Dark Wizard): 0,2·ENE + 0,3·VIT + 0,4·AGI + 0,2·FOR
-            Assert.AreEqual((int)(0.2f * mage.Stats.Energy + 0.3f * mage.Stats.Vitality + 0.4f * mage.Stats.Agility + 0.2f * mage.Stats.Strength), mage.MaxVigor);
-            Assert.AreEqual(0, SkillCatalog.Find(3)!.VigorCost, "skill inicial não gasta AG (MU)");
-            Assert.AreEqual(0, SkillCatalog.Find(4)!.VigorCost, "as magias do Arcanista não gastam AG (MU)");
+            Assert.AreEqual(0, SkillCatalog.Find(1)!.VigorCost, "skill inicial não gasta AG (MU)");
 
             // Guardião com o Ciclone de Aço (AG 10, como o equivalente do MU)
             gs.Handle(2, "CREATE Folego2 GUA");
