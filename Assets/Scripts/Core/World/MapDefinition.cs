@@ -505,6 +505,7 @@ namespace Kezor.Core.World
                 Row(2, 20.2f, LaneRadius - 0.2f, lane, false, mix, ref k);
                 PropAt("Caixotes4", C - (inner + 1.4f), C - 5.8f, 90f, 1f, 0.9f);
                 PropAt("SuporteArmas", C - (inner - 0.45f), C - 9f, 90f);   // armas do Bram encostadas na fachada da forja (sem colisão)
+                PropAt("Bigorna", C - 31.2f, C - 18.7f, 90f);   // bigorna ao lado do Bram, na frente do galpão da forja (sem colisão)
                 PropAt("Arvore2B", C - (inner + 2.5f), C - 30.5f, 40f, 0.9f, 0.6f);
             }
             // quintais dos cantos: árvore, poço ou caixotes
@@ -550,6 +551,8 @@ namespace Kezor.Core.World
             House("Casa4C", C - 23.3f, C - 8.6f, 0f, 1f);
             PropAt("Barris4", C - 22f, C - 25.5f, 0f, 1f, 0.9f); PropAt("Caixotes4", C - 6.5f, C - 25.8f, 90f, 1f, 0.9f);
             PropBox("Carroca", C - 6.2f, C - 13f, 0f, 1.0f, 1.9f);
+            PropAt("MesaTaverna", C - 17.6f, C - 11.4f, 8f, 1f, 0.9f); PropAt("MesaTaverna", C - 9.9f, C - 11.6f, -6f, 1f, 0.9f);   // mesas na frente da varanda
+            PropAt("Lenha", C - 6.0f, C - 20.5f, 90f);   // lenha empilhada no oitão leste da taverna (sem colisão)
 
         }
 

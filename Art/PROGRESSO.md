@@ -1009,3 +1009,7 @@ Pedra genérica refeita (`kezor_pedra.py`: `build_pedra()` + `export_v2(PEDRA)`)
 dos pântanos e do entulho da Cidadela era um bloco de 40 triângulos; agora é um rochedo facetado partido por uma rachadura funda,
 com a lasca solta encostada, uma pedra média e seixos no pé, em cinzas neutros para o tingimento de cada mapa. Mesmo tamanho e
 pivô. Prévia: `Art/previews/pedra_refeita.png`.
+
+Vila: três modelos antigos que estavam no projeto sem uso entram na rua. A bigorna fica ao lado do Ferreiro Bram, na frente do
+galpão da forja; duas mesas de taverna ficam na frente da varanda da Taverna do Lume Velho; a lenha empilhada fica no oitão leste da
+taverna. O feno e o varal seguem fora (cores saturadas demais para a paleta da Direção 2.0).
