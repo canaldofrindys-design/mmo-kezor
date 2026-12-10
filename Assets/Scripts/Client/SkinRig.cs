@@ -30,6 +30,15 @@ namespace Kezor.Client
 
             Transform Make(string name, Transform parent, Vector3 bodyLocal)
             {
+                // junta marcada no modelo (vazio com o mesmo nome, ex.: kezor_cavaleiro.py): vale a posição do modelo,
+                // que pode ter outras proporções que o esqueleto padrão do Blender
+                var mark = Marker(body, name);
+                if (mark != null)
+                {
+                    bodyLocal = L(mark);
+                    mark.name = "_" + name;
+                    Object.Destroy(mark.gameObject);
+                }
                 var t = new GameObject(name).transform;
                 t.SetParent(parent, false);
                 t.position = body.TransformPoint(bodyLocal);
@@ -88,6 +97,14 @@ namespace Kezor.Client
             var inv = Quaternion.Inverse(root.rotation);
             for (int i = 0; i < KezorAnim.Count; i++) rig.BoneRest[i] = inv * bones[i].rotation;
             return true;
+        }
+
+        /// <summary>Vazio exportado com o nome da junta (sem malha) em qualquer nível abaixo do Body; null se o modelo não tem.</summary>
+        public static Transform? Marker(Transform body, string name)
+        {
+            foreach (var t in body.GetComponentsInChildren<Transform>(true))
+                if (t != body && t.name == name && t.GetComponent<MeshFilter>() == null && t.childCount == 0) return t;
+            return null;
         }
 
         /// <summary>Parte (Body/ArmL/ArmR/LegL/LegR) que governa os pesos da malha; null = fica rígida.</summary>

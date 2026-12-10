@@ -79,7 +79,9 @@ namespace Kezor.Client
             {
                 var def = ItemDatabase.Get(weaponId);
                 bool bow = def?.Kind == ItemKind.Bow;                              // arco fica na mão esquerda
-                Attach(rig, "Equip/" + wm, bow ? rig.ArmL : rig.ArmR, out _);
+                var arm = bow ? rig.ArmL : rig.ArmR;
+                Attach(rig, "Equip/" + wm, arm, out var piece);
+                GripToHand(rig, arm, piece, bow ? "HandL" : "HandR");
                 if (def?.Kind == ItemKind.Gauntlet) Attach(rig, "Equip/" + wm + "_L", rig.ArmL, out _);   // manoplas: o par nas duas mãos
             }
 
@@ -89,6 +91,21 @@ namespace Kezor.Client
             var pet = a[EquipSlot.Pet];
             if (pet.Def != null && ExtraModels.TryGetValue(pet.Id, out var pp)) PetFollower.Spawn(rig, pp, pet.Def.Name);
             return rig;
+        }
+
+        /// <summary>
+        /// As armas vêm com a empunhadura onde ficava a mão do esqueleto padrão (0,80 de altura × escala, logo abaixo do
+        /// ombro). Herói com outras proporções marca a mão num vazio (HandL/HandR, kezor_cavaleiro.py): a arma vai até ela.
+        /// </summary>
+        private static void GripToHand(Rig rig, Transform? arm, Transform? piece, string handName)
+        {
+            if (arm == null || piece == null || rig.LegL == null) return;
+            var hand = SkinRig.Marker(arm, handName);
+            if (hand == null) return;
+            float s = rig.Body.InverseTransformPoint(rig.LegL.position).y / 0.92f;
+            float armY = rig.Body.InverseTransformPoint(arm.position).y;
+            var standard = new Vector3(0, 0.80f * s - armY, 0);
+            piece.localPosition += hand.localPosition - standard;
         }
 
         // Tintas das armas do roteiro (antes de WeaponTints, que as usa): osso (Catacumbas), sal rosado (Dunas), lodo (Pântano Lúgubre),

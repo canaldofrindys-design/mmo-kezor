@@ -18,6 +18,10 @@ Online clássico (`docs/MECANICAS_MU.md`; as seções das outras classes ficaram
 |---|---|---|---|---|
 | Guardião Rúnico | GUA | 28/20/25/10 | 5 | 2,3 (corpo a corpo) |
 
+**Modelo do herói** (2026-12-10): cavaleiro sombrio de capa rasgada (gerado no Tripo, esqueleto Mixamo), convertido por
+`Art/scripts/kezor_cavaleiro.py`: pose neutra, capa que voava cortada, cores da textura passadas para a cor de vértice,
+pesos dos ossos Mixamo somados nos 15 ossos do jogo e as juntas do modelo marcadas (o SkinRig e a arma na mão usam elas).
+
 Nível máx. 400 · tabela de experiência do MU (ver `docs/MECANICAS_MU.md`).
 **Renascimento**: no nível 400, custa 1.000.000 × (renascimentos+1) de ouro; volta ao nível 1 com atributos base e 500 pontos por renascimento (máx. 50).
 Acerto (MU): se TA > TD, 1 − TD/TA; senão 3%. Skills somam o seu dano ao dano base e usam o multiplicador da classe.
