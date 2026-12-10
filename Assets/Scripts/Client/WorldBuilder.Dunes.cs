@@ -115,6 +115,10 @@ namespace Kezor.Client
         {
             var stoneA = KezorLook.Hex(KezorPalette.DunasSalRubro.Arenito[0]);
             var stoneB = KezorLook.Hex(KezorPalette.DunasSalRubro.Arenito[1]);
+            // blocos de muro do Blender (kezor_muretas.py, 2 × 1,2 × 2 m) tingidos de arenito numa malha só; sem eles, caixas
+            var wallPf = Env("BlocoMuroBaixo");
+            var walls = new StaticBatch();
+            var sandA = new Color(1.25f, 0.85f, 0.66f); var sandB = new Color(1.4f, 1.0f, 0.8f);
             foreach (var box in _map.Boxes)
             {
                 // muralha em blocos de ~2 m com alturas diferentes (ruína)
@@ -126,10 +130,18 @@ namespace Kezor.Client
                     float t = (i + 0.5f) / n - 0.5f;
                     float h = 2.2f + (float)rnd.NextDouble() * 2.6f;
                     var c = new Vector3(box.X + (alongX ? t * len : 0), h / 2f, box.Z + (alongX ? 0 : t * len));
+                    if (wallPf != null)
+                    {   // comprimento do bloco em X do modelo; nas muralhas norte-sul, girado 90°
+                        float thick = (alongX ? box.HZ : box.HX) * 2f;
+                        var m = Matrix4x4.TRS(new Vector3(c.x, 0f, c.z), Quaternion.Euler(0, alongX ? 0f : 90f, 0), new Vector3((len / n + 0.02f) / 2f, h / 2f, thick / 1.2f));
+                        walls.Add(wallPf, m, (i & 1) == 0 ? sandA : sandB);
+                        continue;
+                    }
                     var size = alongX ? new Vector3(len / n + 0.02f, h, box.HZ * 2f) : new Vector3(box.HX * 2f, h, len / n + 0.02f);
                     b.Box(c, size, (i & 1) == 0 ? stoneA : stoneB, stoneB);
                 }
             }
+            if (walls.VertexCount > 0) walls.Build("Templo de Sal — muralhas (Blender)", parent, occluder: true);
             // pilares nas quatro passagens
             float cx = MapDefinition.TempleX, cz = MapDefinition.TempleZ, half = MapDefinition.TempleHalf, g = MapDefinition.TempleGap / 2f + 0.6f;
             foreach (var (px, pz) in new[] { (cx - g, cz - half), (cx + g, cz - half), (cx - g, cz + half), (cx + g, cz + half),

@@ -47,6 +47,13 @@ namespace Kezor.Client
             var banner = KezorLook.Hex(KezorPalette.ArenaCrepusculo.Estandarte);
             float cx = MapDefinition.ArenaX, cz = MapDefinition.ArenaZ;
 
+            // mureta do fosso, degraus e estandartes: modelos do Blender (kezor_muretas.py) numa malha só, tingidos para a pedra
+            // da arena; sem eles, as caixas e o pano procedurais de antes
+            var wallPf = Env("BlocoMureta"); var wallCrack = Env("BlocoMuretaRachado") ?? wallPf;
+            var seatPf = Env("DegrauArena"); var bannerPf = Env("EstandarteArena");
+            var stoneTint = new Color(0.78f, 0.7f, 0.66f);
+            var batch = new StaticBatch();
+
             // mureta do fosso em blocos, com a passagem do oeste (para a arquibancada)
             const int blocks = 44;
             for (int i = 0; i < blocks; i++)
@@ -55,9 +62,14 @@ namespace Kezor.Client
                 if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 180f)) < 14f) continue;
                 var p = new Vector3(cx + Mathf.Cos(a) * ArenaPitRadius, 0f, cz + Mathf.Sin(a) * ArenaPitRadius);
                 float h = 1.1f + (float)rnd.NextDouble() * 0.25f;
-                b.SetTRS(p, Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0), Vector3.one);
-                b.Box(new Vector3(0, h / 2f - 0.3f, 0), new Vector3(0.9f, h, 3.3f), (i & 1) == 0 ? stoneA : stoneB, stoneB);
-                b.ResetMatrix();
+                if (wallPf != null)   // bloco de 0,9 × 1,2 × 3,3 m com a base no chão: desce 0,3 m como a caixa e estica na altura
+                    batch.Add(i % 7 == 4 ? wallCrack! : wallPf, Matrix4x4.TRS(p + Vector3.down * 0.3f, Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0), new Vector3(1f, h / 1.2f, 1f)), stoneTint);
+                else
+                {
+                    b.SetTRS(p, Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0), Vector3.one);
+                    b.Box(new Vector3(0, h / 2f - 0.3f, 0), new Vector3(0.9f, h, 3.3f), (i & 1) == 0 ? stoneA : stoneB, stoneB);
+                    b.ResetMatrix();
+                }
                 if (i % 6 == 3)
                 {   // tocha na mureta: modelo do Blender (kezor_arena.py) ou haste e cone procedurais
                     var tg = ModelLibrary.Instantiate("Environment/TochaArena", "Tocha da Arena", parent);
@@ -102,6 +114,11 @@ namespace Kezor.Client
                     var p = new Vector3(sx + Mathf.Cos(a) * r, 0f, sz + Mathf.Sin(a) * r);
                     if (Vector2.Distance(new Vector2(p.x, p.z), new Vector2(_map.Portals[0].X, _map.Portals[0].Z)) < 3f) continue;
                     float h = 0.5f + tier * 0.55f;
+                    if (seatPf != null)
+                    {
+                        batch.Add(seatPf, Matrix4x4.TRS(p, Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0), new Vector3(1f, h, 1f)), tier == 1 ? stoneTint * 0.9f : stoneTint);
+                        continue;
+                    }
                     b.SetTRS(p, Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0), Vector3.one);
                     b.Box(new Vector3(0, h / 2f, 0), new Vector3(1.5f, h, 2.3f), tier == 1 ? stoneB : stoneA, stoneB);
                     b.ResetMatrix();
@@ -111,10 +128,17 @@ namespace Kezor.Client
             {
                 float ar = a * Mathf.Deg2Rad, r = MapDefinition.StandsRadius + 5.6f;
                 var p = new Vector3(sx + Mathf.Cos(ar) * r, 0f, sz + Mathf.Sin(ar) * r);
+                if (bannerPf != null)
+                {   // pano de frente para o centro da arquibancada
+                    var face = new Vector3(sx - p.x, 0f, sz - p.z);
+                    batch.Add(bannerPf, Matrix4x4.TRS(p, Quaternion.LookRotation(face.normalized), Vector3.one), Color.white);
+                    continue;
+                }
                 b.Cylinder(p, 0.15f, 0.12f, 5f, 6, KezorLook.Hex(KezorPalette.SantuarioVigilia.Ferro));
                 b.Box(p + new Vector3(0, 3.6f, 0), new Vector3(0.1f, 2.4f, 1.3f), banner);
             }
             b.Ring(new Vector3(sx, 0.04f, sz), MapDefinition.StandsRadius - 0.25f, MapDefinition.StandsRadius, 32, KezorLook.Glow(torch, 0.25f));
+            if (batch.VertexCount > 0) batch.Build("Arena — muretas e arquibancada (Blender)", parent, occluder: true);
             KezorLook.MakeObject("Arena do Crepúsculo", b.ToMesh("arena"), parent, occluder: true);
 
             ArenaTwilight.Build(parent, KezorLook.Hex(KezorPalette.ArenaCrepusculo.Crepusculo));

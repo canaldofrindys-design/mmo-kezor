@@ -62,10 +62,22 @@ namespace Kezor.Client
             LocalLights.Add(new Vector3(cx, 4f, cz), flame, 16f);
 
 
-            // braseiros (os obstáculos pequenos): pé de ferro e brasa
+            // braseiros (os obstáculos pequenos) e a muralha baixa: modelos do Blender numa malha só (o braseiro de tripé do
+            // kezor_gotico2.py e o bloco de muro do kezor_muretas.py, tingido para a pedra do santuário); sem eles, cilindros e caixas
+            var brazPf = Env("BraseiroGotico"); var wallPf = Env("BlocoMuroBaixo");
+            var batch = new StaticBatch();
+            var wallTint = new Color(0.72f, 0.64f, 0.6f);
             foreach (var o in _map.Obstacles)
             {
                 if (o.R >= 2f) continue;
+                if (brazPf != null)
+                {
+                    float k = Mathf.Clamp(o.R / 0.8f, 0.8f, 1.4f);
+                    batch.Add(brazPf, Matrix4x4.TRS(new Vector3(o.X, 0f, o.Z), Quaternion.Euler(0, (o.X * 31f + o.Z * 17f) % 360f, 0), Vector3.one * k), Color.white);
+                    b.Cone(new Vector3(o.X, 1.4f * k, o.Z), o.R * 0.5f, 1.0f, 5, KezorLook.Glow(flame, 0.8f));
+                    LocalLights.Add(new Vector3(o.X, 2f * k, o.Z), flame, 7f);
+                    continue;
+                }
                 b.Cylinder(new Vector3(o.X, 0f, o.Z), o.R * 0.5f, o.R * 0.3f, 1.1f, 8, iron);
                 b.Cylinder(new Vector3(o.X, 1.1f, o.Z), o.R * 0.5f, o.R * 0.9f, 0.4f, 8, iron);
                 b.Cone(new Vector3(o.X, 1.45f, o.Z), o.R * 0.6f, 1.1f, 5, KezorLook.Glow(flame, 0.8f));
@@ -82,6 +94,12 @@ namespace Kezor.Client
                     bool gap = Mathf.Abs(side < 2 ? x - cx : z - cz) < 4f;   // vão no meio de cada lado
                     if (gap) continue;
                     float h = 1.6f + (float)rnd.NextDouble() * 0.9f;
+                    if (wallPf != null)
+                    {   // bloco de 2 × 1,2 × 2 m: esticado na altura sorteada, girado 90° nos lados leste/oeste
+                        var rot = Quaternion.Euler(0, side < 2 ? 0f : 90f, 0);
+                        batch.Add(wallPf, Matrix4x4.TRS(new Vector3(x, 0f, z), rot, new Vector3(1.01f, h / 2f, 1f)), ((int)t & 2) == 0 ? wallTint : wallTint * 1.1f);
+                        continue;
+                    }
                     var size = side < 2 ? new Vector3(2.02f, h, 1.2f) : new Vector3(1.2f, h, 2.02f);
                     b.Box(new Vector3(x, h / 2f, z), size, ((int)t & 2) == 0 ? stoneA : stoneB, stoneB);
                 }
@@ -108,6 +126,7 @@ namespace Kezor.Client
                 b.Gem(basePos + Vector3.up * 6.6f, 0.45f, 1.1f, KezorLook.Glow(flame, 0.7f));
                 LocalLights.Add(basePos + Vector3.up * 5f, flame, 8f);
             }
+            if (batch.VertexCount > 0) batch.Build("Santuário da Vigília — muralha e braseiros (Blender)", parent, occluder: true);
             KezorLook.MakeObject("Santuário da Vigília", b.ToMesh("vigil"), parent, occluder: true);
         }
 

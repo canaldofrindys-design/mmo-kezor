@@ -92,6 +92,11 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 1 932 |
 | Torreão da Fortaleza (Direção 2.0, `kezor_torreao.py`) | Environment/TorreaoFortaleza.fbx | 20 150 |
 | Itens de chão (Direção 2.0, `kezor_loot.py`) | Loot/ (19 FBX: poções, runas, orbe, pergaminho, 11 materiais) | 88 a 852 cada |
+| Bloco da mureta da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMureta.fbx | 876 |
+| Bloco da mureta rachado (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuretaRachado.fbx | 1 196 |
+| Degrau da arquibancada (Direção 2.0, `kezor_muretas.py`) | Environment/DegrauArena.fbx | 980 |
+| Estandarte da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/EstandarteArena.fbx | 1 374 |
+| Bloco de muro baixo (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuroBaixo.fbx | 2 140 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -812,3 +817,11 @@ fita e selo aceso. Os onze materiais de ofício e do cerco ganham peça própria
 ferro negro com veios, carretel de fio de véu, pote de cinza ardente, frasco de essência sombria, lingote de aço rúnico, pilha
 de tecido encantado, runa da muralha, cristal da Pedra da Vida e a insígnia da Fortaleza. O cliente amplia a peça 1,6×, gira um
 pouco ao acaso e cai no procedural se faltar o FBX. Prévias: `Art/previews/loot_*.png`.
+Muretas dos mapas de evento (`kezor_muretas.py`: `build_muretas()` + `export_v2(MURETAS)`): a mureta do fosso da Arena do
+Crepúsculo passa a ser blocos de três pedras com capa chanfrada e a lua do crepúsculo acesa nas duas faces (um em cada sete
+lascado, rachado e com musgo); a arquibancada usa o degrau de pedra em fiadas com laje gasta; os dois estandartes ganham mastro
+de ferro com base de pedra, travessa dourada e pano carmim com a lua de bronze e a barra em V, de frente para a arquibancada.
+O bloco de muro baixo, de fiadas desencontradas e topo quebrado, monta a muralha do Santuário da Vigília (tinto na pedra do
+santuário) e as ruínas de arenito do Templo de Sal; os braseiros da Vigília passam a usar o braseiro de tripé gótico. Tudo vai
+numa malha só por mapa e volta às caixas sem o FBX. Prévias: `Art/previews/bloco_mureta.png`, `bloco_mureta_rachado.png`,
+`degrau_arena.png`, `estandarte_arena.png` e `bloco_muro_baixo.png`.
