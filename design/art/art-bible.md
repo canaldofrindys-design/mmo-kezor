@@ -267,6 +267,15 @@ realista e sóbrio, inspirado no clima dos MMORPG ocidentais de mundo aberto, ma
 **Conflito decidido:** asas grandes e set pesado (Princípio 1) contra 100 heróis na tela (Princípio 3): o set pesado tem teto de
 10 mil, e o que passa disso vira cor de vértice, não malha.
 
+**Como ficar dentro do orçamento nos scripts do Blender** (decidido em 2026-12-10, depois de medir os modelos da Direção 2.0):
+- Cenário (props, prédios, marcos) é montado **facetado**: a função `build_*` do script desliga o arredondamento das caixas
+  (`global ROUND; old, ROUND = ROUND, False`, devolvendo no `finally`). Facetado combina com o mid poly e corta de 2 a 7 vezes
+  os triângulos (o mausoléu foi de 22 mil para 3 mil).
+- Monstros e NPCs continuam **arredondados** (facetados viram bloquinhos, contra a regra de monstro orgânico). Para caber no
+  teto, use caixas de um segmento por canto (`BIG_SIZE = 0.9` durante a montagem) e `midpoly(level=0)`; subdivisão inteira
+  (`level=1`) só em chefe, e só se a prévia mostrar diferença.
+- Meça antes de exportar (triângulos do objeto avaliado, filhos incluídos) e anote o número na tabela de `Art/PROGRESSO.md`.
+
 ## 9. Reference Direction
 
 Referências de **gênero e sentimento**, nunca de forma (seção 1 e `docs/ESTILO_REFERENCIA.md`, Limites):
