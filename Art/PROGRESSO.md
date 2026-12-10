@@ -30,6 +30,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Mercadora Tália | Npcs/MercadoraTalia.fbx | 548 |
 | Ferreiro Bram | Npcs/FerreiroBram.fbx | 512 |
 | Sentinela Orvo | Npcs/SentinelaOrvo.fbx | 636 |
+| Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
 | Lobo Cinzento | Monsters/LoboCinzento.fbx | 384 |
 | Aranha Tecelã | Monsters/AranhaTecela.fbx | 556 |
@@ -467,3 +468,10 @@ referência a arquivos de outros jogos).
 - Peças de Rúnica para calças/luvas/botas existem como modelo, mas ainda não há itens com esses ids.
 - O cavaleiro montado não tem animação própria de ataque (desmonta ao atacar, como manda a regra).
 - As faíscas são quadradinhos (sem textura), no estilo low poly; dá para trocar por uma malha de losango se quiser.
+
+## Direção 2.0: Mestra dos Ofícios (10/12/2026)
+`Art/scripts/kezor_oficios.py`: NPC de crafting do Vale, feito no Blender 5.2 pelo MCP. Avental de couro, cinto de ferramentas
+com frascos de essência, livro de ofícios preso por corrente, meia-capa no ombro esquerdo, luva de forja, óculos de forja na testa,
+trança e martelo rúnico na mão direita. Paleta sóbria (verde-acinzentado, couro, latão), brilho só nas runas, lentes e frascos.
+Rodar depois da cadeia lib → humans → monsters → env → equip → classes2 → export (sem a última linha) → heroes2 → midpoly → heroes3,
+chamar `build_oficios()` e `export_v2(['MestraOficios'])`. Prévia: `Art/previews/npc_mestra_oficios.png`.
