@@ -315,6 +315,24 @@ namespace Kezor.Client
             var rig = NewRig("Estandarte", out var body);
             rig.Height = 3.2f;
             var col = BannerColor(kind);
+            // modelo do Blender (kezor_estandartes.py: pé de garras, pano com o emblema da aura e gema acesa); o anel do raio
+            // continua procedural porque o raio vem do servidor
+            var fbx = ModelLibrary.Instantiate(kind == 1 ? "Environment/EstandarteFuria" : kind == 2 ? "Environment/EstandarteMuralha" : "Environment/EstandarteVento", "Estandarte", body);
+            if (fbx != null)
+            {
+                foreach (var r in fbx.GetComponentsInChildren<Renderer>()) rig.Renderers.Add(r);
+                rig.Height = 3.5f;
+                Part(rig, "Raio", body, Vector3.zero, b =>
+                {
+                    const int n = 28;
+                    for (int i = 0; i < n; i++)
+                    {
+                        float a = i * Mathf.PI * 2f / n;
+                        b.Box(new Vector3(Mathf.Cos(a) * radius, 0.04f, Mathf.Sin(a) * radius), new Vector3(0.5f, 0.05f, 0.12f), KezorLook.Glow(col));
+                    }
+                });
+                return rig;
+            }
             Part(rig, "Mastro", body, Vector3.zero, b =>
             {
                 b.Cylinder(new Vector3(0, 0, 0), 0.22f, 0.16f, 0.25f, 6, KezorLook.Hex("#5a4a3a"));

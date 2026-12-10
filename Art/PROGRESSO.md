@@ -105,6 +105,9 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Sentinela Mírian (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaMirian.fbx | 7 184 |
 | Grade de ferro do cemitério (Direção 2.0, `kezor_grade.py`) | Environment/GradeFerro.fbx | 968 |
 | Pilar da grade (Direção 2.0, `kezor_grade.py`) | Environment/PilarGrade.fbx | 1 184 |
+| Estandarte da fúria (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteFuria.fbx | 1 838 |
+| Estandarte da muralha (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteMuralha.fbx | 1 870 |
+| Estandarte do vento (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteVento.fbx | 2 710 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -852,3 +855,8 @@ ponta de lança e farpas, duas travessas com braçadeiras, volutas no alto e bar
 rebaixado e pinha de bronze em cada ponta. A grade fica facetada (sem o arredondamento do mid poly, menos de mil triângulos por
 lance) porque se repete muito; o cliente estica cada lance até o fim do trecho e na altura pedida. Prévias:
 `Art/previews/grade_ferro.png` e `pilar_grade.png`.
+Estandartes de aura do Comandante (`kezor_estandartes.py`: `build_estandartes()` + `export_v2(ESTANDARTES)`): o mastro com
+uma placa colorida vira estandarte de guerra de 3,2 m fincado num pé de três garras de ferro, mastro de madeira com anéis de
+bronze, travessa com pontas, pano em ondas com orla dourada, barra em ponta com pingente e franja, o emblema aceso num medalhão
+(chama na fúria, torre na muralha, redemoinho no vento) e a gema da cor da aura no topo. O anel do raio continua procedural,
+porque o raio vem do servidor. Prévias: `Art/previews/estandarte_furia.png`, `estandarte_muralha_aura.png` e `estandarte_vento.png`.
