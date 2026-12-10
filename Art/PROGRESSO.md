@@ -39,6 +39,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Vigia de Gelo Rubro (Direção 2.0, `kezor_monsters2.py`, id 14; pivôs do golem) | Monsters/VigiaGeloRubro.fbx | 2 088 |
 | Ossada Congelada (Direção 2.0, `kezor_monsters2.py`, id 15; pivôs humanos) | Monsters/OssadaCongelada.fbx | 6 930 |
 | Eremita da Geada (Direção 2.0, `kezor_monsters2.py`, id 23; pivôs humanos, corcunda) | Monsters/EremitaGeada.fbx | 6 996 |
+| Brutamontes do Pico (Direção 2.0, `kezor_monsters2.py`, id 22; pivôs do golem) | Monsters/BrutamontesPico.fbx | 16 230 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -516,4 +517,8 @@ explorador morto no gelo: costelas com couraça de gelo, ombreiras de cristal, m
 caída, olhos de luz fria e picareta velha. Prévia: `Art/previews/ossada_congelada.png`.
 Eremita da Geada (`build_eremita()` + `export_v2(['EremitaGeada'])`): antes a bruxa do pântano pintada de azul. Velho
 corcunda em manto de lã com pele branca nos ombros, capuz fundo com pingentes, barba que virou gelo, orbe de geada na mão
-esquerda e cajado torto com cristal. Prévia: `Art/previews/eremita_geada.png`. No Pico faltam o Brutamontes (22) e a Rainha (56).
+esquerda e cajado torto com cristal. Prévia: `Art/previews/eremita_geada.png`. No Pico falta só a Rainha (56).
+Brutamontes do Pico (`build_brutamontes()` + `export_v2(['BrutamontesPico'])`): antes o golem cinza. Bruto peludo de
+corcunda alta, peito e rosto de pele cinza-azulada, chifres curvos de carneiro, presas, colar de dentes, braços que quase
+tocam o chão e um tronco congelado como clava. As mechas de pelo (`_shag`) servem para outros monstros peludos.
+Prévia: `Art/previews/brutamontes_pico.png`.

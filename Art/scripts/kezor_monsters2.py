@@ -831,6 +831,121 @@ def build_eremita():
     return r.name
 
 
+# ================================================================ Brutamontes do Pico (id 22, Pico da Geada Eterna)
+def _shag(b, c, r, z, n, length, m1, m2, seed, y0=0.0, arc=(0, 360), w=0.09):
+    """Coroa de mechas de pelo caindo de um anel elíptico (cx, cy+y0, z) com raios r = (rx, ry)."""
+    rnd = random.Random(seed)
+    for k in range(n):
+        a = math.radians(arc[0] + (arc[1] - arc[0]) * (k + 0.5) / n) - math.pi / 2
+        ca, sa = math.cos(a), math.sin(a)
+        x0, y1 = c[0] + ca * r[0], c[1] + y0 + sa * r[1]
+        L = length * (0.75 + 0.5 * rnd.random())
+        b.seg((x0, y1, z + 0.05), (x0 + ca * 0.05, y1 + sa * 0.05, z - L), w, m1 if k % 2 else m2, w2=w * 0.2, d=w * 0.55)
+
+
+def brutamontes(coll, name='BrutamontesPico', cat='Monsters'):
+    """Bruto peludo das encostas: corcunda enorme de pelo cinza-neve emaranhado, peito e rosto de pele cinza-azulada, chifres
+    curvos de carneiro com gelo, presas, braços longos que quase tocam o chão e um tronco congelado como clava, amarrado
+    com corda. Colar de dentes. Pivôs do golem (Head, ArmL, ArmR, LegL, LegR)."""
+    fur = mat('BruteFur', '#a8a49a')
+    furD = mat('BruteFurDark', '#787469')
+    skin = mat('BruteSkin', '#5a6774')
+    skinD = mat('BruteSkinDark', '#434d58')
+    horn = mat('BruteHorn', '#cbbf9f')
+    ice = mat('BruteIce', '#c4e2ee', rough=0.3)
+    fang = mat('Fang', '#e8e2d0')
+    eye = mat('BruteEyeGlow', '#ffd36a', emit=3.5)
+    wood = mat('BruteClubWood', '#5a4632')
+    rope = mat('BruteRope', '#8a7457')
+    b = B()
+    # tronco: quadril estreito, barriga, ombros largos e corcunda alta
+    loft(b, [(0, 0.04, 0.72, 0.0, 0.0), (0, 0.04, 0.75, 0.4, 0.34, 2.1), (0, 0.02, 1.05, 0.5, 0.42, 2.1),
+             (0, 0.0, 1.38, 0.6, 0.48, 2.1), (0, 0.06, 1.72, 0.74, 0.56, 2.1), (0, 0.14, 2.0, 0.62, 0.5, 2.1),
+             (0, 0.2, 2.22, 0.36, 0.34, 2.1), (0, 0.18, 2.3, 0.0, 0.0)], [furD, furD, fur, fur, fur, fur, fur], n=18)
+    # peito e barriga de pele à mostra
+    loft(b, [(0, -0.3, 0.98, 0.0, 0.0), (0, -0.33, 1.02, 0.3, 0.14, 2.0), (0, -0.4, 1.3, 0.4, 0.16, 2.0), (0, -0.42, 1.6, 0.48, 0.18, 2.0),
+             (0, -0.4, 1.86, 0.42, 0.16, 2.0), (0, -0.36, 1.96, 0.0, 0.0)], [skinD, skinD, skin, skin, skin], n=16)
+    # mechas: barra do quadril, cintura e a corcunda
+    _shag(b, (0, 0.04), (0.42, 0.36), 0.86, 16, 0.3, fur, furD, 221)
+    _shag(b, (0, 0.06), (0.62, 0.5), 1.5, 14, 0.36, fur, furD, 222, arc=(55, 305), w=0.11)
+    _shag(b, (0, 0.14), (0.6, 0.48), 2.02, 12, 0.42, fur, furD, 223, arc=(70, 290), w=0.12)
+    for k, (x, z) in enumerate(((-0.25, 2.15), (0.05, 2.25), (0.3, 2.1), (-0.05, 1.95))):   # gelo preso no pelo das costas
+        b.ico((x, 0.45, z), (0.12, 0.1, 0.09), ice, jit=0.3, seed=224 + k)
+    # colar de dentes
+    loft(b, [(0, -0.02, 1.98, 0.42, 0.36, 2.1), (0, -0.02, 2.02, 0.42, 0.36, 2.1)], rope, n=16)
+    for k in range(7):
+        a = math.radians(-60 + k * 20) - math.pi / 2
+        b.seg((math.cos(a) * 0.42, -0.02 + math.sin(a) * 0.36, 1.98), (math.cos(a) * 0.43, -0.02 + math.sin(a) * 0.38, 1.88),
+              0.03, fang, w2=0.006)
+    # cabeça baixa à frente dos ombros
+    h = B()
+    blob(h, (0, -0.4, 2.14), 0.25, skin, n=14, rings=8, sq=(1.0, 1.0, 0.9))
+    loft(h, [(0, -0.46, 1.9, 0.16, 0.1, 2.3), (0, -0.56, 1.94, 0.2, 0.12, 2.3), (0, -0.6, 2.02, 0.19, 0.11, 2.3),
+             (0, -0.54, 2.08, 0.15, 0.1, 2.3)], skinD, n=14)                                        # mandíbula larga
+    for xs in (-1, 1):
+        h.seg((xs * 0.11, -0.63, 1.98), (xs * 0.13, -0.65, 2.14), 0.04, fang, w2=0.008)          # presas para cima
+        blob(h, (xs * 0.09, -0.6, 2.22), 0.032, eye, n=8, rings=4)
+        h.seg((xs * 0.03, -0.6, 2.28), (xs * 0.17, -0.57, 2.26), 0.05, skinD, w2=0.025)            # sobrolho
+        # chifre curvo de carneiro: espiral para trás e para baixo
+        pts = []
+        for i in range(9):
+            t = i / 8.0
+            ang = t * 1.7 * math.pi
+            rr = 0.24 * (1 - 0.35 * t)
+            pts.append((xs * (0.2 + 0.16 * t), -0.36 + rr * math.sin(ang) * 0.9, 2.28 + rr * math.cos(ang) - 0.12 * t))
+        for i in range(8):
+            h.seg(pts[i], pts[i + 1], 0.1 * (1 - i / 9) + 0.02, horn)
+        h.ico((pts[3][0], pts[3][1], pts[3][2] + 0.04), (0.06, 0.05, 0.03), ice, jit=0.3, seed=230 + xs)
+    _shag(h, (0, -0.32), (0.22, 0.2), 2.36, 9, 0.22, fur, furD, 232, arc=(90, 270), w=0.08)          # juba atrás da cabeça
+    parts = [('Head', h, (0, -0.12, 2.1))]
+    # braços longos de pelo, antebraço e mão de pele, nós dos dedos no chão
+    for side, pn in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = B(); x = 0.86 * side
+        blob(a, (x * 0.97, 0.02, 1.98), 0.3, fur, n=14, rings=8, sq=(1.0, 1.0, 0.85))                  # ombro de pelo
+        loft(a, [(x, 0, 2.0, 0.0, 0.0), (x, 0, 1.96, 0.24, 0.24, 2.0), (x * 1.02, -0.02, 1.62, 0.22, 0.22, 2.0),
+                 (x * 1.04, -0.05, 1.32, 0.15, 0.15, 2.0), (x * 1.05, -0.07, 1.14, 0.18, 0.18, 2.0)], fur, n=14)
+        _shag(a, (x * 1.04, -0.06), (0.2, 0.2), 1.25, 10, 0.2, fur, furD, 240 + side, w=0.07)
+        loft(a, [(x * 1.05, -0.07, 1.15, 0.15, 0.15, 2.0), (x * 1.06, -0.1, 0.85, 0.2, 0.19, 2.0), (x * 1.06, -0.12, 0.55, 0.13, 0.13, 2.0),
+                 (x * 1.06, -0.13, 0.5, 0.0, 0.0)], skin, n=12)
+        blob(a, (x * 1.06, -0.15, 0.4), 0.17, skinD, n=12, rings=7, sq=(1.0, 1.15, 0.85))           # mão fechada
+        for f in range(4):
+            a.seg((x * 1.06 + (f - 1.5) * 0.07, -0.27, 0.36), (x * 1.06 + (f - 1.5) * 0.075, -0.3, 0.28), 0.045, skinD, w2=0.03)
+        parts.append((pn, a, (x, 0, 1.9)))
+    # clava: tronco congelado amarrado na mão direita, apoiado no ombro
+    a = parts[-1][1]
+    loft(a, [(-0.92, -0.3, 0.35, 0.07, 0.07, 2.1), (-0.92, -0.32, 0.25, 0.06, 0.06, 2.1)], wood, n=10)
+    tr = [(-0.92, -0.3, 0.4), (-0.95, -0.25, 0.9), (-1.02, -0.15, 1.5), (-1.08, -0.05, 2.05)]
+    for i in range(3):
+        a.seg(tr[i], tr[i + 1], 0.08 + i * 0.035, wood)
+    a.ico((-1.08, -0.05, 2.1), (0.2, 0.2, 0.18), wood, jit=0.2, seed=245)
+    for k in range(5):
+        t = 2 * math.pi * k / 5
+        a.ico((-1.08 + math.cos(t) * 0.16, -0.05 + math.sin(t) * 0.16, 2.0 + 0.08 * (k % 2)), (0.08, 0.08, 0.12), ice, jit=0.3,
+              seed=246 + k)
+    loft(a, [(-0.93, -0.27, 0.58, 0.1, 0.1, 2.1), (-0.93, -0.27, 0.64, 0.1, 0.1, 2.1)], rope, n=10)
+    # pernas curtas e grossas, pés largos de pele
+    for side, pn in ((1, 'LegL'), (-1, 'LegR')):
+        l = B(); x = 0.32 * side
+        loft(l, [(x, 0, 0.92, 0.0, 0.0), (x, 0, 0.88, 0.24, 0.24, 2.1), (x, -0.02, 0.55, 0.22, 0.22, 2.1), (x, -0.02, 0.3, 0.17, 0.17, 2.1)],
+             fur, n=14)
+        _shag(l, (x, -0.02), (0.2, 0.2), 0.42, 9, 0.16, fur, furD, 250 + side, w=0.07)
+        loft(l, [(x, -0.08, 0.0, 0.2, 0.28, 2.4), (x, -0.08, 0.1, 0.2, 0.28, 2.4), (x, -0.03, 0.24, 0.16, 0.18, 2.2),
+                 (x, -0.02, 0.32, 0.0, 0.0)], skinD, n=12)
+        for f in (-1, 0, 1):
+            l.seg((x + f * 0.08, -0.32, 0.06), (x + f * 0.09, -0.4, 0.03), 0.04, horn, w2=0.015)
+        parts.append((pn, l, (x, 0, 0.8)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_brutamontes():
+    """Monta o Brutamontes do Pico na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = brutamontes(c)
+    r.location = (82, 10, 0)
+    midpoly(r, level=0, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

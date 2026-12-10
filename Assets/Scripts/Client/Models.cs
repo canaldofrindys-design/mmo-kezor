@@ -188,7 +188,7 @@ namespace Kezor.Client
             { 6, "Monsters/RastejanteTurfa" }, { 7, "Monsters/BruxaJunco" }, { 8, "Monsters/CarnicalAfogado" }, { 9, "Monsters/MariposaFatua" },
             { 10, "Monsters/SentinelaVidro" }, { 11, "Monsters/AranhaObsidiana" }, { 12, "Monsters/EspectroVitreo" }, { 52, "Monsters/SoberanoVidroNegro" },
             { 60, "Monsters/EcoSombrio" }, { 61, "Monsters/EcoLuminoso" },
-            { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" }, { 21, "Monsters/HarpiaNevasca" }, { 24, "Monsters/CavaleiroHibernal" }, { 26, "Monsters/GiganteSal" }, { 16, "Monsters/SerpeGeada" }, { 14, "Monsters/VigiaGeloRubro" }, { 15, "Monsters/OssadaCongelada" }, { 23, "Monsters/EremitaGeada" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
+            { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" }, { 21, "Monsters/HarpiaNevasca" }, { 24, "Monsters/CavaleiroHibernal" }, { 26, "Monsters/GiganteSal" }, { 16, "Monsters/SerpeGeada" }, { 14, "Monsters/VigiaGeloRubro" }, { 15, "Monsters/OssadaCongelada" }, { 23, "Monsters/EremitaGeada" }, { 22, "Monsters/BrutamontesPico" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -206,7 +206,6 @@ namespace Kezor.Client
             { 20, (7, new Color(1.2f, 1.05f, 0.75f)) },    // Sacerdote Ossário: bruxa cor de cera
             { 55, (52, new Color(1.25f, 0.95f, 0.7f)) },   // Arquiconde de Ossário: soberano de osso e ferrugem
             // Pico da Geada Eterna (design/gdd/map-frost-peak.md §3.3), até os modelos próprios
-            { 22, (5, new Color(1.05f, 1.1f, 1.2f)) },     // Brutamontes do Pico: golem cinza de neve
             { 56, (12, new Color(1.15f, 1.25f, 1.4f)) },   // Rainha da Geada Eterna: espectro branco e azul
             // Dunas de Sal Rubro (design/gdd/map-salt-dunes.md §3.3), até os modelos próprios
             { 27, (8, new Color(1.25f, 1.0f, 0.75f)) },    // Nômade Ressequido: carniçal cor de areia
