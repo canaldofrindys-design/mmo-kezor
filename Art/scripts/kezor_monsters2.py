@@ -946,6 +946,104 @@ def build_brutamontes():
     return r.name
 
 
+# ================================================================ Rainha da Geada Eterna (id 56, chefe do Pico da Geada Eterna)
+def rainha_geada(coll, name='RainhaGeada', cat='Monsters'):
+    """Chefe que flutua: vestido de gelo azul-escuro que se desfaz em lascas na barra, corpete justo, gola alta de cristal
+    aberta em leque atrás da cabeça, cabelo branco congelado caindo para trás, olhos de luz fria e a peça marcante: uma coroa
+    alta de gelo com uma ponta partida. Garras de gelo nas mãos e três lascas que orbitam (Orb0..2). Rig do espectro (Hover)."""
+    gown = mat('QueenGown', '#2f3b58')
+    gownL = mat('QueenGownLight', '#4f6890')
+    skin = mat('QueenSkin', '#c6d7e3')
+    hair = mat('QueenHair', '#e8f2f8')
+    ice = mat('QueenIce', '#bfe4f3', rough=0.25)
+    iceD = mat('QueenIceDeep', '#7fb2cc', rough=0.25)
+    glow = mat('QueenGlow', '#8fe9ff', emit=4.5)
+    eye = mat('QueenEyeGlow', '#d8fbff', emit=5.0)
+    b = B()
+    # vestido: da barra (que flutua acima do chão) até a cintura
+    loft(b, [(0, 0.04, 0.4, 0.52, 0.48, 2.0), (0, 0.03, 0.62, 0.44, 0.4, 2.0), (0, 0.02, 0.92, 0.3, 0.27, 2.0),
+             (0, 0.0, 1.2, 0.18, 0.15, 2.0), (0, 0.0, 1.26, 0.16, 0.13, 2.0)], [gownL, gown, gown, gown], n=20, caps=False)
+    loft(b, [(0, 0.04, 0.4, 0.52, 0.48, 2.0), (0, 0.04, 0.42, 0.3, 0.28, 2.0), (0, 0.04, 0.5, 0.0, 0.0)], iceD, n=20, caps=False)
+    rnd = random.Random(56)
+    for k in range(16):  # a barra vira lascas de gelo penduradas
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 16
+        ca, sa = math.cos(a), math.sin(a)
+        L = 0.18 + 0.2 * rnd.random() + (0.12 if sa > 0.3 else 0.0)
+        b.seg((ca * 0.5, 0.04 + sa * 0.46, 0.46), (ca * 0.56, 0.04 + sa * 0.52, 0.4 - L), 0.07, ice if k % 2 else iceD, w2=0.006, d=0.035)
+    for k in range(6):   # faixas claras descendo do corpete
+        a = -math.pi / 2 + math.radians(-50 + k * 20)
+        b.seg((math.cos(a) * 0.17, math.sin(a) * 0.14, 1.2), (math.cos(a) * 0.47, 0.04 + math.sin(a) * 0.43, 0.48), 0.035, gownL, w2=0.05, d=0.012)
+    # corpete e ombros
+    loft(b, [(0, 0.0, 1.24, 0.16, 0.13, 2.0), (0, 0.0, 1.4, 0.15, 0.12, 2.0), (0, -0.01, 1.56, 0.2, 0.14, 2.0),
+             (0, 0.0, 1.7, 0.22, 0.13, 2.0), (0, 0.0, 1.76, 0.12, 0.09, 2.0), (0, 0.0, 1.8, 0.0, 0.0)], [gown, gown, gownL, skin, skin], n=18)
+    b.gem((0, -0.15, 1.5), 0.045, 0.12, glow)                                                   # joia no peito
+    for xs in (-1, 1):
+        b.seg((xs * 0.04, -0.14, 1.46), (xs * 0.14, -0.1, 1.62), 0.02, ice, w2=0.008)
+    # gola alta de cristal aberta atrás da cabeça (leque)
+    for k in range(9):
+        t = (k - 4) / 4.0
+        ang = t * 1.35
+        x0, y0 = math.sin(ang) * 0.16, 0.06 + math.cos(ang) * 0.08
+        L = 0.42 - 0.16 * abs(t)
+        b.seg((x0, y0, 1.72), (x0 * 2.4, y0 + 0.12 + 0.05 * (1 - abs(t)), 1.72 + L), 0.06 - 0.015 * abs(t), ice if k % 2 else iceD, w2=0.008, d=0.03)
+    # ombreiras de gelo
+    for xs in (-1, 1):
+        b.ico((xs * 0.22, 0.0, 1.72), (0.09, 0.08, 0.05), ice, jit=0.3, seed=560 + xs)
+        for k in range(3):
+            b.seg((xs * (0.18 + k * 0.03), 0.0, 1.74), (xs * (0.26 + k * 0.07), 0.03, 1.86 - k * 0.04), 0.03, iceD, w2=0.004)
+    # pescoço e cabeça
+    b.seg((0, 0.0, 1.76), (0, -0.01, 1.88), 0.045, skin)
+    blob(b, (0, -0.02, 1.98), 0.1, skin, n=12, rings=7, sq=(0.85, 0.95, 1.15))
+    for xs in (-1, 1):
+        blob(b, (xs * 0.035, -0.105, 2.0), 0.014, eye, n=8, rings=4, sq=(1.3, 0.6, 0.8))
+    loft(b, [(0, 0.02, 1.96, 0.105, 0.1, 2.0), (0, 0.04, 2.04, 0.11, 0.1, 2.0), (0, 0.05, 2.1, 0.09, 0.08, 2.0),
+             (0, 0.06, 2.13, 0.0, 0.0)], hair, n=14, arc=(70, 290))
+    for k in range(7):   # cabelo congelado caindo para trás
+        x = -0.09 + k * 0.03
+        b.seg((x, 0.06, 2.04), (x * 1.6, 0.22 + 0.03 * (k % 2), 1.45 + 0.08 * (k % 3)), 0.04, hair, w2=0.008, d=0.03)
+    # coroa: aro de gelo, sete pontas, a do lado esquerdo partida, núcleo aceso
+    loft(b, [(0, 0.0, 2.06, 0.1, 0.095, 2.0), (0, 0.0, 2.1, 0.105, 0.1, 2.0)], iceD, n=14)
+    for k in range(7):
+        t = (k - 3) / 3.0
+        a = -math.pi / 2 + t * 1.25
+        x0, y0 = math.cos(a) * 0.1, math.sin(a) * 0.095
+        H = 0.42 - 0.26 * abs(t) ** 0.8
+        if k == 1:
+            H *= 0.45                                                                            # ponta partida
+        b.seg((x0, y0, 2.08), (x0 * 1.5, y0 * 1.2, 2.1 + H), 0.04 - 0.01 * abs(t), ice, w2=0.004 if k != 1 else 0.022)
+    b.gem((0, -0.1, 2.14), 0.03, 0.09, glow)
+    parts = []
+    # braços em mangas finas que abrem no punho, mãos com garras de gelo
+    for side, pname in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = B(); x = 0.22 * side
+        loft(a, [(x, 0.0, 1.7, 0.06, 0.06, 2.0), (x * 1.4, -0.08, 1.48, 0.05, 0.05, 2.0), (x * 1.8, -0.18, 1.3, 0.06, 0.06, 2.0),
+                 (x * 1.9, -0.21, 1.25, 0.1, 0.1, 2.0)], gown, n=12, caps=False)
+        _shag(a, (x * 1.9, -0.21), (0.09, 0.09), 1.27, 8, 0.12, ice, iceD, 565 + side, w=0.03)
+        blob(a, (x * 1.92, -0.24, 1.2), 0.035, skin, n=8, rings=5)
+        for f in (-1, 0, 1):
+            a.seg((x * 1.92 + f * 0.018, -0.25, 1.18), (x * 1.95 + f * 0.03, -0.32, 1.04), 0.012, ice, w2=0.003)
+        parts.append((pname, a, (x, 0, 1.7)))
+    # lascas que orbitam: cristal com núcleo aceso
+    for i in range(3):
+        o = B()
+        o.gem((1.0, 0, 1.6), 0.1, 0.3, ice)
+        o.gem((1.0, 0, 1.6), 0.05, 0.16, glow)
+        for k in range(3):
+            t = 2 * math.pi * k / 3 + i
+            o.gem((1.0 + math.cos(t) * 0.12, math.sin(t) * 0.12, 1.55), 0.03, 0.09, iceD)
+        parts.append(('Orb%d' % i, o, (1.0, 0, 1.6)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_rainha():
+    """Monta a Rainha da Geada Eterna na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = rainha_geada(c)
+    r.location = (86, 10, 0)
+    midpoly(r, level=0, sharp_deg=50)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
