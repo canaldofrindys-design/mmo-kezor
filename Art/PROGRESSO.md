@@ -51,6 +51,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Tirano de Sal Rubro (Direção 2.0, `kezor_monsters2.py`, id 57, chefe; pivôs humanos) | Monsters/TiranoSalRubro.fbx | 3 376 |
 | Sanguessuga Lúgubre (Direção 2.0, `kezor_monsters2.py`, id 29; Body → Head, Leg0..5) | Monsters/SanguessugaLugubre.fbx | 6 958 |
 | Ogro do Lodo (Direção 2.0, `kezor_monsters2.py`, id 30; pivôs humanos) | Monsters/OgroLodo.fbx | 5 710 |
+| Lamentadora (Direção 2.0, `kezor_monsters2.py`, id 31; rig do espectro: braços e Orb0..2) | Monsters/Lamentadora.fbx | 2 414 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -570,3 +571,6 @@ abas carnudas que ondulam (Leg0..5) e cabeça em ventosa com anel de dentes. Pr�
 Ogro do Lodo (`build_ogro()` + `export_v2(['OgroLodo'])`): ogro gordo de pele cinza-esverdeada, barriga enorme, cabeça
 baixa com presas e olhos amarelos, musgo, juncos e nenúfares nos ombros, tanga de juncos e machado de pedra chata num galho
 torto. Prévia: `Art/previews/ogro_lodo.png`.
+Lamentadora (`build_lamentadora()` + `export_v2(['Lamentadora'])`): afogada que flutua, vestido verde-água que afina em
+fiapos, cabelo negro molhado sobre o rosto, boca aberta num grito com luz fria dentro, algas enroscadas, braços esticados e
+três gotas de luz que orbitam. Prévia: `Art/previews/lamentadora.png`.

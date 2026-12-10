@@ -1928,6 +1928,73 @@ def build_ogro():
     return r.name
 
 
+def lamentadora(coll, name='Lamentadora', cat='Monsters'):
+    """Afogada que voltou chorando: vestido pálido verde-água que afina em fiapos no lugar das pernas, cabelo negro e molhado
+    caindo na frente do rosto, boca aberta num grito escuro com luz fria por dentro, algas enroscadas, braços longos esticados
+    para a frente e três gotas de luz que orbitam (Orb0..2). Rig do espectro (Hover)."""
+    gown = mat('WailGown', '#9fc2b4')
+    gownD = mat('WailGownDark', '#5e7e74')
+    skin = mat('WailSkin', '#c2d6cc')
+    hair = mat('WailHair', '#1e2a26')
+    weed = mat('Seaweed', '#2f5a3a')
+    void = mat('ShroudVoid', '#14110f')
+    glow = mat('WailGlow', '#c8fff0', emit=4.5)
+    b = B()
+    # vestido que afina em fiapos
+    loft(b, [(0, 0.08, 0.3, 0.06, 0.06, 2.0), (0, 0.06, 0.55, 0.22, 0.2, 2.0), (0, 0.03, 0.9, 0.24, 0.2, 2.0), (0, 0.0, 1.22, 0.17, 0.13, 2.0),
+             (0, 0.0, 1.45, 0.19, 0.12, 2.0), (0, 0.0, 1.58, 0.15, 0.1, 2.0), (0, 0.0, 1.64, 0.0, 0.0)],
+         [gownD, gownD, gown, gown, gown, gown], n=16)
+    rnd = random.Random(31)
+    for k in range(9):   # fiapos
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 9
+        ca, sa = math.cos(a), math.sin(a)
+        b.seg((ca * 0.2, 0.06 + sa * 0.18, 0.62), (ca * 0.12, 0.15 + sa * 0.14 + 0.1, 0.08 + 0.12 * rnd.random()), 0.07, gownD, w2=0.01, d=0.01)
+    for k in range(4):   # algas enroscadas
+        z = 0.7 + k * 0.18
+        b.seg((-0.2 + 0.1 * k, -0.18, z + 0.1), (0.2 - 0.08 * k, -0.16, z - 0.12), 0.025, weed, w2=0.012, d=0.008)
+    # pescoço, cabeça baixa à frente, cabelo cobrindo o rosto
+    b.seg((0, 0.0, 1.6), (0, -0.05, 1.72), 0.04, skin)
+    blob(b, (0, -0.08, 1.82), 0.1, skin, n=12, rings=7, sq=(0.85, 0.95, 1.15))
+    blob(b, (0, -0.17, 1.74), 0.04, void, n=10, rings=5, sq=(0.8, 0.5, 1.5))                      # boca no grito
+    blob(b, (0, -0.18, 1.74), 0.022, glow, n=8, rings=4, sq=(0.8, 0.5, 1.4))
+    loft(b, [(0, -0.07, 1.76, 0.115, 0.115, 2.0), (0, -0.07, 1.86, 0.12, 0.12, 2.0), (0, -0.06, 1.94, 0.09, 0.09, 2.0),
+             (0, -0.05, 1.97, 0.0, 0.0)], hair, n=14, arc=(60, 300))
+    for k in range(9):   # mechas molhadas caindo na frente e atrás
+        t = (k - 4) / 4.0
+        x = t * 0.1
+        front = k % 3 != 1
+        y0, y1 = (-0.17, -0.22) if front else (0.03, 0.14)
+        if front and abs(t) < 0.3:
+            continue                                                                             # abre a boca
+        b.seg((x, y0 + 0.04, 1.92), (x * 1.4, y1, 1.45 - 0.08 * abs(t)), 0.035, hair, w2=0.008, d=0.02)
+    for xs in (-1, 1):
+        blob(b, (xs * 0.04, -0.17, 1.85), 0.012, glow, n=6, rings=3)                               # olhos por entre o cabelo
+    parts = []
+    for side, pname in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = B(); x = 0.17 * side
+        loft(a, [(x, 0.0, 1.55, 0.05, 0.05, 2.0), (x * 1.5, -0.2, 1.48, 0.04, 0.04, 2.0), (x * 1.6, -0.45, 1.42, 0.032, 0.032, 2.0)], skin, n=10)
+        loft(a, [(x, 0.0, 1.55, 0.07, 0.07, 2.0), (x * 1.3, -0.1, 1.5, 0.07, 0.07, 2.0), (x * 1.4, -0.2, 1.46, 0.09, 0.08, 2.0)], gown, n=12, caps=False)
+        a.seg((x * 1.4, -0.2, 1.46), (x * 1.5, -0.12, 1.24), 0.08, gownD, w2=0.01, d=0.01)       # manga pingando
+        for f in (-1, 0, 1):
+            a.seg((x * 1.6 + f * 0.015, -0.46, 1.42), (x * 1.6 + f * 0.025, -0.58, 1.38), 0.01, skin, w2=0.004)
+        parts.append((pname, a, (x, 0, 1.55)))
+    for i in range(3):
+        o = B()
+        o.gem((1.0, 0, 1.62), 0.05, 0.14, glow)
+        o.gem((1.0, 0, 1.52), 0.025, 0.06, gown)
+        parts.append(('Orb%d' % i, o, (1.0, 0, 1.6)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_lamentadora():
+    """Monta a Lamentadora na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = lamentadora(c)
+    r.location = (130, 10, 0)
+    midpoly(r, level=0, sharp_deg=50)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
