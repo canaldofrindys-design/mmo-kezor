@@ -213,7 +213,7 @@ namespace Kezor.Tests
             float x0 = c.X;
             gs.Handle(1, $"MOVE {Protocol.F(x0 + 40)} {Protocol.F(c.Z)}");
             Run(gs, 1f);
-            Assert.AreEqual(x0 + walk * 1.6f, c.X, 0.4f);
+            Assert.AreEqual(x0 + GameServer.DistanceFromRest(walk * 1.6f, 1f), c.X, 0.4f);   // com a arrancada
 
             // Atacar desmonta; tirar a montaria também
             var slime = gs.Monsters.Values.First(m => !m.IsDead);

@@ -120,8 +120,8 @@ namespace Kezor.Tests
         }
 
         [TestCaseSource(nameof(All))]
-        public void EveryClassWalksAtFivePointFive(CharacterClass cls) =>
-            Assert.AreEqual(5.5f, new Character(10, "Passo", cls).MoveSpeed, 0.0001f);
+        public void EveryClassRunsAtTheSameBaseSpeed(CharacterClass cls) =>
+            Assert.AreEqual(ClassDefinition.BaseRunSpeed, new Character(10, "Passo", cls).MoveSpeed, 0.0001f);
 
         [Test]
         public void DeadHeroHasNoShieldAndNoRecharge()

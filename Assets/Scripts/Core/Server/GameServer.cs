@@ -166,6 +166,10 @@ namespace Kezor.Core.Server
             public float PathTx = float.NaN, PathTz = float.NaN;
             /// <summary>O A* não achou caminho até (PathTx, PathTz): não tenta de novo a cada tick até o destino mudar.</summary>
             public bool PathFailed;
+            /// <summary>Velocidade atual do herói (aceleração e freio, movimento-e-camera.md) e a direção do último passo.</summary>
+            public float SpeedNow, StepDirX, StepDirZ, StepX, StepZ;
+            /// <summary>Tick do último passo: se o herói ficou um tick parado, a próxima arrancada começa do zero.</summary>
+            public long StepTick = -10;
             public double PortalReadyAt;
             /// <summary>Baú aberto (perto da guardiã): recebe @VAULT quando muda.</summary>
             public bool VaultOpen;
@@ -873,6 +877,7 @@ namespace Kezor.Core.Server
             if (sd < 0.0001f) return true;
             // dentro da vila e das zonas seguras o herói caminha (sem montaria); fora delas, corre
             float speed = !c.Mounted && map.InSafeZone(c.X, c.Z) ? Math.Min(c.MoveSpeed, TownWalkSpeed) : c.MoveSpeed;
+            speed = HeroSpeed(s, speed, sx / sd, sz / sd, routed ? float.PositiveInfinity : Math.Max(0f, d - stopAt), dt);
             float step = Math.Min(speed * dt, routed ? sd : Math.Max(0f, d - stopAt));
             float x = c.X, z = c.Z;
             if (!map.TryStep(ref x, ref z, sx / sd, sz / sd, step)) { s.Path = null; return true; } // encurralado: para
@@ -881,8 +886,44 @@ namespace Kezor.Core.Server
             return !routed && d - step <= stopAt + 0.001f;
         }
 
-        /// <summary>Velocidade de caminhada na vila (m/s).</summary>
-        public const float TownWalkSpeed = 2.2f;   // caminhada na vila: um pouco acima do passo natural do clipe Walk (a fase segue a distância)
+        /// <summary>Trote a pé na área segura (m/s). Era 2,2 (caminhada); subiu no remodelamento de movimento (movimento-e-camera.md).</summary>
+        public const float TownWalkSpeed = 4.4f;
+
+        /// <summary>Aceleração da arrancada e desaceleração da chegada do herói (m/s²): dá peso ao passo sem atrasar o clique.</summary>
+        public const float HeroAccel = 22f, HeroBrake = 26f;
+        /// <summary>Virada de mais de 90° no meio da corrida: a velocidade cai para esta fração (o corpo freia para virar).</summary>
+        public const float HeroTurnKeep = 0.55f;
+        /// <summary>Na chegada o herói nunca fica abaixo disto (m/s), para não se arrastar no último palmo.</summary>
+        public const float HeroMinApproach = 1.2f;
+
+        /// <summary>
+        /// Velocidade do herói neste tick: acelera de <see cref="HeroAccel"/> até <paramref name="top"/>, perde parte numa
+        /// virada brusca e freia com <see cref="HeroBrake"/> ao chegar no destino (<paramref name="left"/> = metros que faltam;
+        /// infinito quando o caminho continua). Parou um tick: a próxima arrancada começa do zero.
+        /// </summary>
+        private float HeroSpeed(Session s, float top, float dirX, float dirZ, float left, float dt)
+        {
+            var c = s.Character;
+            // parado no tick anterior, ou levado para outro lugar (portal, /warp, renascer): arranca do zero
+            bool going = s.StepTick >= _tickCount - 1 && c != null && Math.Abs(c.X - s.StepX) + Math.Abs(c.Z - s.StepZ) < 1f;
+            float v = going ? s.SpeedNow : 0f;
+            if (going && v > 0f && dirX * s.StepDirX + dirZ * s.StepDirZ < 0f) v *= HeroTurnKeep;
+            v = Math.Min(top, v + HeroAccel * dt);
+            if (!float.IsInfinity(left)) v = Math.Min(v, Math.Max(HeroMinApproach, (float)Math.Sqrt(2f * HeroBrake * left)));
+            s.SpeedNow = v; s.StepDirX = dirX; s.StepDirZ = dirZ; s.StepTick = _tickCount;
+            if (c != null) { s.StepX = c.X + dirX * v * dt; s.StepZ = c.Z + dirZ * v * dt; }   // onde o passo deve terminar
+            return v;
+        }
+
+        /// <summary>
+        /// Metros percorridos em linha reta, saindo parado, em <paramref name="seconds"/> com velocidade máxima
+        /// <paramref name="top"/> (sem contar o freio da chegada). Ex.: <c>DistanceFromRest(6.8f, 1f)</c> ≈ 5,75 m.
+        /// </summary>
+        public static float DistanceFromRest(float top, float seconds)
+        {
+            float tAcc = top / HeroAccel;
+            return seconds <= tAcc ? 0.5f * HeroAccel * seconds * seconds : top * seconds - top * top / (2f * HeroAccel);
+        }
 
         /// <summary>Portais: pisar no círculo leva ao outro mapa (nível mínimo do destino; 2 s de espera após chegar).</summary>
         private void CheckPortals(Session s, Character c)
