@@ -91,6 +91,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Estandarte da muralha (Direção 2.0, `kezor_fortaleza.py`) | Environment/EstandarteMuralha.fbx | 621 |
 | Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 1 932 |
 | Torreão da Fortaleza (Direção 2.0, `kezor_torreao.py`) | Environment/TorreaoFortaleza.fbx | 20 150 |
+| Itens de chão (Direção 2.0, `kezor_loot.py`) | Loot/ (19 FBX: poções, runas, orbe, pergaminho, 11 materiais) | 88 a 852 cada |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -802,3 +803,12 @@ Muralhas da Fortaleza: as três muralhas deixam de ser caixas lisas com ameias e
 (`Muralha4` e `Muralha4Hera`, de `kezor_city4.py`), esticado em cada caixa do servidor até a ponta, engrossado para 3 m,
 baixado para 6 m e puxado para o cinza-avermelhado de Cinzarrubra, com talude, seteiras e ameias viradas para fora do centro.
 Cada muralha é uma malha própria (a câmera descarta as que não vê). Sem o FBX, o cliente volta para a caixa com ameias.
+
+Itens de chão (`kezor_loot.py`: `build_loot()` + `export_v2(LOOT)`, pasta `Models/Loot`): o que cai no chão e não é
+equipamento deixa de ser caixa e gema procedural. Poções Rubra e Cerúlea são frascos bojudos com o líquido aceso, gargalo de
+vidro, rolha, lacre escorrido e etiqueta; as quatro runas são tábuas de pedra quase deitadas com o glifo aceso na cor da runa
+(sol nascente, lua cortada, folha, espiral); o orbe de skill fica num tripé de bronze com o núcleo em brasa e o pergaminho tem
+fita e selo aceso. Os onze materiais de ofício e do cerco ganham peça própria: pena de brasa, rolo de couro curtido, minério de
+ferro negro com veios, carretel de fio de véu, pote de cinza ardente, frasco de essência sombria, lingote de aço rúnico, pilha
+de tecido encantado, runa da muralha, cristal da Pedra da Vida e a insígnia da Fortaleza. O cliente amplia a peça 1,6×, gira um
+pouco ao acaso e cai no procedural se faltar o FBX. Prévias: `Art/previews/loot_*.png`.

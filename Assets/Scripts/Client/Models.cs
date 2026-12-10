@@ -630,6 +630,62 @@ namespace Kezor.Client
             rig.Renderers.AddRange(rs);
             return true;
         }
+        /// <summary>
+        /// Caminho do modelo de chão (Models/Loot, feito no Blender: Art/scripts/kezor_loot.py) para o que não é equipamento:
+        /// poções, runas, orbe e pergaminho de skill e materiais de ofício. Null se o item não tiver um.
+        /// </summary>
+        public static string? LootModelPath(ItemDefinition def)
+        {
+            if (def.IsPotion) return def.Potion == PotionType.Health ? "Loot/Pocao_Vida" : "Loot/Pocao_Mana";
+            if (def.IsRune) return def.Rune switch
+            {
+                RuneType.Dawn => "Loot/Runa_Aurora",
+                RuneType.Eclipse => "Loot/Runa_Eclipse",
+                RuneType.Vital => "Loot/Runa_Vital",
+                RuneType.Vortex => "Loot/Runa_Vortice",
+                _ => null
+            };
+            if (def.IsSkillBook) return def.Name.StartsWith("Orbe") ? "Loot/Orbe_Skill" : "Loot/Pergaminho_Skill";
+            if (def.Kind != ItemKind.Material) return null;
+            return def.Id switch
+            {
+                1010 => "Loot/Mat_PenaBrasa",
+                1011 => "Loot/Mat_Insignia",
+                1012 => "Loot/Mat_RunaMuralha",
+                1013 => "Loot/Mat_PedraVida",
+                1100 => "Loot/Mat_CouroCurtido",
+                1101 => "Loot/Mat_MinerioFerroNegro",
+                1102 => "Loot/Mat_FioVeu",
+                1103 => "Loot/Mat_CinzaArdente",
+                1104 => "Loot/Mat_EssenciaSombria",
+                1110 => "Loot/Mat_LingoteAcoRunico",
+                1111 => "Loot/Mat_TecidoEncantado",
+                _ => null
+            };
+        }
+
+        /// <summary>
+        /// Item de consumo ou material no chão com o modelo do Blender, ampliado para ler na câmera isométrica (as peças têm
+        /// ~0,3 m) e apoiado no chão. Devolve false sem modelo (usa o procedural).
+        /// </summary>
+        private static bool LootModel(Rig rig, Transform body, ItemDefinition def)
+        {
+            var path = LootModelPath(def);
+            if (path == null) return false;
+            var holder = new GameObject("Item").transform;
+            holder.SetParent(body, false);
+            var go = ModelLibrary.Instantiate(path, def.Name, holder);
+            if (go == null) { Object.Destroy(holder.gameObject); return false; }
+            var rs = holder.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) { Object.Destroy(holder.gameObject); return false; }
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            holder.localScale = Vector3.one * 1.6f;
+            holder.localRotation = Quaternion.Euler(0, Random.Range(-35f, 35f), 0);
+            rig.Renderers.AddRange(rs);
+            return true;
+        }
+
         public static Color RuneColor(RuneType t) => t switch
         {
             RuneType.Dawn => KezorLook.Hex("#ffd36a"),
@@ -651,6 +707,12 @@ namespace Kezor.Client
                         b.Cylinder(Vector3.zero, 0.05f, 0.02f, 2.2f, 4, KezorLook.Glow(KezorLook.Hex("#6dff9e")));
                         b.Ring(new Vector3(0, 0.03f, 0), 0.35f, 0.45f, 10, KezorLook.Glow(KezorLook.Hex("#6dff9e"), 0.8f));
                     });
+                return rig;
+            }
+            if (LootModel(rig, body, def))
+            {
+                if (rarity == ItemRarity.Ascended)
+                    Part(rig, "Ascensão", body, Vector3.zero, b => b.Ring(new Vector3(0, 0.03f, 0), 0.35f, 0.45f, 10, KezorLook.Glow(KezorLook.Hex("#6dff9e"), 0.8f)));
                 return rig;
             }
             Part(rig, "Item", body, Vector3.zero, b =>
