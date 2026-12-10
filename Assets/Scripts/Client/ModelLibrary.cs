@@ -33,18 +33,47 @@ namespace Kezor.Client
             return true;
         }
 
-        /// <summary>Troca os materiais importados pelo material Kezor/LowPoly (cor por vértice, _Flash/_Tint).</summary>
-        public static void ApplyLook(GameObject go, List<Renderer>? into = null)
+        /// <summary>
+        /// Troca os materiais importados pelo material Kezor/LowPoly (cor por vértice, _Flash/_Tint).
+        /// <paramref name="look"/>: outro material do mesmo shader (ex.: com as texturas do modelo, <see cref="MappedMaterial"/>).
+        /// </summary>
+        public static void ApplyLook(GameObject go, List<Renderer>? into = null, Material? look = null)
         {
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 int n = Mathf.Max(1, r.sharedMaterials.Length);
                 var mats = new Material[n];
-                for (int i = 0; i < n; i++) mats[i] = KezorLook.Material;
+                for (int i = 0; i < n; i++) mats[i] = look ?? KezorLook.Material;
                 r.sharedMaterials = mats;
                 KezorUrp.Shadows(r);
                 into?.Add(r);
             }
+        }
+
+        private static readonly Dictionary<string, Material?> _mapped = new Dictionary<string, Material?>();
+
+        /// <summary>
+        /// Material com as texturas do próprio modelo, para modelos detalhados (gerados fora do estilo de cor por vértice,
+        /// ex.: kezor_cavaleiro.py): Resources/Models/Textures/&lt;nome&gt;_Base (cor), _Normal (relevo) e _Mask
+        /// (R metal, G oclusão, B lisura), no caminho _UseMaps do Kezor/LowPoly. Null se o modelo não tem textura.
+        /// </summary>
+        public static Material? MappedMaterial(string path)
+        {
+            string name = path.Substring(path.LastIndexOf('/') + 1);
+            if (_mapped.TryGetValue(name, out var m)) return m;
+            var tex = Resources.Load<Texture2D>(Folder + "Textures/" + name + "_Base");
+            if (tex != null)
+            {
+                m = new Material(KezorLook.Material) { name = "KezorLowPoly (" + name + ")", enableInstancing = true };
+                m.SetFloat("_UseMaps", 1f);
+                m.SetTexture("_BaseMap", tex);
+                var nrm = Resources.Load<Texture2D>(Folder + "Textures/" + name + "_Normal");
+                if (nrm != null) m.SetTexture("_BumpMap", nrm);
+                var mask = Resources.Load<Texture2D>(Folder + "Textures/" + name + "_Mask");
+                if (mask != null) m.SetTexture("_MaskMap", mask);
+            }
+            _mapped[name] = m;
+            return m;
         }
 
         public static GameObject? Instantiate(string path, string name, Transform? parent = null)
@@ -97,7 +126,7 @@ namespace Kezor.Client
                 if (l == null) break;
                 rig.ExtraLegs.Add(l);
             }
-            ApplyLook(go, rig.Renderers);
+            ApplyLook(go, rig.Renderers, MappedMaterial(path));
             bool has = false;
             var b = new Bounds();
             foreach (var r in rig.Renderers)

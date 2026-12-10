@@ -8,7 +8,8 @@ Roda fora da Unity, com o Blender como módulo Python (pip install bpy):
   1. pose neutra: coxas, canelas, braços e antebraços apontados para baixo e a pose aplicada na malha;
   2. escala: coxa na altura 0,92 (a do esqueleto do jogo), pés no chão, quadril no centro;
   3. capa: corta o que voa para fora da caixa do corpo (a capa esculpida ao vento ficava congelada ao andar);
-  4. cor de vértice: média 3×3 da textura base, alfa 1 (o shader Kezor/LowPoly não usa textura);
+  4. cor de vértice: média 3×3 da textura base, alfa 1 (reserva; o jogo usa as texturas do passo 4b);
+  4b. texturas 2048 (cor, relevo, máscara metal/lisura) em Resources/Models/Textures para o _UseMaps do shader;
   5. pesos: ossos Mixamo somados nos 15 ossos do jogo (KezorAnim.BoneNames) e gravados nas UV KZ_W0..3;
   5b. capa: o tecido azul atrás do tronco vai para a corrente Cape0..2 (ossos 15..17), balançada no jogo pelo CapeSway;
   6. Body com os pivôs Head, ArmL, ArmR, LegL, LegR e as juntas Chest, ForeArm*, Hand*, Shin*, Foot* e Cape0..2 (o SkinRig usa).
@@ -38,10 +39,26 @@ def aim(name, child, target_dir):
     # rotação em espaço do mundo em torno da cabeça do osso
     M = mw.inverted() @ (Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h)) @ mw
     b.matrix = M @ b.matrix
-DOWN = Vector((0, 0, -1))
+DOWN = Vector((0, 0, -1)); UP = Vector((0, 0, 1)); LEFT = Vector((1, 0, 0))   # frente = -Y, esquerda = +X
+def jw(n):
+    bpy.context.view_layer.update(); return arm.matrix_world @ pb(n).head
+def turn(name, q, pivot):
+    # gira o osso (e os filhos) em torno de um ponto do mundo
+    bpy.context.view_layer.update()
+    mw = arm.matrix_world
+    M = mw.inverted() @ (Matrix.Translation(pivot) @ q.to_matrix().to_4x4() @ Matrix.Translation(-pivot)) @ mw
+    pb(name).matrix = M @ pb(name).matrix
+# o modelo veio numa pose torta (quadril girado, ombro esquerdo mais alto e para trás): endireita o tronco primeiro
+turn('Hips', (jw('LeftUpLeg') - jw('RightUpLeg')).normalized().rotation_difference(LEFT), jw('Hips'))
+aim('Spine', 'Spine1', UP); aim('Spine1', 'Spine2', UP); aim('Spine2', 'Neck', UP)
+d = jw('LeftArm') - jw('RightArm')
+turn('Spine2', d.normalized().rotation_difference(LEFT), jw('Spine2'))
+aim('Neck', 'Head', UP)
 for side, sx in (('Left', 1), ('Right', -1)):
-    aim(side + 'UpLeg', side + 'Leg', Vector((sx * 0.06, 0, -1)))
-    aim(side + 'Leg', side + 'Foot', Vector((sx * 0.02, 0.02, -1)))
+    # pernas retas e verticais (as juntas do joelho e do tornozelo do jogo ficam na mesma vertical do quadril)
+    aim(side + 'UpLeg', side + 'Leg', DOWN)
+    aim(side + 'Leg', side + 'Foot', DOWN)
+    aim(side + 'Foot', side + 'ToeBase', Vector((sx * 0.08, -1, -0.45)))    # pés para a frente (um vinha virado para fora)
     aim(side + 'Arm', side + 'ForeArm', Vector((sx * 0.22, 0.02, -1)))
     aim(side + 'ForeArm', side + 'Hand', Vector((sx * 0.12, -0.08, -1)))
 bpy.context.view_layer.update()
@@ -56,6 +73,36 @@ bpy.context.view_layer.update()
 J = {n.replace(P, ''): (arm.matrix_world @ pbn.head) for n, pbn in [(b.name, b) for b in arm.pose.bones]}
 # malha em coordenadas do mundo
 mesh.data.transform(mesh.matrix_world); mesh.parent = None; mesh.matrix_world = Matrix.Identity(4)
+
+# cabeça: o modelo olha para o lado (rosto virado ~90° para a direita). O rosto é a pele (cor quente e clara) da
+# cabeça: a direção do centro da cabeça até o centro da pele é para onde ele olha. Gira a cabeça (pesos da cabeça e
+# metade do pescoço) em torno do pescoço até o rosto apontar para a frente (-Y)
+gH = mesh.vertex_groups.get(P + 'Head'); gN = mesh.vertex_groups.get(P + 'Neck')
+def gw(v, g):
+    return next((x.weight for x in v.groups if g is not None and x.group == g.index), 0.0)
+hw = np.array([min(1.0, gw(v, gH) + 0.5 * gw(v, gN)) for v in mesh.data.vertices])
+HV = np.array([v.co[:] for v in mesh.data.vertices])
+_im = next(i for i in bpy.data.images if 'basecolor' in i.name.lower())
+_w, _h = _im.size
+_px = np.zeros(_w * _h * _im.channels, np.float32); _im.pixels.foreach_get(_px); _px = _px.reshape(_h, _w, _im.channels)[:, :, :3]
+_uv = np.zeros(len(mesh.data.loops) * 2, np.float32); mesh.data.uv_layers[0].data.foreach_get('uv', _uv); _uv = _uv.reshape(-1, 2)
+_li = np.zeros(len(mesh.data.loops), np.int32); mesh.data.loops.foreach_get('vertex_index', _li)
+_c = _px[np.clip(((_uv[:, 1] % 1) * (_h - 1)).astype(int), 0, _h - 1), np.clip(((_uv[:, 0] % 1) * (_w - 1)).astype(int), 0, _w - 1)]
+VCOL = np.zeros((len(HV), 3)); _n = np.zeros(len(HV)); np.add.at(VCOL, _li, _c); np.add.at(_n, _li, 1); VCOL /= np.maximum(_n, 1)[:, None]
+head = hw > 0.8
+lum = VCOL @ np.array([0.3, 0.59, 0.11])
+skin = head & (VCOL[:, 0] > VCOL[:, 2] * 1.2) & (lum > np.percentile(lum[head], 60))
+fd = HV[skin, :2].mean(0) - HV[head, :2].mean(0)
+yaw = math.atan2(-1.0, 0.0) - math.atan2(fd[1], fd[0])
+yaw = (yaw + math.pi) % (2 * math.pi) - math.pi
+print('cabeça: rosto a %.1f°, gira %.1f° (pele %d vértices)' % (math.degrees(math.atan2(fd[1], fd[0])), math.degrees(yaw), int(skin.sum())))
+neck = J['Neck']
+R = Matrix.Rotation(yaw, 3, 'Z')
+for v, w in zip(mesh.data.vertices, hw):
+    if w <= 0: continue
+    q = Vector((v.co.x - neck.x, v.co.y - neck.y, v.co.z))
+    r = R @ q
+    v.co = v.co.lerp(Vector((r.x + neck.x, r.y + neck.y, r.z)), float(w))
 
 # ---------------------------------------------------------------- 2. escala e posição: coxa na altura 0,92 do esqueleto do jogo
 hipz = (J['LeftUpLeg'].z + J['RightUpLeg'].z) / 2
@@ -121,6 +168,37 @@ ca = me.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER')
 rgba = np.concatenate([col, np.ones((len(col), 1), np.float32)], 1)   # alfa 1 = não emissivo
 ca.data.foreach_set('color_srgb', rgba.ravel())
 
+# ---------------------------------------------------------------- 4b. texturas 2048 para o caminho _UseMaps do Kezor/LowPoly
+# Só a cor de vértice achatava o modelo (detalhe da textura virava ruído escuro, sem leitura de forma). O jogo usa as
+# texturas do modelo: Resources/Models/Textures/<nome>_Base (cor), _Normal (relevo) e _Mask (R metal, G oclusão, B lisura).
+TEX = 2048
+TEX_DIR = os.path.normpath(os.path.join(os.path.dirname(OUT), '..', 'Textures'))
+os.makedirs(TEX_DIR, exist_ok=True)
+STEM = os.path.splitext(os.path.basename(OUT))[0]
+def tex_of(key):
+    return next((i for i in bpy.data.images if key in i.name.lower()), None)
+def read_scaled(im):
+    im.scale(TEX, TEX)
+    a = np.zeros(TEX * TEX * im.channels, np.float32); im.pixels.foreach_get(a)
+    return a.reshape(TEX, TEX, im.channels)
+def save_png(arr, name, jpg=False):
+    out = bpy.data.images.new(name, TEX, TEX, alpha=False)
+    out.colorspace_settings.name = 'Non-Color'          # grava os valores como estão (a cor já vem em sRGB)
+    rgba = np.concatenate([arr[:, :, :3], np.ones((TEX, TEX, 1), np.float32)], 2)
+    out.pixels.foreach_set(np.clip(rgba, 0, 1).ravel())
+    out.filepath_raw = os.path.join(TEX_DIR, name + ('.jpg' if jpg else '.png')); out.file_format = 'JPEG' if jpg else 'PNG'
+    if jpg: bpy.context.scene.render.image_settings.quality = 92
+    out.save()
+    print('textura', out.filepath_raw)
+base = read_scaled(img)[:, :, :3]
+save_png(np.clip(np.power(base, 0.85) * 1.1, 0, 1), STEM + '_Base', jpg=True)   # mais claro: armadura preta sumia no chão escuro
+nim = tex_of('normal')
+if nim is not None: save_png(read_scaled(nim), STEM + '_Normal', jpg=True)
+rim = tex_of('_rm') or tex_of('rough')
+if rim is not None:
+    rm = read_scaled(rim)   # glTF: G = aspereza, B = metal
+    save_png(np.stack([rm[:, :, 2], np.ones((TEX, TEX), np.float32), 1.0 - rm[:, :, 1]], 2), STEM + '_Mask')
+
 # ---------------------------------------------------------------- pesos Mixamo → ossos do jogo (KezorAnim.BoneNames)
 BONE_ORDER = ['Body', 'Chest', 'Head', 'ArmL', 'ForeArmL', 'HandL', 'ArmR', 'ForeArmR', 'HandR',
               'LegL', 'ShinL', 'FootL', 'LegR', 'ShinR', 'FootR']
@@ -140,6 +218,10 @@ def kz(name):
     if n in ('Spine1', 'Spine2'): return 'Chest'
     if n in ('Neck', 'Head') or n.startswith('HeadTop'): return 'Head'
     return 'Body'
+def seg_dist(p, a, b):
+    ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9))); return (p - (a + ab * t)).length
+def smooth(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
 gname = {g.index: kz(g.name) for g in o.vertex_groups}
 per_v = []
 for v in me.vertices:
@@ -147,6 +229,35 @@ for v in me.vertices:
     for g in v.groups:
         if g.weight > 1e-4: acc[gname[g.group]] = acc.get(gname[g.group], 0) + g.weight
     if not acc: acc = {'Body': 1.0}
+    # pernas: o esqueleto do Tripo tem a perna esquerda 10% mais curta que a direita, e o joelho e o tornozelo
+    # ficavam em alturas diferentes (o herói mancava). O lado vem dos pesos do Mixamo; coxa/canela/pé vêm da altura,
+    # com a mesma fórmula e as mesmas juntas do esqueleto padrão do jogo (SkinRig.Weights: joelho 0,53, tornozelo 0,10)
+    for sd in 'LR':
+        leg = sum(acc.pop(b, 0.0) for b in ('Leg' + sd, 'Shin' + sd, 'Foot' + sd))
+        if leg <= 0: continue
+        k = smooth(0.59, 0.47, v.co.z); a = smooth(0.15, 0.08, v.co.z)
+        for b, x in (('Leg' + sd, 1 - k), ('Shin' + sd, k * (1 - a)), ('Foot' + sd, k * a)):
+            if x > 0: acc[b] = acc.get(b, 0) + leg * x
+    # o auto-rig do Tripo pôs pedaços da capa e da barra nos braços e nas pernas: ao andar eles saíam junto com o
+    # braço (tiras esticadas). Peso de braço longe do braço vai para o peito; de perna longe da perna, para o quadril
+    co = v.co
+    for sd, side in (('L', 'Left'), ('R', 'Right')):
+        tip = J[side + 'Hand'] + (J[side + 'Hand'] - J[side + 'ForeArm']).normalized() * 0.2   # mão e dedos
+        far = seg_dist(co, J[side + 'Arm'], tip) > 0.12 and (co.y > 0.10 or co.z > J[side + 'Hand'].z + 0.1)
+        if co.z < J[side + 'Arm'].z - 0.08 and far:     # (a palma junto da coxa continua na mão)
+            for b in ('Arm' + sd, 'ForeArm' + sd, 'Hand' + sd):
+                if b in acc: acc['Chest'] = acc.get('Chest', 0) + acc.pop(b)
+        hx = J[side + 'UpLeg'].x
+        if co.y > 0.14 and math.hypot(co.x - hx, co.y) > 0.17:    # só atrás das pernas (os pés vão para a frente)
+            for b in ('Leg' + sd, 'Shin' + sd, 'Foot' + sd):
+                if b in acc: acc['Body'] = acc.get('Body', 0) + acc.pop(b)
+    # mão encostada na coxa: vértice com peso de braço e de perna ao mesmo tempo fica só com o lado mais forte
+    # (o SkinRig corta as faces entre braço e perna; meio a meio a malha esticava ao andar)
+    armw = sum(x for b, x in acc.items() if b[:-1] in ('Arm', 'ForeArm', 'Hand'))
+    legw = sum(x for b, x in acc.items() if b[:-1] in ('Leg', 'Shin', 'Foot'))
+    if armw > 0 and legw > 0:
+        drop = ('Leg', 'Shin', 'Foot') if armw >= legw else ('Arm', 'ForeArm', 'Hand')
+        acc = {b: x for b, x in acc.items() if b[:-1] not in drop}
     lst = sorted(acc.items(), key=lambda t: -t[1])[:4]
     tot = sum(x for _, x in lst)
     lst = [(BONE_ORDER.index(b), x / tot) for b, x in lst] + [(0, 0.0)] * 4
@@ -246,8 +357,7 @@ E = {k: empty(k, v, o) for k, v in pivots.items()}
 empty('Chest', J['Spine1'], o)
 empty('ForeArmL', J['LeftForeArm'] - J['LeftArm'], E['ArmL']); empty('HandL', J['LeftHand'] - J['LeftArm'], E['ArmL'])
 empty('ForeArmR', J['RightForeArm'] - J['RightArm'], E['ArmR']); empty('HandR', J['RightHand'] - J['RightArm'], E['ArmR'])
-empty('ShinL', J['LeftLeg'] - J['LeftUpLeg'], E['LegL']); empty('FootL', J['LeftFoot'] - J['LeftUpLeg'], E['LegL'])
-empty('ShinR', J['RightLeg'] - J['RightUpLeg'], E['LegR']); empty('FootR', J['RightFoot'] - J['RightUpLeg'], E['LegR'])
+# joelho e tornozelo sem marcador: o SkinRig usa as alturas padrão, as mesmas dos pesos das pernas
 for i, cp in enumerate(cape_pos): empty('Cape%d' % i, cp, o)   # o SkinRig monta a corrente Cape0 > Cape1 > Cape2
 bpy.context.view_layer.update()
 for x in bpy.data.objects: x.select_set(True)
