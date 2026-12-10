@@ -1044,6 +1044,113 @@ def build_rainha():
     return r.name
 
 
+# ================================================================ Catacumbas de Ossário
+def _skeleton(P, bone, boneD, legs=True, arms=True, w=1.0):
+    """Esqueleto base em pivôs humanos: coluna, pelve, costelas, clavículas, braços com garra e pernas. w engrossa os ossos."""
+    b = P['Body']
+    for k in range(7):
+        blob(b, (0, 0.06, 0.98 + k * 0.065), 0.032 * w, boneD if k % 2 else bone, n=8, rings=4, sq=(1.0, 0.9, 0.7))
+    loft(b, [(0, 0.0, 0.88, 0.0, 0.0), (0, 0.0, 0.9, 0.15, 0.1, 2.2), (0, 0.01, 0.98, 0.17, 0.1, 2.3), (0, 0.02, 1.02, 0.1, 0.07, 2.1)], bone, n=12)
+    for k in range(5):
+        z = 1.12 + k * 0.06
+        r = 0.15 + 0.03 * math.sin(k / 4 * math.pi)
+        loft(b, [(0, 0.0, z - 0.012 * w, r, r * 0.68, 2.1), (0, 0.0, z + 0.012 * w, r, r * 0.68, 2.1)], bone, n=14, arc=(-150, 150))
+    loft(b, [(0, -0.02, 1.38, 0.2, 0.1, 2.4), (0, -0.01, 1.41, 0.2, 0.1, 2.4)], boneD, n=12)
+    if arms:
+        for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+            a = P[part]; x = 0.29 * side
+            blob(a, (x, 0, 1.38), 0.05 * w, bone, n=10, rings=5)
+            a.seg((x, 0, 1.36), (x, 0.0, 1.07), 0.04 * w, bone, w2=0.03 * w)
+            blob(a, (x, 0, 1.06), 0.035 * w, boneD, n=8, rings=4)
+            a.seg((x, 0, 1.05), (x, -0.02, 0.8), 0.032 * w, bone, w2=0.025 * w)
+            blob(a, (x, -0.02, 0.78), 0.03 * w, bone, n=8, rings=4)
+            for k in (-1, 0, 1):
+                a.seg((x + k * 0.016, -0.02, 0.77), (x + k * 0.02, -0.05, 0.68), 0.012 * w, bone, w2=0.006)
+    if legs:
+        for side, part in ((1, 'LegL'), (-1, 'LegR')):
+            l = P[part]; x = 0.11 * side
+            blob(l, (x, 0, 0.9), 0.05 * w, bone, n=10, rings=5)
+            l.seg((x, 0, 0.88), (x, -0.01, 0.52), 0.045 * w, bone, w2=0.035 * w)
+            blob(l, (x, -0.03, 0.5), 0.04 * w, boneD, n=8, rings=4)
+            l.seg((x, -0.01, 0.48), (x, 0.0, 0.1), 0.035 * w, bone, w2=0.028 * w)
+            loft(l, [(x, -0.05, 0.0, 0.05, 0.1, 2.3), (x, -0.05, 0.04, 0.05, 0.1, 2.3), (x, -0.01, 0.1, 0.035, 0.04, 2.3)], boneD, n=10)
+
+
+def vigia_ossudo(coll, name='VigiaOssudo', cat='Monsters'):
+    """Guarda morto das Catacumbas: esqueleto de osso velho sob uma mortalha de linho cinza presa com corda, elmo feito do
+    crânio de uma fera com chifres, escudo de omoplata gigante no braço esquerdo, maça de fêmur com lâminas de osso na
+    direita e uma vela acesa presa no ombro (a cera escorre). Pivôs humanos."""
+    bone = mat('OldBone', '#cdbf9c')
+    boneD = mat('OldBoneDark', '#9c8f72')
+    cloth = mat('GraveCloth', '#6a6358')
+    clothD = mat('GraveClothDark', '#4b453d')
+    rope = mat('GraveRope', '#7e6a4e')
+    wax = mat('CandleWax', '#e9dfc4')
+    flame = mat('CandleFlame', '#ffc46a', emit=4.5)
+    eye = mat('WardenEyeGlow', '#ffb85a', emit=4.0)
+    P = hparts(1.0)
+    _skeleton(P, bone, boneD, w=1.15)
+    b = P['Body']
+    # mortalha: capuz caído nas costas, tabardo rasgado na frente e atrás, corda na cintura
+    loft(b, [(0, 0.0, 1.32, 0.2, 0.13, 2.2), (0, 0.0, 1.42, 0.22, 0.14, 2.2), (0, 0.02, 1.46, 0.12, 0.09, 2.2)], cloth, n=14, arc=(100, 260))
+    for side in (-1, 1):
+        y = -0.14 if side < 0 else 0.14
+        b.seg((0, y, 1.4), (0, y * 1.15, 0.62), 0.24, cloth if side < 0 else clothD, w2=0.2, d=0.012)
+        for k in range(4):   # franja rasgada
+            x = -0.09 + k * 0.06
+            b.seg((x, y * 1.15, 0.66), (x * 1.1, y * 1.18, 0.52 - 0.04 * (k % 2)), 0.05, clothD, w2=0.012, d=0.01)
+    loft(b, [(0, 0.0, 0.92, 0.19, 0.15, 2.3), (0, 0.0, 0.96, 0.19, 0.15, 2.3)], rope, n=14)
+    b.seg((0.08, -0.15, 0.93), (0.1, -0.17, 0.72), 0.014, rope)
+    b.gem((0.1, -0.17, 0.7), 0.025, 0.05, boneD)
+    # vela presa no ombro esquerdo, com cera escorrida
+    b.seg((0.2, 0.04, 1.42), (0.2, 0.04, 1.6), 0.045, wax)
+    for k in range(3):
+        a = k * 2.1
+        b.seg((0.2 + math.cos(a) * 0.045, 0.04 + math.sin(a) * 0.045, 1.58), (0.2 + math.cos(a) * 0.05, 0.04 + math.sin(a) * 0.05, 1.47 + 0.03 * k), 0.016, wax, w2=0.008)
+    b.gem((0.2, 0.04, 1.66), 0.022, 0.08, flame)
+    # escudo de omoplata no braço esquerdo
+    a = P['ArmL']
+    loft(a, [(0.36, -0.08, 0.72, 0.0, 0.0), (0.37, -0.08, 0.76, 0.12, 0.04, 2.0), (0.38, -0.07, 0.98, 0.2, 0.05, 2.0),
+             (0.38, -0.06, 1.18, 0.15, 0.045, 2.0), (0.38, -0.06, 1.24, 0.0, 0.0)], bone, n=12)
+    a.seg((0.38, -0.12, 0.8), (0.38, -0.12, 1.2), 0.03, boneD, w2=0.015)                         # crista da omoplata
+    a.seg((0.38, -0.12, 1.0), (0.3, -0.12, 1.14), 0.02, boneD, w2=0.01)
+    # maça de fêmur na direita
+    a = P['ArmR']
+    a.seg((-0.29, -0.06, 0.92), (-0.29, -0.1, 0.42), 0.045, bone, w2=0.04)
+    blob(a, (-0.29, -0.1, 0.36), 0.1, boneD, n=10, rings=5, sq=(1.2, 1.0, 0.9))
+    blob(a, (-0.29, -0.06, 0.95), 0.06, boneD, n=10, rings=5, sq=(1.1, 1.0, 0.9))
+    for k in range(4):
+        t = 2 * math.pi * k / 4
+        a.seg((-0.29, -0.1, 0.38), (-0.29 + math.cos(t) * 0.2, -0.1 + math.sin(t) * 0.2, 0.3), 0.06, bone, w2=0.004, d=0.016)
+    # elmo: crânio de fera com chifres sobre o crânio do vigia
+    h = P['Head']
+    h.seg((0, 0.02, 1.42), (0, 0.02, 1.5), 0.03, boneD)
+    loft(h, [(0, 0.0, 1.5, 0.0, 0.0), (0, -0.02, 1.51, 0.06, 0.06, 2.2), (0, -0.03, 1.56, 0.09, 0.1, 2.2),
+             (0, 0.0, 1.66, 0.11, 0.12, 2.2), (0, 0.01, 1.72, 0.09, 0.1, 2.2)], bone, n=14)
+    for xs in (-1, 1):
+        blob(h, (xs * 0.045, -0.1, 1.62), 0.026, clothD, n=8, rings=4, sq=(1.0, 0.5, 1.0))
+        blob(h, (xs * 0.045, -0.11, 1.62), 0.012, eye, n=8, rings=4)
+    for k in range(5):
+        h.box((-0.04 + k * 0.02, -0.095, 1.53), (0.014, 0.012, 0.022), bone)
+    loft(h, [(0, 0.02, 1.64, 0.13, 0.14, 2.2), (0, 0.0, 1.72, 0.13, 0.15, 2.2), (0, 0.01, 1.8, 0.1, 0.12, 2.2),
+             (0, 0.03, 1.84, 0.0, 0.0)], boneD, n=14, arc=(30, 330))
+    h.seg((0, -0.12, 1.8), (0, -0.2, 1.66), 0.05, boneD, w2=0.02)                                # focinho da fera sobre a testa
+    for xs in (-1, 1):
+        pts = [(xs * 0.11, 0.0, 1.78), (xs * 0.2, 0.04, 1.86), (xs * 0.27, 0.0, 1.97), (xs * 0.28, -0.07, 2.05)]
+        for i in range(3):
+            h.seg(pts[i], pts[i + 1], 0.04 - i * 0.012, bone, w2=0.028 - i * 0.012)
+    return finish(name, cat, coll, P)
+
+
+def build_vigia_ossudo():
+    """Monta o Vigia Ossudo na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = vigia_ossudo(c)
+    r.location = (90, 10, 0)
+    midpoly(r, level=0, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

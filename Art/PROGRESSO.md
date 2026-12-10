@@ -41,6 +41,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Eremita da Geada (Direção 2.0, `kezor_monsters2.py`, id 23; pivôs humanos, corcunda) | Monsters/EremitaGeada.fbx | 6 996 |
 | Brutamontes do Pico (Direção 2.0, `kezor_monsters2.py`, id 22; pivôs do golem) | Monsters/BrutamontesPico.fbx | 16 230 |
 | Rainha da Geada Eterna (Direção 2.0, `kezor_monsters2.py`, id 56, chefe; rig do espectro: braços e Orb0..2) | Monsters/RainhaGeada.fbx | 7 558 |
+| Vigia Ossudo (Direção 2.0, `kezor_monsters2.py`, id 17; pivôs humanos) | Monsters/VigiaOssudo.fbx | 6 698 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -527,3 +528,6 @@ Rainha da Geada Eterna (`build_rainha()` + `export_v2(['RainhaGeada'])`): antes 
 Flutua num vestido azul-escuro que vira lascas de gelo na barra, gola de cristal em leque, cabelo congelado e a peça
 marcante de chefe: a coroa alta de gelo com uma ponta partida. Três lascas acesas orbitam em volta (Orb0..2).
 Prévia: `Art/previews/rainha_geada.png`. Com ela, o Pico da Geada Eterna não usa mais nenhum recolor.
+Vigia Ossudo (`build_vigia_ossudo()` + `export_v2(['VigiaOssudo'])`): primeiro das Catacumbas. Esqueleto de osso velho
+(`_skeleton`, base comum dos mortos das Catacumbas) sob mortalha de linho e corda, elmo de crânio de fera com chifres,
+escudo de omoplata gigante, maça de fêmur e uma vela acesa no ombro. Prévia: `Art/previews/vigia_ossudo.png`.
