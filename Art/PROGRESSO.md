@@ -56,6 +56,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Afogador Ancestral (Direção 2.0, `kezor_monsters2.py`, id 58, chefe; pivôs humanos) | Monsters/AfogadorAncestral.fbx | 5 436 |
 | Sentinela Partida (Direção 2.0, `kezor_monsters2.py`, id 33; pivôs da sentinela) | Monsters/SentinelaPartida.fbx | 4 940 |
 | Cão de Brasa Negra (Direção 2.0, `kezor_monsters2.py`, id 34; hierarquia do lobo) | Monsters/CaoBrasaNegra.fbx | 15 712 |
+| Colosso Rachado (Direção 2.0, `kezor_monsters2.py`, id 35; pivôs do golem) | Monsters/ColossoRachado.fbx | 3 896 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -595,3 +596,8 @@ Cão de Brasa Negra (`build_cao_brasa()` + `export_v2(['CaoBrasaNegra'])`): cão
 de crosta de basalto com brasa vazando pelas rachaduras, peito fundo e cintura de galgo, crina de espinhos de obsidiana e crânio
 comprido com a boca entreaberta acesa. O flanco direito perdeu a crosta e mostra as costelas contra a brasa; a orelha direita
 quebrou. Prévia: `Art/previews/cao_brasa_negra.png`.
+Colosso Rachado (`build_colosso_rachado()` + `export_v2(['ColossoRachado'])`): basalto rachado de cima a baixo, a fenda
+abre o peito e mostra o coração de brasa. Colunas hexagonais de basalto (`_basalt_columns`) brotam do ombro esquerdo e das
+costas, algumas acesas como chaminés com fuligem escorrendo. Cabeça pequena afundada entre os ombros com uma fresta só. Braço
+direito enorme com punho de marreta; o esquerdo quebrou no antebraço e a mão é um punhado de pedras soltas presas pela brasa.
+Prévia: `Art/previews/colosso_rachado.png`.

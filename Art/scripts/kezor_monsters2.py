@@ -2392,6 +2392,100 @@ def build_cao_brasa():
     return r.name
 
 
+def _basalt_columns(b, c, n, size, m, seed, up=(0, 0, 1), cap=None):
+    """Feixe de colunas de basalto (prismas hexagonais de topo chato, alturas desencontradas) saindo de um ponto; cap = material
+    do topo (brasa) ou None."""
+    rnd = random.Random(seed)
+    for i in range(n):
+        tx = (rnd.random() - 0.5) * 30 + up[0] * 40
+        ty = (rnd.random() - 0.5) * 30 + up[1] * 40
+        h = size * (0.5 + rnd.random() * 0.9)
+        r = size * (0.14 + rnd.random() * 0.06)
+        b.tf(loc=(c[0] + (rnd.random() - 0.5) * size * 0.45, c[1] + (rnd.random() - 0.5) * size * 0.45, c[2]), rot=(ty, -tx, rnd.random() * 60))
+        tilt = (rnd.random() - 0.5) * r * 0.5
+        loft(b, [(0, 0, -0.05, r, r, 2), (0, 0, h, r * 0.96, r * 0.96, 2), (0, tilt, h + r * 0.35, r * 0.6, r * 0.6, 2),
+                 (0, tilt, h + r * 0.36, 0.0, 0.0)], [m, m, cap if (cap is not None and i % 2 == 0) else m], n=6)
+        b.reset()
+
+
+def colosso_rachado(coll, name='ColossoRachado', cat='Monsters'):
+    """Colosso de basalto da Cidadela, rachado de cima a baixo: uma fenda em zigue-zague abre o peito e mostra o coração de
+    brasa; colunas hexagonais de basalto brotam do ombro esquerdo e das costas, duas delas acesas como chaminés. Cabeça
+    pequena afundada entre os ombros com uma fresta só. Braço direito enorme, um bloco fundido com punho de marreta; o
+    esquerdo quebrou no antebraço e a mão é um punhado de pedras soltas presas pela brasa. Pivôs do golem."""
+    stone = mat('CitadelStone', '#4a4a50', rough=0.95)
+    stoneD = mat('CitadelStoneDark', '#34343a', rough=0.95)
+    basalt = mat('CitadelBasalt', '#1f1f23', rough=0.95)
+    soot = mat('CitadelSoot', '#2a2624', rough=0.95)
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    b = B()
+    b.ico((0, 0.02, 1.58), (0.72, 0.52, 0.6), basalt, jit=0.12, seed=401, m2=stoneD, share=0.3)      # peito
+    b.ico((0, 0.06, 1.02), (0.5, 0.4, 0.38), stoneD, jit=0.14, seed=402)                              # ventre
+    # a grande fenda: bordas levantadas, coração de brasa e zigue-zague do pescoço ao ventre
+    for xs, sd in ((1, 403), (-1, 404)):
+        b.ico((xs * 0.21, -0.42, 1.76), (0.18, 0.11, 0.24), stone, jit=0.25, seed=sd)
+        b.ico((xs * 0.19, -0.43, 1.33), (0.16, 0.1, 0.22), stone, jit=0.25, seed=sd + 20)
+    blob(b, (0.0, -0.45, 1.55), 0.16, core, n=10, rings=5, sq=(0.8, 0.55, 1.4))
+    _ember_crack(b, (0.06, -0.5, 2.0), (-0.04, -0.49, 1.15), ember, w=0.06, seed=405, n=6)
+    _ember_crack(b, (-0.04, -0.42, 1.15), (0.08, -0.38, 0.78), ember, w=0.04, seed=406, n=4)
+    _ember_crack(b, (0.38, -0.35, 1.9), (0.55, -0.2, 1.4), ember, w=0.025, seed=407, n=4)
+    # ombro direito: rocha redonda e pesada; ombro esquerdo e costas: colunas de basalto, duas acesas
+    b.ico((-0.66, 0.0, 2.02), (0.4, 0.38, 0.3), stoneD, jit=0.15, seed=408, m2=basalt)
+    b.ico((-0.8, 0.1, 2.18), (0.14, 0.14, 0.1), stone, jit=0.3, seed=409)
+    b.ico((0.62, 0.0, 1.98), (0.32, 0.32, 0.22), basalt, jit=0.15, seed=410)
+    _basalt_columns(b, (0.62, 0.05, 2.0), 6, 0.55, stoneD, seed=411, up=(0.5, 0.3, 1), cap=basalt)
+    _basalt_columns(b, (0.0, 0.38, 1.85), 5, 0.6, basalt, seed=412, up=(0, 0.6, 1), cap=core)
+    _basalt_columns(b, (-0.35, 0.35, 1.65), 3, 0.35, stoneD, seed=413, up=(-0.5, 0.6, 0.8), cap=core)
+    for k in range(5):   # fuligem escorrendo das chaminés
+        x = -0.3 + k * 0.15
+        b.seg((x, 0.52, 1.85 - 0.04 * k), (x + 0.02, 0.5, 1.3 + 0.05 * k), 0.07, soot, w2=0.02, d=0.02)
+    # cabeça afundada entre os ombros
+    h = B()
+    h.ico((0, -0.42, 2.14), (0.22, 0.2, 0.18), basalt, jit=0.15, seed=420)
+    h.box((0, -0.55, 2.23), (0.36, 0.16, 0.08), stoneD, top=(0.8, 0.9))          # testa saliente
+    h.box((0, -0.615, 2.14), (0.18, 0.03, 0.035), core)                            # fresta única
+    h.ico((0.1, -0.57, 2.04), (0.08, 0.06, 0.05), stone, jit=0.3, seed=421)        # maxilar torto
+    _ember_crack(h, (-0.12, -0.6, 2.26), (-0.17, -0.54, 2.06), ember, w=0.018, seed=422, n=3)
+    parts = [('Head', h, (0, -0.12, 2.1))]
+    # braço direito: o bloco fundido com punho de marreta
+    a = B(); x = -0.88
+    a.ico((x, 0, 1.62), (0.3, 0.3, 0.42), stoneD, jit=0.15, seed=430, m2=basalt)
+    blob(a, (x - 0.02, -0.08, 1.22), 0.09, core, n=8, rings=4)
+    a.ico((x - 0.05, -0.05, 0.95), (0.38, 0.36, 0.42), stone, jit=0.15, seed=431, m2=stoneD)
+    a.ico((x - 0.06, -0.1, 0.5), (0.44, 0.42, 0.3), basalt, jit=0.15, seed=432)
+    _ember_crack(a, (x - 0.3, -0.2, 1.2), (x - 0.35, -0.25, 0.7), ember, w=0.03, seed=433, n=4)
+    _ember_crack(a, (x + 0.1, -0.38, 1.1), (x + 0.05, -0.45, 0.6), ember, w=0.025, seed=434, n=4)
+    _basalt_columns(a, (x - 0.1, -0.2, 0.42), 4, 0.25, stoneD, seed=435, up=(-0.3, -0.8, -0.2))
+    parts.append(('ArmR', a, (x, 0, 1.9)))
+    # braço esquerdo: quebrado no antebraço, mão de pedras soltas presas pela brasa
+    a = B(); x = 0.88
+    a.ico((x, 0, 1.62), (0.28, 0.28, 0.4), stone, jit=0.15, seed=440, m2=stoneD)
+    a.ico((x + 0.02, -0.03, 1.08), (0.27, 0.27, 0.32), stoneD, jit=0.2, seed=441)
+    blob(a, (x + 0.03, -0.05, 0.8), 0.12, core, n=8, rings=4, sq=(1.0, 1.0, 0.6))
+    for k, (dx, dy, dz, s) in enumerate(((0.0, -0.06, 0.6, 0.22), (0.16, -0.14, 0.46, 0.13), (-0.13, -0.12, 0.44, 0.11), (0.04, -0.22, 0.33, 0.09))):
+        a.ico((x + dx, dy, dz), (s, s * 0.9, s * 0.85), basalt if k % 2 else stone, jit=0.3, seed=442 + k, m2=ember, share=0.12)
+    parts.append(('ArmL', a, (x, 0, 1.9)))
+    # pernas: troncos de basalto, joelho aceso, pé de bloco com colunas curtas
+    for side, pn in ((1, 'LegL'), (-1, 'LegR')):
+        l = B(); x = 0.32 * side
+        l.ico((x, 0, 0.56), (0.27, 0.29, 0.33), stoneD, jit=0.15, seed=450 + side, m2=basalt)
+        blob(l, (x, -0.25, 0.58), 0.06, core, n=8, rings=4)
+        l.box((x, -0.06, 0.13), (0.44, 0.54, 0.26), basalt, top=(0.8, 0.75))
+        _basalt_columns(l, (x + side * 0.15, 0.1, 0.12), 3, 0.22, stoneD, seed=452 + side, up=(side * 0.6, 0.3, 0.6))
+        parts.append((pn, l, (x, 0, 0.8)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_colosso_rachado():
+    """Monta o Colosso Rachado na coleção Monsters (facetado: basalto) e devolve o nome."""
+    c = collection('Monsters')
+    r = colosso_rachado(c)
+    r.location = (150, 10, 0)
+    midpoly(r, level=0, sharp_deg=35)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
