@@ -139,11 +139,17 @@ def trono_sal(coll, name='TronoSal'):
 
 def build_tronos():
     """Monta os dois tronos na coleção Environment, longe do resto, aplica o mid poly e devolve os nomes."""
-    c = collection('Environment')
-    g = trono_gelo(c)
-    g.location = (260, 0, 0)
-    s = trono_sal(c)
-    s.location = (272, 0, 0)
-    for r in (g, s):
-        midpoly(r, level=0, sharp_deg=35)
-    return [g.name, s.name]
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        g = trono_gelo(c)
+        g.location = (260, 0, 0)
+        s = trono_sal(c)
+        s.location = (272, 0, 0)
+        for r in (g, s):
+            midpoly(r, level=0, sharp_deg=35)
+        return [g.name, s.name]
+    finally:
+        ROUND = old

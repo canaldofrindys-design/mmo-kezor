@@ -68,29 +68,29 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Estilhaço da Fenda (Direção 2.0, `kezor_monsters2.py`, id 54; pivôs humanos) | Monsters/EstilhacoFenda.fbx | 1 668 |
 | Colosso da Geada Rubra (Direção 2.0, `kezor_monsters2.py`, id 53, chefe; pivôs humanos) | Monsters/ColossoGeadaRubra.fbx | 1 920 |
 | Traços de raça (Direção 2.0, `kezor_racas.py`; Piece no osso Head, só sem elmo) | Equip/Raca_Silvano, Raca_Umbral, Raca_Cinzano, Raca_Rochano.fbx | 2 774 / 864 / 2 052 / 1 964 |
-| Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
-| Pira da Vigília (Direção 2.0, `kezor_vigilia.py`, mapa 11) | Environment/PiraVigilia.fbx | 14 022 |
-| Arco da Vigília (Direção 2.0, `kezor_vigilia.py`, portões das ondas) | Environment/ArcoVigilia.fbx | 7 130 |
-| Trono da Rainha (Direção 2.0, `kezor_tronos.py`, cume do Pico, mapa 7) | Environment/TronoGelo.fbx | 2 548 |
-| Trono do Tirano (Direção 2.0, `kezor_tronos.py`, Templo de Sal, mapa 8) | Environment/TronoSal.fbx | 6 080 |
-| Portão do cerco (Direção 2.0, `kezor_cerco.py`, estrutura 0) | Environment/CercoPortao.fbx | 10 824 |
-| Estátua guardiã (Direção 2.0, `kezor_cerco.py`, estrutura 1) | Environment/CercoEstatua.fbx | 3 592 |
-| Torre de guarda (Direção 2.0, `kezor_cerco.py`, estrutura 2) | Environment/CercoTorre.fbx | 18 462 |
-| Pedra da Vida (Direção 2.0, `kezor_cerco.py`, estrutura 3) | Environment/CercoPedraVida.fbx | 950 |
-| Coluna da Arena (Direção 2.0, `kezor_arena.py`, mapa 12) | Environment/ColunaArena.fbx | 11 098 |
-| Tocha da Arena (Direção 2.0, `kezor_arena.py`, mureta do fosso) | Environment/TochaArena.fbx | 1 314 |
-| Trono da Cripta (Direção 2.0, `kezor_tronos2.py`, Cripta de Vidro Negro) | Environment/TronoCripta.fbx | 2 754 |
-| Trono do Ossário (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/TronoOssario.fbx | 6 608 |
-| Trono da Cidadela (Direção 2.0, `kezor_tronos2.py`, Cidadela Partida) | Environment/TronoCidadela.fbx | 2 070 |
-| Pilar de ossos (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/PilarOssos.fbx | 10 956 |
-| Coluna partida (Direção 2.0, `kezor_tronos2.py`, Cidadela; altura variada no cliente) | Environment/ColunaPartida.fbx | 692 |
+| Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 3 376 |
+| Pira da Vigília (Direção 2.0, `kezor_vigilia.py`, mapa 11) | Environment/PiraVigilia.fbx | 3 278 |
+| Arco da Vigília (Direção 2.0, `kezor_vigilia.py`, portões das ondas) | Environment/ArcoVigilia.fbx | 1 402 |
+| Trono da Rainha (Direção 2.0, `kezor_tronos.py`, cume do Pico, mapa 7) | Environment/TronoGelo.fbx | 836 |
+| Trono do Tirano (Direção 2.0, `kezor_tronos.py`, Templo de Sal, mapa 8) | Environment/TronoSal.fbx | 1 072 |
+| Portão do cerco (Direção 2.0, `kezor_cerco.py`, estrutura 0) | Environment/CercoPortao.fbx | 3 144 |
+| Estátua guardiã (Direção 2.0, `kezor_cerco.py`, estrutura 1) | Environment/CercoEstatua.fbx | 1 368 |
+| Torre de guarda (Direção 2.0, `kezor_cerco.py`, estrutura 2) | Environment/CercoTorre.fbx | 1 950 |
+| Pedra da Vida (Direção 2.0, `kezor_cerco.py`, estrutura 3) | Environment/CercoPedraVida.fbx | 374 |
+| Coluna da Arena (Direção 2.0, `kezor_arena.py`, mapa 12) | Environment/ColunaArena.fbx | 2 258 |
+| Tocha da Arena (Direção 2.0, `kezor_arena.py`, mureta do fosso) | Environment/TochaArena.fbx | 290 |
+| Trono da Cripta (Direção 2.0, `kezor_tronos2.py`, Cripta de Vidro Negro) | Environment/TronoCripta.fbx | 398 |
+| Trono do Ossário (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/TronoOssario.fbx | 3 104 |
+| Trono da Cidadela (Direção 2.0, `kezor_tronos2.py`, Cidadela Partida) | Environment/TronoCidadela.fbx | 358 |
+| Pilar de ossos (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/PilarOssos.fbx | 6 348 |
+| Coluna partida (Direção 2.0, `kezor_tronos2.py`, Cidadela; altura variada no cliente) | Environment/ColunaPartida.fbx | 276 |
 | Agulha de gelo (Direção 2.0, `kezor_cristais.py`, Escarpa e Pico) | Environment/AgulhaGelo.fbx | 284 |
 | Coluna de sal (Direção 2.0, `kezor_cristais.py`, Dunas) | Environment/ColunaSal.fbx | 240 |
 | Pilar do Templo de Sal (Direção 2.0, `kezor_cristais.py`) | Environment/PilarSal.fbx | 1 090 |
-| Braseiro da muralha (Direção 2.0, `kezor_fortaleza.py`, Fortaleza) | Environment/BraseiroMuralha.fbx | 2 604 |
-| Estandarte da muralha (Direção 2.0, `kezor_fortaleza.py`) | Environment/EstandarteMuralha.fbx | 621 |
-| Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 1 932 |
-| Torreão da Fortaleza (Direção 2.0, `kezor_torreao.py`) | Environment/TorreaoFortaleza.fbx | 20 150 |
+| Braseiro da muralha (Direção 2.0, `kezor_fortaleza.py`, Fortaleza) | Environment/BraseiroMuralha.fbx | 512 |
+| Estandarte da muralha (Direção 2.0, `kezor_fortaleza.py`, substituído pelo de `kezor_estandartes.py`) | Environment/EstandarteMuralha.fbx | — |
+| Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 540 |
+| Torreão da Fortaleza (Direção 2.0, `kezor_torreao.py`) | Environment/TorreaoFortaleza.fbx | 2 182 |
 | Itens de chão (Direção 2.0, `kezor_loot.py`) | Loot/ (19 FBX: poções, runas, orbe, pergaminho, 11 materiais) | 88 a 852 cada |
 | Bloco da mureta da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMureta.fbx | 876 |
 | Bloco da mureta rachado (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuretaRachado.fbx | 1 196 |
@@ -105,9 +105,9 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Sentinela Mírian (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaMirian.fbx | 7 184 |
 | Grade de ferro do cemitério (Direção 2.0, `kezor_grade.py`) | Environment/GradeFerro.fbx | 968 |
 | Pilar da grade (Direção 2.0, `kezor_grade.py`) | Environment/PilarGrade.fbx | 1 184 |
-| Estandarte da fúria (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteFuria.fbx | 1 838 |
-| Estandarte da muralha (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteMuralha.fbx | 1 870 |
-| Estandarte do vento (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteVento.fbx | 2 710 |
+| Estandarte da fúria (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteFuria.fbx | 670 |
+| Estandarte da muralha (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteMuralha.fbx | 702 |
+| Estandarte do vento (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteVento.fbx | 822 |
 | Pavês de Ossos (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_PavesOssos.fbx | 2 636 |
 | Escudo do Sal Rubro (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_SalRubro.fbx | 456 |
 | Escudo do Pântano Lúgubre (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_PantanoLugubre.fbx | 780 |
@@ -123,22 +123,22 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Anel do Ossário (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelOssario.fbx | 308 |
 | Amuleto da Miragem de Sal (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoMiragemSal.fbx | 1 824 |
 | Selo do Rei Partido (Direção 2.0, `kezor_joias.py`) | Loot/Joia_SeloReiPartido.fbx | 268 |
-| Costelas de fera colossal (Direção 2.0, `kezor_dunas.py`) | Environment/CostelasGigante.fbx | 16 238 |
-| Crânio de fera colossal (Direção 2.0, `kezor_dunas.py`) | Environment/CranioGigante.fbx | 2 750 |
-| Marco de arenito (Direção 2.0, `kezor_dunas.py`) | Environment/MarcoArenito.fbx | 1 240 |
+| Costelas de fera colossal (Direção 2.0, `kezor_dunas.py`) | Environment/CostelasGigante.fbx | 2 158 |
+| Crânio de fera colossal (Direção 2.0, `kezor_dunas.py`) | Environment/CranioGigante.fbx | 834 |
+| Marco de arenito (Direção 2.0, `kezor_dunas.py`) | Environment/MarcoArenito.fbx | 344 |
 | Arbusto seco (Direção 2.0, `kezor_dunas.py`) | Environment/ArbustoSeco.fbx | 1 172 |
-| Ossos espalhados (Direção 2.0, `kezor_dunas.py`) | Environment/OssosEspalhados.fbx | 1 778 |
-| Pinheiro nevado (Direção 2.0, `kezor_geada.py`) | Environment/PinheiroNevado.fbx | ~3 700 |
-| Tronco caído (Direção 2.0, `kezor_geada.py`) | Environment/TroncoCaido.fbx | 1 600 |
-| Pedra nevada (Direção 2.0, `kezor_geada.py`) | Environment/PedraNevada.fbx | 268 |
-| Cabeça de colosso (Direção 2.0, `kezor_geada.py`) | Environment/CabecaColosso.fbx | 840 |
-| Árvore do brejo (Direção 2.0, `kezor_pantano.py`) | Environment/ArvoreMangue.fbx | ~5 200 |
-| Barco afundado (Direção 2.0, `kezor_pantano.py`) | Environment/BarcoAfundado.fbx | 9 140 |
-| Palafita em ruína (Direção 2.0, `kezor_pantano.py`) | Environment/PalafitaRuina.fbx | ~5 600 |
-| Marco de estrada (Direção 2.0, `kezor_vale.py`) | Environment/MarcoEstrada.fbx | 1 796 |
-| Placa de encruzilhada (Direção 2.0, `kezor_vale.py`) | Environment/PlacaEncruzilhada.fbx | 2 210 |
-| Altar de beira de estrada (Direção 2.0, `kezor_vale.py`) | Environment/SantuarioBeira.fbx | 2 874 |
-| Acampamento abandonado (Direção 2.0, `kezor_vale.py`) | Environment/AcampamentoAbandonado.fbx | 3 636 |
+| Ossos espalhados (Direção 2.0, `kezor_dunas.py`) | Environment/OssosEspalhados.fbx | 264 |
+| Pinheiro nevado (Direção 2.0, `kezor_geada.py`) | Environment/PinheiroNevado.fbx | 702 |
+| Tronco caído (Direção 2.0, `kezor_geada.py`) | Environment/TroncoCaido.fbx | 376 |
+| Pedra nevada (Direção 2.0, `kezor_geada.py`) | Environment/PedraNevada.fbx | 152 |
+| Cabeça de colosso (Direção 2.0, `kezor_geada.py`) | Environment/CabecaColosso.fbx | 456 |
+| Árvore do brejo (Direção 2.0, `kezor_pantano.py`) | Environment/ArvoreMangue.fbx | 964 |
+| Barco afundado (Direção 2.0, `kezor_pantano.py`) | Environment/BarcoAfundado.fbx | 916 |
+| Palafita em ruína (Direção 2.0, `kezor_pantano.py`) | Environment/PalafitaRuina.fbx | 556 |
+| Marco de estrada (Direção 2.0, `kezor_vale.py`) | Environment/MarcoEstrada.fbx | 420 |
+| Placa de encruzilhada (Direção 2.0, `kezor_vale.py`) | Environment/PlacaEncruzilhada.fbx | 514 |
+| Altar de beira de estrada (Direção 2.0, `kezor_vale.py`) | Environment/SantuarioBeira.fbx | 570 |
+| Acampamento abandonado (Direção 2.0, `kezor_vale.py`) | Environment/AcampamentoAbandonado.fbx | 1 012 |
 | Vigia de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstatuaVigia.fbx | ~1 950 |
 | Cacos de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstilhacosVidro.fbx | 174 |
 | Entulho do cerco (Direção 2.0, `kezor_restos_cerco.py`) | Environment/EntulhoCerco.fbx | 628 |
@@ -175,8 +175,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Caixão (Direção 2.0, `kezor_gotico3.py`) | Environment/Caixao.fbx | 148 |
 | Pilha de crânios (Direção 2.0, `kezor_gotico3.py`) | Environment/PilhaCranios.fbx | 1 976 |
 | Velas no chão (Direção 2.0, `kezor_gotico3.py`) | Environment/VelasChao.fbx | 640 |
-| Pilar afogado (Direção 2.0, `kezor_afogador.py`, Pântano Lúgubre) | Environment/PilarAfogado.fbx | 1 952 |
-| Altar do Afogador (Direção 2.0, `kezor_afogador.py`) | Environment/AltarAfogador.fbx | 5 516 |
+| Pilar afogado (Direção 2.0, `kezor_afogador.py`, Pântano Lúgubre) | Environment/PilarAfogado.fbx | 832 |
+| Altar do Afogador (Direção 2.0, `kezor_afogador.py`) | Environment/AltarAfogador.fbx | 2 012 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Irmã Vesna (Direção 2.0, `kezor_moradores.py`, moradora da vila) | Npcs/IrmaVesna.fbx | 6 260 |
@@ -1032,4 +1032,4 @@ de neve soprada na Escarpa e no Pico, longe das fendas, das agulhas, dos portais
 capim seco com hastes de semente nas Dunas, longe dos poços de sal, das colunas e das muralhas do templo. Prévia:
 `Art/previews/chao_planaltos.png`.
 
-**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho. A camada gótica (`kezor_gotico.py`, `kezor_gotico2.py`, `kezor_gotico3.py`, 23 peças) passou pelo mesmo corte: o mausoléu foi de 22 232 para 3 024 triângulos (dentro do limite de prédio) e o muro em ruína de 8 508 para 956. Prévia: `Art/previews/gotico_facetado.png`.
+**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho. A camada gótica (`kezor_gotico.py`, `kezor_gotico2.py`, `kezor_gotico3.py`, 23 peças) passou pelo mesmo corte: o mausoléu foi de 22 232 para 3 024 triângulos (dentro do limite de prédio) e o muro em ruína de 8 508 para 956. Prévia: `Art/previews/gotico_facetado.png`. Depois vieram os marcos e as estruturas dos mapas (bancada, Vigília, tronos, cerco, Arena, Fortaleza, estandartes, dunas, geada, pântano, Vale e Afogador, 40 modelos): o Torreão foi de 20 150 para 2 182, a torre do cerco de 18 462 para 1 950, a Pira de 14 022 para 3 278 e o pinheiro nevado, que se repete centenas de vezes na Geada, de 3 700 para 702. Prévia: `Art/previews/marcos_facetados.png`.

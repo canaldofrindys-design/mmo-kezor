@@ -173,11 +173,17 @@ def arco_vigilia(coll, name='ArcoVigilia'):
 
 def build_vigilia():
     """Monta a Pira e o arco na coleção Environment, longe do resto da cena, e devolve os nomes."""
-    c = collection('Environment')
-    p = pira_vigilia(c)
-    p.location = (230, 0, 0)
-    a = arco_vigilia(c)
-    a.location = (245, 0, 0)
-    for r in (p, a):
-        midpoly(r, level=0, sharp_deg=40)
-    return [p.name, a.name]
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        p = pira_vigilia(c)
+        p.location = (230, 0, 0)
+        a = arco_vigilia(c)
+        a.location = (245, 0, 0)
+        for r in (p, a):
+            midpoly(r, level=0, sharp_deg=40)
+        return [p.name, a.name]
+    finally:
+        ROUND = old

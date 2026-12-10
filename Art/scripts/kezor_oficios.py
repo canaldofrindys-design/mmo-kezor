@@ -278,8 +278,14 @@ def bancada_oficios(coll, name='BancadaOficios'):
 
 def build_bancada():
     """Monta a bancada na coleção Environment, aplica o mid poly leve e devolve o nome."""
-    c = collection('Environment')
-    r = bancada_oficios(c)
-    r.location = (46.5, 10, 0)
-    midpoly(r, level=0, sharp_deg=70)
-    return r.name
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        r = bancada_oficios(c)
+        r.location = (46.5, 10, 0)
+        midpoly(r, level=0, sharp_deg=70)
+        return r.name
+    finally:
+        ROUND = old

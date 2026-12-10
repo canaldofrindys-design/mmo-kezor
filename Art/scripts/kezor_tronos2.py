@@ -215,11 +215,17 @@ def coluna_partida(coll, name='ColunaPartida'):
 
 def build_tronos2():
     """Monta os três tronos e os dois pilares na coleção Environment, enfileirados, e devolve os nomes."""
-    c = collection('Environment')
-    out = []
-    for i, fn in enumerate((trono_cripta, trono_ossario, trono_cidadela, pilar_ossos, coluna_partida)):
-        r = fn(c)
-        r.location = (370 + i * 9, 0, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        out = []
+        for i, fn in enumerate((trono_cripta, trono_ossario, trono_cidadela, pilar_ossos, coluna_partida)):
+            r = fn(c)
+            r.location = (370 + i * 9, 0, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

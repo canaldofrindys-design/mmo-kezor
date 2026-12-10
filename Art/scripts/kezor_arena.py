@@ -124,11 +124,17 @@ def tocha_arena(coll, name='TochaArena'):
 
 def build_arena():
     """Monta a coluna e a tocha na coleção Environment, longe do resto, e devolve os nomes."""
-    c = collection('Environment')
-    a = coluna_arena(c)
-    a.location = (345, 0, 0)
-    t = tocha_arena(c)
-    t.location = (352, 0, 0)
-    for r in (a, t):
-        midpoly(r, level=0, sharp_deg=35)
-    return [a.name, t.name]
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        a = coluna_arena(c)
+        a.location = (345, 0, 0)
+        t = tocha_arena(c)
+        t.location = (352, 0, 0)
+        for r in (a, t):
+            midpoly(r, level=0, sharp_deg=35)
+        return [a.name, t.name]
+    finally:
+        ROUND = old

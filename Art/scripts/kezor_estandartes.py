@@ -124,11 +124,17 @@ def estandarte_vento(coll):
 
 def build_estandartes():
     """Monta os três estandartes na coleção Environment, enfileirados, e devolve os nomes."""
-    c = collection('Environment')
-    out = []
-    for i, fn in enumerate((estandarte_furia, estandarte_muralha, estandarte_vento)):
-        r = fn(c)
-        r.location = (480 + i * 3, 58, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        out = []
+        for i, fn in enumerate((estandarte_furia, estandarte_muralha, estandarte_vento)):
+            r = fn(c)
+            r.location = (480 + i * 3, 58, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

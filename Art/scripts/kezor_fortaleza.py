@@ -109,11 +109,17 @@ def pedestal_selo(coll, name='PedestalSelo'):
 
 def build_fortaleza():
     """Monta as três peças na coleção Environment, longe do resto, e devolve os nomes."""
-    c = collection('Environment')
-    out = []
-    for i, fn in enumerate((braseiro_muralha, estandarte_muralha, pedestal_selo)):
-        r = fn(c)
-        r.location = (445 + i * 5, 0, 4 if fn is estandarte_muralha else 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        out = []
+        for i, fn in enumerate((braseiro_muralha, estandarte_muralha, pedestal_selo)):
+            r = fn(c)
+            r.location = (445 + i * 5, 0, 4 if fn is estandarte_muralha else 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

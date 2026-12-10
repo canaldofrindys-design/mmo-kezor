@@ -172,12 +172,18 @@ def acampamento_abandonado(coll, name='AcampamentoAbandonado'):
 
 def build_vale():
     """Monta as quatro peças na coleção Environment, enfileiradas, e devolve os nomes."""
-    c = collection('Environment')
-    fns = (marco_estrada, placa_encruzilhada, santuario_beira, acampamento_abandonado)
-    out = []
-    for i, fn in enumerate(fns):
-        r = fn(c)
-        r.location = (480 + i * 8, 112, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        fns = (marco_estrada, placa_encruzilhada, santuario_beira, acampamento_abandonado)
+        out = []
+        for i, fn in enumerate(fns):
+            r = fn(c)
+            r.location = (480 + i * 8, 112, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

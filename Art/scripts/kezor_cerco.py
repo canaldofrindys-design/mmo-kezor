@@ -202,11 +202,17 @@ def cerco_pedra_vida(coll, name='CercoPedraVida'):
 
 def build_cerco():
     """Monta as quatro estruturas na coleção Environment, enfileiradas longe do resto, e devolve os nomes."""
-    c = collection('Environment')
-    out = []
-    for i, fn in enumerate((cerco_portao, cerco_estatua, cerco_torre, cerco_pedra_vida)):
-        r = fn(c)
-        r.location = (290 + i * 12, 0, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        out = []
+        for i, fn in enumerate((cerco_portao, cerco_estatua, cerco_torre, cerco_pedra_vida)):
+            r = fn(c)
+            r.location = (290 + i * 12, 0, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

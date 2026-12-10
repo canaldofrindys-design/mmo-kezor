@@ -249,12 +249,18 @@ def ossos_espalhados(coll, name='OssosEspalhados'):
 
 def build_dunas():
     """Monta as cinco peças na coleção Environment, enfileiradas, e devolve os nomes."""
-    c = collection('Environment')
-    fns = (costelas_gigante, cranio_gigante, marco_arenito, arbusto_seco, ossos_espalhados)
-    out = []
-    for i, fn in enumerate(fns):
-        r = fn(c)
-        r.location = (480 + i * 12, 70, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        fns = (costelas_gigante, cranio_gigante, marco_arenito, arbusto_seco, ossos_espalhados)
+        out = []
+        for i, fn in enumerate(fns):
+            r = fn(c)
+            r.location = (480 + i * 12, 70, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

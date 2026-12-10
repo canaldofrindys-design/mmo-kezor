@@ -94,8 +94,14 @@ def torreao_fortaleza(coll, name='TorreaoFortaleza'):
 
 def build_torreao():
     """Monta o torreão na coleção Environment e devolve o nome."""
-    c = collection('Environment')
-    r = torreao_fortaleza(c)
-    r.location = (500, 36, 0)
-    midpoly(r, level=0, sharp_deg=35)
-    return r.name
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        r = torreao_fortaleza(c)
+        r.location = (500, 36, 0)
+        midpoly(r, level=0, sharp_deg=35)
+        return r.name
+    finally:
+        ROUND = old
