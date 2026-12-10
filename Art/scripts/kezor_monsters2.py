@@ -198,3 +198,108 @@ def build_escorpiao():
     r.location = (53, 10, 0)
     midpoly(r, level=1, sharp_deg=70, skip=tuple('Leg%d' % i for i in range(8)))   # pernas finas sem subdivisão
     return r.name
+
+
+# ================================================================ Harpia da Nevasca (id 21, Pico da Geada Eterna)
+def harpia(coll, name='HarpiaNevasca', cat='Monsters'):
+    """Ave de rapina do tamanho de um homem que paira no vento do pico: penas branco-gelo com dorso cinza-azulado, cabeça de
+    coruja com disco facial e bico em gancho, crista de penas de gelo, garras penduradas e asas largas em leque.
+    Hierarquia da mariposa: Body → Head, WingL, WingR (o cliente bate as asas e faz pairar)."""
+    white = mat('HarpyFeather', '#d6dee4')
+    blue = mat('HarpyFeatherBlue', '#8796a4')
+    blueD = mat('HarpyFeatherDark', '#55626f')
+    face = mat('HarpyFaceDisc', '#eef1f2')
+    beak = mat('HarpyBeak', '#3b3a3c')
+    talon = mat('HarpyTalon', '#2a2a2e')
+    leg = mat('HarpyLeg', '#a8a39a')
+    eye = mat('HarpyEyeGlow', '#9fe8ff', emit=3.5)
+    frost = mat('HarpyFrostGlow', '#c8f0ff', emit=1.6)
+
+    b = B()
+    # tronco em gota (peito estufado), dorso mais escuro
+    loft(b, [(0, 0.05, 0.98, 0.0, 0.0), (0, 0.05, 1.02, 0.07, 0.07, 2.0), (0, 0.02, 1.14, 0.15, 0.14, 2.1),
+             (0, -0.02, 1.3, 0.2, 0.19, 2.1), (0, -0.03, 1.45, 0.19, 0.18, 2.1), (0, 0.0, 1.58, 0.13, 0.13, 2.0),
+             (0, 0.0, 1.64, 0.08, 0.08, 2.0)], [white, white, white, white, white, blue], n=16)
+    loft(b, [(0, 0.08, 1.05, 0.12, 0.1, 2.1), (0, 0.12, 1.25, 0.18, 0.12, 2.1), (0, 0.11, 1.45, 0.17, 0.11, 2.1),
+             (0, 0.06, 1.6, 0.1, 0.07, 2.0)], blue, arc=(110, 250))                     # manto de penas do dorso
+    # escamas de penas no peito
+    for row in range(3):
+        for k in range(5 - row % 2):
+            x = (k - (4 - row % 2) / 2) * 0.07
+            blob(b, (x, -0.19 + abs(x) * 0.3, 1.42 - row * 0.09), 0.038, white if row % 2 else face, n=8, rings=4, sq=(1.15, 0.22, 1.2))
+    # cauda em leque
+    for i in range(7):
+        a = math.radians(-36 + i * 12)
+        p0 = (0, 0.12, 1.02)
+        p1 = (math.sin(a) * 0.22, 0.38, 0.72 - abs(math.sin(a)) * 0.06)
+        b.seg(p0, p1, 0.06, blue if i % 2 else blueD, w2=0.035, d=0.012)
+    # pernas emplumadas e garras penduradas
+    for xs in (-1, 1):
+        loft(b, [(xs * 0.08, 0.0, 0.92, 0.04, 0.04, 2.0), (xs * 0.08, 0.0, 1.0, 0.06, 0.06, 2.0), (xs * 0.08, 0.02, 1.1, 0.07, 0.07, 2.0)], white, n=10)
+        b.seg((xs * 0.08, 0.0, 0.92), (xs * 0.085, -0.01, 0.74), 0.03, leg)
+        for k in (-1, 0, 1):
+            tip = (xs * 0.085 + k * 0.035, -0.08, 0.66)
+            b.seg((xs * 0.085, -0.01, 0.74), (xs * 0.085 + k * 0.03, -0.06, 0.7), 0.018, leg, w2=0.014)
+            b.seg((xs * 0.085 + k * 0.03, -0.06, 0.7), tip, 0.014, talon, w2=0.002)
+        b.seg((xs * 0.085, -0.01, 0.74), (xs * 0.085, 0.06, 0.69), 0.014, talon, w2=0.002)
+
+    # cabeça de coruja
+    h = B()
+    loft(h, [(0, 0.0, 1.6, 0.08, 0.08, 2.0), (0, -0.01, 1.66, 0.13, 0.12, 2.1), (0, -0.01, 1.76, 0.14, 0.13, 2.1),
+             (0, 0.0, 1.84, 0.12, 0.11, 2.1), (0, 0.01, 1.89, 0.0, 0.0)], [white, white, blue, blue], n=14)
+    for xs in (-1, 1):
+        blob(h, (xs * 0.055, -0.1, 1.75), 0.06, face, n=10, rings=5, sq=(1.0, 0.35, 1.1))   # disco facial
+        blob(h, (xs * 0.05, -0.125, 1.76), 0.022, eye, n=8, rings=4, sq=(1.0, 0.5, 1.0))
+        blob(h, (xs * 0.05, -0.13, 1.785), 0.03, blueD, n=8, rings=4, sq=(1.3, 0.35, 0.35))  # sobrancelha zangada
+    h.seg((0, -0.13, 1.72), (0, -0.19, 1.67), 0.045, beak, w2=0.006, d=0.035, d2=0.006)
+    h.seg((0, -0.19, 1.67), (0, -0.175, 1.635), 0.012, beak, w2=0.003)
+    # crista de penas de gelo
+    for i, (x, tilt, ln) in enumerate(((-0.06, -18, 0.18), (-0.02, -6, 0.24), (0.02, 6, 0.24), (0.06, 18, 0.18), (0.0, 0, 0.2))):
+        h.tf(loc=(x, 0.02 + (0.04 if i == 4 else 0), 1.85), rot=(-35, tilt, 0))
+        loft(h, [(0, 0, 0, 0.018, 0.012, 2), (0, 0, ln * 0.6, 0.014, 0.01, 2), (0, 0, ln, 0.0, 0.0)], frost if i != 4 else blue, n=6)
+        h.reset()
+
+    # asas: braço ósseo + leque de penas primárias e camada de coberteiras
+    parts = []
+    for side, pname in ((1, 'WingL'), (-1, 'WingR')):
+        w = B()
+        sh = (0.16 * side, 0.04, 1.52)
+        el = (0.62 * side, 0.08, 1.72)
+        wr = (1.12 * side, 0.02, 1.62)
+        w.seg(sh, el, 0.08, blue, w2=0.06, d=0.06)
+        w.seg(el, wr, 0.06, blue, w2=0.04, d=0.04)
+        # primárias (as compridas, na ponta) e secundárias (ao longo do braço)
+        for i in range(7):
+            t = i / 6
+            base = (wr[0] + (el[0] - wr[0]) * t * 0.9, wr[1] + (el[1] - wr[1]) * t, wr[2] + (el[2] - wr[2]) * t)
+            ln = 0.62 - t * 0.2
+            ang = math.radians(10 + t * 60)
+            tip = (base[0] + side * math.cos(ang) * ln * 0.55, base[1] + math.sin(ang) * ln * 0.75, base[2] - ln * 0.62)
+            w.seg(base, tip, 0.09 - t * 0.02, white if i % 2 else blue, w2=0.03, d=0.012)
+            if i % 2 == 0:
+                w.seg((base[0], base[1] + 0.01, base[2] - 0.02), (tip[0], tip[1] + 0.02, tip[2] + 0.02), 0.012, blueD, w2=0.004, d=0.004)
+        for i in range(5):
+            t = i / 4
+            base = (sh[0] + (el[0] - sh[0]) * t, sh[1] + 0.02, sh[2] + (el[2] - sh[2]) * t)
+            tip = (base[0] + side * 0.05, base[1] + 0.12, base[2] - 0.42 + t * 0.06)
+            w.seg(base, tip, 0.12, white, w2=0.05, d=0.014)
+        # coberteiras: superfície fina por cima das penas
+        pts = [sh, el, wr, (wr[0] - side * 0.15, 0.2, 1.3), (0.4 * side, 0.22, 1.2), (0.18 * side, 0.12, 1.3)]
+        w.poly(pts, [(0, 1, 2, 3, 4, 5)], blue)
+        w.poly(pts, [(5, 4, 3, 2, 1, 0)], white)
+        # agulhas de gelo presas na borda
+        for t in (0.3, 0.6, 0.9):
+            q = (el[0] + (wr[0] - el[0]) * t, el[1], el[2] + (wr[2] - el[2]) * t + 0.03)
+            w.gem(q, 0.025, 0.09, frost)
+        parts.append((pname, w, sh))
+    parts.insert(0, ('Head', h, (0, 0, 1.6)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_harpia():
+    """Monta a Harpia da Nevasca na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = harpia(c)
+    r.location = (56, 10, 0)
+    midpoly(r, level=1, sharp_deg=70, skip=('WingL', 'WingR'))
+    return r.name

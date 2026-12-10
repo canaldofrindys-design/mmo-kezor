@@ -188,7 +188,7 @@ namespace Kezor.Client
             { 6, "Monsters/RastejanteTurfa" }, { 7, "Monsters/BruxaJunco" }, { 8, "Monsters/CarnicalAfogado" }, { 9, "Monsters/MariposaFatua" },
             { 10, "Monsters/SentinelaVidro" }, { 11, "Monsters/AranhaObsidiana" }, { 12, "Monsters/EspectroVitreo" }, { 52, "Monsters/SoberanoVidroNegro" },
             { 60, "Monsters/EcoSombrio" }, { 61, "Monsters/EcoLuminoso" },
-            { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
+            { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" }, { 21, "Monsters/HarpiaNevasca" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -209,7 +209,6 @@ namespace Kezor.Client
             { 20, (7, new Color(1.2f, 1.05f, 0.75f)) },    // Sacerdote Ossário: bruxa cor de cera
             { 55, (52, new Color(1.25f, 0.95f, 0.7f)) },   // Arquiconde de Ossário: soberano de osso e ferrugem
             // Pico da Geada Eterna (design/gdd/map-frost-peak.md §3.3), até os modelos próprios
-            { 21, (9, new Color(1.2f, 1.25f, 1.3f)) },     // Harpia da Nevasca: mariposa branco-gelo
             { 22, (5, new Color(1.05f, 1.1f, 1.2f)) },     // Brutamontes do Pico: golem cinza de neve
             { 23, (7, new Color(0.85f, 1.0f, 1.3f)) },     // Eremita da Geada: bruxa azul-pálida
             { 24, (10, new Color(0.8f, 0.92f, 1.15f)) },   // Cavaleiro Hibernal: sentinela de aço frio
