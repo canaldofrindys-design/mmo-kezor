@@ -223,6 +223,20 @@ guia só fixa o que faltava:
 - **Conflito decidido:** onde a moldura ornamentada atrapalha a leitura (tooltip comprido, grade do inventário), a moldura
   afina e o conteúdo ganha (Princípio 3).
 
+## 7.1 Direção 2.0: mundo aberto sóbrio (10/12/2026)
+
+Plano em `design/gdd/direcao-mundo-aberto.md` §7. O Kezor deixa o brilho de "MMO de bônus" e vai para um mundo aberto mais
+realista e sóbrio, inspirado no clima dos MMORPG ocidentais de mundo aberto, mas com formas, nomes e paleta próprios.
+
+- **Grade da tela:** fora das masmorras a tela fica levemente dessaturada (`ScreenMood.WorldSaturation` = -14) com contraste
+  leve (`WorldContrast` = +6). As masmorras ficam mais frias e duras que o mundo aberto (-20 / +16). Travado em
+  `ScreenMoodTests.OpenWorldIsSober_DungeonsAreColderAndHarder`.
+- **Roupas e NPCs:** tons terrosos (couro, lã tingida, ferro, latão gasto). Brilho só em runa, lente, essência e item encantado,
+  nunca em tecido. Referência: Mestra Oriel, dos Ofícios (`Art/previews/npc_mestra_oficios.png`, `Art/scripts/kezor_oficios.py`).
+- **Placas de nome com karma:** inocente na cor social normal, em combate PvP (flag) lilás `#c48cff`, caótico vermelho `#ff5a5a`,
+  caótico com karma alto vermelho escuro `#c22a2a`. Raça e profissão aparecem na janela do personagem.
+- **HUD:** o alvo travado (Tab/F) é a informação principal de combate; efeitos de tela grandes ficam para morte, Invasão e Forja.
+
 ## 8. Asset Standards
 
 | Item | Padrão |

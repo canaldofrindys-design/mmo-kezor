@@ -24,8 +24,13 @@ namespace Kezor.Core.Visual
         public const float BaseVignette = 0.16f;
         /// <summary>Morte: a tela quase perde a cor ("dessatura para cinza, com vinheta").</summary>
         public const float DeathSaturation = -85f, DeathContrast = 8f, DeathExposure = -0.35f, DeathVignette = 0.48f;
+        /// <summary>
+        /// Direção 2.0 (mundo aberto, realista e sóbrio): fora das masmorras a tela perde um pouco da cor e ganha contraste leve,
+        /// para o mundo ler como terra, pedra e couro e o brilho ficar só nas runas, nos efeitos e nos itens.
+        /// </summary>
+        public const float WorldSaturation = -14f, WorldContrast = 6f;
         /// <summary>Masmorra (Cripta e Catacumbas): "fria e escura, contraste muito alto".</summary>
-        public const float DungeonSaturation = -8f, DungeonContrast = 14f, DungeonVignette = 0.24f;
+        public const float DungeonSaturation = -20f, DungeonContrast = 16f, DungeonVignette = 0.24f;
         /// <summary>Invasão das Cinzas: "céu laranja-carvão, contraste alto". O filtro puxa a tela para a brasa.</summary>
         public const float InvasionSaturation = -12f, InvasionContrast = 16f, InvasionExposure = -0.1f, InvasionFilterMix = 0.22f, InvasionVignette = 0.3f;
         /// <summary>Forja com sucesso: "pulso quente, flash breve".</summary>
@@ -51,7 +56,11 @@ namespace Kezor.Core.Visual
         public static MoodLook Base(int artMapId)
         {
             var l = MoodLook.Neutral;
-            if (!IsDungeon(artMapId)) return l;
+            if (!IsDungeon(artMapId))
+            {
+                l.Saturation = WorldSaturation; l.Contrast = WorldContrast;
+                return l;
+            }
             l.Saturation = DungeonSaturation; l.Contrast = DungeonContrast; l.Vignette = DungeonVignette;
             return l;
         }
