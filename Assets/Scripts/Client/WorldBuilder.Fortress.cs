@@ -72,14 +72,24 @@ namespace Kezor.Client
                 }
             }
             // torreões nos quatro cantos de cada muralha (no próprio canto da caixa, sem avançar no pátio)
+            // (modelo do Blender, kezor_torreao.py: raio 1,7 m e corpo de 8 m, as mesmas medidas do cilindro com cone)
             float r = FortressLayout.WallHalfThickness + 0.2f;
+            var turret = Env("TorreaoFortaleza");
+            var turrets = new StaticBatch();
+            int ti = 0;
             foreach (var h in FortressLayout.WallHalf)
                 foreach (var (sx, sz) in new[] { (-1f, -1f), (1f, -1f), (-1f, 1f), (1f, 1f) })
                 {
                     var p = new Vector3(c + sx * h, 0f, c + sz * h);
+                    if (turret != null)
+                    {   // seteiras viradas para fora, cada torreão um pouco girado para não repetir os blocos
+                        turrets.Add(turret, p, Quaternion.LookRotation(new Vector3(sx, 0f, sz)) * Quaternion.Euler(0, (ti++ % 3) * 13f, 0), Vector3.one, Color.white);
+                        continue;
+                    }
                     walls.Cylinder(p, r, r * 0.92f, FortressWallHeight + 2f, 8, wallA, wallC);
                     walls.Cone(p + Vector3.up * (FortressWallHeight + 2f), r * 1.15f, 2.2f, 8, iron);
                 }
+            turrets.Build("Fortaleza — torreões (Blender)", parent, occluder: true);
             // vão de cada portão: braseiro de ferro no alto da muralha, de cada lado, e estandarte pendurado para fora
             for (int i = 0; i < FortressLayout.Gates.Length; i++)
             {

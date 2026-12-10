@@ -90,6 +90,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Braseiro da muralha (Direção 2.0, `kezor_fortaleza.py`, Fortaleza) | Environment/BraseiroMuralha.fbx | 2 604 |
 | Estandarte da muralha (Direção 2.0, `kezor_fortaleza.py`) | Environment/EstandarteMuralha.fbx | 621 |
 | Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 1 932 |
+| Torreão da Fortaleza (Direção 2.0, `kezor_torreao.py`) | Environment/TorreaoFortaleza.fbx | 20 150 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -792,3 +793,8 @@ e o altar do chefe do Pântano Lúgubre deixam de ser cilindros e caixas. Os pil
 limo escorrendo, cracas na base e algas penduradas no topo partido (o cliente encurta cada um na altura sorteada); o altar tem
 duas lajes, relevo de mãos subindo da linha d'água, correntes enferrujadas nos cantos, poça rasa no tampo e o cristal fátuo
 flutuando com lascas em órbita. Prévias: `Art/previews/pilar_afogado.png` e `altar_afogador.png`.
+Torreões da Fortaleza (`kezor_torreao.py`: `build_torreao()` + `export_v2(['TorreaoFortaleza'])`): os doze torreões de canto das
+três muralhas trocam o cilindro com cone por uma torre de 8 m em fiadas desencontradas de pedra cinza-avermelhada, embasamento em
+talude com brasa nas juntas, cordão de pedra, seteiras (as de cima acesas), balcão de mata-cães com ameias, telhado cônico de
+ferro com nervuras e a flâmula carmim. O cliente junta os doze numa malha só, com as seteiras viradas para fora. Prévia:
+`Art/previews/torreao_fortaleza.png`.
