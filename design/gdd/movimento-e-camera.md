@@ -31,6 +31,11 @@ lentidão, e sentir o corpo do herói (não um cursor deslizando).
 ### 3.3 Corpo (cliente, `EntityView`)
 - Inclina até 9° para dentro da curva (pela velocidade de giro) e até 5° para a frente na arrancada e para trás na freada.
 - Na vila o herói passa a trotar com o clipe de corrida (a mistura andar ↔ correr segue só a velocidade).
+- Passada da corrida: o clipe `Run` tem velocidade natural de ~3,9 m/s (passada 2,90 m em 0,74 s). Acima disso a
+  passada cresce (pernas e braços ampliam o giro) em vez de só acelerar o ciclo: fator = √(velocidade ÷ natural), no
+  máximo 1,3. A 6,8 m/s a cadência sobe ~1,34× (antes 1,74×), e o passo cobre ~3,8 m.
+- Posição entre pacotes do servidor: interpolação em velocidade constante entre o último ponto e o novo, na duração
+  medida entre pacotes (0,05–0,25 s); salto acima de 8 m teleporta. Sem o pulsar da aproximação exponencial.
 
 ### 3.4 Câmera livre (cliente, `IsoCamera`)
 - Botão direito arrastando (mais de 6 px) ou botão do meio: gira (horizontal) e inclina (vertical). Clique direito sem

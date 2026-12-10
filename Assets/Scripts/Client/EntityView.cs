@@ -16,7 +16,13 @@ namespace Kezor.Client
         public bool Dying { get; private set; }
 
         private float _walk, _speed, _attackT = 1f, _hitT = 1f, _dieT, _phase;
-        private float _prevSpeed, _leanSide, _leanFwd;
+        private float _prevSpeed, _leanSide, _leanFwd, _runAmp = 1f;
+        private Vector3 _segFrom, _segTo;
+        private float _segArrived, _segDur = 0.1f;
+        /// <summary>Quanto a passada da corrida pode abrir além do clipe (1,3 = pernas e braços giram 30% mais).</summary>
+        private const float MaxRunAmp = 1.3f;
+        private static readonly int[] AmpBones =
+            { KezorAnim.LegL, KezorAnim.ShinL, KezorAnim.LegR, KezorAnim.ShinR, KezorAnim.ArmL, KezorAnim.ForeArmL, KezorAnim.ArmR, KezorAnim.ForeArmR };
         /// <summary>Inclinação máxima do corpo (graus): para dentro da curva e para a frente/trás na arrancada e na freada.</summary>
         private const float MaxLeanSide = 9f, MaxLeanFwd = 5f;
         private Vector3 _lastPos;
@@ -31,7 +37,7 @@ namespace Kezor.Client
         {
             var v = rig.Root.gameObject.AddComponent<EntityView>();
             v.Rig = rig; v.Id = id; v.Kind = kind;
-            v.transform.position = v.Target = v._lastPos = pos;
+            v.transform.position = v.Target = v._lastPos = v._segFrom = v._segTo = pos;
             v._phase = Random.value * 10f;
             v._anim = rig.Root.GetComponentInChildren<Animator>();
             // heróis e NPCs humanos: esqueleto com pele e animações feitas no Blender (Anim/Heroi)
@@ -53,6 +59,7 @@ namespace Kezor.Client
         {
             transform.SetPositionAndRotation(old.transform.position, old.transform.rotation);
             Target = old.Target; _lastPos = old._lastPos;
+            _segFrom = old._segFrom; _segTo = old._segTo; _segArrived = old._segArrived; _segDur = old._segDur;
             _walk = old._walk; _speed = old._speed; _phase = old._phase; _face = old._face;
             _attackT = old._attackT; _hitT = old._hitT;
             _gait = old._gait; _idleT = old._idleT; _flyT = old._flyT; _fly = old._fly; _move = old._move; _atkClip = old._atkClip;
@@ -91,10 +98,24 @@ namespace Kezor.Client
                 return;
             }
 
-            // Interpolação suave até a posição do servidor (snapshots a 10 Hz)
+            // Interpolação até a posição do servidor (snapshots a ~10 Hz): cada posição nova vira um trecho percorrido em
+            // velocidade constante no tempo que levou para chegar. Assim a corrida fica contínua, sem o "pulsa e freia" do
+            // Lerp exponencial (que deixava a passada tremendo nas velocidades altas).
             var p = transform.position;
-            var dist = Vector3.Distance(p, Target);
-            p = dist > 8f ? Target : Vector3.Lerp(p, Target, 1f - Mathf.Exp(-12f * dt));
+            float now = Time.time;
+            if ((Target - _segTo).sqrMagnitude > 1e-6f)
+            {
+                _segDur = Mathf.Clamp(now - _segArrived, 0.05f, 0.25f);
+                _segArrived = now;
+                _segFrom = p; _segTo = Target;
+            }
+            if (Vector3.Distance(p, Target) > 8f) { p = _segFrom = _segTo = Target; }   // teleporte, portal, renascer
+            else
+            {
+                float u = Mathf.Clamp01((now - _segArrived) / _segDur);
+                var onSeg = Vector3.Lerp(_segFrom, _segTo, u);
+                p = new Vector3(onSeg.x, Mathf.Lerp(p.y, onSeg.y, 1f - Mathf.Exp(-20f * dt)), onSeg.z);   // altura do chão suavizada
+            }
             transform.position = p;
             var delta = p - _lastPos; delta.y = 0;
             _speed = Mathf.Lerp(_speed, delta.magnitude / Mathf.Max(dt, 0.0001f), 1f - Mathf.Exp(-10f * dt));
@@ -327,7 +348,13 @@ namespace Kezor.Client
             float spd = _speed / Mathf.Max(0.3f, sc);
             float runW = Smooth01(2.6f, 3.8f, spd);   // andar ↔ correr pela velocidade (na vila o herói trota)
             float sw = A.Stride.TryGetValue("Walk", out var a1) ? a1 : 1f, sr = A.Stride.TryGetValue("Run", out var a2) ? a2 : 3.1f;
-            _gait += dt * spd / Mathf.Lerp(sw, sr, runW);
+            // Acima da velocidade natural do clipe de corrida (passada ÷ duração, ~3,9 m/s), não só acelera o clipe: abre a
+            // passada (pernas e braços giram mais) e acelera a cadência só o resto, para a corrida rápida não virar
+            // "filme acelerado" e o pé continuar sem deslizar.
+            var runClip = A.Clips["Run"];
+            float over = runW > 0f ? Mathf.Max(1f, spd / (sr / Mathf.Max(0.1f, runClip.Duration))) : 1f;
+            _runAmp = Mathf.Min(MaxRunAmp, Mathf.Sqrt(over));
+            _gait += dt * spd / Mathf.Lerp(sw, sr * _runAmp, runW);   // passada mais longa: a cadência só sobe over ÷ amplitude
             _idleT += dt; _flyT += dt;
             float mv = _move, fl = _fly;
 
@@ -338,6 +365,8 @@ namespace Kezor.Client
             {
                 KezorAnim.Sample(A.Clips["Walk"], _gait, sx, _qb, out hB);
                 KezorAnim.Sample(A.Clips["Run"], _gait, sx, _qc, out hC);
+                if (_runAmp > 1.001f)
+                    for (int i = 0; i < AmpBones.Length; i++) _qc[AmpBones[i]] = Quaternion.SlerpUnclamped(Quaternion.identity, _qc[AmpBones[i]], _runAmp);
                 KezorAnim.Blend(_qb, hB, _qc, hC, runW, out hB);
                 KezorAnim.Blend(_qa, hA, _qb, hB, mv, out hA);
             }
