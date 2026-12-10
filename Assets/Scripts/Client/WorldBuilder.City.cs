@@ -140,7 +140,7 @@ namespace Kezor.Client
             if (pf != null)
             {
                 var sb = new StaticBatch();
-                sb.Add(pf, basePos, Quaternion.identity, Vector3.one, Color.white);
+                sb.Add(pf, basePos, Quaternion.Euler(0f, 180f, 0f), Vector3.one, Color.white);   // porta virada para a praça (sul)
                 sb.Build("Farol da Brasa", parent, occluder: true);
                 top = 41f;   // altura da brasa no modelo (kezor_farol6.py)
             }
