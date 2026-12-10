@@ -619,7 +619,7 @@ referência a arquivos de outros jogos).
 - Duas skills básicas da mesma classe às vezes têm emblemas parecidos (ex.: Jab e Gancho); dá para diferenciar mais.
 - Sem TLS na conexão: a senha vai pela rede até o servidor (que só guarda o hash). Usar TLS/túnel antes de abrir ao público.
 - O recorte da câmera às vezes pega a borda de uma casa ao lado do herói (ela fica pontilhada).
-- Peças de Rúnica para calças/luvas/botas existem como modelo, mas ainda não há itens com esses ids.
+- ~~Peças de Rúnica sem item~~: resolvido; as Grevas, Manoplas e Botas de Placas Rúnicas (ids 142 a 144) usam os modelos `Runica_Calca*`, `Runica_Luva*` e `Runica_Bota*`.
 - O cavaleiro montado não tem animação própria de ataque (desmonta ao atacar, como manda a regra).
 - ~~As faíscas são quadradinhos~~: desde 2026-12-10 as faíscas do refino e as brasas dos fogos são losangos 3D que giram no ar (`GearFx.DiamondMesh` e `GearFx.UseDiamond`). As faíscas das skills continuam esticadas pela velocidade.
 
