@@ -72,6 +72,23 @@ namespace Kezor.Client
             bones[KezorAnim.LegL] = rig.LegL; bones[KezorAnim.ShinL] = shinL; bones[KezorAnim.FootL] = footL;
             bones[KezorAnim.LegR] = rig.LegR; bones[KezorAnim.ShinR] = shinR; bones[KezorAnim.FootR] = footR;
 
+            // capa com ossos próprios (vazios Cape0..2 no modelo, ex.: kezor_cavaleiro.py): corrente presa ao peito,
+            // balançada por mola pelo CapeSway. Os índices 15.. vêm depois dos ossos do KezorAnim só na pele.
+            var cape = new List<Transform>();
+            for (var parent = chest; Marker(body, "Cape" + cape.Count) != null;)
+            {
+                parent = Make("Cape" + cape.Count, parent, Vector3.zero);
+                cape.Add(parent);
+            }
+            var skin = bones;
+            if (cape.Count > 0)
+            {
+                skin = new Transform[KezorAnim.Count + cape.Count];
+                bones.CopyTo(skin, 0);
+                cape.CopyTo(skin, KezorAnim.Count);
+                root.gameObject.AddComponent<CapeSway>().Init(root, cape.ToArray());
+            }
+
             // armas e escudos: rígidos na mão (mantêm a posição de repouso)
             foreach (var (arm, hand) in new[] { (rig.ArmL, handL), (rig.ArmR, handR) })
             {
@@ -89,7 +106,7 @@ namespace Kezor.Client
                 if (part == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
                 var mr = mf.GetComponent<MeshRenderer>();
                 if (mr == null) continue;
-                Convert(rig, mf, mr, part, bones, body, s, sx);
+                Convert(rig, mf, mr, part, skin, body, s, sx);
             }
 
             rig.Bones = bones;
@@ -249,7 +266,8 @@ namespace Kezor.Client
                 for (int k = 0; k < 4; k++)
                 {
                     var p = _pw[k][i];
-                    idx[k] = Mathf.Clamp(Mathf.RoundToInt(p.x), 0, boneCount - 1);
+                    int b = Mathf.Max(0, Mathf.RoundToInt(p.x));
+                    idx[k] = b < boneCount ? b : (b >= KezorAnim.Count ? KezorAnim.Chest : boneCount - 1);   // capa sem ossos: presa ao peito
                     w[k] = Mathf.Max(0f, p.y);
                     tot += w[k];
                 }
