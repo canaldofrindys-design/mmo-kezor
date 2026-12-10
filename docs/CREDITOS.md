@@ -75,3 +75,4 @@ O resto vem de pacotes CC0 de Kenney, lentikula e outros autores do OpenGameArt.
 | Uso no jogo | Fonte | Licença |
 |---|---|---|
 | HUD gótica: console com orbes, slots, trilhos e anel do minimapa (`Assets/Resources/UI/Gothic`) | Imagens geradas pelo dono do projeto com IA de imagem, a partir de prompts originais que não citam outros jogos; recortes e camadas feitos no projeto | do projeto |
+| Ícones pintados de 6 skills (`Art/icons/skills`, usados no atlas `Assets/Resources/UI/Icons/skills.png`) | Imagens geradas pelo dono do projeto com IA de imagem, a partir de prompts originais; recorte e cantos feitos no projeto | do projeto |
