@@ -64,6 +64,8 @@ namespace Kezor.Core.World
         public const int JewelChancePerMil = 12;
         /// <summary>Orbe/pergaminho de skill: 1,5% (chefe 30%), entre os de nível de drop até o do monstro + 5.</summary>
         public const int SkillBookChancePerMil = 15;
+        /// <summary>Material de crafting: 15% por abate (chefe sempre, 3 a 5), entre os de nível até o do monstro (crafting.md).</summary>
+        public const int MaterialChancePerMil = 150;
 
         private static readonly ItemDefinition[] RunePool =
         { ItemDatabase.VortexCrystal, ItemDatabase.VortexCrystal, ItemDatabase.VitalRune, ItemDatabase.RuneOfEclipse, ItemDatabase.RuneOfDawn };
@@ -131,6 +133,14 @@ namespace Kezor.Core.World
             // Insígnia da Fortaleza (cerco): por último, para não mudar a sorte dos outros drops
             if (m.Level >= InsigniaMinLevel && rng.RollPerMil(InsigniaChancePerMil)) drops.Add(new Item(ItemDatabase.FortressInsignia));
             if (m.Level >= InsigniaMinLevel && rng.RollPerMil(m.Boss ? WallRuneBossChancePerMil : WallRuneChancePerMil)) drops.Add(new Item(ItemDatabase.RuneOfTheWall));
+            // Materiais de crafting (Direção 2.0): por último, para não mudar a sorte dos drops anteriores
+            if (rng.RollPerMil(m.Boss ? 1000 : MaterialChancePerMil))
+            {
+                var mats = new List<ItemDefinition>();
+                foreach (var d in ItemDatabase.CraftDrops) if (d.DropLevel <= m.Level) mats.Add(d);
+                if (mats.Count > 0)
+                    drops.Add(new Item(mats[rng.Next(0, mats.Count)]) { Quantity = m.Boss ? rng.Next(3, 6) : rng.Next(1, 3) });
+            }
             return drops;
         }
     }

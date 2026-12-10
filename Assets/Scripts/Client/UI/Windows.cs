@@ -100,6 +100,7 @@ namespace Kezor.Client.UI
             Add(new OptionsWindow(ui));
             Add(new HelpWindow(ui));
             Add(new AscensionWindow(ui));
+            Add(new CraftingWindow(ui));
         }
 
         public void Tick()
@@ -946,6 +947,12 @@ namespace Kezor.Client.UI
                 "• Q / W: poção de vida / mana (ou clique nas orbes). Espaço pega o item mais próximo.\n" +
                 "• R monta e desmonta. Asas, montaria e mascote têm slot próprio no inventário.\n" +
                 "• Roda do mouse: zoom. Botão do meio arrastando: girar a câmera.");
+            Section("Raça, ofício, karma e crafting",
+                "• Na criação você escolhe a raça; ela define as classes possíveis e dá um traço permanente.\n" +
+                "• Níveis 20, 40 e 70: troque de profissão no Personagem (C) ▸ Ver ofícios, dentro da vila.\n" +
+                "• Bater em quem não é caótico deixa seu nome roxo por 30 s. Matar um inocente dá karma (nome vermelho): só caçando ele vai embora.\n" +
+                "• Cair custa um pouco da experiência do nível (o dobro para caóticos).\n" +
+                "• N abre o crafting: monstros deixam materiais que viram equipamento na vila.");
             Section("Progressão",
                 "• Cada nível dá 5 pontos de atributo (C). No nível 400, renasça para recomeçar mais forte.\n" +
                 "• Runa da Aurora: +0→+6. Runa do Eclipse: +6→+9 (pode falhar). Runa Vital: opção adicional.\n" +

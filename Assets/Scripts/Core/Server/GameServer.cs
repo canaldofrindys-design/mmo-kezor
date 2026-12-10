@@ -317,7 +317,7 @@ namespace Kezor.Core.Server
                 if (cmd == "RESUME") return Resume(s, parts);
                 if (cmd == "SELECT") return BackToSelect(s);
                 if (cmd == "PASS") return ChangePassword(s, parts);   // troca de senha (seguranca-login-tls story 007)
-                if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT|LAM|COM|INV|PUN> [HUM|SIL|UMB|CIN|ROC] | PROF [INFO|LIST|CHANGE <id>] | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
+                if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT|LAM|COM|INV|PUN> [HUM|SIL|UMB|CIN|ROC] | PROF [INFO|LIST|CHANGE <id>] | CRAFT LIST [pág] [MINHA]|INFO <id>|MAKE <id> [vezes] | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
                                           "ADD <STR|AGI|VIT|ENE> <n> | STATS | LOOK | INV | EQUIP <slot> | UNEQUIP <RightHand|Helm..> | USE <slot> | RUNE <runa> <alvo> | " +
                                           "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | SKILLBAR <0-9> <skillId|0> | REBIRTH | ASC INFO|LEARN <nó>|RESET | MST INFO|LEARN <skill>|RESET | SAY <texto> | " +
                                           "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | ASAY <texto> | RANKING [GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN] | SIEGE INFO|REGISTER|INSIGNIA <n>|LIST [ADD|REMOVE <herói>]|SEALER <herói>|UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>|TAX <0-10>|SEAL|STONE | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | EVENTOS | RITMO [ZERAR] | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|ASC <n>|HEAL|ITEM <id> [nível]" : "");
@@ -346,6 +346,7 @@ namespace Kezor.Core.Server
                     case "SKILLBAR": return SkillBarCmd(c, parts);
                     case "ASC": return AscensionCmd(s, c, parts);
                     case "PROF": return ProfessionCmd(c, parts);
+                    case "CRAFT": return CraftCmd(c, parts);
                     case "MST": return MasteryCmd(s, c, parts);
                     case "USEQ": return UseQuick(s, c, parts);
                     case "RUNE": return Rune(c, parts);

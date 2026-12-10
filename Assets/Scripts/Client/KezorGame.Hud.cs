@@ -10,6 +10,8 @@ namespace Kezor.Client
     /// </summary>
     public sealed partial class KezorGame
     {
+        /// <summary>Bancada de crafting (tecla N).</summary>
+        internal bool _showCraft;
         internal bool _showChar, _showInv, _showShop, _showForge, _showParty, _showHelp, _showMinimap = true;
         private bool _chatOpen;
         internal int _selSlot = -1, _runeMode = -1;

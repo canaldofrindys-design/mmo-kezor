@@ -733,6 +733,7 @@ namespace Kezor.Client
             if (InputK.KeyDown(KeyCode.X)) Send("MOUNT"); // monta/desmonta (o servidor valida); R virou atalho de poção
             TryTradeHotkey();
             if (InputK.KeyDown(KeyCode.G)) { _showGuild = !_showGuild; if (_showGuild) Send("GUILD INFO"); }
+            if (InputK.KeyDown(KeyCode.N)) _showCraft = !_showCraft;   // crafting (Direção 2.0)
             if (InputK.KeyDown(KeyCode.K)) { _showRanking = !_showRanking; if (_showRanking) OpenRanking(_rankTab); }
             if (InputK.KeyDown(KeyCode.B)) { _showMyShop = !_showMyShop; if (_showMyShop) { _showInv = true; Send("SHOP MINE"); } }
             if (InputK.KeyDown(KeyCode.Escape)) CloseAll();
@@ -805,6 +806,7 @@ namespace Kezor.Client
 
         internal void CloseAll()
         {
+            _showCraft = false;
             _showChar = _showInv = _showShop = _showForge = _showParty = _showHelp = _showGuild = _showMyShop = _showRanking = _showWorldMap = _showOptions = _showAscension = _showSiege = false;
             if (State.TradeOpen) Send("TRADE CANCEL");
             State.ShopVisible = false;
