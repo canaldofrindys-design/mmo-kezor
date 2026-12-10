@@ -11,7 +11,8 @@ namespace Kezor.Client
     /// costume e disparam para longe quando um jogador chega perto. Só enfeite do cliente: nada aqui conversa com o servidor
     /// e ninguém pode atacar os bichos. As posições iniciais saem de uma seed fixa (todo mundo vê as manadas no mesmo canto
     /// do Vale); o resto segue o relógio e os jogadores de cada cliente. Nos pântanos, sapos sentados na margem das poças pulam
-    /// na água quando alguém chega perto e voltam a aparecer, em outro ponto da margem, um tempo depois.
+    /// na água quando alguém chega perto e voltam a aparecer, em outro ponto da margem, um tempo depois. Nas Dunas, lagartos
+    /// tomam sol e fogem em disparadas curtas.
     /// </summary>
     public sealed class AmbientFauna : MonoBehaviour
     {
@@ -24,7 +25,7 @@ namespace Kezor.Client
             public readonly Transform?[] Legs = new Transform?[4];
             public Quaternion HeadBase, Facing = Quaternion.identity;
             public readonly Quaternion[] LegBase = new Quaternion[4];
-            public bool Rabbit;
+            public bool Rabbit, Lizard;
             public Vector2 Home, Pos, Target, Dir = Vector2.up;
             public Mode Mode;
             public float Until, Speed, Gait, HeadPitch, Scale;
@@ -33,6 +34,7 @@ namespace Kezor.Client
 
         // números do comportamento (metros, segundos, m/s)
         private const float DeerWalk = 1.0f, DeerRun = 7.5f, HareWalk = 0.9f, HareRun = 6f;
+        private const float LizardDart = 2.6f, LizardRun = 5.5f, LizardAlert = 6f;
         private const float DeerAlert = 11f, HareAlert = 7f, CalmDistance = 22f, Roam = 9f;
         private const float AnimateRange = 95f;
 
@@ -56,6 +58,7 @@ namespace Kezor.Client
         public static AmbientFauna? Build(Transform parent, MapDefinition map)
         {
             if (map.Id == MapDefinition.SwampId || map.Id == MapDefinition.GloomMarshId) return BuildFrogs(parent, map);
+            if (map.Id == MapDefinition.SaltDunesId) return BuildLizards(parent, map);
             if (map.Id != MapDefinition.ValeId) return null;
             bool deer = ModelLibrary.Prefab("Environment/Cervo") != null && ModelLibrary.Prefab("Environment/Corca") != null;
             bool hare = ModelLibrary.Prefab("Environment/Coelho") != null;
@@ -87,6 +90,24 @@ namespace Kezor.Client
                     fauna.Add("Environment/Coelho", new Vector2(x, z), true, rnd.Next());
                     k++;
                 }
+            return fauna;
+        }
+
+        /// <summary>Lagartos soltos nas Dunas de Sal Rubro: tomam sol parados e correm em disparadas curtas.</summary>
+        private static AmbientFauna? BuildLizards(Transform parent, MapDefinition map)
+        {
+            if (ModelLibrary.Prefab("Environment/Lagarto") == null) return null;
+            var go = new GameObject("Lagartos das dunas");
+            go.transform.SetParent(parent, false);
+            var fauna = go.AddComponent<AmbientFauna>();
+            var rnd = new System.Random(map.Id * 431 + 11);
+            for (int k = 0, tries = 0; k < 28 && tries < 600; tries++)
+            {
+                float x = (float)rnd.NextDouble() * map.Size, z = (float)rnd.NextDouble() * map.Size;
+                if (!WorldBuilder.IsWildGround(x, z, 1f)) continue;
+                fauna.Add("Environment/Lagarto", new Vector2(x, z), false, rnd.Next(), lizard: true);
+                k++;
+            }
             return fauna;
         }
 
@@ -191,12 +212,12 @@ namespace Kezor.Client
             }
         }
 
-        private void Add(string model, Vector2 p, bool rabbit, int seed)
+        private void Add(string model, Vector2 p, bool rabbit, int seed, bool lizard = false)
         {
-            var go = ModelLibrary.Instantiate(model, rabbit ? "Coelho" : "Cervo", transform);
+            var go = ModelLibrary.Instantiate(model, lizard ? "Lagarto" : rabbit ? "Coelho" : "Cervo", transform);
             if (go == null) return;
-            var a = new Animal { Root = go.transform, Rabbit = rabbit, Home = p, Pos = p, Target = p, Rnd = new System.Random(seed) };
-            a.Scale = rabbit ? 0.9f + (float)a.Rnd.NextDouble() * 0.3f : 0.92f + (float)a.Rnd.NextDouble() * 0.16f;
+            var a = new Animal { Root = go.transform, Rabbit = rabbit, Lizard = lizard, Home = p, Pos = p, Target = p, Rnd = new System.Random(seed) };
+            a.Scale = lizard ? 0.85f + (float)a.Rnd.NextDouble() * 0.4f : rabbit ? 0.9f + (float)a.Rnd.NextDouble() * 0.3f : 0.92f + (float)a.Rnd.NextDouble() * 0.16f;
             go.transform.localScale = Vector3.one * a.Scale;
             float yaw = (float)a.Rnd.NextDouble() * Mathf.PI * 2f;
             a.Dir = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
@@ -253,7 +274,7 @@ namespace Kezor.Client
         private void Think(Animal a, float t)
         {
             // jogador perto: foge para o lado oposto (ou segue fugindo enquanto ele estiver perto)
-            float alert = a.Rabbit ? HareAlert : DeerAlert;
+            float alert = a.Lizard ? LizardAlert : a.Rabbit ? HareAlert : DeerAlert;
             Vector2 threat = default; float best = float.MaxValue;
             foreach (var p in _players)
             {
@@ -269,12 +290,13 @@ namespace Kezor.Client
                 a.Dir = Rotate(away, jitter);
                 a.Mode = Mode.Flee;
                 a.Until = t + 2.5f + (float)a.Rnd.NextDouble() * 1.5f;
-                a.Speed = a.Rabbit ? HareRun : DeerRun;
+                a.Speed = a.Lizard ? LizardRun : a.Rabbit ? HareRun : DeerRun;
+                if (a.Lizard) a.Until = t + 0.8f + (float)a.Rnd.NextDouble() * 0.6f;   // disparada curta
                 return;
             }
             if (a.Mode == Mode.Flee)
             {
-                if (t < a.Until || dist < CalmDistance) return;
+                if (t < a.Until || (!a.Lizard && dist < CalmDistance)) return;   // o lagarto para depois de cada disparada
                 a.Home = a.Pos;   // o novo lugar de costume é onde parou de correr
                 Calm(a, t);
                 return;
@@ -293,7 +315,7 @@ namespace Kezor.Client
                 if (!WorldBuilder.IsWildGround(p.x, p.y, 1f)) continue;
                 a.Target = p;
                 a.Mode = Mode.Walk;
-                a.Speed = a.Rabbit ? HareWalk : DeerWalk;
+                a.Speed = a.Lizard ? LizardDart : a.Rabbit ? HareWalk : DeerWalk;
                 a.Until = t + 12f;
                 return;
             }
@@ -339,6 +361,15 @@ namespace Kezor.Client
         private static void Animate(Animal a, float t, float dt)
         {
             float speed = a.Speed;
+            if (a.Lizard)
+            {   // lagarto: corpo rabeia de um lado para o outro enquanto corre
+                if (speed > 0f)
+                {
+                    a.Gait += dt * 18f;
+                    a.Root.localRotation *= Quaternion.Euler(0f, Mathf.Sin(a.Gait) * 14f, 0f);
+                }
+                return;
+            }
             if (a.Rabbit)
             {
                 // coelho: pulos curtos quando anda, pulos longos quando foge; parado, fica agachado

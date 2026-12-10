@@ -48,11 +48,17 @@ namespace Kezor.Client
         }
 
         /// <summary>
-        /// Chão livre do Bosque Cinzento para a fauna do cliente (AmbientFauna): longe da muralha, da borda, dos portais, das
-        /// clareiras góticas e dos obstáculos do servidor. Com <paramref name="avoidRoad"/>, fora das estradas também.
+        /// Chão livre para a fauna do cliente (AmbientFauna). No Vale: longe da muralha, da borda, dos portais, das clareiras
+        /// góticas e dos obstáculos do servidor (com <paramref name="avoidRoad"/>, fora das estradas também). Nas Dunas: fora do
+        /// que bloqueia o caminho. Nos outros mapas, nunca.
         /// </summary>
         public static bool IsWildGround(float x, float z, float clear, bool avoidRoad = true)
         {
+            if (_map.Id == MapDefinition.SaltDunesId)
+            {   // dunas: longe da borda, dos portais, dos poços de sal, das colunas e das muralhas do templo
+                float e = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
+                return e >= 12f && !NearPortal(x, z, 8f) && !_map.IsBlocked(x, z) && !NearObstacle(x, z, clear);
+            }
             if (_map.Id != MapDefinition.ValeId) return false;
             if (TownDist(x, z) < TownWallRadius + 14f) return false;
             float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
