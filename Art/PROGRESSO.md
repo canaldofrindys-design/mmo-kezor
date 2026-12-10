@@ -59,6 +59,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Colosso Rachado (Direção 2.0, `kezor_monsters2.py`, id 35; pivôs do golem) | Monsters/ColossoRachado.fbx | 3 896 |
 | Juiz Sem Rosto (Direção 2.0, `kezor_monsters2.py`, id 36; pivôs humanos) | Monsters/JuizSemRosto.fbx | 6 748 |
 | Arauto da Ruptura (Direção 2.0, `kezor_monsters2.py`, id 37; rig do espectro) | Monsters/ArautoRuptura.fbx | 4 754 |
+| Rei Partido (Direção 2.0, `kezor_monsters2.py`, id 59, chefe; pivôs humanos) | Monsters/ReiPartido.fbx | 9 616 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -612,3 +613,9 @@ peito aberto com núcleo de brasa entre costelas de pedra, panos de fuligem no l
 lugar do rosto, dentro do capuz de pedra, uma trombeta curva com a boca acesa; uma coroa de lascas paira em cima. Ombros
 desencontrados (chifre de pedra e entulho), dedos de lasca e três estilhaços com brasa que orbitam (Orb0..2).
 Prévia: `Art/previews/arauto_ruptura.png`.
+Rei Partido (`build_rei_partido()` + `export_v2(['ReiPartido'])`): a estátua do rei partida ao meio de alto a baixo; a
+metade direita subiu, recuou e entortou, e uma costura de brasa corre entre as duas da coroa à barra do manto. Meia face de
+pedra com barba entalhada e um olho de fresta, a outra metade é brasa; a coroa partiu e a metade direita paira torta. Cetro-maça
+com esfera rachada na direita e o pedaço do próprio rosto na esquerda. A peça marcante de chefe é o espaldar do trono preso às
+costas, laje enorme com relevo de degraus, rachadura diagonal acesa dos dois lados, um pináculo inteiro e outro quebrado.
+Prévia: `Art/previews/rei_partido.png`. Com ele, a Cidadela Partida não usa mais nenhum recolor.

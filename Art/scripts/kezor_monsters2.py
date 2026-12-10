@@ -2678,6 +2678,140 @@ def build_arauto_ruptura():
     return r.name
 
 
+def rei_partido(coll, name='ReiPartido', cat='Monsters'):
+    """Chefe da Cidadela: a estátua do rei que reinava ali, partida ao meio de alto a baixo. As duas metades não se encaixam
+    mais (a direita subiu, recuou e entortou) e uma costura de brasa corre entre elas da coroa até a barra do manto. Manto
+    real de pedra até o chão com a barra rachada e acesa, peitoral entalhado. Metade do rosto sumiu e mostra brasa dentro; o
+    olho que sobrou é uma fresta acesa. A coroa partiu: a metade direita paira torta acima da cabeça. Na direita, o cetro-maça
+    de pedra com uma esfera rachada; na esquerda, ele segura o pedaço do próprio rosto. A peça marcante: o espaldar do trono,
+    uma laje enorme presa às costas, rachada e acesa, com um pináculo inteiro e outro quebrado. Pivôs humanos."""
+    stone = mat('CitadelStone', '#4a4a50', rough=0.95)
+    stoneD = mat('CitadelStoneDark', '#34343a', rough=0.95)
+    stoneL = mat('KingStoneLight', '#6a6a70', rough=0.9)
+    basalt = mat('CitadelBasalt', '#1f1f23', rough=0.95)
+    soot = mat('CitadelSoot', '#2a2624', rough=0.95)
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    P = hparts(1.0)
+    b = P['Body']
+    # as duas metades do tronco e do manto: a esquerda no lugar, a direita deslocada e torta
+    for xs, loc, rot in ((1, (0.0, 0.0, 0.0), (0, 0, 0)), (-1, (-0.045, 0.03, 0.05), (2, 3, -3))):
+        b.tf(loc=loc, rot=rot)
+        arc = (0, 180) if xs > 0 else (180, 360)
+        loft(b, [(0, 0.02, 0.0, 0.42, 0.36, 2.2), (0, 0.02, 0.3, 0.36, 0.3, 2.2), (0, 0.0, 0.8, 0.27, 0.2, 2.2),
+                 (0, 0.0, 1.1, 0.27, 0.19, 2.2), (0, 0.0, 1.34, 0.28, 0.18, 2.2), (0, 0.0, 1.44, 0.12, 0.1, 2.2)],
+             [stoneD, stone, stone, stone, stoneD], n=20, arc=arc)
+        # peitoral entalhado: placas em V
+        for k in range(3):
+            z = 1.3 - k * 0.12
+            b.seg((xs * 0.02, -0.19, z), (xs * 0.22, -0.15, z + 0.06), 0.06, stoneL if k % 2 == 0 else stone, w2=0.04, d=0.03)
+        # ombro de manto em degraus
+        for k in range(2):
+            b.tf(loc=(loc[0] + xs * (0.27 + k * 0.04), loc[1], 1.4 + loc[2] + k * 0.07), rot=(rot[0], xs * (20 + k * 8) + rot[1], rot[2]))
+            b.box((0, 0, 0), (0.3 - k * 0.06, 0.38 - k * 0.06, 0.07), stoneL if k else stone, top=(0.88, 0.88))
+            b.reset()
+    # costura de brasa entre as metades, da barra ao pescoço
+    loft(b, [(-0.02, 0.0, 0.0, 0.03, 0.34, 2.0), (-0.02, 0.0, 0.5, 0.03, 0.26, 2.0), (-0.022, 0.0, 1.0, 0.03, 0.18, 2.0),
+             (-0.024, 0.0, 1.45, 0.025, 0.12, 2.0)], core, n=8)
+    # barra do manto rachada e acesa
+    for k in range(10):
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 10
+        if k in (2, 7):
+            _ember_crack(b, (math.cos(a) * 0.4, 0.02 + math.sin(a) * 0.34, 0.02), (math.cos(a) * 0.33, 0.02 + math.sin(a) * 0.28, 0.4),
+                         ember, w=0.022, seed=500 + k, n=4)
+    for k in range(6):
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.2) / 6
+        b.ico((math.cos(a) * 0.42, 0.02 + math.sin(a) * 0.36, 0.03), (0.06, 0.06, 0.04), stoneD, jit=0.35, seed=510 + k)
+    loft(b, [(0, 0.0, 0.84, 0.28, 0.21, 2.2), (0, 0.0, 0.9, 0.28, 0.21, 2.2)], basalt, n=20)              # cinto
+    # espaldar do trono preso às costas: a peça marcante
+    b.tf(loc=(0, 0.3, 1.5), rot=(-8, 0, 2))
+    b.box((0, 0, 0), (0.95, 0.14, 1.5), stoneD, top=(0.86, 1.0))
+    b.box((0, -0.075, 0.1), (0.7, 0.02, 1.0), stone, top=(0.8, 1.0))                                   # almofada entalhada
+    b.box((0, -0.075, 0.1), (0.5, 0.025, 0.8), basalt, top=(0.75, 1.0))
+    b.seg((0.0, -0.09, 0.55), (0.0, -0.09, -0.3), 0.04, ember, d=0.01)
+    loft(b, [(0.38, 0.0, 0.74, 0.07, 0.07, 2.0), (0.38, 0.0, 1.05, 0.045, 0.045, 2.0), (0.38, 0.0, 1.25, 0.0, 0.0)], stone, n=6)   # pináculo inteiro
+    loft(b, [(-0.38, 0.0, 0.74, 0.07, 0.07, 2.0), (-0.38, 0.0, 0.88, 0.06, 0.06, 2.0)], stone, n=6)                             # pináculo quebrado
+    b.ico((-0.38, 0.0, 0.9), (0.06, 0.06, 0.03), core, jit=0.3, seed=520)
+    # costas do espaldar: relevo de degraus, a grande rachadura diagonal que atravessa a laje
+    for k in range(4):
+        b.box((0, 0.08, 0.5 - k * 0.32), (0.78 - k * 0.08, 0.025, 0.08), stone, top=(0.95, 1.0))
+    for xs in (-1, 1):
+        b.box((xs * 0.33, 0.08, 0.0), (0.07, 0.03, 1.3), stone)
+    rnd = random.Random(524)
+    pts = [(-0.42 + 0.84 * t + (rnd.random() - 0.5) * 0.08, 0.7 - 1.4 * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+    for yy in (-0.075, 0.075):
+        for k in range(len(pts) - 1):
+            b.seg((pts[k][0], yy * 1.1, pts[k][1]), (pts[k + 1][0], yy * 1.1, pts[k + 1][1]), 0.045, ember, w2=0.03, d=0.012)
+    b.reset()
+    _ember_crack(b, (0.25, 0.22, 2.2), (0.1, 0.26, 1.4), ember, w=0.03, seed=521, n=6)
+    _ember_crack(b, (-0.3, 0.2, 2.1), (-0.15, 0.24, 1.6), ember, w=0.024, seed=522, n=4)
+    for k, (x, z) in enumerate(((0.2, 2.26), (-0.05, 2.28), (-0.25, 2.25))):
+        b.ico((x, 0.2, z), (0.08, 0.07, 0.05), stone, jit=0.35, seed=523 + k)
+    # braços em mangas de manto, mãos de pedra
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.31 * side
+        loft(a, [(x, 0.0, 1.4, 0.09, 0.09, 2.0), (x * 1.05, -0.03, 1.12, 0.1, 0.1, 2.0), (x * 1.07, -0.07, 0.9, 0.13, 0.12, 2.0),
+                 (x * 1.08, -0.08, 0.82, 0.14, 0.13, 2.0)], stone, n=14, caps=False)
+        loft(a, [(x * 1.08, -0.08, 0.86, 0.135, 0.125, 2.0), (x * 1.08, -0.08, 0.82, 0.14, 0.13, 2.0)], stoneD, n=14)
+        a.ico((x * 1.08, -0.11, 0.74), (0.06, 0.06, 0.07), stoneL, jit=0.2, seed=530 + side)
+    # cetro-maça na direita: esfera de pedra rachada com brasa dentro
+    a = P['ArmR']
+    a.seg((-0.335, -0.14, 0.2), (-0.335, -0.15, 1.6), 0.05, basalt)
+    for z in (0.5, 1.0, 1.5):
+        loft(a, [(-0.335, -0.145, z, 0.04, 0.04, 2.0), (-0.335, -0.145, z + 0.05, 0.04, 0.04, 2.0)], stoneL, n=8)
+    a.ico((-0.335, -0.15, 1.75), (0.17, 0.17, 0.17), stoneD, jit=0.12, seed=535, sub=2, m2=stone, share=0.3)
+    blob(a, (-0.335, -0.27, 1.76), 0.06, core, n=8, rings=4, sq=(1.0, 0.5, 1.4))
+    _ember_crack(a, (-0.4, -0.29, 1.88), (-0.3, -0.3, 1.62), ember, w=0.02, seed=536, n=4)
+    for k in range(4):
+        t = 2 * math.pi * k / 4
+        a.seg((-0.335 + math.cos(t) * 0.13, -0.15 + math.sin(t) * 0.13, 1.84), (-0.335 + math.cos(t) * 0.17, -0.15 + math.sin(t) * 0.17, 1.98),
+              0.04, stone, w2=0.006, d=0.04)
+    # pedaço do próprio rosto na esquerda
+    a = P['ArmL']
+    a.tf(loc=(0.345, -0.2, 0.7), rot=(70, 0, 20))
+    loft(a, [(0, 0, -0.02, 0.06, 0.1, 2.0), (0, 0, 0.0, 0.07, 0.11, 2.0), (0, 0, 0.025, 0.06, 0.1, 2.0), (0, 0, 0.035, 0.0, 0.0)], stoneL, n=12, arc=None)
+    a.reset()
+    blob(a, (0.36, -0.24, 0.72), 0.012, ember, n=6, rings=3)
+    # pés de basalto sob o manto
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.12 * side
+        l.seg((x, 0.0, 0.3), (x, -0.02, 0.06), 0.06, stoneD, w2=0.055)
+        l.box((x, -0.08, 0.04), (0.14, 0.26, 0.08), basalt, top=(0.85, 0.7))
+    # cabeça: meia face de pedra, a outra metade é brasa; coroa partida, a metade direita pairando torta
+    h = P['Head']
+    h.seg((0, 0.02, 1.42), (0, 0.02, 1.5), 0.09, stoneD)
+    loft(h, [(0, 0.0, 1.48, 0.0, 0.0), (0.0, -0.01, 1.5, 0.08, 0.08, 2.2), (0.0, -0.02, 1.58, 0.11, 0.115, 2.2),
+             (0.0, 0.0, 1.7, 0.115, 0.12, 2.2), (0.0, 0.01, 1.78, 0.1, 0.1, 2.2), (0, 0.01, 1.82, 0.0, 0.0)], stone, n=16, arc=(0, 190))
+    blob(h, (-0.03, -0.02, 1.66), 0.1, core, n=10, rings=5, sq=(0.9, 1.0, 1.3))
+    for k, (z, s) in enumerate(((1.56, 0.03), (1.64, 0.04), (1.72, 0.035), (1.79, 0.03))):
+        h.ico((-0.01, -0.1 + 0.02 * k, z), (s, s, s), stoneD, jit=0.4, seed=540 + k)                  # borda partida
+    h.box((0.05, -0.115, 1.66), (0.06, 0.02, 0.016), core)                                           # o olho que sobrou
+    h.box((0.06, -0.11, 1.69), (0.1, 0.03, 0.025), stoneL, top=(0.8, 1.0))                            # sobrancelha
+    h.box((0.045, -0.105, 1.55), (0.08, 0.035, 0.03), stoneL)                                         # queixo
+    for k in range(5):   # barba de pedra entalhada (só na metade que sobrou)
+        h.seg((0.01 + k * 0.022, -0.1, 1.55), (0.015 + k * 0.024, -0.1 + 0.005 * k, 1.43), 0.02, stone, w2=0.01, d=0.02)
+    # coroa: metade esquerda na cabeça, metade direita pairando torta
+    for xs, loc, rot in ((1, (0, 0, 0), (0, 0, 0)), (-1, (-0.05, 0.02, 0.18), (6, -18, 10))):
+        h.tf(loc=(loc[0], loc[1], 1.78 + loc[2]), rot=rot)
+        loft(h, [(0, 0.0, 0.0, 0.125, 0.13, 2.0), (0, 0.0, 0.06, 0.13, 0.135, 2.0)], stoneL, n=16, arc=((0, 180) if xs > 0 else (180, 360)))
+        for k in range(3):
+            t = math.radians((30 + k * 60) if xs > 0 else (210 + k * 60)) - math.pi / 2
+            c = (math.cos(t) * 0.125, math.sin(t) * 0.13)
+            h.seg((c[0], c[1], 0.05), (c[0] * 1.1, c[1] * 1.1, 0.2 - 0.04 * (k % 2)), 0.05, stoneL, w2=0.008, d=0.03)
+        h.reset()
+    h.ico((-0.12, -0.02, 1.9), (0.03, 0.03, 0.03), core, jit=0.3, seed=545)
+    return finish(name, cat, coll, P)
+
+
+def build_rei_partido():
+    """Monta o Rei Partido na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = rei_partido(c)
+    r.location = (162, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
