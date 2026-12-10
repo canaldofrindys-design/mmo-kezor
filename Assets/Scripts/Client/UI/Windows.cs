@@ -978,39 +978,60 @@ namespace Kezor.Client.UI
     // ====================================================================== ajuda
     public sealed class HelpWindow : GameWindow
     {
+        // textos com {acao} no lugar da tecla: ao abrir, vira a tecla escolhida em Opções ▸ Teclas
+        private readonly List<(Label Label, string Template)> _texts = new List<(Label, string)>();
+
         public HelpWindow(UiRoot ui) : base(ui, "help", "Como jogar", 580, new Vector2(510, 120))
         {
-            void Section(string title, string text) { Kz.Text(title, "kz-h2", Body); Kz.Text(text, "kz-text-2 win-help", Body); }
+            void Section(string title, string text) { Kz.Text(title, "kz-h2", Body); _texts.Add((Kz.Text(Fill(text), "kz-text-2 win-help", Body), text)); }
             Section("Movimento e combate",
                 "• Clique (ou segure) no chão para andar. Clique num monstro para atacar sem parar.\n" +
-                "• Teclas 1–9 e 0 escolhem o atalho de skill; botão direito usa no alvo (buffs, estandartes e ecos não precisam de alvo).\n" +
-                "• Skills novas: use o orbe/pergaminho da skill (Usar na mochila). No Personagem (C), mouse na skill + Ctrl + número põe no atalho.\n" +
-                "• Q W E R: atalhos de poção (arraste da mochila; ou clique nas orbes). Espaço pega o item mais próximo.\n" +
-                "• X monta e desmonta. Asas, montaria e mascote têm slot próprio no inventário.\n" +
-                "• Todas essas teclas mudam em Opções (O) ▸ Teclas; aqui estão as de fábrica.\n" +
+                "• Teclas {skill0}–{skill8} e {skill9} escolhem o atalho de skill; botão direito usa no alvo (buffs, estandartes e ecos não precisam de alvo).\n" +
+                "• Skills novas: use o orbe/pergaminho da skill (Usar na mochila). No Personagem ({char}), mouse na skill + Ctrl + tecla do atalho põe no atalho.\n" +
+                "• {quick0} {quick1} {quick2} {quick3}: atalhos de poção (arraste da mochila; ou clique nas orbes). {pick} pega o item mais próximo.\n" +
+                "• {mount} monta e desmonta. Asas, montaria e mascote têm slot próprio no inventário.\n" +
+                "• As teclas mudam em Opções ({options}) ▸ Teclas; esta ajuda mostra as que estão valendo.\n" +
                 "• Roda do mouse: zoom. Botão do meio arrastando: girar a câmera.");
             Section("Raça, ofício, karma e crafting",
                 "• Na criação você escolhe a raça; ela define as classes possíveis e dá um traço permanente.\n" +
-                "• Níveis 20, 40 e 70: troque de profissão no Personagem (C) ▸ Ver ofícios, dentro da vila.\n" +
+                "• Níveis 20, 40 e 70: troque de profissão no Personagem ({char}) ▸ Ver ofícios, dentro da vila.\n" +
                 "• Bater em quem não é caótico deixa seu nome roxo por 30 s. Matar um inocente dá karma (nome vermelho): só caçando ele vai embora.\n" +
                 "• Cair custa um pouco da experiência do nível (o dobro para caóticos).\n" +
-                "• N abre o crafting: monstros deixam materiais que viram equipamento na vila.\n" +
-                "• Tab trava no monstro mais perto (de novo: o próximo). F ataca o alvo travado; com alvo travado, 1–0 já usam a skill nele. Y assiste o líder do grupo.\n" +
-                "• B monta a loja de venda e U a loja de compra (anuncie o que quer comprar; os outros vendem direto da mochila).");
+                "• {craft} abre o crafting: monstros deixam materiais que viram equipamento na vila.\n" +
+                "• {target} trava no monstro mais perto (de novo: o próximo). {attack} ataca o alvo travado; com alvo travado, os atalhos de skill já usam a skill nele. {assist} assiste o líder do grupo.\n" +
+                "• {shop} monta a loja de venda e {buyshop} a loja de compra (anuncie o que quer comprar; os outros vendem direto da mochila).");
             Section("Progressão",
-                "• Cada nível dá 5 pontos de atributo (C). No nível 400, renasça para recomeçar mais forte.\n" +
+                "• Cada nível dá 5 pontos de atributo ({char}). No nível 400, renasça para recomeçar mais forte.\n" +
                 "• Runa da Aurora: +0→+6. Runa do Eclipse: +6→+9 (pode falhar). Runa Vital: opção adicional.\n" +
                 "• +10 a +15 e a Arma do Vórtice: Forja Arcana do Ferreiro Bram, na vila.\n" +
                 "• Itens Ascendentes têm opções especiais; [Sorte] aumenta o crítico e o refino.");
             Section("Mundo",
                 "• A vila de Brasalume é área segura. Fora dela há PvP (nível 6+) e monstros mais fortes longe da vila.\n" +
                 "• A Invasão das Cinzas ataca o portão sul toda hora cheia (horário de Brasília, nível 20+): derrote o Arauto para ganhar runas.\n" +
-                "• Grupo (P) divide experiência. Chat: Enter. /p texto = grupo, /g texto = guilda, /w Nome texto = sussurro, /online = quem está jogando, /eventos = horários dos eventos, /ritmo = abates e mortes por minuto.\n" +
-                "• Opções (O) › Conexão: trocar de personagem ou de servidor. No servidor deste PC, a sua conta tem comandos GM (/gm level 50).");
+                "• Grupo ({party}) divide experiência. Chat: Enter. /p texto = grupo, /g texto = guilda, /w Nome texto = sussurro, /online = quem está jogando, /eventos = horários dos eventos, /ritmo = abates e mortes por minuto.\n" +
+                "• Opções ({options}) › Conexão: trocar de personagem ou de servidor. No servidor deste PC, a sua conta tem comandos GM (/gm level 50).");
             Kz.Btn("Entendi", Close, "kz-btn kz-btn--primary", Body);
         }
 
         public override bool Wanted => G._showHelp;
         public override void Close() => G._showHelp = false;
+
+        public override void Opened()
+        {
+            foreach (var (label, template) in _texts) label.Set(Fill(template));
+        }
+
+        /// <summary>Troca cada {id} do texto pela tecla da ação (ex.: "{mount} monta" → "X monta").</summary>
+        private static string Fill(string template)
+        {
+            var sb = new System.Text.StringBuilder(template.Length);
+            for (int i = 0; i < template.Length; i++)
+            {
+                int end = template[i] == '{' ? template.IndexOf('}', i) : -1;
+                if (end > i) { sb.Append(KeyBinds.Label(template.Substring(i + 1, end - i - 1))); i = end; }
+                else sb.Append(template[i]);
+            }
+            return sb.ToString();
+        }
     }
 }
