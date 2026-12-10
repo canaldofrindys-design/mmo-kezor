@@ -6,6 +6,7 @@
 #   Coelho — coelho-bravo agachado (~0,35 m), peça única: o jogo faz o pulo mexendo o corpo inteiro.
 #   LebreNeve — o mesmo coelho com a pelagem clara de inverno (Pico da Geada).
 #   CabraMontes — cabra-montesa da Escarpa: corpo do cervo mais baixo e cheio, chifres curvos para trás, barbicha; mesmos pivôs.
+#   Rato — rato de masmorra (~0,25 m sem a cauda), peça única: corre em disparadas curtas como o lagarto.
 #   Lagarto— lagarto das dunas (~0,5 m com a cauda), rente ao chão; peça única (o jogo faz a corrida e o rabear).
 #   Sapo   — sapo do brejo (~0,22 m) sentado na margem das poças dos pântanos; peça única (o jogo faz o salto para a água).
 # Origem no chão, entre as patas; frente -Y (focinho). Pelagem em tons de terra dessaturados (paleta sóbria da Direção 2.0).
@@ -18,7 +19,7 @@
 import math
 from mathutils import Matrix, Vector
 
-FAUNA = ['Cervo', 'Corca', 'Coelho', 'Sapo', 'Lagarto', 'LebreNeve', 'CabraMontes']
+FAUNA = ['Cervo', 'Corca', 'Coelho', 'Sapo', 'Lagarto', 'LebreNeve', 'CabraMontes', 'Rato']
 
 
 def _fauna_mats():
@@ -35,6 +36,9 @@ def _fauna_mats():
         hareD=mat('HareFurDark', '#5a4c40', rough=0.9),
         hareL=mat('HareBelly', '#c4b8a4', rough=0.9),
         hareTip=mat('HareEarTip', '#2a2420', rough=0.9),
+        rat=mat('RatFur', '#4a423c', rough=0.9),
+        ratD=mat('RatFurDark', '#302a26', rough=0.9),
+        ratSkin=mat('RatSkin', '#8a6a62', rough=0.6),
         goat=mat('GoatFur', '#9a948a', rough=0.95),
         goatD=mat('GoatFurDark', '#5e5850', rough=0.95),
         goatL=mat('GoatFurLight', '#cfcbc2', rough=0.95),
@@ -271,11 +275,35 @@ def lagarto(coll, name='Lagarto'):
         ROUND = old
 
 
+def rato(coll, name='Rato'):
+    M = _fauna_mats()
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        b = B()
+        b.ico((0, 0.02, 0.045), (0.045, 0.085, 0.042), M['rat'], jit=0.08, seed=51, sub=2, m2=M['ratD'], share=0.35)   # corpo em gota
+        b.ico((0, -0.075, 0.04), (0.03, 0.04, 0.028), M['rat'], jit=0.05, seed=52)                                      # cabeça
+        b.seg((0, -0.1, 0.036), (0, -0.135, 0.028), 0.03, M['rat'], w2=0.008, d=0.024, d2=0.008)                        # focinho
+        b.ico((0, -0.138, 0.028), (0.006, 0.006, 0.006), M['ratSkin'], seed=53)                                          # nariz
+        for s in (-1, 1):
+            b.ico((s * 0.016, -0.1, 0.048), (0.005, 0.005, 0.005), M['frogD'], seed=54)                                   # olho
+            b.ico((s * 0.022, -0.07, 0.068), (0.016, 0.006, 0.016), M['ratSkin'], seed=55)                               # orelha redonda
+            b.seg((s * 0.03, -0.045, 0.025), (s * 0.034, -0.06, 0.0), 0.012, M['ratD'], d=0.012)                         # pata da frente
+            b.seg((s * 0.035, 0.06, 0.03), (s * 0.04, 0.05, 0.0), 0.018, M['ratD'], w2=0.012, d=0.02)                    # pata de trás
+        # cauda longa e fina, em curva no chão
+        pts = [(0, 0.1, 0.03), (0.02, 0.16, 0.012), (0.05, 0.22, 0.006), (0.06, 0.28, 0.004), (0.045, 0.33, 0.004)]
+        for i in range(len(pts) - 1):
+            b.seg(pts[i], pts[i + 1], 0.012 - i * 0.002, M['ratSkin'], w2=0.01 - i * 0.002, d=0.01 - i * 0.0018)
+        return env_single(name, coll, b)
+    finally:
+        ROUND = old
+
+
 def build_fauna():
-    """Monta o cervo, a corça, o coelho, o sapo, o lagarto, a lebre da neve e a cabra-montesa na coleção Environment, enfileirados, e devolve os nomes."""
+    """Monta o cervo, a corça, o coelho, o sapo, o lagarto, a lebre da neve, a cabra-montesa e o rato na coleção Environment, enfileirados, e devolve os nomes."""
     c = collection('Environment')
     out = []
-    for i, fn in enumerate((cervo, corca, coelho, sapo, lagarto, lebre_neve, cabra)):
+    for i, fn in enumerate((cervo, corca, coelho, sapo, lagarto, lebre_neve, cabra, rato)):
         global BIG_SIZE
         old, BIG_SIZE = BIG_SIZE, 0.9             # caixas com 1 segmento por canto: fauna aparece em bando
         try:

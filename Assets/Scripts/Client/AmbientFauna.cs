@@ -61,6 +61,7 @@ namespace Kezor.Client
             if (map.Id == MapDefinition.SaltDunesId) return BuildLizards(parent, map);
             if (map.Id == MapDefinition.FrostPeakId) return BuildSnowHares(parent, map);
             if (map.Id == MapDefinition.EscarpId) return BuildGoats(parent, map);
+            if (map.Id == MapDefinition.CryptId || map.Id == MapDefinition.CatacombsId || map.Id == MapDefinition.BrokenCitadelId) return BuildRats(parent, map);
             if (map.Id != MapDefinition.ValeId) return null;
             bool deer = ModelLibrary.Prefab("Environment/Cervo") != null && ModelLibrary.Prefab("Environment/Corca") != null;
             bool hare = ModelLibrary.Prefab("Environment/Coelho") != null;
@@ -134,6 +135,25 @@ namespace Kezor.Client
                     fauna.Add("Environment/CabraMontes", p, false, rnd.Next());
                 }
                 h++;
+            }
+            return fauna;
+        }
+
+        /// <summary>Ratos nas masmorras: correm em disparadas curtas pelos salões e corredores, fugindo de quem chega perto.</summary>
+        private static AmbientFauna? BuildRats(Transform parent, MapDefinition map)
+        {
+            if (ModelLibrary.Prefab("Environment/Rato") == null || map.Floors.Count == 0) return null;
+            var go = new GameObject("Ratos da masmorra");
+            go.transform.SetParent(parent, false);
+            var fauna = go.AddComponent<AmbientFauna>();
+            var rnd = new System.Random(map.Id * 389 + 23);
+            for (int k = 0, tries = 0; k < 22 && tries < 800; tries++)
+            {
+                var f = map.Floors[rnd.Next(map.Floors.Count)];
+                float x = Mathf.Lerp(f.X0, f.X1, (float)rnd.NextDouble()), z = Mathf.Lerp(f.Z0, f.Z1, (float)rnd.NextDouble());
+                if (!WorldBuilder.IsWildGround(x, z, 0.8f)) continue;
+                fauna.Add("Environment/Rato", new Vector2(x, z), false, rnd.Next(), lizard: true);
+                k++;
             }
             return fauna;
         }

@@ -54,6 +54,8 @@ namespace Kezor.Client
         /// </summary>
         public static bool IsWildGround(float x, float z, float clear, bool avoidRoad = true)
         {
+            if (_map.Floors.Count > 0)   // masmorras: dentro dos salões e corredores, longe dos portais e dos pilares
+                return !_map.IsBlocked(x, z) && !NearPortal(x, z, 5f) && !NearObstacle(x, z, clear);
             if (_map.Id == MapDefinition.SaltDunesId || _map.Id == MapDefinition.FrostPeakId || _map.Id == MapDefinition.EscarpId)
             {   // dunas, pico e escarpa: longe da borda, dos portais, dos poços de sal, das colunas e das muralhas do templo
                 float e = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
