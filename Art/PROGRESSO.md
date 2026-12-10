@@ -149,6 +149,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Flores do campo (Direção 2.0, `kezor_bosque.py`) | Environment/FloresCampo.fbx | 2 290 |
 | Toco com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TocoMusgo.fbx | 1 846 |
 | Tronco caído com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TroncoMusgo.fbx | 956 |
+| Nenúfares (Direção 2.0, `kezor_brejo.py`) | Environment/NenufaresBrejo.fbx | 1 852 |
+| Joelhos de raiz (Direção 2.0, `kezor_brejo.py`) | Environment/RaizesBrejo.fbx | 2 930 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -991,3 +993,7 @@ cogumelos de orelha, e troncos caídos ocos com musgo e samambaia nova. `WorldBu
 muralha: flores no cinturão de campo logo depois dela, samambaias, tocos e troncos cada vez mais densos no fundo do bosque; nada
 nas estradas, nos portais, nas clareiras góticas nem nos obstáculos do servidor. Lotes de 40 m para o recorte de câmera. Prévia:
 `Art/previews/bosque_chao.png`.
+
+Poças dos pântanos (`kezor_brejo.py`: `build_brejo()` + `export_v2(BREJO)`): ilhas de nenúfares com folhas cortadas em V, botões
+e flores claras boiando fora do anel de brilho de cada poça, e joelhos de raiz nodosos rasgando a água perto da margem das poças
+maiores. No Pântano Lúgubre há menos nenúfares, mais raízes e tudo puxado para o cinza. Prévia: `Art/previews/brejo_pocas.png`.

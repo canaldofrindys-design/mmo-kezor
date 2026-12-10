@@ -160,6 +160,32 @@ namespace Kezor.Client
             if (IsGloom) BuildGloomIsle(water, rnd, parent);
             KezorLook.MakeObject(IsGloom ? "Poças do Pântano Lúgubre" : "Poças de turfa", water.ToMesh("pools"), parent);
 
+            // nas poças (kezor_brejo.py): ilhas de nenúfares boiando fora do anel de brilho e joelhos de raiz rasgando a água perto da
+            // margem; no Lúgubre, poucos nenúfares e mais raízes, tudo puxado para o cinza. Lote próprio, sem colisão (a poça já bloqueia).
+            var lilies = Env("NenufaresBrejo"); var knees = Env("RaizesBrejo");
+            if (lilies != null || knees != null)
+            {
+                var pond = new StaticBatch();
+                var prnd = new System.Random(IsGloom ? 9191 : 7171);
+                var pondTint = IsGloom ? new Color(0.62f, 0.66f, 0.68f) : Color.white;
+                foreach (var o in _map.Obstacles)
+                {
+                    int nl = lilies == null ? 0 : (IsGloom ? prnd.Next(2) : 1 + prnd.Next(Mathf.Clamp(Mathf.RoundToInt(o.R / 1.5f), 1, 3)));
+                    for (int k = 0; k < nl; k++)
+                    {
+                        float a = (float)prnd.NextDouble() * Mathf.PI * 2f, rr = o.R * (0.5f + (float)prnd.NextDouble() * 0.3f);
+                        float s = Mathf.Clamp(o.R * 0.35f, 0.7f, 1.3f) * (0.8f + (float)prnd.NextDouble() * 0.4f);
+                        pond.Add(lilies!, new Vector3(o.X + Mathf.Cos(a) * rr, -0.49f, o.Z + Mathf.Sin(a) * rr), Quaternion.Euler(0, (float)prnd.NextDouble() * 360f, 0), Vector3.one * s, pondTint);
+                    }
+                    if (knees != null && o.R > 1.6f && prnd.NextDouble() < (IsGloom ? 0.8 : 0.5))
+                    {
+                        float a = (float)prnd.NextDouble() * Mathf.PI * 2f, rr = o.R * 0.82f;
+                        pond.Add(knees, new Vector3(o.X + Mathf.Cos(a) * rr, -0.5f, o.Z + Mathf.Sin(a) * rr), Quaternion.Euler(0, (float)prnd.NextDouble() * 360f, 0), Vector3.one * (0.9f + (float)prnd.NextDouble() * 0.4f), pondTint);
+                    }
+                }
+                if (pond.VertexCount > 0) pond.Build(IsGloom ? "Pântano Lúgubre — nenúfares e raízes (Blender)" : "Pântano — nenúfares e raízes (Blender)", parent);
+            }
+
             var batch = new StaticBatch();
             var dead = Env("ArvoreMorta"); var stump = Env("TocoPantano"); var reed = Env("Junco"); var mush = Env("CogumeloFatuo"); var rock = Env("Pedra");
             var mangrove = Env("ArvoreMangue");   // kezor_pantano.py: metade das árvores do brejo (as outras seguem mortas)
