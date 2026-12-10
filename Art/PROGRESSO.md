@@ -141,6 +141,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Acampamento abandonado (Direção 2.0, `kezor_vale.py`) | Environment/AcampamentoAbandonado.fbx | 3 636 |
 | Vigia de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstatuaVigia.fbx | ~1 950 |
 | Cacos de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstilhacosVidro.fbx | 174 |
+| Entulho do cerco (Direção 2.0, `kezor_restos_cerco.py`) | Environment/EntulhoCerco.fbx | 1 008 |
+| Catapulta quebrada (Direção 2.0, `kezor_restos_cerco.py`) | Environment/CatapultaQuebrada.fbx | 6 672 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -963,3 +965,9 @@ Cripta de Vidro Negro (`kezor_cripta.py`: `build_cripta()` + `export_v2(CRIPTA)`
 encapuzados de vidro negro sobre pedestais, de costas para as paredes compridas, de mãos no pomo da espada fincada e com
 rachaduras de brilho frio, e até quatro montes de cacos caídos do teto, fora do tapete do trono e longe dos pilares. No Vale, o
 campo ganhou sub-bosque com o arbusto dos canteiros da vila. Prévia: `Art/previews/cripta_miudezas.png`.
+
+Fortaleza de Cinzarrubra (`kezor_restos_cerco.py`: `build_restos()` + `export_v2(RESTOS)`): o entulho de fora da muralha
+externa deixou de ser icosaedros soltos e virou montes de alvenaria derrubada (ameia tombada, blocos talhados, viga queimada,
+pedras de catapulta e brasa), 1 ou 2 por grupo, tingidos para o tom da muralha. Quatro catapultas dos atacantes caídas de lado,
+com o braço partido e a concha derramada, ficam no campo de fora: duas do lado dos portões, entre a muralha e os pontos de
+renascer, e uma em cada flanco, cada uma com uma luz de brasa. Prévia: `Art/previews/restos_cerco.png`.

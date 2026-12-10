@@ -147,8 +147,12 @@ namespace Kezor.Client
             walls.Box(new Vector3(dx, 0.03f, dz), new Vector3(3f, 0.04f, 3f), KezorLook.Glow(KezorLook.Hex(UI.SiegeIcons.Palette[0]), 0.5f));
             foreach (var (ax, az) in FortressLayout.AttackerRespawns)
                 walls.Box(new Vector3(ax, 0.03f, az), new Vector3(3f, 0.04f, 3f), KezorLook.Glow(KezorLook.Hex(UI.SiegeIcons.Palette[1]), 0.5f));
-            // entulho em grupos encostado no lado de fora da muralha externa (art bible §6: nada solto no caminho)
+            // entulho em grupos encostado no lado de fora da muralha externa (art bible §6: nada solto no caminho). Com o FBX do
+            // Blender (kezor_restos_cerco.py: alvenaria derrubada com ameia tombada, viga queimada e brasa) são 1 a 2 montes por
+            // grupo, tingidos para o tom da muralha; sem ele, os icosaedros de antes.
             float outer = FortressLayout.WallHalf[0] + FortressLayout.WallHalfThickness + 1.5f;
+            var rubblePf = Env("EntulhoCerco");
+            var debris = new StaticBatch();
             for (int g = 0; g < 10; g++)
             {
                 float a = (g * 36f + 18f) * Mathf.Deg2Rad;
@@ -156,6 +160,18 @@ namespace Kezor.Client
                 float scale = outer / Mathf.Max(Mathf.Abs(dir.x), Mathf.Abs(dir.y));
                 var center = new Vector3(c + dir.x * scale, 0f, c + dir.y * scale);
                 if (center.z < c && Mathf.Abs(center.x - c) < 14f) continue;   // longe do caminho dos portões
+                if (rubblePf != null)
+                {
+                    int heaps = 1 + rnd.Next(2);
+                    for (int k = 0; k < heaps; k++)
+                    {
+                        var off = new Vector3(((float)rnd.NextDouble() - 0.5f) * 2.4f, 0f, ((float)rnd.NextDouble() - 0.5f) * 2.4f);
+                        float s = 0.85f + (float)rnd.NextDouble() * 0.45f;
+                        var tint = Color.Lerp(Color.white, (k & 1) == 0 ? wallA * 1.5f : wallB * 1.35f, 0.45f);
+                        debris.Add(rubblePf, center + off, Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0), new Vector3(s, s * 0.9f, s), tint);
+                    }
+                    continue;
+                }
                 int pieces = 3 + rnd.Next(4);
                 for (int k = 0; k < pieces; k++)
                 {
@@ -164,6 +180,16 @@ namespace Kezor.Client
                     walls.Ico(center + off + Vector3.up * s * 0.5f, new Vector3(s, s * 0.7f, s), (k & 1) == 0 ? wallA : wallB, 0.25f, g * 10 + k, ash);
                 }
             }
+            // catapultas dos atacantes derrubadas no campo de fora (do lado dos portões, entre a muralha e os pontos de renascer,
+            // e uma em cada flanco), com o braço partido apontando para a muralha
+            var catapult = Env("CatapultaQuebrada");
+            if (catapult != null)
+                foreach (var (cx, cz, yaw) in new[] { (c - 30f, 24f, 20f), (c + 33f, 22f, -35f), (c - 82f, c - 22f, 100f), (c + 80f, c + 30f, -110f) })
+                {
+                    debris.Add(catapult, new Vector3(cx, 0f, cz), Quaternion.Euler(0, yaw, 0), Vector3.one * 1.1f, Color.white);
+                    LocalLights.Add(new Vector3(cx, 1.2f, cz), ember, 4f);   // brasa ainda acesa no chassi
+                }
+            debris.Build("Fortaleza — restos do cerco (Blender)", parent);
             KezorLook.MakeObject("Fortaleza — muralhas", walls.ToMesh("fortress walls"), parent, occluder: true);
         }
 
