@@ -46,6 +46,7 @@ namespace Kezor.Client.UI
         private readonly KzBar[] _expSeg = new KzBar[20];
         private readonly Label _expText;
         private readonly HudOrb _life, _mana;
+        private readonly VisualElement _console;
         private readonly HudRail _vigor, _shield;
         private readonly Label _hpText, _mpText, _vigorText, _shieldText;
         private readonly Dictionary<KezorGame.UiPanel, VisualElement> _menuBtns = new Dictionary<KezorGame.UiPanel, VisualElement>();
@@ -148,6 +149,7 @@ namespace Kezor.Client.UI
             const float QuickW = 122f, MenuW = 132f, Gap = 6f;
             float conW = HudGothicLayout.W, conH = HudGothicLayout.H, ox = QuickW + Gap;
             var bottom = Kz.El("hudg", hud);
+            _console = bottom;
             bottom.style.width = QuickW + Gap + conW + Gap + MenuW;
             bottom.style.height = conH;
             bottom.style.marginLeft = -(QuickW + Gap + conW + Gap + MenuW) * 0.5f;
@@ -320,6 +322,9 @@ namespace Kezor.Client.UI
 
         // ------------------------------------------------------------------ tooltip simples
         /// <summary>Dica de um elemento da HUD: a primeira espera 250 ms com o ponteiro parado; a seguinte, logo depois, abre na hora (<see cref="HoverDelay"/>).</summary>
+        /// <summary>O ponto (coordenadas do painel) fica sob o console de baixo: nomes do mundo ali somem para não vazar pelas frestas da arte.</summary>
+        public bool Covers(Vector2 p) => _console.worldBound.Contains(p);
+
         public void Tip(VisualElement owner, Func<string> text)
         {
             owner.RegisterCallback<PointerEnterEvent>(e => { _tipOwner = owner; _tipAt = e.position; TryTip(owner, text); });
