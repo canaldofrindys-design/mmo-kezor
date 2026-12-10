@@ -98,9 +98,15 @@ def lince(coll, name='LinceGeada', cat='Monsters'):
 def build_lince():
     """Monta o Lince da Geada na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = lince(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = lince(c)
+    finally:
+        BIG_SIZE = old
     r.location = (50, 10, 0)
-    midpoly(r, level=1, sharp_deg=70)   # uma subdivisão: pelagem arredondada (~10 mil tris)
+    midpoly(r, level=0, sharp_deg=70)
     return r.name
 
 
@@ -195,9 +201,15 @@ def escorpiao(coll, name='EscorpiaoSal', cat='Monsters'):
 def build_escorpiao():
     """Monta o Escorpião de Sal na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = escorpiao(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = escorpiao(c)
+    finally:
+        BIG_SIZE = old
     r.location = (53, 10, 0)
-    midpoly(r, level=1, sharp_deg=70, skip=tuple('Leg%d' % i for i in range(8)))   # pernas finas sem subdivisão
+    midpoly(r, level=0, sharp_deg=70, skip=tuple('Leg%d' % i for i in range(8)))
     return r.name
 
 
@@ -300,9 +312,15 @@ def harpia(coll, name='HarpiaNevasca', cat='Monsters'):
 def build_harpia():
     """Monta a Harpia da Nevasca na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = harpia(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = harpia(c)
+    finally:
+        BIG_SIZE = old
     r.location = (56, 10, 0)
-    midpoly(r, level=1, sharp_deg=70, skip=('WingL', 'WingR'))
+    midpoly(r, level=0, sharp_deg=70, skip=('WingL', 'WingR'))
     return r.name
 
 
@@ -547,9 +565,15 @@ def serpe(coll, name='SerpeGeada', cat='Monsters'):
 def build_serpe():
     """Monta a Serpe de Geada na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = serpe(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = serpe(c)
+    finally:
+        BIG_SIZE = old
     r.location = (67, 10, 0)
-    midpoly(r, level=1, sharp_deg=60, skip=('WingL', 'WingR'))   # corpo arredondado; asas finas sem subdivisão
+    midpoly(r, level=0, sharp_deg=60, skip=('WingL', 'WingR'))
     return r.name
 
 
@@ -1834,9 +1858,15 @@ def sanguessuga(coll, name='SanguessugaLugubre', cat='Monsters'):
 def build_sanguessuga():
     """Monta a Sanguessuga Lúgubre na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = sanguessuga(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = sanguessuga(c)
+    finally:
+        BIG_SIZE = old
     r.location = (122, 10, 0)
-    midpoly(r, level=1, sharp_deg=60)
+    midpoly(r, level=0, sharp_deg=60)
     return r.name
 
 
@@ -2386,9 +2416,15 @@ def cao_brasa(coll, name='CaoBrasaNegra', cat='Monsters'):
 def build_cao_brasa():
     """Monta o Cão de Brasa Negra na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = cao_brasa(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = cao_brasa(c)
+    finally:
+        BIG_SIZE = old
     r.location = (146, 10, 0)
-    midpoly(r, level=1, sharp_deg=60)
+    midpoly(r, level=0, sharp_deg=60)
     return r.name
 
 
