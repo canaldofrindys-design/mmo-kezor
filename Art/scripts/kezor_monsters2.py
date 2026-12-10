@@ -98,9 +98,15 @@ def lince(coll, name='LinceGeada', cat='Monsters'):
 def build_lince():
     """Monta o Lince da Geada na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = lince(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = lince(c)
+    finally:
+        BIG_SIZE = old
     r.location = (50, 10, 0)
-    midpoly(r, level=1, sharp_deg=70)   # uma subdivisão: pelagem arredondada (~10 mil tris)
+    midpoly(r, level=0, sharp_deg=70)
     return r.name
 
 
@@ -195,9 +201,15 @@ def escorpiao(coll, name='EscorpiaoSal', cat='Monsters'):
 def build_escorpiao():
     """Monta o Escorpião de Sal na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = escorpiao(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = escorpiao(c)
+    finally:
+        BIG_SIZE = old
     r.location = (53, 10, 0)
-    midpoly(r, level=1, sharp_deg=70, skip=tuple('Leg%d' % i for i in range(8)))   # pernas finas sem subdivisão
+    midpoly(r, level=0, sharp_deg=70, skip=tuple('Leg%d' % i for i in range(8)))
     return r.name
 
 
@@ -300,9 +312,15 @@ def harpia(coll, name='HarpiaNevasca', cat='Monsters'):
 def build_harpia():
     """Monta a Harpia da Nevasca na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = harpia(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = harpia(c)
+    finally:
+        BIG_SIZE = old
     r.location = (56, 10, 0)
-    midpoly(r, level=1, sharp_deg=70, skip=('WingL', 'WingR'))
+    midpoly(r, level=0, sharp_deg=70, skip=('WingL', 'WingR'))
     return r.name
 
 
@@ -384,7 +402,13 @@ def cavaleiro_hibernal(coll, name='CavaleiroHibernal', cat='Monsters'):
 def build_cavaleiro():
     """Monta o Cavaleiro Hibernal na coleção Monsters, aplica o passe de forma e o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = cavaleiro_hibernal(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = cavaleiro_hibernal(c)
+    finally:
+        BIG_SIZE = old
     r.location = (59, 10, 0)
     shape_pass(r)
     midpoly(r, level=0, sharp_deg=70)
@@ -547,9 +571,15 @@ def serpe(coll, name='SerpeGeada', cat='Monsters'):
 def build_serpe():
     """Monta a Serpe de Geada na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = serpe(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = serpe(c)
+    finally:
+        BIG_SIZE = old
     r.location = (67, 10, 0)
-    midpoly(r, level=1, sharp_deg=60, skip=('WingL', 'WingR'))   # corpo arredondado; asas finas sem subdivisão
+    midpoly(r, level=0, sharp_deg=60, skip=('WingL', 'WingR'))
     return r.name
 
 
@@ -706,7 +736,13 @@ def ossada_congelada(coll, name='OssadaCongelada', cat='Monsters'):
 def build_ossada_congelada():
     """Monta a Ossada Congelada na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = ossada_congelada(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = ossada_congelada(c)
+    finally:
+        BIG_SIZE = old
     r.location = (75, 10, 0)
     midpoly(r, level=0, sharp_deg=60)
     return r.name
@@ -825,7 +861,13 @@ def eremita_geada(coll, name='EremitaGeada', cat='Monsters'):
 def build_eremita():
     """Monta o Eremita da Geada na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = eremita_geada(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = eremita_geada(c)
+    finally:
+        BIG_SIZE = old
     r.location = (78, 10, 0)
     midpoly(r, level=0, sharp_deg=60)
     return r.name
@@ -940,7 +982,13 @@ def brutamontes(coll, name='BrutamontesPico', cat='Monsters'):
 def build_brutamontes():
     """Monta o Brutamontes do Pico na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = brutamontes(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = brutamontes(c)
+    finally:
+        BIG_SIZE = old
     r.location = (82, 10, 0)
     midpoly(r, level=0, sharp_deg=60)
     return r.name
@@ -1145,7 +1193,13 @@ def vigia_ossudo(coll, name='VigiaOssudo', cat='Monsters'):
 def build_vigia_ossudo():
     """Monta o Vigia Ossudo na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = vigia_ossudo(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = vigia_ossudo(c)
+    finally:
+        BIG_SIZE = old
     r.location = (90, 10, 0)
     midpoly(r, level=0, sharp_deg=60)
     return r.name
@@ -1237,17 +1291,23 @@ def carniceiro(coll, name='CarniceiroOssos', cat='Monsters'):
              (0, 0.08, 1.9, 0.56, 0.46, 2.0), (0, 0.12, 2.12, 0.3, 0.3, 2.0), (0, 0.12, 2.18, 0.0, 0.0)], flesh, n=18)
     blob(b, (0, -0.4, 1.45), 0.16, ember, n=10, rings=6, sq=(1.3, 0.5, 1.2))
     # costelas fundidas: arcos que saem da coluna e descem até o esterno, duas caixas desencontradas
-    for k in range(9):
-        z0 = 1.12 + k * 0.095
-        for side in (-1, 1):
-            pts = []
-            for i in range(7):
-                t = i / 6.0
-                ang = math.radians(175 - 160 * t)                                    # 175° (costas) → 15° (frente)
-                rx, ry = 0.64 + 0.04 * math.sin(k / 8 * math.pi), 0.52
-                pts.append((side * math.sin(ang) * rx * (1.04 if k % 2 else 1.0), -math.cos(ang) * ry * 1.04, z0 - 0.16 * t * t))
-            for i in range(6):
-                b.seg(pts[i], pts[i + 1], 0.04 - 0.008 * (i / 5), bone if (k + side) % 3 else boneD, d=0.03)
+    # costelas finas facetadas: 108 segmentos arredondados eram 2/3 dos triângulos do monstro
+    global ROUND
+    old_round, ROUND = ROUND, False
+    try:
+        for k in range(9):
+            z0 = 1.12 + k * 0.095
+            for side in (-1, 1):
+                pts = []
+                for i in range(7):
+                    t = i / 6.0
+                    ang = math.radians(175 - 160 * t)                                    # 175° (costas) → 15° (frente)
+                    rx, ry = 0.64 + 0.04 * math.sin(k / 8 * math.pi), 0.52
+                    pts.append((side * math.sin(ang) * rx * (1.04 if k % 2 else 1.0), -math.cos(ang) * ry * 1.04, z0 - 0.16 * t * t))
+                for i in range(6):
+                    b.seg(pts[i], pts[i + 1], 0.04 - 0.008 * (i / 5), bone if (k + side) % 3 else boneD, d=0.03)
+    finally:
+        ROUND = old_round
     b.seg((0, -0.5, 1.2), (0, -0.53, 1.9), 0.07, boneD, w2=0.05)                                 # esterno
     # costuras
     for k in range(6):
@@ -1317,7 +1377,13 @@ def carniceiro(coll, name='CarniceiroOssos', cat='Monsters'):
 def build_carniceiro():
     """Monta o Carniceiro de Ossos na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = carniceiro(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = carniceiro(c)
+    finally:
+        BIG_SIZE = old
     r.location = (98, 10, 0)
     midpoly(r, level=0, sharp_deg=55)
     return r.name
@@ -1411,7 +1477,13 @@ def sacerdote(coll, name='SacerdoteOssario', cat='Monsters'):
 def build_sacerdote():
     """Monta o Sacerdote Ossário na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = sacerdote(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = sacerdote(c)
+    finally:
+        BIG_SIZE = old
     r.location = (102, 10, 0)
     midpoly(r, level=0, sharp_deg=60)
     return r.name
@@ -1595,7 +1667,13 @@ def nomade(coll, name='NomadeRessequido', cat='Monsters'):
 def build_nomade():
     """Monta o Nômade Ressequido na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = nomade(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = nomade(c)
+    finally:
+        BIG_SIZE = old
     r.location = (110, 10, 0)
     midpoly(r, level=0, sharp_deg=55)
     return r.name
@@ -1834,9 +1912,15 @@ def sanguessuga(coll, name='SanguessugaLugubre', cat='Monsters'):
 def build_sanguessuga():
     """Monta a Sanguessuga Lúgubre na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = sanguessuga(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = sanguessuga(c)
+    finally:
+        BIG_SIZE = old
     r.location = (122, 10, 0)
-    midpoly(r, level=1, sharp_deg=60)
+    midpoly(r, level=0, sharp_deg=60)
     return r.name
 
 
@@ -1922,7 +2006,13 @@ def ogro_lodo(coll, name='OgroLodo', cat='Monsters'):
 def build_ogro():
     """Monta o Ogro do Lodo na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = ogro_lodo(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = ogro_lodo(c)
+    finally:
+        BIG_SIZE = old
     r.location = (126, 10, 0)
     midpoly(r, level=0, sharp_deg=60)
     return r.name
@@ -2275,7 +2365,13 @@ def sentinela_partida(coll, name='SentinelaPartida', cat='Monsters'):
 def build_sentinela_partida():
     """Monta a Sentinela Partida na coleção Monsters (facetada: pedra) e devolve o nome."""
     c = collection('Monsters')
-    r = sentinela_partida(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = sentinela_partida(c)
+    finally:
+        BIG_SIZE = old
     r.location = (142, 10, 0)
     midpoly(r, level=0, sharp_deg=40)
     return r.name
@@ -2386,9 +2482,15 @@ def cao_brasa(coll, name='CaoBrasaNegra', cat='Monsters'):
 def build_cao_brasa():
     """Monta o Cão de Brasa Negra na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = cao_brasa(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto e sem subdivisão
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = cao_brasa(c)
+    finally:
+        BIG_SIZE = old
     r.location = (146, 10, 0)
-    midpoly(r, level=1, sharp_deg=60)
+    midpoly(r, level=0, sharp_deg=60)
     return r.name
 
 
@@ -2582,7 +2684,13 @@ def juiz_sem_rosto(coll, name='JuizSemRosto', cat='Monsters'):
 def build_juiz():
     """Monta o Juiz Sem Rosto na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = juiz_sem_rosto(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = juiz_sem_rosto(c)
+    finally:
+        BIG_SIZE = old
     r.location = (154, 10, 0)
     midpoly(r, level=0, sharp_deg=60)
     return r.name
@@ -2672,7 +2780,13 @@ def arauto_ruptura(coll, name='ArautoRuptura', cat='Monsters'):
 def build_arauto_ruptura():
     """Monta o Arauto da Ruptura na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = arauto_ruptura(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = arauto_ruptura(c)
+    finally:
+        BIG_SIZE = old
     r.location = (158, 10, 0)
     midpoly(r, level=0, sharp_deg=50)
     return r.name
@@ -3089,7 +3203,13 @@ def aticador_cinzas(coll, name='AticadorCinzas', cat='Monsters'):
 def build_aticador():
     """Monta a Atiçadora de Cinzas na coleção Monsters, aplica o mid poly e devolve o nome."""
     c = collection('Monsters')
-    r = aticador_cinzas(c)
+    # orçamento de monstro comum (1 500 a 4 000): caixas com 1 segmento por canto
+    global BIG_SIZE
+    old, BIG_SIZE = BIG_SIZE, 0.9
+    try:
+        r = aticador_cinzas(c)
+    finally:
+        BIG_SIZE = old
     r.location = (174, 10, 0)
     midpoly(r, level=0, sharp_deg=55)
     return r.name

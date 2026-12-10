@@ -63,11 +63,20 @@ namespace Kezor.Client
             BuildTerrain(parent);
             var b = new MeshBuilder();
             var rnd = new System.Random(4040);
+            // modelos do Blender (kezor_pico.py) numa malha só: penhasco gelado do anel do cume e os cristais do trono e da Fenda
+            var cliffPf = Env("PenhascoGelado"); var crystPeak = Env("CristalPico"); var crystRift = Env("CristalFenda");
+            var peak = new StaticBatch();
             foreach (var o in _map.Obstacles)
             {
                 if (IsPeakRock(o))
                 {   // rocha do anel do cume: penhasco de pedra com capa de gelo
                     float ry0 = Height(o.X, o.Z) - 0.3f;
+                    if (cliffPf != null)
+                    {
+                        float k = o.R / MapDefinition.PeakRockRadius;
+                        peak.Add(cliffPf, Matrix4x4.TRS(new Vector3(o.X, ry0, o.Z), Quaternion.Euler(0, (o.X * 37f + o.Z * 11f) % 360f, 0), new Vector3(k, 1f, k)), Color.white);
+                        continue;
+                    }
                     var rockA = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Rocha[0]); var rockB = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Rocha[1]);
                     b.Ico(new Vector3(o.X, ry0 + 2.2f, o.Z), new Vector3(o.R * 0.95f, 3.2f, o.R * 0.95f), rockA, 0.22f, (int)(o.X * 7 + o.Z), rockB);
                     b.Ico(new Vector3(o.X, ry0 + 4.9f, o.Z), new Vector3(o.R * 0.6f, 1.1f, o.R * 0.6f), KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo), 0.15f, (int)(o.X + o.Z * 5));
@@ -79,8 +88,13 @@ namespace Kezor.Client
                     b.Ring(new Vector3(o.X, -2.9f, o.Z), o.R * 0.3f, o.R * 0.55f, 14, KezorLook.Glow(KezorLook.Hex("#3f8fd0"), 0.35f));
                     continue;
                 }
-                // agulha de gelo: três pontas de cristal inclinadas
+                // agulha de gelo: modelo do Blender (kezor_cristais.py) girado e com altura variada; sem ele, três pontas inclinadas
                 float y = Height(o.X, o.Z) - 0.1f;
+                if (PlacePillar("Environment/AgulhaGelo", "Agulha de gelo", parent, o, 0.85f + (float)rnd.NextDouble() * 0.35f, (float)rnd.NextDouble() * 360f))
+                {
+                    _lastPlaced!.transform.localPosition = new Vector3(o.X, y, o.Z);
+                    continue;
+                }
                 for (int k = 0; k < 3; k++)
                 {
                     float a = k * 2.1f + (float)rnd.NextDouble();
@@ -90,7 +104,7 @@ namespace Kezor.Client
                 }
                 b.ResetMatrix();
             }
-            if (IsPeak) BuildPeakThrone(b);
+            if (IsPeak) BuildPeakThrone(b, parent, crystPeak, peak);
             // marca da Fenda (só na Escarpa): anel de gelo rubro e cristais em volta do centro
             if (!IsPeak)
             {
@@ -101,14 +115,18 @@ namespace Kezor.Client
             {
                 float a = k * Mathf.PI * 2 / 7f;
                 float x = MapDefinition.RiftX + Mathf.Cos(a) * 9.5f, z = MapDefinition.RiftZ + Mathf.Sin(a) * 9.5f;
-                b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.45f, 1.8f, KezorLook.Glow(KezorLook.Hex("#e0505e"), 0.25f));
+                if (crystRift != null) peak.Add(crystRift, Matrix4x4.TRS(new Vector3(x, Height(x, z) - 0.05f, z), Quaternion.Euler(0, k * 53f, 0), Vector3.one * 1.1f), Color.white);
+                else b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.45f, 1.8f, KezorLook.Glow(KezorLook.Hex("#e0505e"), 0.25f));
             }
             }
+            if (peak.VertexCount > 0) peak.Build(IsPeak ? "Pico (Blender)" : "Escarpa (Blender)", parent, occluder: true);
             KezorLook.MakeObject(IsPeak ? "Pico (gelo)" : "Escarpa (gelo)", b.ToMesh("frost"), parent, occluder: true);
 
-            // rochas e árvores mortas cobertas de geada (modelos do Blender com tom frio)
+            // pinheiros nevados, rochas, troncos caídos e montes de neve (kezor_geada.py; sem eles, árvore morta e toco com tom frio)
             var batch = new StaticBatch();
-            var dead = Env("ArvoreMorta"); var rockM = Env("Pedra"); var stump = Env("TocoPantano");
+            var pine = Env("PinheiroNevado"); bool frostKit = pine != null;
+            var dead = pine ?? Env("ArvoreMorta"); var rockM = Env("Pedra"); var stump = Env("TroncoCaido") ?? Env("TocoPantano");
+            var snowRock = Env("PedraNevada");
             var proc = new MeshBuilder();
             for (int k = 0; k < 520; k++)
             {
@@ -127,38 +145,96 @@ namespace Kezor.Client
                 float s = (0.7f + (float)rnd.NextDouble() * 0.8f) * 1.4f;
                 double kind = rnd.NextDouble();
                 var frost = Color.Lerp(new Color(0.78f, 0.86f, 0.95f), new Color(0.92f, 0.95f, 1f), (float)rnd.NextDouble());
-                if (kind < 0.45 && rockM != null) batch.Add(rockM, p, rot, Vector3.one * (s * 0.9f), frost);
-                else if (kind < 0.75 && dead != null) batch.Add(dead, p, rot, Vector3.one * (s * 1.1f), frost);
-                else if (kind < 0.85 && stump != null) batch.Add(stump, p, rot, Vector3.one * s, frost);
+                var kitTint = Color.Lerp(Color.white, new Color(0.9f, 0.95f, 1.02f), (float)rnd.NextDouble());   // os modelos novos já têm a cor
+                if (kind < 0.25 && snowRock != null) batch.Add(snowRock, p, rot, Vector3.one * (s * 0.9f), kitTint);
+                else if (kind < 0.45 && rockM != null) batch.Add(rockM, p, rot, Vector3.one * (s * 0.9f), frost);
+                else if (kind < 0.75 && dead != null) batch.Add(dead, p, rot, Vector3.one * (frostKit ? s * 0.7f : s * 1.1f), frostKit ? kitTint : frost);
+                else if (kind < 0.85 && stump != null) batch.Add(stump, p, rot, Vector3.one * (frostKit ? s * 0.65f : s), frostKit ? kitTint : frost);
                 else
                 {   // monte de neve
                     proc.Ico(p, new Vector3(1.1f, 0.45f, 1.1f) * s, KezorLook.Hex("#d5dee8"), 0.15f, k);
                 }
             }
+            // cabeças de colosso tombadas nas encostas (marcos; longe da fenda e do anel do cume)
+            ScatterLandmarks(batch, rnd, new System.Collections.Generic.List<Vector3>(), Env("CabecaColosso"), 3, 3.5f, 12f, 38f, 1.0f, 1.35f, 0.3f,
+                (x, z, c) => IsPeak ? Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.PeakX, MapDefinition.PeakZ)) < MapDefinition.PeakRingRadius + c + 6f
+                                    : Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.RiftX, MapDefinition.RiftZ)) < 13f + c);
             batch.Build(IsPeak ? "Pico (Blender)" : "Escarpa (Blender)", parent, occluder: true);
             if (proc.VertexCount > 0) KezorLook.MakeObject(IsPeak ? "Pico (neve)" : "Escarpa (neve)", proc.ToMesh("snow"), parent, occluder: true);
+            // chão do planalto (kezor_chao_aberto.py): tufos de capim com geada e montes de neve soprada, longe das fendas, das
+            // agulhas, dos portais, dos paredões da borda e (no Pico) do anel do cume
+            ScatterCover(parent, IsPeak ? "Pico — chão (Blender)" : "Escarpa — chão (Blender)", IsPeak ? 7171 : 4141, new[]
+            {
+                (Env("CapimGelado"), 520, 0.6f, 0.8f, 1.4f, 0.04f, Color.white),
+                (Env("MonteNeve"), 110, 1.2f, 0.8f, 1.5f, 0.08f, Color.white),
+            }, (x, z, c) =>
+            {
+                float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
+                if (edge < 13f || NearPortal(x, z, 6f)) return true;
+                if (IsPeak && Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.PeakX, MapDefinition.PeakZ)) < MapDefinition.PeakRingRadius + 5f) return true;
+                foreach (var o in _map.Obstacles)
+                    if (Vector2.Distance(new Vector2(x, z), new Vector2(o.X, o.Z)) < o.R + (o.R >= 2f ? 3.5f : 0.8f) + c) return true;
+                return false;
+            });
         }
 
         /// <summary>Trono de gelo da Rainha no cume do Pico, com degraus e cristais de brilho azul-claro em volta.</summary>
-        private static void BuildPeakThrone(MeshBuilder b)
+        private static void BuildPeakThrone(MeshBuilder b, Transform parent, GameObject? crystal, StaticBatch batch)
         {
             float tx = MapDefinition.PeakX + 3.5f, tz = MapDefinition.PeakZ, y = Height(tx, tz);
             var ice = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo);
             var deep = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Rocha[1]);
             var glow = KezorLook.Glow(KezorLook.Hex(KezorPalette.PicoGeadaEterna.Brilho), 0.4f);
-            b.Box(new Vector3(tx, y + 0.25f, tz), new Vector3(4.2f, 0.5f, 5.5f), deep, ice);           // degrau
-            b.Box(new Vector3(tx, y + 0.75f, tz), new Vector3(3.0f, 0.5f, 4.0f), ice);                 // assento
-            b.Box(new Vector3(tx + 1.2f, y + 3.0f, tz), new Vector3(0.7f, 4.4f, 3.4f), ice);           // encosto
-            for (int k = -1; k <= 1; k++)                                                               // pontas de gelo no encosto
-                b.Cone(new Vector3(tx + 1.2f, y + 5.2f, tz + k * 1.1f), 0.45f, 1.6f + (k == 0 ? 1.0f : 0f), 5, ice);
+            // modelo do Blender (kezor_tronos.py): leque de lascas de gelo, de frente para o oeste; sem ele, as caixas de antes
+            if (!PlaceThrone("Environment/TronoGelo", "Trono da Rainha", parent, new Vector3(tx, y, tz)))
+            {
+                b.Box(new Vector3(tx, y + 0.25f, tz), new Vector3(4.2f, 0.5f, 5.5f), deep, ice);           // degrau
+                b.Box(new Vector3(tx, y + 0.75f, tz), new Vector3(3.0f, 0.5f, 4.0f), ice);                 // assento
+                b.Box(new Vector3(tx + 1.2f, y + 3.0f, tz), new Vector3(0.7f, 4.4f, 3.4f), ice);           // encosto
+                for (int k = -1; k <= 1; k++)                                                               // pontas de gelo no encosto
+                    b.Cone(new Vector3(tx + 1.2f, y + 5.2f, tz + k * 1.1f), 0.45f, 1.6f + (k == 0 ? 1.0f : 0f), 5, ice);
+            }
             float cy = Height(MapDefinition.PeakX, MapDefinition.PeakZ) + 0.04f;
             b.Ring(new Vector3(MapDefinition.PeakX, cy, MapDefinition.PeakZ), 5.6f, 6.1f, 28, glow);
             for (int k = 0; k < 6; k++)
             {
                 float a = k * Mathf.PI * 2 / 6f + 0.3f;
                 float x = MapDefinition.PeakX + Mathf.Cos(a) * 8.5f, z = MapDefinition.PeakZ + Mathf.Sin(a) * 8.5f;
-                b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.4f, 1.7f, glow);
+                if (crystal != null) batch.Add(crystal, Matrix4x4.TRS(new Vector3(x, Height(x, z) - 0.05f, z), Quaternion.Euler(0, k * 61f, 0), Vector3.one), Color.white);
+                else b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.4f, 1.7f, glow);
             }
+        }
+
+        /// <summary>
+        /// Trono de chefe feito no Blender (frente -Y, encosto em +Y, 5,5 × 4,2 m): põe no centro do degrau com a frente para o
+        /// oeste, de onde o herói chega. Devolve false se o FBX faltar (o chamador desenha a versão procedural).
+        /// </summary>
+        private static bool PlaceThrone(string path, string label, Transform parent, Vector3 pos)
+        {
+            var go = ModelLibrary.Instantiate(path, label, parent);
+            if (go == null) return false;
+            go.transform.localPosition = pos;
+            go.transform.localRotation = Quaternion.LookRotation(Vector3.left);
+            return true;
+        }
+
+        /// <summary>Última peça posta por <see cref="PlacePillar"/> (para quem precisa acertar a altura no terreno).</summary>
+        private static GameObject? _lastPlaced;
+
+        /// <summary>
+        /// Pilar de masmorra feito no Blender (raio 1,2 m) no lugar de um obstáculo do servidor: escala o raio, estica a altura por
+        /// <paramref name="heightScale"/> e gira em Y para os pilares não ficarem iguais. Devolve false se o FBX faltar.
+        /// </summary>
+        private static bool PlacePillar(string path, string label, Transform parent, Obstacle o, float heightScale, float yaw)
+        {
+            var go = ModelLibrary.Instantiate(path, label, parent);
+            _lastPlaced = go;
+            if (go == null) return false;
+            float k = o.R / 1.2f;
+            go.transform.localPosition = new Vector3(o.X, 0f, o.Z);
+            go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            go.transform.localScale = new Vector3(k, heightScale, k);
+            return true;
         }
     }
 }

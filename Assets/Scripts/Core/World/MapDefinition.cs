@@ -504,6 +504,9 @@ namespace Kezor.Core.World
                 House("Estabulo4", C - (lane - 3.7f), C - 12.4f, -1f, 0f);
                 Row(2, 20.2f, LaneRadius - 0.2f, lane, false, mix, ref k);
                 PropAt("Caixotes4", C - (inner + 1.4f), C - 5.8f, 90f, 1f, 0.9f);
+                PropAt("SuporteArmas", C - (inner - 0.45f), C - 9f, 90f);   // armas do Bram encostadas na fachada da forja (sem colisão)
+                PropAt("Bigorna", C - 31.2f, C - 18.7f, 90f);   // bigorna ao lado do Bram, na frente do galpão da forja (sem colisão)
+                PropAt("Feno", C - 42.5f, C - 5.4f, 0f, 1f, 1.0f);   // feno encostado no lado norte do Estábulo do Doran
                 PropAt("Arvore2B", C - (inner + 2.5f), C - 30.5f, 40f, 0.9f, 0.6f);
             }
             // quintais dos cantos: árvore, poço ou caixotes
@@ -511,6 +514,7 @@ namespace Kezor.Core.World
             {
                 PropAt(qx * qz > 0 ? "Arvore2A" : "Arvore2B", C + qx * 36.5f, C + qz * 37.5f, qx * 40f, 1.05f, 0.6f);
                 PropAt("Caixotes4", C + qx * 36.0f, C + qz * 43.0f, qz * 90f, 1f, 0.9f);
+                if (qx * qz < 0) PropAt("Varal", C + qx * 37.0f, C + qz * 34.4f, 0f, 1f, 0.3f);   // varal de quintal (kezor_feno_varal.py)
             }
 
             // ---- quarteirões de dentro (entre as avenidas e a rua em quadrado), um bairro em cada canto
@@ -549,6 +553,8 @@ namespace Kezor.Core.World
             House("Casa4C", C - 23.3f, C - 8.6f, 0f, 1f);
             PropAt("Barris4", C - 22f, C - 25.5f, 0f, 1f, 0.9f); PropAt("Caixotes4", C - 6.5f, C - 25.8f, 90f, 1f, 0.9f);
             PropBox("Carroca", C - 6.2f, C - 13f, 0f, 1.0f, 1.9f);
+            PropAt("MesaTaverna", C - 17.6f, C - 11.4f, 8f, 1f, 0.9f); PropAt("MesaTaverna", C - 9.9f, C - 11.6f, -6f, 1f, 0.9f);   // mesas na frente da varanda
+            PropAt("Lenha", C - 6.0f, C - 20.5f, 90f);   // lenha empilhada no oitão leste da taverna (sem colisão)
 
         }
 
@@ -589,6 +595,11 @@ namespace Kezor.Core.World
             m.Npc(6, "Sentinela Brena", "guard", C - 2.2f, C + GD, "O portão norte dá para a toca dos lobos. Volte quando tiver uns níveis.");
             m.Npc(7, "Sentinela Caio", "guard", C + GD, C + 2.2f, "Os portais ficam logo depois do portão leste: verde para o pântano, violeta para a cripta.");
             m.Npc(8, "Sentinela Mírian", "guard", C - GD, C - 2.2f, "Do portão oeste se vê a fumaça das tecelãs. Vá em grupo.");
+            // suporte de armas de cada guarda, na beira da avenida do outro lado, de frente para ele (kezor_armas.py)
+            m.PropAt("SuporteArmas", C - 3.5f, C - (GD - 1f), 90f, 1f, 0.4f);
+            m.PropAt("SuporteArmas", C + 3.5f, C + (GD - 1f), -90f, 1f, 0.4f);
+            m.PropAt("SuporteArmas", C + (GD - 1f), C - 3.5f, 0f, 1f, 0.4f);
+            m.PropAt("SuporteArmas", C - (GD - 1f), C + 3.5f, 180f, 1f, 0.4f);
             m.Npc(9, "Irmã Vesna", "deco", C - 15.8f, C + 5.9f, "O lume da capela nunca se apaga. Que ele guie seus passos, viajante.");
             m.Npc(10, "Cavalariço Doran", "deco", C - 46.0f, C - 4.2f, "Lagartos de basalto aguentam qualquer estrada. A Tália vende os filhotes.");
             m.Npc(11, "Velha Moira", "deco", C - 10.5f, C + 3.8f, "Na minha época a fonte era só uma brasa num buraco. Veja como cresceu!");

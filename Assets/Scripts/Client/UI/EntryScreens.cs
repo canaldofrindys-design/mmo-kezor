@@ -172,7 +172,7 @@ namespace Kezor.Client.UI
             foreach (var (row, idx) in _classRows) row.SetClass("cr__class--on", G._classIndex == idx);
 
             var def = ClassDefinition.All[G._classIndex];
-            _stage.ShowSample(def.Class, _showcase.value);
+            _stage.ShowSample(def.Class, _showcase.value, raceDef.Race);
             _heroName.Set(def.DisplayName);
             _heroRole.Set($"{raceDef.DisplayName} · {def.Role}");
             _heroLore.Set(def.Lore);

@@ -42,7 +42,8 @@ namespace Kezor.Client
             // Cidadela Partida (tier 7): modelos das épicas em brasa negra
             { 91, "Arma_FendenteRubro" }, { 92, "Arma_CetroAuroraVelada" }, { 93, "Arma_ArcoSussurroBrasa" }, { 94, "Arma_LaminaAstralPartida" },
             { 95, "Arma_HasteJuramentoSolar" }, { 96, "Arma_SinoSilencioEterno" }, { 97, "Arma_NucleoBrasaViva" },
-            { 122, "Escudo_PavesJuramento" }, { 123, "Escudo_PavesJuramento" }, { 124, "Escudo_PavesJuramento" }, { 125, "Escudo_PavesJuramento" },
+            // escudos das faixas altas: modelos próprios (Art/scripts/kezor_escudos.py), sem tinta por cima
+            { 122, "Escudo_PavesOssos" }, { 123, "Escudo_SalRubro" }, { 124, "Escudo_BaluarteRachado" }, { 125, "Escudo_PantanoLugubre" },
         };
 
         internal static readonly Dictionary<int, string> ExtraModels = new Dictionary<int, string>
@@ -432,7 +433,6 @@ namespace Kezor.Client
             { 84, Salt }, { 85, Salt }, { 86, Salt }, { 87, Salt }, { 88, Salt }, { 89, Salt }, { 90, Salt },
             { 98, Mire }, { 99, Mire }, { 105, Mire }, { 106, Mire }, { 107, Mire }, { 108, Mire }, { 109, Mire },
             { 91, BlackEmber }, { 92, BlackEmber }, { 93, BlackEmber }, { 94, BlackEmber }, { 95, BlackEmber }, { 96, BlackEmber }, { 97, BlackEmber },
-            { 122, Bone }, { 123, Salt }, { 125, Mire }, { 124, BlackEmber },
         };
 
         /// <summary>Tinta de cada faixa do roteiro (armaduras do roteiro usam a mesma das armas da faixa).</summary>
@@ -548,6 +548,54 @@ namespace Kezor.Client
             }
         }
         public static readonly int HdrId = Shader.PropertyToID("_Hdr");
+
+        private static Mesh? _diamond;
+        /// <summary>Losango 3D (octaedro alongado, faces chapadas) das faíscas e brasas: lê melhor que o quadradinho.</summary>
+        public static Mesh DiamondMesh
+        {
+            get
+            {
+                if (_diamond != null) return _diamond;
+                const float h = 0.6f, w = 0.3f;
+                var top = new Vector3(0, h, 0); var bot = new Vector3(0, -h, 0);
+                var eq = new[] { new Vector3(w, 0, 0), new Vector3(0, 0, w), new Vector3(-w, 0, 0), new Vector3(0, 0, -w) };
+                var verts = new List<Vector3>(); var tris = new List<int>();
+                for (int i = 0; i < 4; i++)
+                {
+                    var a0 = eq[i]; var a1 = eq[(i + 1) % 4];
+                    foreach (var tri in new[] { new[] { top, a1, a0 }, new[] { bot, a0, a1 } })
+                        foreach (var v in tri) { tris.Add(verts.Count); verts.Add(v); }
+                }
+                var cols = new Color[verts.Count];
+                for (int i = 0; i < cols.Length; i++) cols[i] = Color.white;
+                _diamond = new Mesh { name = "Losango" };
+                _diamond.SetVertices(verts);
+                _diamond.SetTriangles(tris, 0);
+                _diamond.colors = cols;
+                _diamond.RecalculateNormals();
+                _diamond.RecalculateBounds();
+                return _diamond;
+            }
+        }
+
+        /// <summary>Desenha as partículas como losangos que giram no ar (em vez de quadradinhos virados para a câmera).</summary>
+        public static void UseDiamond(ParticleSystem ps, float spin = 4f)
+        {
+            var main = ps.main;
+            main.startRotation3D = true;
+            var full = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startRotationX = full; main.startRotationY = full; main.startRotationZ = full;
+            var rot = ps.rotationOverLifetime;
+            rot.enabled = true;
+            rot.separateAxes = true;
+            rot.x = new ParticleSystem.MinMaxCurve(-spin, spin);
+            rot.y = new ParticleSystem.MinMaxCurve(-spin, spin);
+            rot.z = new ParticleSystem.MinMaxCurve(-spin, spin);
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Mesh;
+            r.mesh = DiamondMesh;
+            r.alignment = ParticleSystemRenderSpace.World;
+        }
 
         /// <summary>Brilho HDR extra pelo refino: +11 = 0,5; +13 = 1,0; +15 = 1,5 (abaixo de +11 não passa de 1).</summary>
         public static float HdrFor(int level) => level >= 11 ? (level - 9) * 0.25f : 0f;
@@ -756,9 +804,9 @@ namespace Kezor.Client
             sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 1, 1, 0));
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.sharedMaterial = FxMaterial;
-            r.renderMode = ParticleSystemRenderMode.Billboard;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+            UseDiamond(ps);
             ps.Play();
             return ps;
         }

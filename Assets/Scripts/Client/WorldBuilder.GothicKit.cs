@@ -19,6 +19,21 @@ namespace Kezor.Client
             /// <summary>Gelo/sal assentado por cima da pedra (Escarpa, Pico, Dunas); alfa 0 = nada.</summary>
             public Color Frost;
 
+            /// <summary>
+            /// Multiplicador de cor para as peças do Blender: a pedra do mapa sobre a pedra fria em que elas foram feitas
+            /// (limitado para não estourar), puxado para o branco-azulado da geada ou do sal onde há <see cref="Frost"/>.
+            /// </summary>
+            public Color ModelTint()
+            {
+                var baseStone = KezorLook.Hex(KezorPalette.Mundo.PedraFria[1]);
+                var t = new Color(Mathf.Clamp(Stone.r / baseStone.r, 0.6f, 1.45f), Mathf.Clamp(Stone.g / baseStone.g, 0.6f, 1.45f),
+                                  Mathf.Clamp(Stone.b / baseStone.b, 0.6f, 1.45f), 1f);
+                if (Frost.a > 0f)
+                    t = Color.Lerp(t, new Color(Mathf.Clamp(Frost.r / baseStone.r * 0.45f, 0.8f, 1.4f), Mathf.Clamp(Frost.g / baseStone.g * 0.45f, 0.8f, 1.4f),
+                                                Mathf.Clamp(Frost.b / baseStone.b * 0.45f, 0.8f, 1.4f), 1f), 0.5f);
+                return new Color(Mathf.Round(t.r * 100f) / 100f, Mathf.Round(t.g * 100f) / 100f, Mathf.Round(t.b * 100f) / 100f, 1f);
+            }
+
             public static GothicTheme For(int artId)
             {
                 var P = KezorPalette.Mundo.Pedra; var F = KezorPalette.Mundo.PedraFria;
@@ -81,6 +96,8 @@ namespace Kezor.Client
             /// <summary>Parte com transformação própria (relativa à base).</summary>
             public MeshBuilder Part(Vector3 p, Vector3 euler) { B.M = _base * Matrix4x4.TRS(p, Quaternion.Euler(euler), Vector3.one); return B; }
             public MeshBuilder Base() { B.M = _base; return B; }
+            /// <summary>Matriz da base (posição, giro e escala da peça no mundo).</summary>
+            public Matrix4x4 BaseMatrix => _base;
             /// <summary>Quadro local (para inclinar um grupo de partes junto).</summary>
             public Matrix4x4 Frame(Vector3 p, Vector3 euler) => _base * Matrix4x4.TRS(p, Quaternion.Euler(euler), Vector3.one);
             public MeshBuilder In(Matrix4x4 frame, Vector3 p, Vector3 euler) { B.M = frame * Matrix4x4.TRS(p, Quaternion.Euler(euler), Vector3.one); return B; }
@@ -99,10 +116,28 @@ namespace Kezor.Client
 
         private static Color Glow(Color c, float amount = 1f) => KezorLook.Glow(c, amount);
 
+        /// <summary>
+        /// Troca a peça procedural pelo modelo do Blender (Resources/Models/Environment, kezor_gotico.py), na mesma base e com as
+        /// mesmas medidas: as luzes continuam nos mesmos pontos. Devolve false se o FBX faltar ou não for legível (desenha o kit).
+        /// </summary>
+        private static bool KitModel(Kit k, string path) => KitModel(k, path, Matrix4x4.identity);
+
+        /// <summary>Como <see cref="KitModel(Kit, string)"/>, com uma transformação a mais relativa à base (inclinar, encurtar).</summary>
+        private static bool KitModel(Kit k, string path, Matrix4x4 local)
+        {
+            var pf = ModelLibrary.Prefab("Environment/" + path);
+            if (pf == null || !ModelLibrary.IsReadable(pf)) return false;
+            _gc.AddModel(pf, k.BaseMatrix * local);
+            return true;
+        }
+
         // ================================================================ peças pequenas
         /// <summary>Lápide (5 formas: arredondada, ogival, cruz celta, quebrada, obelisco), torta e afundada, com o monte de terra.</summary>
         private static void Tombstone(Kit k)
         {
+            // modelo do Blender: uma das cinco lápides (kezor_gotico2.py), um pouco torta e afundada como a procedural
+            if (KitModel(k, "Lapide" + (1 + k.R.Next(5)), Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(k.F(-6f, 6f), k.F(-12f, 12f), k.F(-5f, 5f)), Vector3.one * k.F(0.9f, 1.1f))))
+                return;
             var t = k.T; var b = k.Base();
             var c = k.Jit(k.Chance(0.4) ? t.StoneLight : t.Stone, 0.12f);
             var dark = k.Jit(t.StoneDark);
@@ -150,6 +185,18 @@ namespace Kezor.Client
             float len = d.magnitude;
             if (len < 0.3f) return;
             k.At(mb, a, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+            // modelos do Blender (kezor_grade.py): lances de 2 m esticados até a ponta e um pilar em cada extremo
+            var lance = ModelLibrary.Prefab("Environment/GradeFerro"); var post = ModelLibrary.Prefab("Environment/PilarGrade");
+            if (lance != null && post != null && ModelLibrary.IsReadable(lance) && ModelLibrary.IsReadable(post))
+            {
+                int segs = Mathf.Max(1, Mathf.RoundToInt(len / 2f));
+                float segLen = len / segs, hk = h / 1.5f;
+                for (int i = 0; i < segs; i++)
+                    KitModel(k, "GradeFerro", Matrix4x4.TRS(new Vector3(0, 0, segLen * (i + 0.5f)), Quaternion.identity, new Vector3(1f, hk, segLen / 2f)));
+                foreach (var z in new[] { 0f, len })
+                    KitModel(k, "PilarGrade", Matrix4x4.TRS(new Vector3(0, 0, z), Quaternion.identity, new Vector3(1f, hk, 1f)));
+                return;
+            }
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.12f, len / 2f), new Vector3(0.32f, 0.3f, len + 0.2f), k.Jit(t.StoneDark));
             int n = Mathf.Max(2, Mathf.RoundToInt(len / 0.32f));
@@ -172,6 +219,7 @@ namespace Kezor.Client
         /// <summary>Velas no chão sobre uma laje: 5 a 9 velas de alturas diferentes, com chama acesa e uma luz quente fraca.</summary>
         private static void CandleCluster(Kit k, Transform parent, bool light = true)
         {
+            if (KitModel(k, "VelasChao")) { if (light) AddLight(k.World(new Vector3(0, 0.9f, 0)), k.T.Flame, 4.5f); return; }
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.08f, 0), new Vector3(1.0f, 0.16f, 0.7f), k.Jit(t.StoneDark));
             int n = 5 + k.R.Next(5);
@@ -189,6 +237,7 @@ namespace Kezor.Client
         /// <summary>Candelabro alto de ferro com três braços (masmorras e frente de mausoléu).</summary>
         private static void Candelabra(Kit k)
         {
+            if (KitModel(k, "Candelabro")) { AddLight(k.World(new Vector3(0, 2.0f, 0)), k.T.Flame, 6f); return; }
             var t = k.T; var b = k.Base();
             for (int i = 0; i < 3; i++)
             {
@@ -214,6 +263,13 @@ namespace Kezor.Client
         private static void GothicBrazier(Kit k, Transform parent)
         {
             var t = k.T;
+            if (KitModel(k, "BraseiroGotico"))
+            {
+                var mtop = k.World(new Vector3(0, 1.4f, 0));
+                AddLight(mtop + Vector3.up * 0.6f, t.Ember, 8.5f);
+                AmbientFx.Embers(parent, mtop, 0.3f, 6f);
+                return;
+            }
             for (int i = 0; i < 3; i++)
             {
                 float a = i * 120f;
@@ -238,6 +294,7 @@ namespace Kezor.Client
         /// <summary>Monte de crânios e ossos.</summary>
         private static void SkullPile(Kit k)
         {
+            if (KitModel(k, "PilhaCranios")) return;
             var t = k.T; var b = k.Base();
             int n = 4 + k.R.Next(6);
             for (int i = 0; i < n; i++)
@@ -257,6 +314,7 @@ namespace Kezor.Client
         /// <summary>Caixão de seis lados deitado, de madeira escura com cruz de bronze (fechado ou com a tampa de lado).</summary>
         private static void Coffin(Kit k)
         {
+            if (KitModel(k, "Caixao")) return;
             var t = k.T;
             var poly = new[] { new Vector2(-0.24f, -0.95f), new Vector2(0.24f, -0.95f), new Vector2(0.36f, 0.42f), new Vector2(0.22f, 0.95f), new Vector2(-0.22f, 0.95f), new Vector2(-0.36f, 0.42f) };
             var wood = k.Jit(t.Wood, 0.15f);
@@ -289,6 +347,7 @@ namespace Kezor.Client
         /// <summary>Lampião gótico: base de pedra, poste de ferro com ponta de lança, braço e lanterna engaiolada acesa.</summary>
         private static void LanternPost(Kit k)
         {
+            if (KitModel(k, "LampiaoFerro")) { AddLight(k.World(new Vector3(0, 2.58f, 0.88f)), k.T.Flame, 7.5f); return; }
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.15f, 0), new Vector3(0.62f, 0.3f, 0.62f), k.Jit(t.StoneDark));
             b.Box(new Vector3(0, 0.38f, 0), new Vector3(0.44f, 0.18f, 0.44f), k.Jit(t.Stone));
@@ -312,6 +371,7 @@ namespace Kezor.Client
         /// <summary>Obelisco rúnico: três troncos de pedra afinando, runas de brasa nas quatro faces e um rubi.</summary>
         private static void RuneObelisk(Kit k, float scale = 1f)
         {
+            if (KitModel(k, "ObeliscoRunico")) { AddLight(k.World(new Vector3(0, 2.0f, 0)), k.T.Ember, 6.5f * scale); return; }
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.15f, 0), new Vector3(2.1f, 0.3f, 2.1f), k.Jit(t.StoneDark));
             b.Box(new Vector3(0, 0.4f, 0), new Vector3(1.55f, 0.22f, 1.55f), k.Jit(t.Stone));
@@ -341,6 +401,7 @@ namespace Kezor.Client
         /// <summary>Forca com gaiola pendurada e ossada dentro.</summary>
         private static void Gibbet(Kit k)
         {
+            if (KitModel(k, "Forca")) return;
             var t = k.T; var b = k.Base();
             var wood = k.Jit(t.Wood, 0.12f);
             b.Ico(new Vector3(0, 0.05f, 0), new Vector3(0.6f, 0.2f, 0.6f), k.Jit(t.StoneDark), 0.3f, k.R.Next());
@@ -366,6 +427,8 @@ namespace Kezor.Client
         /// <summary>Estandarte rasgado: poste de ferro, travessa e pano carmim com franja desfiada e o emblema da brasa.</summary>
         private static void TatteredBanner(Kit k, float height = 4.2f)
         {
+            // modelo do Blender feito com 4,2 m: os mais baixos encolhem só na altura
+            if (KitModel(k, "EstandarteRasgado", Matrix4x4.Scale(new Vector3(1f, height / 4.2f, 1f)))) return;
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.12f, 0), new Vector3(0.5f, 0.24f, 0.5f), k.Jit(t.StoneDark));
             b.Cylinder(new Vector3(0, 0.2f, 0), 0.06f, 0.05f, height, 6, t.Iron);
@@ -395,6 +458,7 @@ namespace Kezor.Client
         /// <summary>Estátua de pedra encapuzada segurando a espada de ponta para baixo; com asas, vira o anjo do cemitério.</summary>
         private static void MournerStatue(Kit k, bool wings)
         {
+            if (KitModel(k, wings ? "AnjoCemiterio" : "EstatuaCarpideira")) return;
             var t = k.T; var b = k.Base();
             var c = k.Jit(t.StoneLight, 0.08f); var cd = k.Jit(t.Stone, 0.08f);
             b.Box(new Vector3(0, 0.3f, 0), new Vector3(1.4f, 0.6f, 1.4f), k.Jit(t.StoneDark));
@@ -428,6 +492,7 @@ namespace Kezor.Client
         /// <summary>Coluna partida: plinto, tambores tortos, às vezes o capitel, e um tambor caído ao lado.</summary>
         private static void BrokenColumn(Kit k, bool intact = false)
         {
+            if (KitModel(k, intact ? "ColunaInteira" : "ColunaRuina")) return;
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.2f, 0), new Vector3(1.15f, 0.4f, 1.15f), k.Jit(t.StoneDark));
             b.Cylinder(new Vector3(0, 0.4f, 0), 0.5f, 0.42f, 0.2f, 10, k.Jit(t.Stone));
@@ -461,6 +526,9 @@ namespace Kezor.Client
         /// <summary>Arco ogival (gótico) de cantaria entre dois pilares; quebrado, perde aduelas de um lado e deixa entulho.</summary>
         private static void PointedArch(Kit k, float span, float pillarH, bool broken)
         {
+            // modelo do Blender feito com vão e pilares de 3,4 m: estica pela matriz; o quebrado cai para um lado ou para o outro
+            float flip = broken && k.Chance(0.5) ? -1f : 1f;
+            if (KitModel(k, broken ? "ArcoOgivalQuebrado" : "ArcoOgival", Matrix4x4.Scale(new Vector3(flip * span / 3.4f, pillarH / 3.4f, 1f)))) return;
             var t = k.T; var b = k.Base();
             float hw = span / 2f;
             foreach (var s in new[] { -1f, 1f })
@@ -512,6 +580,8 @@ namespace Kezor.Client
         /// <summary>Muro em ruína com janela ogival (lanceta), topo quebrado e entulho no pé. Comprimento ao longo de X.</summary>
         private static void RuinWall(Kit k, float len, float h)
         {
+            // modelo do Blender de 5,5 × 4,2 m, esticado no comprimento e na altura pedidos (e espelhado de vez em quando)
+            if (KitModel(k, "MuroRuina", Matrix4x4.Scale(new Vector3((k.Chance(0.5) ? -1f : 1f) * len / 5.5f, h / 4.2f, 1f)))) return;
             var t = k.T; var b = k.Base();
             float wx = k.F(-len * 0.2f, len * 0.2f), wHalf = 0.5f, wy0 = 1.3f, wy1 = 2.9f;
             float seedA = k.F(0f, 10f);
@@ -559,6 +629,7 @@ namespace Kezor.Client
         /// brasa por dentro, rosácea com rubi e cruz no alto. É o marco de cada cemitério.</summary>
         private static void Mausoleum(Kit k, Transform parent)
         {
+            if (KitModel(k, "Mausoleu")) { AddLight(k.World(new Vector3(0, 1.4f, 3.6f)), k.T.Ember, 7.5f); return; }
             var t = k.T; var b = k.Base();
             var slate = k.Jit(t.StoneDark * 0.75f); slate.a = 1f;
             b.Box(new Vector3(0, 0.15f, 0.3f), new Vector3(5.4f, 0.3f, 6.8f), k.Jit(t.StoneDark));
@@ -615,6 +686,7 @@ namespace Kezor.Client
         /// <summary>Sarcófago de pedra com a efígie deitada (masmorras).</summary>
         private static void Sarcophagus(Kit k)
         {
+            if (KitModel(k, "Sarcofago")) return;
             var t = k.T; var b = k.Base();
             b.Box(new Vector3(0, 0.1f, 0), new Vector3(1.3f, 0.2f, 2.5f), k.Jit(t.StoneDark));
             b.Box(new Vector3(0, 0.55f, 0), new Vector3(1.05f, 0.7f, 2.2f), k.Jit(t.Stone));

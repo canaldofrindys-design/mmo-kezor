@@ -363,13 +363,15 @@ namespace Kezor.EditorTools
         {
             ClassMask.Warden => R.Hex("#3d5a80"), ClassMask.Arcanist => R.Hex("#5a3580"), ClassMask.Ranger => R.Hex("#3f6b3a"),
             ClassMask.Bladeweaver => R.Hex("#23646f"), ClassMask.Commander => R.Hex("#7a2a22"), ClassMask.Invoker => R.Hex("#2e2e6a"),
-            ClassMask.EmberFist => R.Hex("#8a3a10"), _ => R.Hex("#444444"),
+            ClassMask.EmberFist => R.Hex("#8a3a10"), _ => R.Hex("#5a4c38"),   // skills de arma (várias classes): bronze
         };
 
         private static Color Accent(SkillDefinition s)
         {
             if (s.Kind == SkillKind.Banner) return Models.BannerColor((int)s.Buff);
             if (s.Kind == SkillKind.Summon) return R.Hex("#d0b0ff");
+            if (s.Kind == SkillKind.Heal) return R.Hex("#9dffbe");
+            if (s.Kind == SkillKind.Taunt) return R.Hex("#ffcf5a");
             if (s.SlowPercent > 0 || s.DotPercent > 0) return R.Hex("#b8ff8a");
             if (s.Hybrid) return R.Hex("#8fe8ff");
             if (s.Magic) return R.Hex("#ffb36a");
@@ -393,11 +395,16 @@ namespace Kezor.EditorTools
             var dark = R.Hex("#120c08", 0.9f);
             switch (s.Kind)
             {
-                case SkillKind.SelfBuff: Chevrons(g, acc, dark); break;
+                case SkillKind.SelfBuff: if (Glyphs.TryGetValue(s.Id, out var bg2)) bg2(g, acc, dark); else Chevrons(g, acc, dark); break;
                 case SkillKind.Banner: Flag(g, acc, dark); break;
                 case SkillKind.Summon: Ghost(g, acc, dark, s.SummonId == 61); break;
+                case SkillKind.Heal:
+                    if (s.Classes == ClassMask.Invoker) Bell(g, acc, dark, s.PartyHeal); else Cross(g, acc, dark);
+                    break;
+                case SkillKind.Taunt: Shout(g, acc, dark); break;
                 default:
-                    if (s.SlowPercent > 0 && s.DotPercent <= 0 && s.Magic) Chains(g, acc, dark);
+                    if (Glyphs.TryGetValue(s.Id, out var glyph)) glyph(g, acc, dark);
+                    else if (s.SlowPercent > 0 && s.DotPercent <= 0 && s.Magic) Chains(g, acc, dark);
                     else if (s.DotPercent > 0) Spiral(g, acc);
                     else if (s.Hits > 1) Triple(g, acc, dark);
                     else ClassGlyph(g, s, acc, dark);
@@ -405,6 +412,152 @@ namespace Kezor.EditorTools
             }
             g.Polyline(R.Bevel(2.5f, 2.5f, 125.5f, 125.5f, 13.6f), 2f, new Color(0, 0, 0, 0.55f));
             return g;
+        }
+
+        /// <summary>Desenho próprio para skills que, pela regra geral, repetiriam o símbolo da classe (magias de alvo único da
+        /// Arcanista, golpes múltiplos do Punho de Brasa, skills de arma e a Casca do Bosque). Pelo id do SkillCatalog.</summary>
+        private static readonly Dictionary<int, Action<R, Color, Color>> Glyphs = new Dictionary<int, Action<R, Color, Color>>
+        {
+            { 36, Flame }, { 37, Wave }, { 38, Bolt }, { 39, Meteor }, { 40, Whirl }, { 41, (g, a, d) => Ghost(g, a, d, false) }, { 42, Flame },
+            { 28, Jab }, { 29, Hook }, { 31, FistVolley }, { 32, AshColumn },
+            { 45, ShieldGlyph }, { 50, StrikeDown }, { 51, Axe }, { 52, Lance }, { 53, ShieldGlyph }, { 54, Whirl },
+        };
+
+        /// <summary>Punho do Punho de Brasa deslocado, girado e em escala (o <see cref="Fist"/> fica no centro, sem brasa).</summary>
+        private static void FistAt(R g, Color acc, Color dark, float dx, float dy, float k, float deg)
+        {
+            Vector2 T(Vector2 v) => new Vector2(64 + (v.x - 64) * k + dx, 64 + (v.y - 64) * k + dy);
+            var fist = new[] { new Vector2(38, 46), new Vector2(86, 40), new Vector2(94, 52), new Vector2(92, 82), new Vector2(76, 96), new Vector2(46, 96), new Vector2(34, 80) }.Select(T).ToArray();
+            var cuff = new[] { new Vector2(46, 96), new Vector2(76, 96), new Vector2(74, 112), new Vector2(48, 112) }.Select(T).ToArray();
+            var c = T(new Vector2(64, 70));
+            Shape(g, Rot(fist, deg, c.x, c.y).Select(v => v).ToArray(), R.Hex("#c47a4a"), dark);
+            for (int i = 0; i < 3; i++)
+            {
+                var a = Rot(new[] { T(new Vector2(50 + i * 12, 46)), T(new Vector2(50 + i * 12, 62)) }, deg, c.x, c.y);
+                g.Line(a[0], a[1], 3f * k, dark);
+            }
+            g.Poly(Rot(cuff, deg, c.x, c.y), R.Hex("#5a3a22"));
+        }
+
+        private static void Jab(R g, Color acc, Color dark)
+        {
+            for (int i = 0; i < 3; i++) g.Line(new Vector2(10, 44 + i * 18), new Vector2(34 - i * 4, 44 + i * 18), 5f, new Color(acc.r, acc.g, acc.b, 0.85f - i * 0.2f));
+            FistAt(g, acc, dark, 10, 0, 0.85f, 90);
+            Burst(g, 108, 56, 14, 7, acc);
+        }
+
+        private static void Hook(R g, Color acc, Color dark)
+        {
+            var arc = new Vector2[20];
+            for (int i = 0; i < 20; i++) { float a = Mathf.PI * (0.55f + 0.7f * i / 19f); arc[i] = new Vector2(64 + Mathf.Cos(a) * 46, 76 + Mathf.Sin(a) * -46); }
+            Ribbon(g, arc, 6f, new Color(acc.r, acc.g, acc.b, 0.8f));
+            FistAt(g, acc, dark, 4, 8, 0.85f, -25);
+            Burst(g, 92, 26, 14, 7, acc); Burst(g, 104, 46, 8, 6, Color.Lerp(acc, Color.white, 0.4f));
+        }
+
+        private static void FistVolley(R g, Color acc, Color dark)
+        {
+            FistAt(g, acc, dark, -22, -18, 0.55f, 80);
+            FistAt(g, acc, dark, 18, -4, 0.55f, 95);
+            FistAt(g, acc, dark, -14, 26, 0.55f, 85);
+            Burst(g, 104, 30, 10, 6, acc); Burst(g, 108, 92, 10, 6, acc);
+        }
+
+        private static void AshColumn(R g, Color acc, Color dark)
+        {
+            var ash = R.Hex("#8a7a70"); var ashL = R.Hex("#c8b8a8");
+            for (int i = 0; i < 4; i++)
+            {
+                float y = 92 - i * 20, r = 16 - i * 2;
+                g.Poly(R.Circle(64 + (i % 2 == 0 ? -6 : 6), y, r + 3, 14), dark);
+                g.Poly(R.Circle(64 + (i % 2 == 0 ? -6 : 6), y, r, 14), Color.Lerp(ash, ashL, i / 3f));
+            }
+            for (int i = 0; i < 5; i++) { float a = Mathf.PI * (0.1f + 0.2f * i); g.Line(new Vector2(64, 112), new Vector2(64 + Mathf.Cos(a) * 46, 112 - Mathf.Sin(a) * 10), 3f, acc); }
+            g.Line(new Vector2(14, 114), new Vector2(114, 114), 4f, dark);
+            Burst(g, 64, 28, 12, 7, acc);
+        }
+
+        private static void Flame(R g, Color acc, Color dark)
+        {
+            var outer = new[] { new Vector2(64, 14), new Vector2(80, 40), new Vector2(92, 36), new Vector2(96, 72), new Vector2(84, 100), new Vector2(64, 110),
+                                new Vector2(44, 100), new Vector2(32, 72), new Vector2(40, 46), new Vector2(50, 56) };
+            g.Polyline(outer, 5f, dark); g.Poly(outer, R.Hex("#e0502a"));
+            g.Poly(new[] { new Vector2(64, 40), new Vector2(78, 66), new Vector2(76, 92), new Vector2(64, 102), new Vector2(52, 92), new Vector2(50, 70) }, acc);
+            g.Poly(new[] { new Vector2(64, 66), new Vector2(70, 82), new Vector2(64, 96), new Vector2(58, 82) }, R.Hex("#fff2c8"));
+        }
+
+        private static void Wave(R g, Color acc, Color dark)
+        {
+            for (int row = 0; row < 3; row++)
+            {
+                var pts = new Vector2[60];
+                for (int i = 0; i < 60; i++) { float t = i / 59f; pts[i] = new Vector2(22 + t * 84, 44 + row * 20 + Mathf.Sin(t * Mathf.PI * 2.5f + row) * 8); }
+                Ribbon(g, pts, 10f, dark); Ribbon(g, pts, 6f, Color.Lerp(acc, Color.white, row * 0.25f));
+            }
+        }
+
+        /// <summary>Faixa contínua ao longo da curva (um polígono só: sem as emendas que o Polyline deixa em segmentos curtos).</summary>
+        private static void Ribbon(R g, Vector2[] p, float w, Color c)
+        {
+            var l = new Vector2[p.Length]; var r = new Vector2[p.Length];
+            for (int i = 0; i < p.Length; i++)
+            {
+                var d = (p[Mathf.Min(i + 1, p.Length - 1)] - p[Mathf.Max(i - 1, 0)]).normalized;
+                var n = new Vector2(-d.y, d.x) * (w * 0.5f);
+                l[i] = p[i] + n; r[i] = p[i] - n;
+            }
+            g.Poly(l.Concat(r.Reverse()).ToArray(), c);
+        }
+
+        private static void Bolt(R g, Color acc, Color dark)
+        {
+            var p = new[] { new Vector2(74, 10), new Vector2(42, 66), new Vector2(62, 66), new Vector2(50, 118), new Vector2(90, 54), new Vector2(68, 54), new Vector2(84, 10) };
+            g.Polyline(p, 5f, dark); g.Poly(p, (x, y) => Color.Lerp(Color.white, acc, y / 120f));
+        }
+
+        private static void Meteor(R g, Color acc, Color dark)
+        {
+            for (int i = 0; i < 3; i++)
+                g.Line(new Vector2(30 + i * 14, 14 + i * 4), new Vector2(64 + i * 6, 62 + i * 2), 7f - i * 1.5f, new Color(acc.r, acc.g, acc.b, 0.75f - i * 0.15f));
+            g.Poly(R.Circle(76, 80, 26, 10), dark);
+            g.Poly(R.Circle(76, 80, 22, 10), (x, y) => Color.Lerp(R.Hex("#8a5a3a"), R.Hex("#3a2418"), Vector2.Distance(new Vector2(x, y), new Vector2(68, 72)) / 30f));
+            g.Line(new Vector2(66, 74), new Vector2(84, 88), 3f, acc); g.Line(new Vector2(80, 70), new Vector2(72, 90), 3f, acc);
+        }
+
+        private static void Whirl(R g, Color acc, Color dark)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                float a0 = k * 2.094f;
+                var arc = new Vector2[40];
+                for (int i = 0; i < 40; i++) { float t = i / 39f, a = a0 + t * 1.9f, r = 14 + t * 30; arc[i] = new Vector2(64 + Mathf.Cos(a) * r, 64 + Mathf.Sin(a) * r); }
+                Ribbon(g, arc, 12f, dark); Ribbon(g, arc, 7f, Color.Lerp(acc, Color.white, 0.3f));
+            }
+            g.Poly(R.Circle(64, 64, 9, 12), dark); g.Poly(R.Circle(64, 64, 6, 12), acc);
+        }
+
+        private static void StrikeDown(R g, Color acc, Color dark)
+        {
+            Shape(g, new[] { new Vector2(60, 14), new Vector2(68, 14), new Vector2(70, 82), new Vector2(64, 92), new Vector2(58, 82) }, Color.Lerp(acc, Color.white, 0.35f), dark, 180);
+            Shape(g, new[] { new Vector2(44, 84), new Vector2(84, 84), new Vector2(84, 92), new Vector2(44, 92) }, R.Hex("#c49a5a"), dark, 180);
+            Shape(g, new[] { new Vector2(60, 92), new Vector2(68, 92), new Vector2(68, 112), new Vector2(60, 112) }, R.Hex("#5a3a22"), dark, 180);
+            foreach (var x in new[] { 36f, 92f }) { g.Line(new Vector2(x, 30), new Vector2(x, 80), 4f, new Color(acc.r, acc.g, acc.b, 0.8f)); }
+            g.Poly(new[] { new Vector2(28, 80), new Vector2(44, 80), new Vector2(36, 92) }, acc); g.Poly(new[] { new Vector2(84, 80), new Vector2(100, 80), new Vector2(92, 92) }, acc);
+        }
+
+        private static void Axe(R g, Color acc, Color dark)
+        {
+            Shape(g, new[] { new Vector2(61, 18), new Vector2(67, 18), new Vector2(67, 116), new Vector2(61, 116) }, R.Hex("#7a5a3a"), dark, -35);
+            Shape(g, new[] { new Vector2(67, 22), new Vector2(98, 12), new Vector2(104, 40), new Vector2(98, 66), new Vector2(67, 52) }, Color.Lerp(acc, Color.white, 0.3f), dark, -35);
+        }
+
+        private static void ShieldGlyph(R g, Color acc, Color dark)
+        {
+            var shield = new[] { new Vector2(34, 22), new Vector2(94, 22), new Vector2(96, 70), new Vector2(64, 110), new Vector2(32, 70) };
+            Shape(g, shield, R.Hex("#8a8f98"), dark);
+            g.Poly(new[] { new Vector2(42, 30), new Vector2(86, 30), new Vector2(88, 68), new Vector2(64, 100), new Vector2(40, 68) }, Color.Lerp(acc, R.Hex("#5a4c38"), 0.5f));
+            g.Poly(new[] { new Vector2(60, 34), new Vector2(68, 34), new Vector2(68, 94), new Vector2(60, 94) }, R.Hex("#c49a5a"));
+            g.Poly(new[] { new Vector2(44, 52), new Vector2(84, 52), new Vector2(84, 60), new Vector2(44, 60) }, R.Hex("#c49a5a"));
         }
 
         private static void ClassGlyph(R g, SkillDefinition s, Color acc, Color dark)
@@ -526,6 +679,54 @@ namespace Kezor.EditorTools
                 g.Ring(c.x, c.y, 7, 12, (x, y) => i % 2 == 0 ? acc : Color.Lerp(acc, Color.black, 0.3f), 20);
             }
             g.Poly(new[] { new Vector2(84, 92), new Vector2(110, 92), new Vector2(104, 114), new Vector2(90, 114) }, Color.Lerp(acc, Color.black, 0.4f));
+        }
+
+        /// <summary>Cura: cruz de folhas com brilho por trás.</summary>
+        private static void Cross(R g, Color acc, Color dark)
+        {
+            g.Poly(R.Circle(64, 64, 40, 32), new Color(acc.r, acc.g, acc.b, 0.22f));
+            var p = new[] { new Vector2(54, 24), new Vector2(74, 24), new Vector2(74, 54), new Vector2(104, 54), new Vector2(104, 74), new Vector2(74, 74),
+                            new Vector2(74, 104), new Vector2(54, 104), new Vector2(54, 74), new Vector2(24, 74), new Vector2(24, 54), new Vector2(54, 54) };
+            g.Polyline(p, 5f, dark); g.Poly(p, (x, y) => Color.Lerp(Color.white, acc, Vector2.Distance(new Vector2(x, y), new Vector2(58, 52)) / 46f));
+        }
+
+        /// <summary>Cura da Invocadora: o sino de bronze com as ondas da badalada (três de cada lado se cura o grupo).</summary>
+        private static void Bell(R g, Color acc, Color dark, bool party)
+        {
+            var bell = new List<Vector2>();
+            for (int i = 0; i <= 12; i++) { float a = Mathf.PI + i * Mathf.PI / 12f; bell.Add(new Vector2(64 + Mathf.Cos(a) * 20, 48 + Mathf.Sin(a) * 20)); }
+            bell.AddRange(new[] { new Vector2(86, 84), new Vector2(94, 92), new Vector2(34, 92), new Vector2(42, 84) });
+            var p = bell.ToArray();
+            g.Polyline(p, 5f, dark); g.Poly(p, (x, y) => Color.Lerp(R.Hex("#f2d48a"), R.Hex("#9a6a2a"), Vector2.Distance(new Vector2(x, y), new Vector2(56, 44)) / 50f));
+            g.Poly(R.Circle(64, 98, 7, 16), dark); g.Poly(R.Circle(64, 98, 5, 16), acc);
+            g.Poly(new[] { new Vector2(60, 20), new Vector2(68, 20), new Vector2(68, 30), new Vector2(60, 30) }, R.Hex("#5a3a22"));
+            int waves = party ? 3 : 2;
+            foreach (var sd in new[] { -1f, 1f })
+                for (int i = 0; i < waves; i++)
+                {
+                    float r = 46 + i * 9;
+                    var arc = new Vector2[7];
+                    for (int k = 0; k < 7; k++) { float a = (sd > 0 ? -0.55f : Mathf.PI - 0.55f) + k * 1.1f / 6f; arc[k] = new Vector2(64 + Mathf.Cos(a) * r, 66 + Mathf.Sin(a) * r); }
+                    g.Polyline(arc, 4f, new Color(acc.r, acc.g, acc.b, 0.9f - i * 0.2f), false);
+                }
+        }
+
+        /// <summary>Provocação: escudo com o grito (ondas) saindo para os lados.</summary>
+        private static void Shout(R g, Color acc, Color dark)
+        {
+            var shield = new[] { new Vector2(44, 30), new Vector2(84, 30), new Vector2(86, 70), new Vector2(64, 102), new Vector2(42, 70) };
+            Shape(g, shield, R.Hex("#8a8f98"), dark);
+            g.Poly(new[] { new Vector2(50, 36), new Vector2(78, 36), new Vector2(80, 68), new Vector2(64, 92), new Vector2(48, 68) }, R.Hex("#3d5a80"));
+            g.Poly(new[] { new Vector2(60, 44), new Vector2(68, 44), new Vector2(66, 70), new Vector2(62, 70) }, acc);
+            g.Poly(R.Circle(64, 80, 4.5f, 12), acc);
+            foreach (var sd in new[] { -1f, 1f })
+                for (int i = 0; i < 3; i++)
+                {
+                    float r = 34 + i * 10;
+                    var arc = new Vector2[7];
+                    for (int k = 0; k < 7; k++) { float a = (sd > 0 ? -0.6f : Mathf.PI - 0.6f) + k * 1.2f / 6f; arc[k] = new Vector2(64 + Mathf.Cos(a) * r, 62 + Mathf.Sin(a) * r); }
+                    g.Polyline(arc, 4f, new Color(acc.r, acc.g, acc.b, 0.95f - i * 0.25f), false);
+                }
         }
 
         private static void Burst(R g, float cx, float cy, float r, int n, Color c)

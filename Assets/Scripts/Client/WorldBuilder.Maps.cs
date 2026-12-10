@@ -9,6 +9,13 @@ namespace Kezor.Client
     public static partial class WorldBuilder
     {
         // ---------------------------------------------------------------- comum
+        /// <summary>Perto de algum obstáculo do servidor (pilar, poça, coluna) com folga <paramref name="r"/>.</summary>
+        private static bool NearObstacle(float x, float z, float r)
+        {
+            foreach (var o in _map.Obstacles) if (Vector2.Distance(new Vector2(x, z), new Vector2(o.X, o.Z)) < o.R + r) return true;
+            return false;
+        }
+
         private static bool NearPortal(float x, float z, float r)
         {
             foreach (var p in _map.Portals) if (Vector2.Distance(new Vector2(x, z), new Vector2(p.X, p.Z)) < r) return true;
@@ -150,11 +157,38 @@ namespace Kezor.Client
                 water.Ring(new Vector3(o.X, -0.48f, o.Z), o.R * 0.35f, o.R * 0.42f, 12, waterGlow);
             }
             var rnd = new System.Random(IsGloom ? 9090 : 7070);
-            if (IsGloom) BuildGloomIsle(water, rnd);
+            if (IsGloom) BuildGloomIsle(water, rnd, parent);
             KezorLook.MakeObject(IsGloom ? "Poças do Pântano Lúgubre" : "Poças de turfa", water.ToMesh("pools"), parent);
+
+            // nas poças (kezor_brejo.py): ilhas de nenúfares boiando fora do anel de brilho e joelhos de raiz rasgando a água perto da
+            // margem; no Lúgubre, poucos nenúfares e mais raízes, tudo puxado para o cinza. Lote próprio, sem colisão (a poça já bloqueia).
+            var lilies = Env("NenufaresBrejo"); var knees = Env("RaizesBrejo");
+            if (lilies != null || knees != null)
+            {
+                var pond = new StaticBatch();
+                var prnd = new System.Random(IsGloom ? 9191 : 7171);
+                var pondTint = IsGloom ? new Color(0.62f, 0.66f, 0.68f) : Color.white;
+                foreach (var o in _map.Obstacles)
+                {
+                    int nl = lilies == null ? 0 : (IsGloom ? prnd.Next(2) : 1 + prnd.Next(Mathf.Clamp(Mathf.RoundToInt(o.R / 1.5f), 1, 3)));
+                    for (int k = 0; k < nl; k++)
+                    {
+                        float a = (float)prnd.NextDouble() * Mathf.PI * 2f, rr = o.R * (0.5f + (float)prnd.NextDouble() * 0.3f);
+                        float s = Mathf.Clamp(o.R * 0.35f, 0.7f, 1.3f) * (0.8f + (float)prnd.NextDouble() * 0.4f);
+                        pond.Add(lilies!, new Vector3(o.X + Mathf.Cos(a) * rr, -0.49f, o.Z + Mathf.Sin(a) * rr), Quaternion.Euler(0, (float)prnd.NextDouble() * 360f, 0), Vector3.one * s, pondTint);
+                    }
+                    if (knees != null && o.R > 1.6f && prnd.NextDouble() < (IsGloom ? 0.8 : 0.5))
+                    {
+                        float a = (float)prnd.NextDouble() * Mathf.PI * 2f, rr = o.R * 0.82f;
+                        pond.Add(knees, new Vector3(o.X + Mathf.Cos(a) * rr, -0.5f, o.Z + Mathf.Sin(a) * rr), Quaternion.Euler(0, (float)prnd.NextDouble() * 360f, 0), Vector3.one * (0.9f + (float)prnd.NextDouble() * 0.4f), pondTint);
+                    }
+                }
+                if (pond.VertexCount > 0) pond.Build(IsGloom ? "Pântano Lúgubre — nenúfares e raízes (Blender)" : "Pântano — nenúfares e raízes (Blender)", parent);
+            }
 
             var batch = new StaticBatch();
             var dead = Env("ArvoreMorta"); var stump = Env("TocoPantano"); var reed = Env("Junco"); var mush = Env("CogumeloFatuo"); var rock = Env("Pedra");
+            var mangrove = Env("ArvoreMangue");   // kezor_pantano.py: metade das árvores do brejo (as outras seguem mortas)
             var proc = new MeshBuilder();
             for (int k = 0; k < 700; k++)
             {
@@ -181,6 +215,7 @@ namespace Kezor.Client
                 {   // Lúgubre: juncos cinzentos, mais árvores mortas e nada de cogumelo-fátuo (as luzes são as fátuas flutuando)
                     tint = Color.Lerp(new Color(0.55f, 0.6f, 0.58f), new Color(0.7f, 0.75f, 0.72f), (float)rnd.NextDouble());
                     if (nearPool && reed != null) batch.Add(reed, p, rot, Vector3.one * s, tint);
+                    else if (kind < 0.2 && mangrove != null) batch.Add(mangrove, p, rot, Vector3.one * (s * 0.75f), new Color(0.62f, 0.68f, 0.64f));
                     else if (kind < 0.5 && dead != null) batch.Add(dead, p, rot, Vector3.one * (s * 1.3f), new Color(0.5f, 0.54f, 0.52f));
                     else if (kind < 0.68 && stump != null) batch.Add(stump, p, rot, Vector3.one * s, new Color(0.6f, 0.62f, 0.6f));
                     else if (kind < 0.78 && rock != null) batch.Add(rock, p, rot, Vector3.one * (s * 0.7f), new Color(0.5f, 0.55f, 0.52f));
@@ -189,6 +224,7 @@ namespace Kezor.Client
                     continue;
                 }
                 if (nearPool && reed != null) batch.Add(reed, p, rot, Vector3.one * s, tint);
+                else if (kind < 0.16 && mangrove != null) batch.Add(mangrove, p, rot, Vector3.one * (s * 0.75f), Color.white);
                 else if (kind < 0.32 && dead != null) batch.Add(dead, p, rot, Vector3.one * (s * 1.2f), new Color(0.7f, 0.72f, 0.66f));
                 else if (kind < 0.5 && stump != null) batch.Add(stump, p, rot, Vector3.one * s, Color.white);
                 else if (kind < 0.62 && mush != null) batch.Add(mush, p, rot, Vector3.one * s, Color.white);
@@ -200,27 +236,71 @@ namespace Kezor.Client
                     proc.Cylinder(Vector3.zero, 0.25f, 0.1f, 3f, 5, KezorLook.Hex("#3a312a"));
                 }
             }
+            BuildSwampLandmarks(batch, rnd);
             batch.Build(IsGloom ? "Pântano Lúgubre (Blender)" : "Pântano (Blender)", parent, occluder: true);
             if (proc.VertexCount > 0) KezorLook.MakeObject(IsGloom ? "Pântano Lúgubre" : "Pântano", proc.ToMesh("swamp"), parent, occluder: true);
         }
 
+        /// <summary>
+        /// Marcos do brejo (kezor_pantano.py): barcos de pesca meio afundados na beira das poças grandes, com a proa para a água,
+        /// e cabanas de palafita desabando longe das trilhas. No Lúgubre ficam cinzentos e longe da Ilha do Afogador.
+        /// </summary>
+        private static void BuildSwampLandmarks(StaticBatch batch, System.Random rnd)
+        {
+            var tint = IsGloom ? new Color(0.62f, 0.68f, 0.64f) : Color.white;
+            bool Isle(float x, float z, float c) => IsGloom && Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.IsleX, MapDefinition.IsleZ)) < MapDefinition.IsleRingRadius + c + 4f;
+            var placed = new System.Collections.Generic.List<Vector3>();
+            var boat = Env("BarcoAfundado");
+            if (boat != null)
+            {
+                int n = 0;
+                foreach (var o in _map.Obstacles)
+                {
+                    if (n >= 3 || o.R < 2.5f || rnd.NextDouble() < 0.4) continue;
+                    float a = (float)rnd.NextDouble() * Mathf.PI * 2f;
+                    var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    float x = o.X + dir.x * (o.R + 1.4f), z = o.Z + dir.y * (o.R + 1.4f);
+                    if (NearPortal(x, z, 8f) || Isle(x, z, 3f) || Vector2.Distance(new Vector2(x, z), new Vector2(_map.RespawnX, _map.RespawnZ)) < 10f) continue;
+                    bool bad = false;
+                    foreach (var q in _map.Obstacles) if ((q.X != o.X || q.Z != o.Z) && Vector2.Distance(new Vector2(x, z), new Vector2(q.X, q.Z)) < q.R + 2.5f) { bad = true; break; }
+                    if (bad) continue;
+                    // a proa (-Y no Blender, +Z no Unity) aponta para o centro da poça
+                    var rot = Quaternion.LookRotation(new Vector3(-dir.x, 0f, -dir.y)) * Quaternion.Euler(0, (float)rnd.NextDouble() * 30f - 15f, 0);
+                    batch.Add(boat, new Vector3(x, Height(x, z) - 0.15f, z), rot, Vector3.one, tint);
+                    placed.Add(new Vector3(x, 3f, z));
+                    n++;
+                }
+            }
+            ScatterLandmarks(batch, rnd, placed, Env("PalafitaRuina"), 2, 3.5f, 12f, 60f, 0.95f, 1.1f, 0.1f, Isle, tint);
+        }
+
         /// <summary>Ilha do Afogador: anel de pilares quebrados dentro do anel de poças e o altar com brilho verde-frio no centro.</summary>
-        private static void BuildGloomIsle(MeshBuilder b, System.Random rnd)
+        private static void BuildGloomIsle(MeshBuilder b, System.Random rnd, Transform parent)
         {
             float cx = MapDefinition.IsleX, cz = MapDefinition.IsleZ;
             var stone = KezorPalette.PantanoLugubre.Pedra;
             var glow = KezorLook.Glow(KezorLook.Hex(KezorPalette.PantanoLugubre.Fatua), 0.35f);
+            // modelos do Blender (kezor_afogador.py): pilar afogado de 4,4 m (encurtado na altura sorteada) e o altar com o cristal
+            var pillar = Env("PilarAfogado"); var altar = Env("AltarAfogador");
+            var isle = new StaticBatch();
             for (int k = 0; k < 8; k++)
             {
                 float a = k * Mathf.PI / 4f + 0.2f, r = 7.5f;
                 float x = cx + Mathf.Cos(a) * r, z = cz + Mathf.Sin(a) * r;
                 float h = 1.2f + (float)rnd.NextDouble() * 3.2f;   // quebrados em alturas diferentes
-                b.Cylinder(new Vector3(x, Height(x, z) - 0.2f, z), 0.7f, 0.6f, h, 7, KezorLook.Hex(stone[k & 1]), KezorLook.Hex(stone[1]));
+                var at = new Vector3(x, Height(x, z) - 0.2f, z);
+                if (pillar != null) isle.Add(pillar, at, Quaternion.Euler(0, k * 47f, 0), new Vector3(1f, h / 4.4f, 1f), Color.white);
+                else b.Cylinder(at, 0.7f, 0.6f, h, 7, KezorLook.Hex(stone[k & 1]), KezorLook.Hex(stone[1]));
             }
             float y = Height(cx + 3f, cz);
-            b.Box(new Vector3(cx + 3f, y + 0.35f, cz), new Vector3(3.2f, 0.7f, 2.2f), KezorLook.Hex(stone[0]), KezorLook.Hex(stone[1]));   // altar
-            b.Box(new Vector3(cx + 3f, y + 0.95f, cz), new Vector3(2.2f, 0.5f, 1.4f), KezorLook.Hex(stone[1]));
-            b.Gem(new Vector3(cx + 3f, y + 1.7f, cz), 0.35f, 0.9f, glow);
+            if (altar != null) isle.Add(altar, new Vector3(cx + 3f, y, cz), Quaternion.LookRotation(Vector3.left), Vector3.one, Color.white);
+            else
+            {
+                b.Box(new Vector3(cx + 3f, y + 0.35f, cz), new Vector3(3.2f, 0.7f, 2.2f), KezorLook.Hex(stone[0]), KezorLook.Hex(stone[1]));   // altar
+                b.Box(new Vector3(cx + 3f, y + 0.95f, cz), new Vector3(2.2f, 0.5f, 1.4f), KezorLook.Hex(stone[1]));
+                b.Gem(new Vector3(cx + 3f, y + 1.7f, cz), 0.35f, 0.9f, glow);
+            }
+            isle.Build("Ilha do Afogador (Blender)", parent, occluder: true);
             b.Ring(new Vector3(cx, Height(cx, cz) + 0.04f, cz), 5.4f, 5.9f, 28, glow);
         }
 
@@ -319,17 +399,25 @@ namespace Kezor.Client
             float cx = (look.CarpetX0 + look.CarpetX1) / 2f, cw = look.CarpetX1 - look.CarpetX0;
             floor.Box(new Vector3(cx, 0.01f, look.CarpetZ), new Vector3(cw, 0.02f, 2.4f), KezorLook.Hex(look.Carpet));
             floor.Box(new Vector3(cx, 0.02f, look.CarpetZ), new Vector3(cw, 0.02f, 0.2f), KezorLook.Glow(KezorLook.Hex(look.Glow), 0.6f));
-            // velas (Catacumbas): castiçal baixo com chama emissiva e luz quente fraca
+            // velas (Catacumbas): o candelabro de ferro do kit gótico (kezor_gotico.py); sem ele, castiçal baixo com chama emissiva
+            var candelabra = Env("Candelabro");
+            var candleBatch = new StaticBatch();
             foreach (var (vx, vz) in look.Candles)
             {
-                floor.Cylinder(new Vector3(vx, 0, vz), 0.18f, 0.12f, 0.9f, 6, KezorLook.Hex(look.Throne[1]));
-                floor.Gem(new Vector3(vx, 1.05f, vz), 0.07f, 0.18f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+                if (candelabra != null) candleBatch.Add(candelabra, new Vector3(vx, 0, vz), Quaternion.Euler(0, (vx * 31f + vz * 17f) % 360f, 0), Vector3.one, Color.white);
+                else
+                {
+                    floor.Cylinder(new Vector3(vx, 0, vz), 0.18f, 0.12f, 0.9f, 6, KezorLook.Hex(look.Throne[1]));
+                    floor.Gem(new Vector3(vx, 1.05f, vz), 0.07f, 0.18f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+                }
                 LocalLights.Add(new Vector3(vx, 1.4f, vz), KezorLook.Hex(look.Glow), 7f);
             }
+            if (candleBatch.VertexCount > 0) candleBatch.Build(look.Name + " — candelabros (Blender)", parent);
             KezorLook.MakeObject(look.Name + " — chão", floor.ToMesh("dungeon floor"), parent);
 
             // paredes: blocos de 2 m nas bordas dos retângulos onde o lado de fora é parede (não há outro chão)
             var walls = new StaticBatch { Building = true };
+            var decor = new StaticBatch();   // miudezas de salão (entulho, crânios, caixões, velas): sem a troca de material das paredes
             var wallPf = Env("ParedeCripta");
             var proc = new MeshBuilder();
             var wallCol = KezorLook.Hex(look.Wall);
@@ -372,20 +460,57 @@ namespace Kezor.Client
                     if (crystal != null) walls.Add(crystal, new Vector3(x, 0, z), Quaternion.Euler(0, (float)rnd.NextDouble() * 360, 0), Vector3.one * (1.2f + (float)rnd.NextDouble() * 0.9f), Color.white);
                 }
             }
+            // Cripta: vigias de vidro negro de costas para as paredes compridas dos salões e montes de cacos caídos do teto
+            var statue = Env("EstatuaVigia"); var shards = Env("EstilhacosVidro");
+            if (look.Crystals && (statue != null || shards != null))
+            {
+                var crnd = new System.Random(5252);
+                foreach (var f in _map.Floors)
+                {
+                    float w = f.X1 - f.X0, d = f.Z1 - f.Z0;
+                    if (w < 12 || d < 12) continue;
+                    bool alongX = w >= d;   // as estátuas ficam nas duas paredes compridas, olhando para o meio
+                    if (statue != null)
+                        for (int i = 0; i < 2; i++)
+                        {
+                            float u = Mathf.Lerp(0.3f, 0.7f, i);
+                            float x = alongX ? Mathf.Lerp(f.X0, f.X1, u) : (i == 0 ? f.X0 + 1.3f : f.X1 - 1.3f);
+                            float z = alongX ? (i == 0 ? f.Z0 + 1.3f : f.Z1 - 1.3f) : Mathf.Lerp(f.Z0, f.Z1, u);
+                            if (!CryptFloor(x, z) || NearObstacle(x, z, 1.6f)) continue;
+                            var inward = new Vector3((f.X0 + f.X1) / 2f - x, 0, (f.Z0 + f.Z1) / 2f - z);
+                            if (alongX) inward.x = 0; else inward.z = 0;
+                            decor.Add(statue, new Vector3(x, 0, z), Quaternion.LookRotation(inward.normalized), Vector3.one, Color.white);
+                        }
+                    if (shards != null)
+                        for (int i = 0; i < 4; i++)
+                        {
+                            float x = Mathf.Lerp(f.X0 + 2.5f, f.X1 - 2.5f, (float)crnd.NextDouble()), z = Mathf.Lerp(f.Z0 + 2.5f, f.Z1 - 2.5f, (float)crnd.NextDouble());
+                            if (NearObstacle(x, z, 1.5f) || Mathf.Abs(z - look.CarpetZ) < 2f) continue;   // fora do tapete do trono
+                            decor.Add(shards, new Vector3(x, 0, z), Quaternion.Euler(0, (float)crnd.NextDouble() * 360f, 0), Vector3.one * (0.8f + (float)crnd.NextDouble() * 0.5f), Color.white);
+                        }
+                }
+            }
             // trono do soberano
             var throne = new MeshBuilder();
             float tx = look.ThroneX, tz = look.CarpetZ;
-            throne.Box(new Vector3(tx, 0.3f, tz), new Vector3(2.6f, 0.6f, 4f), KezorLook.Hex(look.Throne[1]));
-            throne.Box(new Vector3(tx + 1.1f, 2.0f, tz), new Vector3(0.6f, 3.4f, 2.6f), KezorLook.Hex(look.Throne[0]));
-            throne.Gem(new Vector3(tx + 0.8f, 3.9f, tz), 0.4f, 0.9f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+            // modelo do Blender por masmorra (kezor_tronos2.py), de frente para o oeste; sem ele, as caixas e a gema de antes
+            string throneModel = look.Ruins ? "Environment/TronoCidadela" : look.Crystals ? "Environment/TronoCripta" : "Environment/TronoOssario";
+            if (!PlaceThrone(throneModel, "Trono do soberano", parent, new Vector3(tx, 0f, tz)))
+            {
+                throne.Box(new Vector3(tx, 0.3f, tz), new Vector3(2.6f, 0.6f, 4f), KezorLook.Hex(look.Throne[1]));
+                throne.Box(new Vector3(tx + 1.1f, 2.0f, tz), new Vector3(0.6f, 3.4f, 2.6f), KezorLook.Hex(look.Throne[0]));
+                throne.Gem(new Vector3(tx + 0.8f, 3.9f, tz), 0.4f, 0.9f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+            }
             if (look.Ruins)
             {   // Cidadela: colunas partidas em alturas diferentes (os obstáculos do servidor), com uma racha de brasa, e entulho nas paredes
                 var stoneA = KezorLook.Hex(look.SlabA); var stoneB = KezorLook.Hex(look.SlabB);
                 var ember = KezorLook.Glow(KezorLook.Hex(look.Glow), 0.5f);
                 var rrnd = new System.Random(7171);
+                var rubbleRock = Env("Pedra");
                 foreach (var o in _map.Obstacles)
                 {
                     float h = 1.6f + (float)rrnd.NextDouble() * 3.4f;
+                    if (PlacePillar("Environment/ColunaPartida", "Coluna partida", parent, o, h / 3.5f, (float)rrnd.NextDouble() * 360f)) continue;
                     throne.Cylinder(new Vector3(o.X, 0, o.Z), o.R * 0.95f, o.R * 0.85f, h, 8, stoneA, stoneB);
                     throne.Box(new Vector3(o.X + o.R * 0.8f, h * 0.5f, o.Z), new Vector3(0.08f, h * 0.7f, 0.25f), ember);   // racha de brasa
                 }
@@ -398,7 +523,10 @@ namespace Kezor.Client
                         float x = side ? (rrnd.NextDouble() < 0.5 ? f.X0 + 1f : f.X1 - 1f) : Mathf.Lerp(f.X0 + 2, f.X1 - 2, (float)rrnd.NextDouble());
                         float z = side ? Mathf.Lerp(f.Z0 + 2, f.Z1 - 2, (float)rrnd.NextDouble()) : (rrnd.NextDouble() < 0.5 ? f.Z0 + 1f : f.Z1 - 1f);
                         float s = 0.6f + (float)rrnd.NextDouble() * 0.7f;
-                        throne.Ico(new Vector3(x, 0.25f * s, z), new Vector3(1.1f, 0.5f, 0.9f) * s, (i & 1) == 0 ? stoneA : stoneB, 0.25f, i * 31 + (int)x);
+                        if (rubbleRock != null)   // entulho: a pedra do Blender com a cor das lajes
+                            decor.Add(rubbleRock, new Vector3(x, -0.1f, z), Quaternion.Euler(0, (float)rrnd.NextDouble() * 360f, 0), new Vector3(1.1f, 0.6f, 0.95f) * s,
+                                      ((i & 1) == 0 ? stoneA : stoneB) * 1.6f);
+                        else throne.Ico(new Vector3(x, 0.25f * s, z), new Vector3(1.1f, 0.5f, 0.9f) * s, (i & 1) == 0 ? stoneA : stoneB, 0.25f, i * 31 + (int)x);
                     }
                 }
             }
@@ -407,10 +535,12 @@ namespace Kezor.Client
                 var bone = KezorLook.Hex(KezorPalette.Mundo.Osso[1]); var boneDark = KezorLook.Hex(KezorPalette.Mundo.Osso[0]);
                 foreach (var o in _map.Obstacles)
                 {
+                    if (PlacePillar("Environment/PilarOssos", "Pilar de ossos", parent, o, 1f, (o.X * 37f + o.Z * 11f) % 360f)) continue;
                     throne.Cylinder(new Vector3(o.X, 0, o.Z), o.R * 0.95f, o.R * 0.8f, 3.4f, 7, boneDark);
                     for (int k = 0; k < 4; k++) throne.Box(new Vector3(o.X, 0.6f + k * 0.8f, o.Z), new Vector3(o.R * 1.9f, 0.18f, o.R * 1.9f), bone);
                 }
                 var brnd = new System.Random(6161);
+                var skulls = Env("PilhaCranios"); var coffin = Env("Caixao"); var floorCandles = Env("VelasChao");
                 foreach (var f in _map.Floors)
                 {
                     if (f.X1 - f.X0 < 12 || f.Z1 - f.Z0 < 12) continue;
@@ -420,13 +550,23 @@ namespace Kezor.Client
                         float x = side ? (brnd.NextDouble() < 0.5 ? f.X0 + 0.9f : f.X1 - 0.9f) : Mathf.Lerp(f.X0 + 2, f.X1 - 2, (float)brnd.NextDouble());
                         float z = side ? Mathf.Lerp(f.Z0 + 2, f.Z1 - 2, (float)brnd.NextDouble()) : (brnd.NextDouble() < 0.5 ? f.Z0 + 0.9f : f.Z1 - 0.9f);
                         float s = 0.5f + (float)brnd.NextDouble() * 0.5f;
-                        throne.Box(new Vector3(x, 0.2f * s, z), new Vector3(1.2f * s, 0.4f * s, 1.0f * s), boneDark);
-                        throne.Gem(new Vector3(x, 0.55f * s, z), 0.22f * s, 0.3f * s, bone);
+                        // junto da parede: pilhas de crânios, caixões encostados e velas no chão (kit gótico); sem eles, caixa e gema de osso
+                        bool alongZ = side;   // na parede oeste/leste o caixão corre em Z
+                        double pick = brnd.NextDouble();
+                        if (pick < 0.5 && skulls != null) decor.Add(skulls, new Vector3(x, 0, z), Quaternion.Euler(0, (float)brnd.NextDouble() * 360f, 0), Vector3.one * (0.8f + s * 0.4f), Color.white);
+                        else if (pick < 0.75 && coffin != null) decor.Add(coffin, new Vector3(x, 0, z), Quaternion.Euler(0, (alongZ ? 0f : 90f) + (float)brnd.NextDouble() * 16f - 8f, 0), Vector3.one, Color.white);
+                        else if (floorCandles != null) decor.Add(floorCandles, new Vector3(x, 0, z), Quaternion.Euler(0, (float)brnd.NextDouble() * 360f, 0), Vector3.one, Color.white);
+                        else
+                        {
+                            throne.Box(new Vector3(x, 0.2f * s, z), new Vector3(1.2f * s, 0.4f * s, 1.0f * s), boneDark);
+                            throne.Gem(new Vector3(x, 0.55f * s, z), 0.22f * s, 0.3f * s, bone);
+                        }
                     }
                 }
             }
             KezorLook.MakeObject("Trono", throne.ToMesh("throne"), parent);
             walls.Build(look.Name + " (Blender)", parent, occluder: true);
+            if (decor.VertexCount > 0) decor.Build(look.Name + " — miudezas (Blender)", parent);
             if (proc.VertexCount > 0) KezorLook.MakeObject(look.Name + " — paredes", proc.ToMesh("dungeon walls"), parent, occluder: true);
         }
     }

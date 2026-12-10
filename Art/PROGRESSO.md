@@ -30,45 +30,165 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Mercadora Tália | Npcs/MercadoraTalia.fbx | 548 |
 | Ferreiro Bram | Npcs/FerreiroBram.fbx | 512 |
 | Sentinela Orvo | Npcs/SentinelaOrvo.fbx | 636 |
-| Lince da Geada (Direção 2.0, `kezor_monsters2.py`, id 13; Body → Head, Leg0..Leg3) | Monsters/LinceGeada.fbx | 9 856 |
-| Escorpião de Sal (Direção 2.0, `kezor_monsters2.py`, id 25; Body → Leg0..Leg7) | Monsters/EscorpiaoSal.fbx | 8 890 |
-| Harpia da Nevasca (Direção 2.0, `kezor_monsters2.py`, id 21; Body → Head, WingL, WingR) | Monsters/HarpiaNevasca.fbx | 8 294 |
-| Cavaleiro Hibernal (Direção 2.0, `kezor_monsters2.py`, id 24; humanoide) | Monsters/CavaleiroHibernal.fbx | 8 384 |
+| Lince da Geada (Direção 2.0, `kezor_monsters2.py`, id 13; Body → Head, Leg0..Leg3) | Monsters/LinceGeada.fbx | 3 200 |
+| Escorpião de Sal (Direção 2.0, `kezor_monsters2.py`, id 25; Body → Leg0..Leg7) | Monsters/EscorpiaoSal.fbx | 4 338 |
+| Harpia da Nevasca (Direção 2.0, `kezor_monsters2.py`, id 21; Body → Head, WingL, WingR) | Monsters/HarpiaNevasca.fbx | 5 334 |
+| Cavaleiro Hibernal (Direção 2.0, `kezor_monsters2.py`, id 24; humanoide) | Monsters/CavaleiroHibernal.fbx | 7 828 |
 | Gigante de Sal (Direção 2.0, `kezor_monsters2.py`, id 26; pivôs do golem) | Monsters/GiganteSal.fbx | 3 680 |
-| Serpe de Geada (Direção 2.0, `kezor_monsters2.py`, id 16; Body → Head, WingL, WingR) | Monsters/SerpeGeada.fbx | 9 225 |
+| Serpe de Geada (Direção 2.0, `kezor_monsters2.py`, id 16; Body → Head, WingL, WingR) | Monsters/SerpeGeada.fbx | 4 257 |
 | Vigia de Gelo Rubro (Direção 2.0, `kezor_monsters2.py`, id 14; pivôs do golem) | Monsters/VigiaGeloRubro.fbx | 2 088 |
-| Ossada Congelada (Direção 2.0, `kezor_monsters2.py`, id 15; pivôs humanos) | Monsters/OssadaCongelada.fbx | 6 930 |
-| Eremita da Geada (Direção 2.0, `kezor_monsters2.py`, id 23; pivôs humanos, corcunda) | Monsters/EremitaGeada.fbx | 6 996 |
-| Brutamontes do Pico (Direção 2.0, `kezor_monsters2.py`, id 22; pivôs do golem) | Monsters/BrutamontesPico.fbx | 16 230 |
+| Ossada Congelada (Direção 2.0, `kezor_monsters2.py`, id 15; pivôs humanos) | Monsters/OssadaCongelada.fbx | 5 904 |
+| Eremita da Geada (Direção 2.0, `kezor_monsters2.py`, id 23; pivôs humanos, corcunda) | Monsters/EremitaGeada.fbx | 5 564 |
+| Brutamontes do Pico (Direção 2.0, `kezor_monsters2.py`, id 22; pivôs do golem) | Monsters/BrutamontesPico.fbx | 8 850 |
 | Rainha da Geada Eterna (Direção 2.0, `kezor_monsters2.py`, id 56, chefe; rig do espectro: braços e Orb0..2) | Monsters/RainhaGeada.fbx | 7 558 |
-| Vigia Ossudo (Direção 2.0, `kezor_monsters2.py`, id 17; pivôs humanos) | Monsters/VigiaOssudo.fbx | 6 698 |
+| Vigia Ossudo (Direção 2.0, `kezor_monsters2.py`, id 17; pivôs humanos) | Monsters/VigiaOssudo.fbx | 5 442 |
 | Mortalha Errante (Direção 2.0, `kezor_monsters2.py`, id 18; rig do espectro: braços e Orb0..2) | Monsters/MortalhaErrante.fbx | 3 246 |
-| Carniceiro de Ossos (Direção 2.0, `kezor_monsters2.py`, id 19; pivôs do golem) | Monsters/CarniceiroOssos.fbx | 20 612 |
-| Sacerdote Ossário (Direção 2.0, `kezor_monsters2.py`, id 20; pivôs humanos) | Monsters/SacerdoteOssario.fbx | 5 988 |
+| Carniceiro de Ossos (Direção 2.0, `kezor_monsters2.py`, id 19; pivôs do golem) | Monsters/CarniceiroOssos.fbx | 5 384 |
+| Sacerdote Ossário (Direção 2.0, `kezor_monsters2.py`, id 20; pivôs humanos) | Monsters/SacerdoteOssario.fbx | 5 188 |
 | Arquiconde de Ossário (Direção 2.0, `kezor_monsters2.py`, id 55, chefe; pivôs humanos) | Monsters/ArquicondeOssario.fbx | 9 754 |
-| Nômade Ressequido (Direção 2.0, `kezor_monsters2.py`, id 27; pivôs humanos) | Monsters/NomadeRessequido.fbx | 4 512 |
+| Nômade Ressequido (Direção 2.0, `kezor_monsters2.py`, id 27; pivôs humanos) | Monsters/NomadeRessequido.fbx | 4 132 |
 | Vidente das Areias (Direção 2.0, `kezor_monsters2.py`, id 28; pivôs humanos) | Monsters/VidenteAreias.fbx | 3 892 |
 | Tirano de Sal Rubro (Direção 2.0, `kezor_monsters2.py`, id 57, chefe; pivôs humanos) | Monsters/TiranoSalRubro.fbx | 3 376 |
-| Sanguessuga Lúgubre (Direção 2.0, `kezor_monsters2.py`, id 29; Body → Head, Leg0..5) | Monsters/SanguessugaLugubre.fbx | 6 958 |
-| Ogro do Lodo (Direção 2.0, `kezor_monsters2.py`, id 30; pivôs humanos) | Monsters/OgroLodo.fbx | 5 710 |
+| Sanguessuga Lúgubre (Direção 2.0, `kezor_monsters2.py`, id 29; Body → Head, Leg0..5) | Monsters/SanguessugaLugubre.fbx | 2 480 |
+| Ogro do Lodo (Direção 2.0, `kezor_monsters2.py`, id 30; pivôs humanos) | Monsters/OgroLodo.fbx | 4 524 |
 | Lamentadora (Direção 2.0, `kezor_monsters2.py`, id 31; rig do espectro: braços e Orb0..2) | Monsters/Lamentadora.fbx | 2 414 |
 | Guardião Afogado (Direção 2.0, `kezor_monsters2.py`, id 32; pivôs da sentinela) | Monsters/GuardiaoAfogado.fbx | 3 850 |
 | Afogador Ancestral (Direção 2.0, `kezor_monsters2.py`, id 58, chefe; pivôs humanos) | Monsters/AfogadorAncestral.fbx | 5 436 |
-| Sentinela Partida (Direção 2.0, `kezor_monsters2.py`, id 33; pivôs da sentinela) | Monsters/SentinelaPartida.fbx | 4 940 |
-| Cão de Brasa Negra (Direção 2.0, `kezor_monsters2.py`, id 34; hierarquia do lobo) | Monsters/CaoBrasaNegra.fbx | 15 712 |
+| Sentinela Partida (Direção 2.0, `kezor_monsters2.py`, id 33; pivôs da sentinela) | Monsters/SentinelaPartida.fbx | 4 380 |
+| Cão de Brasa Negra (Direção 2.0, `kezor_monsters2.py`, id 34; hierarquia do lobo) | Monsters/CaoBrasaNegra.fbx | 6 542 |
 | Colosso Rachado (Direção 2.0, `kezor_monsters2.py`, id 35; pivôs do golem) | Monsters/ColossoRachado.fbx | 3 896 |
-| Juiz Sem Rosto (Direção 2.0, `kezor_monsters2.py`, id 36; pivôs humanos) | Monsters/JuizSemRosto.fbx | 6 748 |
-| Arauto da Ruptura (Direção 2.0, `kezor_monsters2.py`, id 37; rig do espectro) | Monsters/ArautoRuptura.fbx | 4 754 |
+| Juiz Sem Rosto (Direção 2.0, `kezor_monsters2.py`, id 36; pivôs humanos) | Monsters/JuizSemRosto.fbx | 4 828 |
+| Arauto da Ruptura (Direção 2.0, `kezor_monsters2.py`, id 37; rig do espectro) | Monsters/ArautoRuptura.fbx | 4 114 |
 | Rei Partido (Direção 2.0, `kezor_monsters2.py`, id 59, chefe; pivôs humanos) | Monsters/ReiPartido.fbx | 9 616 |
 | Faísca Faminta (Direção 2.0, `kezor_monsters2.py`, id 38; rig da mariposa) | Monsters/FaiscaFaminta.fbx | 5 304 |
 | Carvoeiro Oco (Direção 2.0, `kezor_monsters2.py`, id 39; pivôs humanos) | Monsters/CarvoeiroOco.fbx | 3 966 |
-| Atiçador de Cinzas (Direção 2.0, `kezor_monsters2.py`, id 40; pivôs humanos) | Monsters/AticadorCinzas.fbx | 5 086 |
+| Atiçador de Cinzas (Direção 2.0, `kezor_monsters2.py`, id 40; pivôs humanos) | Monsters/AticadorCinzas.fbx | 4 212 |
 | Bruto de Escória (Direção 2.0, `kezor_monsters2.py`, id 41; pivôs do golem) | Monsters/BrutoEscoria.fbx | 3 600 |
 | Devorador de Brasas (Direção 2.0, `kezor_monsters2.py`, id 62, chefe; pivôs do golem) | Monsters/DevoradorBrasas.fbx | 8 568 |
 | Estilhaço da Fenda (Direção 2.0, `kezor_monsters2.py`, id 54; pivôs humanos) | Monsters/EstilhacoFenda.fbx | 1 668 |
 | Colosso da Geada Rubra (Direção 2.0, `kezor_monsters2.py`, id 53, chefe; pivôs humanos) | Monsters/ColossoGeadaRubra.fbx | 1 920 |
-| Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
+| Traços de raça (Direção 2.0, `kezor_racas.py`; Piece no osso Head, só sem elmo) | Equip/Raca_Silvano, Raca_Umbral, Raca_Cinzano, Raca_Rochano.fbx | 2 774 / 864 / 2 052 / 1 964 |
+| Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 3 376 |
+| Pira da Vigília (Direção 2.0, `kezor_vigilia.py`, mapa 11) | Environment/PiraVigilia.fbx | 3 278 |
+| Arco da Vigília (Direção 2.0, `kezor_vigilia.py`, portões das ondas) | Environment/ArcoVigilia.fbx | 1 402 |
+| Trono da Rainha (Direção 2.0, `kezor_tronos.py`, cume do Pico, mapa 7) | Environment/TronoGelo.fbx | 836 |
+| Trono do Tirano (Direção 2.0, `kezor_tronos.py`, Templo de Sal, mapa 8) | Environment/TronoSal.fbx | 1 072 |
+| Portão do cerco (Direção 2.0, `kezor_cerco.py`, estrutura 0) | Environment/CercoPortao.fbx | 3 144 |
+| Estátua guardiã (Direção 2.0, `kezor_cerco.py`, estrutura 1) | Environment/CercoEstatua.fbx | 1 368 |
+| Torre de guarda (Direção 2.0, `kezor_cerco.py`, estrutura 2) | Environment/CercoTorre.fbx | 1 950 |
+| Pedra da Vida (Direção 2.0, `kezor_cerco.py`, estrutura 3) | Environment/CercoPedraVida.fbx | 374 |
+| Coluna da Arena (Direção 2.0, `kezor_arena.py`, mapa 12) | Environment/ColunaArena.fbx | 2 258 |
+| Tocha da Arena (Direção 2.0, `kezor_arena.py`, mureta do fosso) | Environment/TochaArena.fbx | 290 |
+| Trono da Cripta (Direção 2.0, `kezor_tronos2.py`, Cripta de Vidro Negro) | Environment/TronoCripta.fbx | 398 |
+| Trono do Ossário (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/TronoOssario.fbx | 3 104 |
+| Trono da Cidadela (Direção 2.0, `kezor_tronos2.py`, Cidadela Partida) | Environment/TronoCidadela.fbx | 358 |
+| Pilar de ossos (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/PilarOssos.fbx | 4 332 |
+| Coluna partida (Direção 2.0, `kezor_tronos2.py`, Cidadela; altura variada no cliente) | Environment/ColunaPartida.fbx | 276 |
+| Agulha de gelo (Direção 2.0, `kezor_cristais.py`, Escarpa e Pico) | Environment/AgulhaGelo.fbx | 284 |
+| Coluna de sal (Direção 2.0, `kezor_cristais.py`, Dunas) | Environment/ColunaSal.fbx | 240 |
+| Pilar do Templo de Sal (Direção 2.0, `kezor_cristais.py`) | Environment/PilarSal.fbx | 412 |
+| Braseiro da muralha (Direção 2.0, `kezor_fortaleza.py`, Fortaleza) | Environment/BraseiroMuralha.fbx | 512 |
+| Estandarte da muralha (Direção 2.0, `kezor_fortaleza.py`, substituído pelo de `kezor_estandartes.py`) | Environment/EstandarteMuralha.fbx | — |
+| Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 540 |
+| Torreão da Fortaleza (Direção 2.0, `kezor_torreao.py`) | Environment/TorreaoFortaleza.fbx | 2 182 |
+| Itens de chão (Direção 2.0, `kezor_loot.py`) | Loot/ (19 FBX: poções, runas, orbe, pergaminho, 11 materiais) | 88 a 852 cada |
+| Bloco da mureta da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMureta.fbx | 236 |
+| Bloco da mureta rachado (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuretaRachado.fbx | 332 |
+| Degrau da arquibancada (Direção 2.0, `kezor_muretas.py`) | Environment/DegrauArena.fbx | 148 |
+| Estandarte da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/EstandarteArena.fbx | 718 |
+| Bloco de muro baixo (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuroBaixo.fbx | 348 |
+| Penhasco gelado do cume (Direção 2.0, `kezor_pico.py`) | Environment/PenhascoGelado.fbx | 1 116 |
+| Cristais de gelo do trono (Direção 2.0, `kezor_pico.py`) | Environment/CristalPico.fbx | 248 |
+| Cristais rubros da Fenda (Direção 2.0, `kezor_pico.py`) | Environment/CristalFenda.fbx | 248 |
+| Sentinela Brena (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaBrena.fbx | 6 382 |
+| Sentinela Caio (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaCaio.fbx | 6 814 |
+| Sentinela Mírian (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaMirian.fbx | 7 184 |
+| Grade de ferro do cemitério (Direção 2.0, `kezor_grade.py`) | Environment/GradeFerro.fbx | 968 |
+| Pilar da grade (Direção 2.0, `kezor_grade.py`) | Environment/PilarGrade.fbx | 1 184 |
+| Estandarte da fúria (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteFuria.fbx | 670 |
+| Estandarte da muralha (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteMuralha.fbx | 702 |
+| Estandarte do vento (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteVento.fbx | 822 |
+| Pavês de Ossos (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_PavesOssos.fbx | 2 636 |
+| Escudo do Sal Rubro (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_SalRubro.fbx | 456 |
+| Escudo do Pântano Lúgubre (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_PantanoLugubre.fbx | 780 |
+| Baluarte Partido (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_BaluarteRachado.fbx | 1 108 |
+| Anel de Basalto (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelBasalto.fbx | 308 |
+| Anel do Pulso Vivo (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelPulsoVivo.fbx | 452 |
+| Anel da Maré Arcana (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelMareArcana.fbx | 692 |
+| Anel da Brasa Afiada (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelBrasaAfiada.fbx | 198 |
+| Amuleto do Lume (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoLume.fbx | 1 924 |
+| Amuleto da Cinza Rúnica (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoCinzaRunica.fbx | 1 696 |
+| Anel da Geada Rubra (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelGeadaRubra.fbx | 222 |
+| Amuleto do Coração do Colosso (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoColosso.fbx | 1 814 |
+| Anel do Ossário (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelOssario.fbx | 308 |
+| Amuleto da Miragem de Sal (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoMiragemSal.fbx | 1 824 |
+| Selo do Rei Partido (Direção 2.0, `kezor_joias.py`) | Loot/Joia_SeloReiPartido.fbx | 268 |
+| Costelas de fera colossal (Direção 2.0, `kezor_dunas.py`) | Environment/CostelasGigante.fbx | 2 158 |
+| Crânio de fera colossal (Direção 2.0, `kezor_dunas.py`) | Environment/CranioGigante.fbx | 834 |
+| Marco de arenito (Direção 2.0, `kezor_dunas.py`) | Environment/MarcoArenito.fbx | 344 |
+| Arbusto seco (Direção 2.0, `kezor_dunas.py`) | Environment/ArbustoSeco.fbx | 1 172 |
+| Ossos espalhados (Direção 2.0, `kezor_dunas.py`) | Environment/OssosEspalhados.fbx | 264 |
+| Pinheiro nevado (Direção 2.0, `kezor_geada.py`) | Environment/PinheiroNevado.fbx | 702 |
+| Tronco caído (Direção 2.0, `kezor_geada.py`) | Environment/TroncoCaido.fbx | 376 |
+| Pedra nevada (Direção 2.0, `kezor_geada.py`) | Environment/PedraNevada.fbx | 152 |
+| Cabeça de colosso (Direção 2.0, `kezor_geada.py`) | Environment/CabecaColosso.fbx | 456 |
+| Árvore do brejo (Direção 2.0, `kezor_pantano.py`) | Environment/ArvoreMangue.fbx | 964 |
+| Barco afundado (Direção 2.0, `kezor_pantano.py`) | Environment/BarcoAfundado.fbx | 916 |
+| Palafita em ruína (Direção 2.0, `kezor_pantano.py`) | Environment/PalafitaRuina.fbx | 556 |
+| Marco de estrada (Direção 2.0, `kezor_vale.py`) | Environment/MarcoEstrada.fbx | 420 |
+| Placa de encruzilhada (Direção 2.0, `kezor_vale.py`) | Environment/PlacaEncruzilhada.fbx | 514 |
+| Altar de beira de estrada (Direção 2.0, `kezor_vale.py`) | Environment/SantuarioBeira.fbx | 570 |
+| Acampamento abandonado (Direção 2.0, `kezor_vale.py`) | Environment/AcampamentoAbandonado.fbx | 1 012 |
+| Vigia de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstatuaVigia.fbx | 410 |
+| Cacos de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstilhacosVidro.fbx | 174 |
+| Entulho do cerco (Direção 2.0, `kezor_restos_cerco.py`) | Environment/EntulhoCerco.fbx | 628 |
+| Catapulta quebrada (Direção 2.0, `kezor_restos_cerco.py`) | Environment/CatapultaQuebrada.fbx | 1 708 |
+| Suporte de armas (Direção 2.0, `kezor_armas.py`) | Environment/SuporteArmas.fbx | 476 |
+| Restos de luta (Direção 2.0, `kezor_armas.py`) | Environment/ArmasCaidas.fbx | 376 |
+| Samambaia (Direção 2.0, `kezor_bosque.py`) | Environment/Samambaia.fbx | 888 |
+| Flores do campo (Direção 2.0, `kezor_bosque.py`) | Environment/FloresCampo.fbx | 874 |
+| Toco com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TocoMusgo.fbx | 450 |
+| Tronco caído com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TroncoMusgo.fbx | 596 |
+| Nenúfares (Direção 2.0, `kezor_brejo.py`) | Environment/NenufaresBrejo.fbx | 636 |
+| Joelhos de raiz (Direção 2.0, `kezor_brejo.py`) | Environment/RaizesBrejo.fbx | 1 038 |
+| Corvo (Direção 2.0, `kezor_corvo.py`, asas AsaE/AsaD separadas) | Environment/Corvo.fbx | 606 |
+| Capim com geada (Direção 2.0, `kezor_chao_aberto.py`) | Environment/CapimGelado.fbx | 308 |
+| Monte de neve (Direção 2.0, `kezor_chao_aberto.py`) | Environment/MonteNeve.fbx | 180 |
+| Capim de duna (Direção 2.0, `kezor_chao_aberto.py`) | Environment/CapimDuna.fbx | 644 |
+| Cervo e corça (Direção 2.0, `kezor_fauna.py`; Cabeca e Pata0..3 como filhos) | Environment/Cervo.fbx, Corca.fbx | 848 / 704 |
+| Coelho (Direção 2.0, `kezor_fauna.py`) | Environment/Coelho.fbx | 724 |
+| Sapo do brejo (Direção 2.0, `kezor_fauna.py`) | Environment/Sapo.fbx | 272 |
+| Lagarto das dunas (Direção 2.0, `kezor_fauna.py`) | Environment/Lagarto.fbx | 240 |
+| Lebre da neve (Direção 2.0, `kezor_fauna.py`) | Environment/LebreNeve.fbx | 724 |
+| Monte de feno (Direção 2.0, `kezor_feno_varal.py`, refeito) | Environment/Feno.fbx | 520 |
+| Varal de quintal (Direção 2.0, `kezor_feno_varal.py`, refeito) | Environment/Varal.fbx | 441 |
+| Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 3 024 |
+| Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 1 186 |
+| Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 1 666 |
+| Lampião de ferro (Direção 2.0, `kezor_gotico.py`) | Environment/LampiaoFerro.fbx | 748 |
+| Sarcófago (Direção 2.0, `kezor_gotico.py`, masmorras) | Environment/Sarcofago.fbx | 1 424 |
+| Lápides 1–5 (Direção 2.0, `kezor_gotico2.py`, cemitérios) | Environment/Lapide1..5.fbx | 74–272 |
+| Obelisco rúnico (Direção 2.0, `kezor_gotico2.py`) | Environment/ObeliscoRunico.fbx | 720 |
+| Forca com gaiola (Direção 2.0, `kezor_gotico2.py`) | Environment/Forca.fbx | 682 |
+| Candelabro (Direção 2.0, `kezor_gotico2.py`) | Environment/Candelabro.fbx | 652 |
+| Estandarte rasgado (Direção 2.0, `kezor_gotico2.py`) | Environment/EstandarteRasgado.fbx | 416 |
+| Braseiro gótico (Direção 2.0, `kezor_gotico2.py`) | Environment/BraseiroGotico.fbx | 326 |
+| Arco ogival (Direção 2.0, `kezor_gotico3.py`, ruínas) | Environment/ArcoOgival.fbx | 684 |
+| Arco ogival quebrado (Direção 2.0, `kezor_gotico3.py`) | Environment/ArcoOgivalQuebrado.fbx | 492 |
+| Muro em ruína com lanceta (Direção 2.0, `kezor_gotico3.py`) | Environment/MuroRuina.fbx | 956 |
+| Coluna partida / inteira (Direção 2.0, `kezor_gotico3.py`) | Environment/ColunaRuina.fbx, ColunaInteira.fbx | 548 / 1 044 |
+| Caixão (Direção 2.0, `kezor_gotico3.py`) | Environment/Caixao.fbx | 148 |
+| Pilha de crânios (Direção 2.0, `kezor_gotico3.py`) | Environment/PilhaCranios.fbx | 1 976 |
+| Velas no chão (Direção 2.0, `kezor_gotico3.py`) | Environment/VelasChao.fbx | 640 |
+| Pilar afogado (Direção 2.0, `kezor_afogador.py`, Pântano Lúgubre) | Environment/PilarAfogado.fbx | 832 |
+| Altar do Afogador (Direção 2.0, `kezor_afogador.py`) | Environment/AltarAfogador.fbx | 2 012 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
+| Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
+| Irmã Vesna (Direção 2.0, `kezor_moradores.py`, moradora da vila) | Npcs/IrmaVesna.fbx | 6 260 |
+| Cavalariço Doran (Direção 2.0, `kezor_moradores.py`) | Npcs/CavalaricoDoran.fbx | 6 760 |
+| Velha Moira (Direção 2.0, `kezor_moradores.py`) | Npcs/VelhaMoira.fbx | 7 152 |
+| Mestre Talo, o Escriba (Direção 2.0, `kezor_moradores.py`) | Npcs/MestreTalo.fbx | 8 126 |
+| Pequeno Bento (Direção 2.0, `kezor_moradores.py`; o cliente reduz para 0,68) | Npcs/PequenoBento.fbx | 6 260 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
 | Lobo Cinzento | Monsters/LoboCinzento.fbx | 384 |
 | Aranha Tecelã | Monsters/AranhaTecela.fbx | 556 |
@@ -82,8 +202,9 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Fonte de Brasas (+ Gem) | Environment/FonteDeBrasas.fbx | 432 |
 | Pinheiro | Environment/Pinheiro.fbx | 68 |
 | Árvore de copa | Environment/ArvoreCopa.fbx | 116 |
-| Árvore morta | Environment/ArvoreMorta.fbx | 156 |
-| Pedra | Environment/Pedra.fbx | 40 |
+| Árvore morta (refeita na Direção 2.0, `kezor_mortas.py`) | Environment/ArvoreMorta.fbx | 1 667 |
+| Toco do pântano (refeito na Direção 2.0, `kezor_mortas.py`) | Environment/TocoPantano.fbx | 616 |
+| Pedra (refeita na Direção 2.0, `kezor_pedra.py`) | Environment/Pedra.fbx | 320 |
 
 Pré-visualizações: `Art/previews/Classes.png`, `Npcs.png`, `Monsters.png` e `Environment.png`.
 
@@ -503,9 +624,10 @@ referência a arquivos de outros jogos).
 - Duas skills básicas da mesma classe às vezes têm emblemas parecidos (ex.: Jab e Gancho); dá para diferenciar mais.
 - Sem TLS na conexão: a senha vai pela rede até o servidor (que só guarda o hash). Usar TLS/túnel antes de abrir ao público.
 - O recorte da câmera às vezes pega a borda de uma casa ao lado do herói (ela fica pontilhada).
-- Peças de Rúnica para calças/luvas/botas existem como modelo, mas ainda não há itens com esses ids.
+- ~~Peças de Rúnica sem item~~: resolvido; as Grevas, Manoplas e Botas de Placas Rúnicas (ids 142 a 144) usam os modelos `Runica_Calca*`, `Runica_Luva*` e `Runica_Bota*`.
+- Prédios da cidade v4 acima do teto de prédio (1 000 a 4 000), medidos em 2026-12-10: casas 24–27 mil triângulos, Loja 27 mil, Ferraria 25 mil, Estábulo 17 mil, Torre 15 mil, Portão 31 mil, Capela e Salão das Guildas 43–44 mil, Taverna 51 mil. O peso vem do chanfro (`bev`) em cada pedra do `kezor_city4.py`. O Vale roda a ~125 fps no editor, então ficou como está; se faltar desempenho, o primeiro corte é tirar o chanfro das pedras pequenas e comparar as prévias.
 - O cavaleiro montado não tem animação própria de ataque (desmonta ao atacar, como manda a regra).
-- As faíscas são quadradinhos (sem textura), no estilo low poly; dá para trocar por uma malha de losango se quiser.
+- ~~As faíscas são quadradinhos~~: desde 2026-12-10 as faíscas do refino e as brasas dos fogos são losangos 3D que giram no ar (`GearFx.DiamondMesh` e `GearFx.UseDiamond`). As faíscas das skills continuam esticadas pela velocidade.
 
 ## Direção 2.0: Mestra dos Ofícios (10/12/2026)
 `Art/scripts/kezor_oficios.py`: NPC de crafting do Vale, feito no Blender 5.2 pelo MCP. Avental de couro, cinto de ferramentas
@@ -654,3 +776,270 @@ na esquerda e lascas soltas pairando atrás. O Colosso tem o peito rachado com c
 rocha e, como peça marcante de chefe, um cristal rubro enorme brotando das costas como chama congelada. Prévias:
 `Art/previews/estilhaco_fenda.png` e `Art/previews/colosso_geada_rubra.png`. Com eles, `Models.MonsterSkins` ficou vazio: nenhum
 monstro usa mais o modelo de outro com outra cor.
+Traços de raça (`kezor_racas.py`: `build_racas()` + `export_v2(['Raca_Silvano', 'Raca_Umbral', 'Raca_Cinzano', 'Raca_Rochano'])`):
+uma peça por raça presa ao osso da cabeça, do mesmo jeito que um elmo, conferida contra uma cabeça de referência que não exporta
+(`__HeadProxy_*`). Silvano com orelhas de folha e diadema de ramo; Umbral com chifres curvos para trás; Cinzano com crista de
+basalto e brasa, cristas de pedra sobre os olhos e argolas; Rochano com barba em tufos, três tranças com contas e quartzo atrás
+das orelhas. O cliente só monta o traço com a cabeça descoberta (`Models.RaceTraits`). Prévias: `Art/previews/raca_*.png`.
+Capitão Varek, da Fortaleza (`kezor_varek.py`: `build_varek()` + `export_v2(['CapitaoVarek'])`): o NPC do cerco, que antes
+usava o modelo da sentinela. Veterano de couraça de aço escurecido sobre gibão carmim, tabardo carmim com friso cor de brasa e a
+torre da Fortaleza no peito, ombreira pesada em lâminas só do lado do escudo e espaldar de couro do lado da espada, meia-capa no
+ombro direito, elmo pendurado no cinto (fala de rosto à mostra), cabelo grisalho, barba rente e cicatriz na face. Espada longa
+apontada para o chão e escudo de pipa com a mesma torre. Prévia: `Art/previews/npc_capitao_varek.png`.
+Pira e arcos do Santuário da Vigília (`kezor_vigilia.py`: `build_vigilia()` + `export_v2(['PiraVigilia', 'ArcoVigilia'])`):
+trocam os cilindros, cones e caixas procedurais de `WorldBuilder.Vigil` (que ficam como reserva se o FBX faltar). A Pira tem dois
+degraus de blocos de pedra queimada com manchas de fuligem, a bacia de ferro com costelas e seis pés de garra, a cama de brasas
+com carvão, uma fogueira cruzada de toras carbonizadas com rachaduras acesas e as línguas de fogo; cinza e ossos de oferenda no pé.
+O arco tem pilares de blocos com plinto e capitel, frisos de brasa nas juntas, uma rachadura acesa, viga com pedra-chave, um
+braseiro aceso em cima e correntes penduradas. Prévias: `Art/previews/pira_vigilia.png` e `Art/previews/arco_vigilia.png`.
+Tronos dos chefes de mapa aberto (`kezor_tronos.py`: `build_tronos()` + `export_v2(['TronoGelo', 'TronoSal'])`): trocam as três
+caixas de cada trono procedural (que ficam de reserva sem o FBX). O da Rainha da Geada Eterna é um leque de lascas de gelo de até
+6 m com veios azuis acesos, assento de gelo com neve dura, braços de lascas com pingentes, degraus de gelo velho e lascas menores
+brotando do estrado de rocha, mais do lado do vento. O do Tirano de Sal Rubro é um estrado de blocos de arenito com crosta de sal,
+assento de sal com manta desbotada, braços de arenito com crânios de chacal, encosto de laje de topo quebrado rasgado por colunas
+de sal, um sol rachado em baixo-relevo aceso no meio e um estandarte rasgado. Os dois olham para o oeste, de onde se chega
+(`WorldBuilder.PlaceThrone`). Prévias: `Art/previews/trono_gelo.png` e `Art/previews/trono_sal.png`.
+Estruturas do cerco (`kezor_cerco.py`: `build_cerco()` + `export_v2(['CercoPortao', 'CercoEstatua', 'CercoTorre', 'CercoPedraVida'])`):
+as quatro entidades da Fortaleza que podem ser derrubadas deixam de ser caixas (`Models.Structure` fica com elas de reserva). O
+portão tem duas folhas de tábuas com cintas, cravos, escoras e argolas de ferro, dentes embaixo, a torre da Fortaleza em brasa e a
+verga de pedra; a estátua é um guerreiro de pedra de capa e elmo fechado com olhos de brasa, mãos no pomo da espada cravada e
+rachaduras acesas; a torre tem fiadas de blocos desencontrados, cinta, mísulas, ameias, seteiras acesas, porta reforçada e braseiro;
+a Pedra da Vida é um menir com veios de brasa, anéis entalhados e uma brasa viva no topo. A frente fica em -Z no Unity, como nas
+caixas. Prévias: `Art/previews/cerco_*.png`.
+Arena do Crepúsculo (`kezor_arena.py`: `build_arena()` + `export_v2(['ColunaArena', 'TochaArena'])`): as cinco colunas do fosso
+viram tambores lascados com caneluras e talhos de golpes, corrente enrolada com grilhão pendurado, faixa de estandarte rasgada,
+capitel de canto partido e um suporte de tocha aceso que o cliente vira para o centro do fosso; as tochas da mureta ganham haste
+de ferro torcida e cesto com chama. As peças procedurais ficam de reserva. Prévia: `Art/previews/coluna_arena.png`.
+Masmorras (`kezor_tronos2.py`: `build_tronos2()` + `export_v2(['TronoCripta', 'TronoOssario', 'TronoCidadela', 'PilarOssos',
+'ColunaPartida'])`): cada masmorra ganha o seu trono no fim do tapete, no lugar das duas caixas e da gema. Cripta: lâminas de vidro
+negro em leque com veios azul-frios e a gema flutuando no alto. Catacumbas: assento de ossos amarrados, braços de fêmures cruzados com
+crânios, encosto de costelas com ossos atravessados e uma fileira de crânios, velas derretidas no degrau. Cidadela: basalto rachado
+ao meio com brasa viva na fenda, a metade direita do encosto tombando e um pináculo quebrado. Os obstáculos das Catacumbas viram
+pilares de ossos em feixes com faixas de crânios, e os da Cidadela, colunas partidas com racha de brasa (altura e giro variados por
+`WorldBuilder.PlacePillar`). Prévias: `Art/previews/trono_cripta.png`, `trono_ossario.png` e `trono_cidadela.png`.
+Obstáculos pequenos de gelo e sal (`kezor_cristais.py`: `build_cristais()` + `export_v2(['AgulhaGelo', 'ColunaSal', 'PilarSal'])`):
+as agulhas de gelo da Escarpa e do Pico viram feixes de cristais facetados de alturas diferentes sobre rocha com neve, as colunas de
+sal das Dunas viram feixes de cristais branco-rosados sobre crosta e areia, e os oito pilares das passagens do Templo de Sal viram
+tambores de arenito gastos com capitel de sal escorrendo. O cliente gira cada peça e varia a altura (`WorldBuilder.PlacePillar`).
+Prévias: `Art/previews/agulha_gelo.png` e `Art/previews/coluna_sal.png`.
+Fortaleza de Cinzarrubra (`kezor_fortaleza.py`: `build_fortaleza()` + `export_v2(['BraseiroMuralha', 'EstandarteMuralha', 'PedestalSelo'])`):
+os braseiros de cada lado dos portões viram cestos de ferro batido sobre tripé com carvão em brasa, os estandartes viram panos
+pendurados num varão com a torre do selo bordada e a ponta rasgada (frente virada para fora da muralha), e o pedestal do Selo vira
+um plinto de basalto com anel de brasa e quatro garras de ferro segurando o disco com a torre entalhada. Os pedestais laterais
+seguem procedurais (são pisados pelos defensores). Prévias: `Art/previews/braseiro_muralha.png`, `estandarte_muralha.png` e
+`pedestal_selo.png`.
+Moradores da vila (`kezor_moradores.py`: `build_moradores()` + `export_v2(MORADORES)`): os cinco NPCs "deco" do mapa 0
+usavam o corpo base de uma classe de herói escolhido pelo nome. Agora cada um tem modelo próprio na anatomia v3: a Irmã Vesna
+com hábito de lã, véu, escapulário e o lume da capela na mão; o Cavalariço Doran com colete de couro, chapéu de palha, corda no
+ombro, balde e escova de escamas; a Velha Moira com xale de tricô, avental, coque grisalho, bengala de raiz e cesto de ervas; o
+Mestre Talo com túnica longa, gorro vinho, óculos redondos, pena, livro aberto e porta-rolos nas costas; e o Pequeno Bento com
+túnica curta, sacola com maçã, espada de pau e joelho ralado (a cabeça sai maior e o cliente reduz o modelo para 0,68).
+`Models.DecoModels` liga o nome do NPC ao modelo; quem não tem modelo continua com o corpo base. Prévias:
+`Art/previews/npc_irma_vesna.png`, `npc_cavalarico_doran.png`, `npc_velha_moira.png`, `npc_mestre_talo.png` e
+`npc_pequeno_bento.png`.
+Camada gótica dos mapas, parte 1 (`kezor_gotico.py`: `build_gotico()` + `export_v2(GOTICO)`): as peças mais vistas do kit
+procedural (`WorldBuilder.GothicKit.cs`) ganham modelo nas mesmas medidas. O mausoléu dos cemitérios tem cantaria em fiadas
+desencontradas, contrafortes com pináculos e crochês, telhado de ardósia com crista de ferro, frontão com cruz, rosácea acesa e
+porta ogival com grade, brasa e cadeado; a estátua carpideira tem o capuz vazio em sombra e as mãos no pomo da espada; o anjo
+tem asas de pedra recolhidas em três camadas com as pontas das penas recortadas; o lampião tem poste torneado, braço com voluta
+e lanterna de seis lados; e o sarcófago das masmorras tem pés em garra, arcadas entalhadas e a efígie com a espada de bronze.
+O cliente junta os modelos por chunk numa malha só (`GothicChunks.AddModel`) e mantém as luzes nos mesmos pontos
+(`WorldBuilder.KitModel`; sem o FBX, desenha o kit). Prévias: `Art/previews/mausoleu.png`, `estatua_carpideira.png`,
+`anjo_cemiterio.png`, `lampiao_ferro.png` e `sarcofago.png`.
+Camada gótica dos mapas, parte 2 (`kezor_gotico2.py`: `build_gotico2()` + `export_v2(GOTICO2)`): cinco lápides (arredondada
+com cruz entalhada, ogival com inscrição, cruz de anel, quebrada com o pedaço caído e obelisco pequeno), cada uma com laje e
+monte de terra; o obelisco rúnico com as runas de brasa nas quatro faces, racha acesa e musgo; a forca com a gaiola de ferro e a
+ossada encolhida; o candelabro de três pés com volutas e cera escorrida; o estandarte rasgado em tiras com fiapos e o anel de
+brasa; e o braseiro de tripé com espinhos e carvão. O cliente sorteia a lápide e a inclinação, encurta o estandarte na altura
+pedida e mantém luzes e fagulhas. Prévias: `Art/previews/lapide1.png`, `lapide3.png`, `obelisco_runico.png`, `forca.png`,
+`candelabro.png`, `estandarte_rasgado.png` e `braseiro_gotico.png`.
+Camada gótica dos mapas, parte 3 (`kezor_gotico3.py`: `build_gotico3()` + `export_v2(GOTICO3)`): as ruínas e os adereços pequenos.
+O arco ogival tem pilares em blocos desencontrados, aduelas com moldura no intradorso e o fecho com runa de brasa; o quebrado perde
+o pilar direito, metade das aduelas e deixa entulho e um bloco caído; o muro em ruína tem fiadas com o topo quebrado, a lanceta com
+moldura, grade e brasa ao fundo, peitoril, musgo e entulho; as colunas têm plinto torneado e caneluras (a partida com tambores
+caídos, a inteira com capitel de volutas); e há caixão de seis lados com cruz de bronze e alças, pilha de crânios com ossos longos e
+a laje de velas com cera escorrida. O cliente estica arco e muro pela matriz (vão, altura, comprimento) e espelha as variações.
+Prévias: `Art/previews/arco_ogival.png`, `arco_ogival_quebrado.png`, `muro_ruina.png`, `coluna_ruina.png`, `coluna_inteira.png`,
+`caixao.png`, `pilha_cranios.png` e `velas_chao.png`.
+Ilha do Afogador (`kezor_afogador.py`: `build_afogador()` + `export_v2(['PilarAfogado', 'AltarAfogador'])`): o anel de pilares
+e o altar do chefe do Pântano Lúgubre deixam de ser cilindros e caixas. Os pilares têm tambores tortos, faixa de ondas entalhada,
+limo escorrendo, cracas na base e algas penduradas no topo partido (o cliente encurta cada um na altura sorteada); o altar tem
+duas lajes, relevo de mãos subindo da linha d'água, correntes enferrujadas nos cantos, poça rasa no tampo e o cristal fátuo
+flutuando com lascas em órbita. Prévias: `Art/previews/pilar_afogado.png` e `altar_afogador.png`.
+Torreões da Fortaleza (`kezor_torreao.py`: `build_torreao()` + `export_v2(['TorreaoFortaleza'])`): os doze torreões de canto das
+três muralhas trocam o cilindro com cone por uma torre de 8 m em fiadas desencontradas de pedra cinza-avermelhada, embasamento em
+talude com brasa nas juntas, cordão de pedra, seteiras (as de cima acesas), balcão de mata-cães com ameias, telhado cônico de
+ferro com nervuras e a flâmula carmim. O cliente junta os doze numa malha só, com as seteiras viradas para fora. Prévia:
+`Art/previews/torreao_fortaleza.png`.
+Muralhas da Fortaleza: as três muralhas deixam de ser caixas lisas com ameias e passam a usar o segmento de muralha da vila
+(`Muralha4` e `Muralha4Hera`, de `kezor_city4.py`), esticado em cada caixa do servidor até a ponta, engrossado para 3 m,
+baixado para 6 m e puxado para o cinza-avermelhado de Cinzarrubra, com talude, seteiras e ameias viradas para fora do centro.
+Cada muralha é uma malha própria (a câmera descarta as que não vê). Sem o FBX, o cliente volta para a caixa com ameias.
+
+Itens de chão (`kezor_loot.py`: `build_loot()` + `export_v2(LOOT)`, pasta `Models/Loot`): o que cai no chão e não é
+equipamento deixa de ser caixa e gema procedural. Poções Rubra e Cerúlea são frascos bojudos com o líquido aceso, gargalo de
+vidro, rolha, lacre escorrido e etiqueta; as quatro runas são tábuas de pedra quase deitadas com o glifo aceso na cor da runa
+(sol nascente, lua cortada, folha, espiral); o orbe de skill fica num tripé de bronze com o núcleo em brasa e o pergaminho tem
+fita e selo aceso. Os onze materiais de ofício e do cerco ganham peça própria: pena de brasa, rolo de couro curtido, minério de
+ferro negro com veios, carretel de fio de véu, pote de cinza ardente, frasco de essência sombria, lingote de aço rúnico, pilha
+de tecido encantado, runa da muralha, cristal da Pedra da Vida e a insígnia da Fortaleza. O cliente amplia a peça 1,6×, gira um
+pouco ao acaso e cai no procedural se faltar o FBX. Prévias: `Art/previews/loot_*.png`.
+Muretas dos mapas de evento (`kezor_muretas.py`: `build_muretas()` + `export_v2(MURETAS)`): a mureta do fosso da Arena do
+Crepúsculo passa a ser blocos de três pedras com capa chanfrada e a lua do crepúsculo acesa nas duas faces (um em cada sete
+lascado, rachado e com musgo); a arquibancada usa o degrau de pedra em fiadas com laje gasta; os dois estandartes ganham mastro
+de ferro com base de pedra, travessa dourada e pano carmim com a lua de bronze e a barra em V, de frente para a arquibancada.
+O bloco de muro baixo, de fiadas desencontradas e topo quebrado, monta a muralha do Santuário da Vigília (tinto na pedra do
+santuário) e as ruínas de arenito do Templo de Sal; os braseiros da Vigília passam a usar o braseiro de tripé gótico. Tudo vai
+numa malha só por mapa e volta às caixas sem o FBX. Prévias: `Art/previews/bloco_mureta.png`, `bloco_mureta_rachado.png`,
+`degrau_arena.png`, `estandarte_arena.png` e `bloco_muro_baixo.png`.
+Cume do Pico e Fenda da Escarpa (`kezor_pico.py`: `build_pico()` + `export_v2(PICO)`): as oito rochas do anel do cume deixam
+de ser dois icosaedros e viram penhascos de blocos angulosos em camadas desencontradas, com agulhas de rocha furando a capa de
+gelo facetada, pingentes no beiral, veios de gelo aceso nas frestas e neve no pé; as gemas em volta do trono da Rainha e da Fenda
+viram grupos de cristais (gelo claro e gelo rubro) sobre pedra com neve, com núcleo aceso e lascas no chão. Tudo numa malha só
+por mapa, com a versão procedural de volta se faltar o FBX. Prévias: `Art/previews/penhasco_gelado.png`, `cristal_pico.png` e
+`cristal_fenda.png`.
+Sentinelas da vila (`kezor_sentinelas.py`: `build_sentinelas()` + `export_v2(SENTINELAS)`): os três guardas que repetiam o
+modelo do Sentinela Orvo ganham corpo, rosto e arma próprios, com o uniforme da guarda (sobreveste cinza com faixa âmbar e a
+chama acesa, ombreiras de ferro escurecido). Brena, no portão norte, tem rabo de cavalo ruivo, gibão acolchoado, glaive e trompa
+de chifre no cinto; Caio, no leste, cota de malha, elmo de nasal com crista, lança curta, espada embainhada e escudo-pipa com a
+chama; Mírian, no oeste, é a veterana de cabelo grisalho, tapa-olho e cicatriz, com arco longo e aljava. O cliente escolhe o
+modelo pelo nome (`Models.GuardModels`) e volta ao do Orvo se faltar o FBX. Prévias: `Art/previews/npc_sentinela_brena.png`,
+`npc_sentinela_caio.png` e `npc_sentinela_mirian.png`.
+Grade dos cemitérios (`kezor_grade.py`: `build_grade()` + `export_v2(GRADE)`): a cerca de ferro em volta dos túmulos troca
+as caixas finas por lances de 2 m sobre mureta de pedra com capa chanfrada: barras de ferro batido em alturas alternadas com
+ponta de lança e farpas, duas travessas com braçadeiras, volutas no alto e barras curtas no pé, mais o pilar de pedra com painel
+rebaixado e pinha de bronze em cada ponta. A grade fica facetada (sem o arredondamento do mid poly, menos de mil triângulos por
+lance) porque se repete muito; o cliente estica cada lance até o fim do trecho e na altura pedida. Prévias:
+`Art/previews/grade_ferro.png` e `pilar_grade.png`.
+Estandartes de aura do Comandante (`kezor_estandartes.py`: `build_estandartes()` + `export_v2(ESTANDARTES)`): o mastro com
+uma placa colorida vira estandarte de guerra de 3,2 m fincado num pé de três garras de ferro, mastro de madeira com anéis de
+bronze, travessa com pontas, pano em ondas com orla dourada, barra em ponta com pingente e franja, o emblema aceso num medalhão
+(chama na fúria, torre na muralha, redemoinho no vento) e a gema da cor da aura no topo. O anel do raio continua procedural,
+porque o raio vem do servidor. Prévias: `Art/previews/estandarte_furia.png`, `estandarte_muralha_aura.png` e `estandarte_vento.png`.
+Tom do mapa nas peças góticas: as peças do Blender da camada gótica (feitas na pedra fria neutra) passam a receber a pedra do
+mapa ao entrar na malha do chunk: pedra quente nas Catacumbas, Vigília, Arena, Fortaleza e Cidadela, arenito nas Dunas e um
+branco-azulado de geada na Escarpa e no Pico (`GothicTheme.ModelTint`). As partes acesas (velas, brasas, runas) ficam como estão.
+Isso devolve o efeito de geada e sal que se perdeu quando o kit procedural deu lugar aos modelos.
+Ícones de poções, runas e materiais (`kezor_icones_loot.py` no Blender + `kezor_icones_loot_fix.py` fora dele): os ícones da
+mochila desses itens passam a ser renderizados dos próprios modelos de chão, em 3/4 com contorno escuro, como os do equipamento
+(`Art/icons/items/item_<id>.png`). As poções e runas trocam o desenho 2D pelo modelo, e os dez materiais que ainda não tinham
+ícone (apareciam só com o nome na casa) ganham o seu. O atlas `Resources/UI/Icons/items.png` foi atualizado no lugar, sem mexer
+nos outros ícones, e o "Kezor ▸ Gerar ícones" usa os mesmos PNGs quando for rodado de novo.
+Escudos das faixas altas (`kezor_escudos.py`: `build_escudos()` + `export_v2(ESCUDOS)`): os quatro escudos que eram o Pavês do
+Juramento tingido ganham modelo próprio, na mesma montagem do braço esquerdo. O Pavês de Ossos é feito de tábuas de osso
+amarradas com costelas cruzadas e um crânio de olhos acesos; o Escudo do Sal Rubro, um escudo de bico de arenito rubro com
+cristais de sal na borda e o sol de sal aceso; o Escudo do Pântano Lúgubre, um disco de madeira afogada com aro enferrujado,
+limo, algas e o olho fátuo na bossa; e o Baluarte Partido, um escudo-torre de ferro negro rachado ao meio, com brasa na fenda e o
+canto perdido. A tinta da faixa sai desses quatro (a cor já está no modelo), e os ícones de 2 × 2 casas vêm do mesmo render
+(`Art/icons/items/item_122` a `125`, no atlas). Prévias: `Art/previews/escudo_paves_ossos.png`, `escudo_sal_rubro.png`,
+`escudo_pantano_lugubre.png` e `escudo_baluarte_rachado.png`.
+
+Joias (`kezor_joias.py`: `build_joias()` + `export_v2(JOIAS)`): os onze anéis e amuletos (itens 600 a 610) eram desenhados em 2D
+no ícone e caíam no chão como gema procedural; agora cada um tem modelo próprio. Anéis: basalto com pedra bruta presa em grampos,
+ouro com o rubi pulsante, prata com a gota da maré em garras, ferro negro com a brasa em espinhos, prata com cristais de geada
+rubra, osso com o crânio pequeno e o selo de ouro partido com a brasa na fenda. Amuletos, numa corrente fechada em gota que nasce
+na argola do pingente: a lanterninha do lume acesa, a pedra de cinza com a runa ciano, o coração de pedra com brasa preso em garra
+de ferro e o sol de sal com raios de cristal. No chão saem por `Models.LootModelPath` (escala 2,2 para ler na câmera), e os ícones
+vêm do mesmo render (`Art/icons/items/item_600` a `610`; 600–607 trocam os desenhos 2D no atlas, 608–610 ganham casas livres).
+Prévia: `Art/previews/joias_folha.png`.
+
+Ícones de skills (`IconBaker`, desenho 2D): o atlas `UI/Icons/skills.png` tinha só 30 das 53 skills (as da Direção 2.0 e as
+de arma mostravam só o nome). O gerador ganhou desenhos de cura (cruz; o sino com as ondas da badalada para a Invocadora, três
+ondas quando cura o grupo), de provocação (escudo com o grito) e uma tabela por id para as skills que repetiriam o símbolo da
+classe: chama, onda, raio, queda de astro, redemoinho e espíritos para a Arcanista; golpe descendente, machado, lança, escudo e
+redemoinho para as skills de arma (fundo bronze quando servem a várias classes). O atlas foi refeito com as 53, no mesmo
+empacotamento do "Gerar ícones" (o mesmo código, rodado fora do Unity). Prévia: `Art/previews/icones_skills.png`.
+
+Dunas de Sal Rubro (`kezor_dunas.py`: `build_dunas()` + `export_v2(DUNAS)`): o mapa só tinha poços, colunas de sal e o templo, e
+o resto era pedra e tronco de pântano tingidos de areia. Agora há ossadas de feras colossais nas encostas perto da borda (três
+costelas de ~9 m, deitadas de bruços e meio enterradas, com costelas partidas e dunas no pé; três crânios afundados com um chifre
+inteiro e outro quebrado), nove marcos de arenito comidos pelo vento com uma runa de sal acesa, e o espalhamento troca o tronco e
+a árvore de pântano por arbustos secos de espinhos e ossos soltos. Os marcos evitam poços, templo, portais, a chegada e o centro
+dos grupos de monstros (`WorldBuilder.BuildDuneLandmarks`); sem os modelos, o mapa volta ao que era. Prévia: `Art/previews/dunas_marcos.png`.
+
+Escarpa da Geada Rubra e Pico da Geada Eterna (`kezor_geada.py`: `build_geada()` + `export_v2(GEADA)`): os dois mapas
+espalhavam a árvore morta e o toco do pântano pintados de azul. Agora o espalhamento usa pinheiros tortos com neve nas camadas
+de cima, troncos caídos e partidos com a raiz arrancada e pingentes, e rochedos com capa de neve (mais a pedra antiga tingida);
+nas encostas aparecem até três cabeças de pedra de um colosso antigo, afundadas na neve, com a coroa rachada, gelo saindo de um
+olho e uma brasa fria no outro. O espalhamento de marcos virou `WorldBuilder.ScatterLandmarks` (o mesmo das Dunas), que evita a
+Fenda e o anel do cume. Prévia: `Art/previews/geada_kit.png`.
+
+Pântanos (`kezor_pantano.py`: `build_pantano()` + `export_v2(PANTANO)`): metade das árvores mortas do Pântano de Turfa Negra e do
+Lúgubre vira a árvore do brejo, em pé sobre raízes em arco, com copa rala e barba de musgo. Na beira das poças grandes aparecem
+até três barcos de pesca meio afundados, com a proa para dentro da água, o remo caído e a rede podre; e longe das trilhas, duas
+cabanas de palafita desabando, com o telhado de junco cedendo e uma lanterna de fungo aceso. No Lúgubre tudo fica cinzento e
+longe da Ilha do Afogador (`WorldBuilder.BuildSwampLandmarks`). Prévia: `Art/previews/pantano_marcos.png`.
+
+Masmorras (sem modelo novo, reaproveitando o kit gótico): nas Catacumbas, as velas do chão viram o candelabro de ferro e as
+caixas com gema junto das paredes viram pilhas de crânios, caixões encostados e velas no chão; na Cidadela Partida, o entulho dos
+salões passa a ser a pedra do Blender com a cor das lajes. Ficam num lote próprio (`— miudezas`), fora da troca de material das
+paredes; sem os modelos, volta o procedural.
+
+Vale de Brasalume (`kezor_vale.py`: `build_vale()` + `export_v2(VALE)`): para o Vale ler como mundo aberto, as duas estradas
+ganham marcos de pedra a cada ~38 m, alternando de lado, com a seta entalhada em brasa fraca virada para a estrada; cada terceiro
+marco vira um altarzinho com telhado de ardósia, vela acesa e oferendas. Em cada saída da vila há uma placa de encruzilhada com
+três tábuas em seta (só símbolos queimados, sem letras) e uma lanterna apagada, e no meio do mato, longe da vila e das estradas,
+até quatro acampamentos abandonados (fogueira com a última brasa, troncos de assento, tenda caída, caldeirão tombado).
+`WorldBuilder.BuildValeLandmarks`. Prévia: `Art/previews/vale_marcos.png`.
+
+Cripta de Vidro Negro (`kezor_cripta.py`: `build_cripta()` + `export_v2(CRIPTA)`): cada salão grande ganha dois vigias
+encapuzados de vidro negro sobre pedestais, de costas para as paredes compridas, de mãos no pomo da espada fincada e com
+rachaduras de brilho frio, e até quatro montes de cacos caídos do teto, fora do tapete do trono e longe dos pilares. No Vale, o
+campo ganhou sub-bosque com o arbusto dos canteiros da vila. Prévia: `Art/previews/cripta_miudezas.png`.
+
+Fortaleza de Cinzarrubra (`kezor_restos_cerco.py`: `build_restos()` + `export_v2(RESTOS)`): o entulho de fora da muralha
+externa deixou de ser icosaedros soltos e virou montes de alvenaria derrubada (ameia tombada, blocos talhados, viga queimada,
+pedras de catapulta e brasa), 1 ou 2 por grupo, tingidos para o tom da muralha. Quatro catapultas dos atacantes caídas de lado,
+com o braço partido e a concha derramada, ficam no campo de fora: duas do lado dos portões, entre a muralha e os pontos de
+renascer, e uma em cada flanco, cada uma com uma luz de brasa. Prévia: `Art/previews/restos_cerco.png`.
+
+Miudezas de batalha (`kezor_armas.py`: `build_armas()` + `export_v2(ARMAS)`): suporte de armas de madeira com lanças, espadas,
+machado e escudo pendurado, e restos de luta (escudo partido, espada fincada, elmo caído, lanças quebradas e um pano rasgado).
+A Arena ganhou dois suportes nas pontas da arquibancada e quatro montes de restos entre a mureta e os paredões (nada dentro do
+fosso); o Santuário da Vigília, dois suportes dos lados da chegada e oito montes junto às muralhas, fora dos portões; a Fortaleza,
+dois suportes atrás do renascer do defensor e seis montes perto dos portões, fora do caminho reto. A Fortaleza também ganhou provisões do defensor: barris e caixotes da vila, puxados para o cinza, junto aos suportes e por dentro dos portões do meio e de dentro. Prévia:
+`Art/previews/armas_batalha.png`. Na vila, um suporte fica encostado na fachada da Ferraria do Bram, de frente para a rua.
+
+Chão do Bosque Cinzento (`kezor_bosque.py`: `build_bosque()` + `export_v2(BOSQUE)`): samambaias com frondes em dente de serra,
+moitas de flores do campo (ocre, lilás apagado e branco-osso, na paleta dessaturada da Direção 2.0), tocos com raízes, musgo e
+cogumelos de orelha, e troncos caídos ocos com musgo e samambaia nova. `WorldBuilder.BuildValeForestFloor` espalha tudo fora da
+muralha: flores no cinturão de campo logo depois dela, samambaias, tocos e troncos cada vez mais densos no fundo do bosque; nada
+nas estradas, nos portais, nas clareiras góticas nem nos obstáculos do servidor. Lotes de 40 m para o recorte de câmera. Prévia:
+`Art/previews/bosque_chao.png`.
+
+Poças dos pântanos (`kezor_brejo.py`: `build_brejo()` + `export_v2(BREJO)`): ilhas de nenúfares com folhas cortadas em V, botões
+e flores claras boiando fora do anel de brilho de cada poça, e joelhos de raiz nodosos rasgando a água perto da margem das poças
+maiores. No Pântano Lúgubre há menos nenúfares, mais raízes e tudo puxado para o cinza. Prévia: `Art/previews/brejo_pocas.png`.
+
+Árvore morta e toco do pântano refeitos (`kezor_mortas.py`: `build_mortas()` + `export_v2(MORTAS)`): as duas peças antigas que
+aparecem em quase todo mapa (pântanos, Vale, Escarpa, Pico, dunas) eram um tronco reto com espetos e um toco cônico. A árvore
+agora tem tronco torto contínuo (tubo sem emendas), raízes abertas, galhos que se ramificam duas vezes e quebram em ponta e um
+galho caído no pé; o toco tem topo lascado com miolo podre, raízes em contraforte, musgo de turfa e orelhas-de-pau. Mesmo nome,
+tamanho e pivô dos antigos, então entram no lugar sem mudar código. Prévia: `Art/previews/arvore_toco_mortos.png`.
+
+Pedra genérica refeita (`kezor_pedra.py`: `build_pedra()` + `export_v2(PEDRA)`): a pedra tingida das dunas, da Escarpa, do Pico,
+dos pântanos e do entulho da Cidadela era um bloco de 40 triângulos; agora é um rochedo facetado partido por uma rachadura funda,
+com a lasca solta encostada, uma pedra média e seixos no pé, em cinzas neutros para o tingimento de cada mapa. Mesmo tamanho e
+pivô. Prévia: `Art/previews/pedra_refeita.png`.
+
+Vila: três modelos antigos que estavam no projeto sem uso entram na rua. A bigorna fica ao lado do Ferreiro Bram, na frente do
+galpão da forja; duas mesas de taverna ficam na frente da varanda da Taverna do Lume Velho; a lenha empilhada fica no oitão leste da
+taverna. O feno e o varal antigos (amarelo e cores de bandeira saturados) foram refeitos na paleta sóbria (`kezor_feno_varal.py`: monte de feno com fardos amarrados e forcado; varal de quintal com lençol, camisa, panos, prendedores e cesto de vime) e entram também: o feno no lado norte do Estábulo do Doran, os varais em dois quintais dos cantos. Prévia: `Art/previews/feno_varal.png`. Cada um dos quatro sentinelas dos portões ganhou um suporte de armas na beira da avenida, do outro lado, de frente para ele.
+
+Corvos (`kezor_corvo.py`: `build_corvo()` + `export_v2(CORVO)`): corvo em voo com as asas como filhos separados (AsaE e AsaD,
+pivô no ombro). `CrowFlock.cs` monta bandos de 3 a 6 corvos rodeando no alto dos cemitérios góticos, de duas poças dos pântanos,
+da Torre do Selo e do campo do cerco na Fortaleza, e de dois pontos das dunas, da Escarpa e do Pico. Cada corvo gira no seu
+círculo, alterna bater de asas e planeio, sobe e desce devagar e inclina na curva. Nada em masmorras nem nos mapas de evento.
+Prévia: `Art/previews/corvo.png`.
+
+Chão dos planaltos (`kezor_chao_aberto.py`: `build_chao_aberto()` + `export_v2(CHAO_ABERTO)`): a Escarpa, o Pico e as Dunas ficam
+fora da grama da vila e tinham o chão liso. `WorldBuilder.ScatterCover` (lotes de 40 m) espalha tufos de capim com geada e montes
+de neve soprada na Escarpa e no Pico, longe das fendas, das agulhas, dos portais, dos paredões e do anel do cume, e touceiras de
+capim seco com hastes de semente nas Dunas, longe dos poços de sal, das colunas e das muralhas do templo. Prévia:
+`Art/previews/chao_planaltos.png`.
+
+**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho. A camada gótica (`kezor_gotico.py`, `kezor_gotico2.py`, `kezor_gotico3.py`, 23 peças) passou pelo mesmo corte: o mausoléu foi de 22 232 para 3 024 triângulos (dentro do limite de prédio) e o muro em ruína de 8 508 para 956. Prévia: `Art/previews/gotico_facetado.png`. Depois vieram os marcos e as estruturas dos mapas (bancada, Vigília, tronos, cerco, Arena, Fortaleza, estandartes, dunas, geada, pântano, Vale e Afogador, 40 modelos): o Torreão foi de 20 150 para 2 182, a torre do cerco de 18 462 para 1 950, a Pira de 14 022 para 3 278 e o pinheiro nevado, que se repete centenas de vezes na Geada, de 3 700 para 702. Os blocos das muretas da Arena, o penhasco do cume, o pilar de sal e a vigia de vidro negro também (o bloco de muro baixo, que se repete pela borda dos mapas, foi de 2 140 para 348). Prévia: `Art/previews/marcos_facetados.png`. Os monstros continuam arredondados (facetados ficavam com cara de bloquinho, contra a regra de monstro orgânico); só os seis que tinham uma subdivisão inteira (lince, escorpião, harpia, serpe, sanguessuga e cão de brasa) perderam a subdivisão e ganharam caixas de um segmento por canto. Na prévia a diferença não aparece e eles ficaram de 2 a 3 vezes mais leves (o lince de 9 856 para 3 200). Outros treze monstros comuns ganharam só as caixas de um segmento por canto, sem diferença visível: o Carniceiro de Ossos foi de 20 612 para 10 568 (e para 5 384 com as 108 costelas finas facetadas) e o Brutamontes de 16 230 para 8 850. Esses dois e o Cavaleiro Hibernal ainda passam do teto de monstro comum; o resto do peso está nas peças orgânicas (ossos, pelos) e pede refazer o modelo.
+
+Fauna do Vale (`kezor_fauna.py`: `build_fauna()` + `export_v2(FAUNA)`): cervo de galhada, corça e coelho-bravo, na paleta de terra sóbria. O cervo e a corça têm o pescoço com a cabeça (Cabeca) e as quatro patas como filhos, com o pivô no ombro e no quadril. `AmbientFauna.cs` solta nove manadas de 2 a 4 (um macho e corças) e 24 coelhos no Bosque Cinzento, longe da muralha, das estradas, dos portais e das clareiras góticas. Os bichos pastam de cabeça baixa mastigando, levantam a cabeça para olhar, andam em volta do lugar de costume com passo diagonal e disparam a galope (o coelho em pulos longos) quando um jogador chega a 11 m (7 m para o coelho), contornando obstáculos. É só enfeite do cliente, sem servidor e sem ataque. Prévia: `Art/previews/fauna_vale.png`. Nos dois pântanos, sapos (`Sapo`, 272 triângulos) ficam sentados na margem das poças maiores (até 32 no Pântano de Turfa, 12 no Lúgubre), pulam em arco para dentro da água quando alguém chega a 5 m e voltam a aparecer de 8 a 18 s depois, num ponto da margem longe dos jogadores. Prévia: `Art/previews/sapo.png`. Nas Dunas de Sal Rubro, 28 lagartos (`Lagarto`, 240 triângulos) tomam sol parados e correm em disparadas curtas, rabeando, para longe de quem chega a 6 m. Prévia: `Art/previews/lagarto.png`. No Pico da Geada, 20 lebres da neve (`LebreNeve`, 724 triângulos: o coelho com a pelagem clara de inverno) fazem o mesmo que os coelhos do Vale. Prévia: `Art/previews/lebre_neve.png`. Ainda não visto rodando no Unity.
+
+Limpeza (2026-12-10): saíram de `Assets/Resources/Models/Environment` seis FBX da cidade v3 que nada no código carregava (`Casa3A`, `Casa3B`, `Casa3C`, `Casarao3`, `Taverna3` e `CaixotePilha`, 6,8 MB e até 89 mil triângulos cada). Tudo dentro de `Resources` entra no build do jogador mesmo sem uso; a fonte continua no histórico do git.

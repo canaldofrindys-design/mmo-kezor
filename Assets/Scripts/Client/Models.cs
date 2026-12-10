@@ -177,6 +177,7 @@ namespace Kezor.Client
             "craft" => "Npcs/MestraOficios",
             "vault" => "Npcs/IlsaGuardia",
             "guild" => "Npcs/HadrikGuildas",
+            "siege" => "Npcs/CapitaoVarek",
             _ => "Npcs/SentinelaOrvo",
         };
 
@@ -225,17 +226,65 @@ namespace Kezor.Client
                 rig.Root.localScale = new Vector3(def.BodyWidth, def.BodyHeight, def.BodyWidth);
                 rig.Height *= def.BodyHeight;
             }
+            // traço da raça na cabeça (orelhas, chifres, crista, barba); o elmo cobre, então só aparece de cabeça descoberta
+            if (look[EquipSlot.Helm].Def == null && RaceTraits.TryGetValue(race, out var trait))
+                Gear.Attach(rig, trait, rig.Head, out _);
             return rig;
         }
 
+        /// <summary>
+        /// Peça da cabeça de cada raça (racas-e-profissoes.md, "Traço visual da raça"), presa ao osso Head como um elmo.
+        /// O humano não tem traço: é a raça de referência.
+        /// </summary>
+        public static readonly Dictionary<Race, string> RaceTraits = new Dictionary<Race, string>
+        {
+            { Race.Silvan, "Equip/Raca_Silvano" }, { Race.Umbral, "Equip/Raca_Umbral" },
+            { Race.Cinzan, "Equip/Raca_Cinzano" }, { Race.Rochan, "Equip/Raca_Rochano" },
+        };
+
+        /// <summary>
+        /// Moradores da vila com modelo próprio (Art/scripts/kezor_moradores.py), pelo nome do NPC "deco" no MapDefinition.
+        /// A escala reduz o Pequeno Bento para tamanho de criança.
+        /// </summary>
+        public static readonly Dictionary<string, (string Path, float Scale)> DecoModels = new Dictionary<string, (string, float)>
+        {
+            { "Irmã Vesna", ("Npcs/IrmaVesna", 1f) }, { "Cavalariço Doran", ("Npcs/CavalaricoDoran", 1f) },
+            { "Velha Moira", ("Npcs/VelhaMoira", 0.96f) }, { "Mestre Talo, o Escriba", ("Npcs/MestreTalo", 1f) },
+            { "Pequeno Bento", ("Npcs/PequenoBento", 0.68f) },
+        };
+
+        /// <summary>
+        /// Sentinelas da vila com modelo próprio (Art/scripts/kezor_sentinelas.py), pelo nome do NPC "guard"; o Sentinela Orvo
+        /// e qualquer guarda novo sem entrada aqui usam o modelo padrão da guarda (<see cref="NpcModel"/>).
+        /// </summary>
+        public static readonly Dictionary<string, string> GuardModels = new Dictionary<string, string>
+        {
+            { "Sentinela Brena", "Npcs/SentinelaBrena" }, { "Sentinela Caio", "Npcs/SentinelaCaio" }, { "Sentinela Mírian", "Npcs/SentinelaMirian" },
+        };
+
         public static Rig Npc(string name, string role)
         {
+            if (role == "deco" && DecoModels.TryGetValue(name, out var deco))
+            {
+                var dr = ModelLibrary.Rig(deco.Path, name);
+                if (dr != null)
+                {
+                    dr.Root.localScale = Vector3.one * deco.Scale;
+                    dr.Height *= deco.Scale;
+                    return dr;
+                }
+            }
             if (role == "deco")
-            {   // moradores: corpo base polido de um herói (sem armadura), escolhido pelo nome
+            {   // moradores sem modelo próprio: corpo base polido de um herói (sem armadura), escolhido pelo nome
                 var classes = Kezor.Core.Characters.ClassDefinition.All;
                 int h = 0; foreach (var ch in name) h = h * 31 + ch;
                 var cls = classes[(h & 0x7fffffff) % classes.Length].Class;
                 return Gear.Player(name, cls, new Kezor.Core.Items.Appearance());
+            }
+            if (role == "guard" && GuardModels.TryGetValue(name, out var gpath))
+            {
+                var gr = ModelLibrary.Rig(gpath, name);
+                if (gr != null) return gr;
             }
             var fbx = ModelLibrary.Rig(NpcModel(role), name);
             if (fbx != null) return fbx;
@@ -266,6 +315,24 @@ namespace Kezor.Client
             var rig = NewRig("Estandarte", out var body);
             rig.Height = 3.2f;
             var col = BannerColor(kind);
+            // modelo do Blender (kezor_estandartes.py: pé de garras, pano com o emblema da aura e gema acesa); o anel do raio
+            // continua procedural porque o raio vem do servidor
+            var fbx = ModelLibrary.Instantiate(kind == 1 ? "Environment/EstandarteFuria" : kind == 2 ? "Environment/EstandarteMuralha" : "Environment/EstandarteVento", "Estandarte", body);
+            if (fbx != null)
+            {
+                foreach (var r in fbx.GetComponentsInChildren<Renderer>()) rig.Renderers.Add(r);
+                rig.Height = 3.5f;
+                Part(rig, "Raio", body, Vector3.zero, b =>
+                {
+                    const int n = 28;
+                    for (int i = 0; i < n; i++)
+                    {
+                        float a = i * Mathf.PI * 2f / n;
+                        b.Box(new Vector3(Mathf.Cos(a) * radius, 0.04f, Mathf.Sin(a) * radius), new Vector3(0.5f, 0.05f, 0.12f), KezorLook.Glow(col));
+                    }
+                });
+                return rig;
+            }
             Part(rig, "Mastro", body, Vector3.zero, b =>
             {
                 b.Cylinder(new Vector3(0, 0, 0), 0.22f, 0.16f, 0.25f, 6, KezorLook.Hex("#5a4a3a"));
@@ -284,6 +351,12 @@ namespace Kezor.Client
             return rig;
         }
 
+        /// <summary>Estrutura do cerco → FBX em Resources/Models (índice = tipo: portão, estátua, torre, Pedra da Vida).</summary>
+        private static readonly string[] StructureModels =
+        {
+            "Environment/CercoPortao", "Environment/CercoEstatua", "Environment/CercoTorre", "Environment/CercoPedraVida",
+        };
+
         /// <summary>
         /// Estrutura do cerco (castle-siege.md §3.3) na paleta da Fortaleza (<c>fortaleza_cinzarrubra</c>, art bible §6): portão (0) de
         /// ferro com batente de pedra que fecha o vão de 8 m da muralha, estátua guardiã (1) de pedra com olhos de brasa num pedestal,
@@ -293,6 +366,14 @@ namespace Kezor.Client
         public static Rig Structure(int kind)
         {
             var rig = NewRig(kind == 0 ? "Portão" : kind == 1 ? "Estátua" : kind == 3 ? "Pedra da Vida" : "Torre", out var body);
+            // modelo do Blender (kezor_cerco.py; frente em -Z como as caixas abaixo, que ficam de reserva sem o FBX)
+            var fbx = ModelLibrary.Instantiate(StructureModels[kind == 0 || kind == 1 || kind == 3 ? kind : 2], rig.Root.name, body);
+            if (fbx != null)
+            {
+                foreach (var r in fbx.GetComponentsInChildren<Renderer>()) rig.Renderers.Add(r);
+                rig.Height = kind == 0 ? 5.5f : kind == 1 ? 4.2f : kind == 3 ? 2.2f : 7f;
+                return rig;
+            }
             var stone = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[2]);
             var mid = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[1]);
             var dark = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[0]);
@@ -541,6 +622,117 @@ namespace Kezor.Client
         }
 
         // ------------------------------------------------------------------ itens no chão
+        /// <summary>
+        /// Item no chão com o modelo do equipamento (o mesmo do ícone, <see cref="Gear.ModelPathsFor"/>): armas deitadas com o
+        /// eixo mais longo na horizontal e um pouco inclinadas, peças de armadura de pé (uma do par), tudo reduzido ou ampliado
+        /// para ler bem na câmera isométrica e apoiado no chão. Devolve false se o item não tiver modelo (usa o procedural).
+        /// </summary>
+        private static bool DropModel(Rig rig, Transform body, ItemDefinition def)
+        {
+            var paths = Gear.ModelPathsFor(def);
+            if (paths.Count == 0) return false;
+            bool pair = def.Kind == ItemKind.Gauntlet || def.Slot == EquipSlot.Pants || def.Slot == EquipSlot.Gloves || def.Slot == EquipSlot.Boots;
+            string path = pair ? paths[paths.Count - 1] : paths[0];
+            var holder = new GameObject("Item").transform;
+            holder.SetParent(body, false);
+            var inner = new GameObject("Modelo").transform;
+            inner.SetParent(holder, false);
+            var go = ModelLibrary.Instantiate(path, def.Name, inner);
+            if (go == null) { Object.Destroy(holder.gameObject); return false; }
+            Gear.ApplyItemMaps(go, path);
+            var rs = inner.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) { Object.Destroy(holder.gameObject); return false; }
+            foreach (var ps in inner.GetComponentsInChildren<ParticleSystem>(true)) ps.gameObject.SetActive(false);
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            Bounds B() { var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); return bb; }
+            var sz = B().size;
+            if (def.IsWeapon)
+            {   // deitada: eixo mais longo em X e uma leve inclinação para a lâmina não sumir no chão
+                if (sz.y >= sz.x && sz.y >= sz.z) inner.localRotation = Quaternion.Euler(0, 0, 90);
+                else if (sz.z >= sz.x && sz.z >= sz.y) inner.localRotation = Quaternion.Euler(0, 90, 0);
+                holder.localRotation = Quaternion.Euler(0, 0, 10f);
+            }
+            sz = B().size;
+            float longest = Mathf.Max(sz.x, Mathf.Max(sz.y, sz.z));
+            float target = def.IsWeapon ? 1.1f : def.IsWings ? 0.9f : 0.6f;
+            if (longest > 0.01f) inner.localScale = Vector3.one * Mathf.Clamp(target / longest, 0.4f, 1.8f);
+            var b = B();
+            inner.position += new Vector3(body.position.x - b.center.x, body.position.y + 0.06f - b.min.y, body.position.z - b.center.z);
+            rig.Renderers.AddRange(rs);
+            return true;
+        }
+        /// <summary>
+        /// Caminho do modelo de chão (Models/Loot, feito no Blender: Art/scripts/kezor_loot.py) para o que não é equipamento:
+        /// poções, runas, orbe e pergaminho de skill e materiais de ofício. Null se o item não tiver um.
+        /// </summary>
+        public static string? LootModelPath(ItemDefinition def)
+        {
+            if (def.IsPotion) return def.Potion == PotionType.Health ? "Loot/Pocao_Vida" : "Loot/Pocao_Mana";
+            if (def.IsRune) return def.Rune switch
+            {
+                RuneType.Dawn => "Loot/Runa_Aurora",
+                RuneType.Eclipse => "Loot/Runa_Eclipse",
+                RuneType.Vital => "Loot/Runa_Vital",
+                RuneType.Vortex => "Loot/Runa_Vortice",
+                _ => null
+            };
+            if (def.IsSkillBook) return def.Name.StartsWith("Orbe") ? "Loot/Orbe_Skill" : "Loot/Pergaminho_Skill";
+            if (def.IsJewel) return def.Id switch
+            {
+                600 => "Loot/Joia_AnelBasalto",
+                601 => "Loot/Joia_AnelPulsoVivo",
+                602 => "Loot/Joia_AnelMareArcana",
+                603 => "Loot/Joia_AnelBrasaAfiada",
+                604 => "Loot/Joia_AmuletoLume",
+                605 => "Loot/Joia_AmuletoCinzaRunica",
+                606 => "Loot/Joia_AnelGeadaRubra",
+                607 => "Loot/Joia_AmuletoColosso",
+                608 => "Loot/Joia_AnelOssario",
+                609 => "Loot/Joia_AmuletoMiragemSal",
+                610 => "Loot/Joia_SeloReiPartido",
+                _ => null
+            };
+            if (def.Kind != ItemKind.Material) return null;
+            return def.Id switch
+            {
+                1010 => "Loot/Mat_PenaBrasa",
+                1011 => "Loot/Mat_Insignia",
+                1012 => "Loot/Mat_RunaMuralha",
+                1013 => "Loot/Mat_PedraVida",
+                1100 => "Loot/Mat_CouroCurtido",
+                1101 => "Loot/Mat_MinerioFerroNegro",
+                1102 => "Loot/Mat_FioVeu",
+                1103 => "Loot/Mat_CinzaArdente",
+                1104 => "Loot/Mat_EssenciaSombria",
+                1110 => "Loot/Mat_LingoteAcoRunico",
+                1111 => "Loot/Mat_TecidoEncantado",
+                _ => null
+            };
+        }
+
+        /// <summary>
+        /// Item de consumo ou material no chão com o modelo do Blender, ampliado para ler na câmera isométrica (as peças têm
+        /// ~0,3 m) e apoiado no chão. Devolve false sem modelo (usa o procedural).
+        /// </summary>
+        private static bool LootModel(Rig rig, Transform body, ItemDefinition def)
+        {
+            var path = LootModelPath(def);
+            if (path == null) return false;
+            var holder = new GameObject("Item").transform;
+            holder.SetParent(body, false);
+            var go = ModelLibrary.Instantiate(path, def.Name, holder);
+            if (go == null) { Object.Destroy(holder.gameObject); return false; }
+            var rs = holder.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) { Object.Destroy(holder.gameObject); return false; }
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            holder.localScale = Vector3.one * (def.IsJewel ? 2.2f : 1.6f);   // joias têm ~0,15 m: um pouco maiores para ler no chão
+            holder.localRotation = Quaternion.Euler(0, Random.Range(-35f, 35f), 0);
+            rig.Renderers.AddRange(rs);
+            return true;
+        }
+
         public static Color RuneColor(RuneType t) => t switch
         {
             RuneType.Dawn => KezorLook.Hex("#ffd36a"),
@@ -554,6 +746,22 @@ namespace Kezor.Client
         {
             var rig = NewRig("Drop " + def.Name, out var body);
             rig.Height = 0.8f;
+            if (DropModel(rig, body, def))
+            {   // equipamento com modelo do Blender: a própria peça deitada no chão; o feixe de ascensão continua
+                if (rarity == ItemRarity.Ascended)
+                    Part(rig, "Ascensão", body, Vector3.zero, b =>
+                    {
+                        b.Cylinder(Vector3.zero, 0.05f, 0.02f, 2.2f, 4, KezorLook.Glow(KezorLook.Hex("#6dff9e")));
+                        b.Ring(new Vector3(0, 0.03f, 0), 0.35f, 0.45f, 10, KezorLook.Glow(KezorLook.Hex("#6dff9e"), 0.8f));
+                    });
+                return rig;
+            }
+            if (LootModel(rig, body, def))
+            {
+                if (rarity == ItemRarity.Ascended)
+                    Part(rig, "Ascensão", body, Vector3.zero, b => b.Ring(new Vector3(0, 0.03f, 0), 0.35f, 0.45f, 10, KezorLook.Glow(KezorLook.Hex("#6dff9e"), 0.8f)));
+                return rig;
+            }
             Part(rig, "Item", body, Vector3.zero, b =>
             {
                 if (def.IsRune) b.Gem(new Vector3(0, 0.45f, 0), 0.18f, 0.28f, KezorLook.Glow(RuneColor(def.Rune)));
