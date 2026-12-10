@@ -47,6 +47,20 @@ namespace Kezor.Client
             return Mathf.Abs(x - c - wob) < 2.6f || Mathf.Abs(z - _map.SafeZ - wob2) < 2.6f;
         }
 
+        /// <summary>
+        /// Chão livre do Bosque Cinzento para a fauna do cliente (AmbientFauna): longe da muralha, da borda, dos portais, das
+        /// clareiras góticas e dos obstáculos do servidor. Com <paramref name="avoidRoad"/>, fora das estradas também.
+        /// </summary>
+        public static bool IsWildGround(float x, float z, float clear, bool avoidRoad = true)
+        {
+            if (_map.Id != MapDefinition.ValeId) return false;
+            if (TownDist(x, z) < TownWallRadius + 14f) return false;
+            float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
+            if (edge < 14f) return false;
+            if (avoidRoad && IsRoad(x, z)) return false;
+            return !NearPortal(x, z, 8f) && !InGothicClearing(x, z) && !NearObstacle(x, z, clear);
+        }
+
         /// <summary>Prefab do Blender (Resources/Models/Environment) com malhas legíveis, ou null → usa o procedural.</summary>
         private static GameObject? Env(string name)
         {
@@ -100,6 +114,7 @@ namespace Kezor.Client
             if (map.Floors.Count == 0 && map.Id != MapDefinition.EscarpId && map.Id != MapDefinition.FrostPeakId && map.Id != MapDefinition.SaltDunesId && map.Id != MapDefinition.GloomMarshId && map.Id != MapDefinition.VigilId && map.Id != MapDefinition.ArenaId && map.ArtId != MapDefinition.FortressId) GroundScatter.Build(root.transform, map);   // grama, flores, pedrinhas, poças
             AmbientFx.Build(root.transform, map);                                            // vagalumes, poeira
             CrowFlock.Build(root.transform, map);                                            // corvos rodeando cemitérios, pântanos e a Fortaleza
+            AmbientFauna.Build(root.transform, map);                                         // cervos e coelhos pastando no Bosque Cinzento
             if (map.Id == MapDefinition.ValeId) TownAmbience.Build(root.transform, map);    // fonte, forja, mercado, grilos, coruja
             return root;
         }
