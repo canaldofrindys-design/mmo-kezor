@@ -108,6 +108,10 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Estandarte da fúria (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteFuria.fbx | 1 838 |
 | Estandarte da muralha (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteMuralha.fbx | 1 870 |
 | Estandarte do vento (Direção 2.0, `kezor_estandartes.py`) | Environment/EstandarteVento.fbx | 2 710 |
+| Pavês de Ossos (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_PavesOssos.fbx | 2 636 |
+| Escudo do Sal Rubro (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_SalRubro.fbx | 456 |
+| Escudo do Pântano Lúgubre (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_PantanoLugubre.fbx | 780 |
+| Baluarte Partido (Direção 2.0, `kezor_escudos.py`) | Equip/Escudo_BaluarteRachado.fbx | 1 108 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -869,4 +873,11 @@ mochila desses itens passam a ser renderizados dos próprios modelos de chão, e
 (`Art/icons/items/item_<id>.png`). As poções e runas trocam o desenho 2D pelo modelo, e os dez materiais que ainda não tinham
 ícone (apareciam só com o nome na casa) ganham o seu. O atlas `Resources/UI/Icons/items.png` foi atualizado no lugar, sem mexer
 nos outros ícones, e o "Kezor ▸ Gerar ícones" usa os mesmos PNGs quando for rodado de novo.
-
+Escudos das faixas altas (`kezor_escudos.py`: `build_escudos()` + `export_v2(ESCUDOS)`): os quatro escudos que eram o Pavês do
+Juramento tingido ganham modelo próprio, na mesma montagem do braço esquerdo. O Pavês de Ossos é feito de tábuas de osso
+amarradas com costelas cruzadas e um crânio de olhos acesos; o Escudo do Sal Rubro, um escudo de bico de arenito rubro com
+cristais de sal na borda e o sol de sal aceso; o Escudo do Pântano Lúgubre, um disco de madeira afogada com aro enferrujado,
+limo, algas e o olho fátuo na bossa; e o Baluarte Partido, um escudo-torre de ferro negro rachado ao meio, com brasa na fenda e o
+canto perdido. A tinta da faixa sai desses quatro (a cor já está no modelo), e os ícones de 2 × 2 casas vêm do mesmo render
+(`Art/icons/items/item_122` a `125`, no atlas). Prévias: `Art/previews/escudo_paves_ossos.png`, `escudo_sal_rubro.png`,
+`escudo_pantano_lugubre.png` e `escudo_baluarte_rachado.png`.

@@ -42,7 +42,8 @@ namespace Kezor.Client
             // Cidadela Partida (tier 7): modelos das épicas em brasa negra
             { 91, "Arma_FendenteRubro" }, { 92, "Arma_CetroAuroraVelada" }, { 93, "Arma_ArcoSussurroBrasa" }, { 94, "Arma_LaminaAstralPartida" },
             { 95, "Arma_HasteJuramentoSolar" }, { 96, "Arma_SinoSilencioEterno" }, { 97, "Arma_NucleoBrasaViva" },
-            { 122, "Escudo_PavesJuramento" }, { 123, "Escudo_PavesJuramento" }, { 124, "Escudo_PavesJuramento" }, { 125, "Escudo_PavesJuramento" },
+            // escudos das faixas altas: modelos próprios (Art/scripts/kezor_escudos.py), sem tinta por cima
+            { 122, "Escudo_PavesOssos" }, { 123, "Escudo_SalRubro" }, { 124, "Escudo_BaluarteRachado" }, { 125, "Escudo_PantanoLugubre" },
         };
 
         internal static readonly Dictionary<int, string> ExtraModels = new Dictionary<int, string>
@@ -432,7 +433,6 @@ namespace Kezor.Client
             { 84, Salt }, { 85, Salt }, { 86, Salt }, { 87, Salt }, { 88, Salt }, { 89, Salt }, { 90, Salt },
             { 98, Mire }, { 99, Mire }, { 105, Mire }, { 106, Mire }, { 107, Mire }, { 108, Mire }, { 109, Mire },
             { 91, BlackEmber }, { 92, BlackEmber }, { 93, BlackEmber }, { 94, BlackEmber }, { 95, BlackEmber }, { 96, BlackEmber }, { 97, BlackEmber },
-            { 122, Bone }, { 123, Salt }, { 125, Mire }, { 124, BlackEmber },
         };
 
         /// <summary>Tinta de cada faixa do roteiro (armaduras do roteiro usam a mesma das armas da faixa).</summary>
