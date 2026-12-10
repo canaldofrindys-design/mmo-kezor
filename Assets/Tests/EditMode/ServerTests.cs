@@ -64,7 +64,7 @@ namespace Kezor.Tests
             var gs = NewServer();
             gs.Handle(1, "CREATE Walker PAT");
             var c = gs.GetCharacter(1)!;
-            c.X = gs.Map.SafeX + 4; c.Z = gs.Map.SafeZ;   // na linha do portão leste (a muralha bloqueia o resto)
+            c.X = gs.Map.SafeX + MapDefinition.FountainRadius + 2; c.Z = gs.Map.SafeZ;   // avenida leste, logo depois da fonte (a muralha bloqueia o resto)
             float x0 = c.X;
             gs.Handle(1, $"MOVE {Protocol.F(x0 + 50)} {Protocol.F(c.Z)}");
             Run(gs, 1f);
@@ -90,7 +90,7 @@ namespace Kezor.Tests
             // De dentro para fora, rumo a um ponto atrás da muralha: chega dando a volta pelo portão, sem cruzar nada.
             gs.Handle(1, "CREATE Mason GUA");
             var c = gs.GetCharacter(1)!;
-            c.X = map.SafeX + 6; c.Z = map.SafeZ + 2;
+            c.X = map.SafeX + MapDefinition.FountainRadius + 2; c.Z = map.SafeZ + 2;   // fora da fonte
             float tx = map.SafeX + map.WallRadius + 6, tz = map.SafeZ + 20;
             gs.Handle(1, $"MOVE {Protocol.F(tx)} {Protocol.F(tz)}");
             for (int i = 0; i < 1200 && MathK.Dist(c.X, c.Z, tx, tz) > 0.2f; i++)

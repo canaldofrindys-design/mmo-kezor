@@ -183,7 +183,8 @@ namespace Kezor.Core.World
             if (!HasWall) return false;
             float dx = Math.Abs(x - SafeX), dz = Math.Abs(z - SafeZ), d = Math.Max(dx, dz);
             if (d > WallRadius) return false;
-            if (dx < AvenueHalfWidth + pad || dz < AvenueHalfWidth + pad) return true;
+            bool castle = Id == ValeId && z - SafeZ > CastleSouthZ && dx < CastleHalfX;   // a avenida norte termina no portão do castelo
+            if ((dx < AvenueHalfWidth + pad && !castle) || dz < AvenueHalfWidth + pad) return true;
             if (Math.Abs(d - RingRoadRadius) < RingHalfWidth + pad) return true;
             if (d > LaneRadius - pad) return true;
             if (MathK.Dist(x, z, SafeX, SafeZ) < PlazaRadius + pad) return true;
@@ -630,7 +631,7 @@ namespace Kezor.Core.World
             PropAt("Canteiro4", C - 20f, SafeZ + 44f, 0f); Boxes.Add(new ObstacleBox(C - 20f, SafeZ + 44f, 1.25f, 0.65f, 0f));
 
             // ---- Salão das Guildas (sudeste): o salão grande de frente para a avenida leste-oeste e o campo de treino atrás
-            House("Guilda4", C + 26f, SafeZ - 24f, 0f, 1f, 1.35f);
+            House("Guilda4", C + 26f, SafeZ - 26f, 0f, 1f, 1.35f);   // recuado: as torres da frente ficam fora das estátuas da praça
             Paved.Add(new FloorRect(C + 12f, SafeZ - 12.5f, C + 40f, SafeZ - av + 0.5f));
             PropAt("Estandarte4", C + 13f, SafeZ - 10.5f, 0f, 1.2f, 0.4f); PropAt("Estandarte4", C + 39f, SafeZ - 10.5f, 0f, 1.2f, 0.4f);
             PropAt("Braseiro4", C + 17f, SafeZ - 11f, 0f, 1f, 0.6f); PropAt("Braseiro4", C + 35f, SafeZ - 11f, 0f, 1f, 0.6f);

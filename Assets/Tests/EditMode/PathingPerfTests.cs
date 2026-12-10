@@ -67,12 +67,12 @@ namespace Kezor.Tests
         {
             var m = MapDefinition.Brasalume();
             var p = new Pathfinder(m);
-            var a = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 60f);
-            var b = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 60f);
+            var a = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 50f);
+            var b = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 50f);
             Assert.IsNotNull(a);
             CollectionAssert.AreEqual(a, b);
             var last = a![a.Count - 1];
-            Assert.AreEqual(C + 26f, last.x, 0.001f); Assert.AreEqual(C - 60f, last.z, 0.001f);
+            Assert.AreEqual(C + 26f, last.x, 0.001f); Assert.AreEqual(C - 50f, last.z, 0.001f);   // no anel viário
         }
 
         [Test]
