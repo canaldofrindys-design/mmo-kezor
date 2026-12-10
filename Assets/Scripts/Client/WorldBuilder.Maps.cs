@@ -9,6 +9,13 @@ namespace Kezor.Client
     public static partial class WorldBuilder
     {
         // ---------------------------------------------------------------- comum
+        /// <summary>Perto de algum obstáculo do servidor (pilar, poça, coluna) com folga <paramref name="r"/>.</summary>
+        private static bool NearObstacle(float x, float z, float r)
+        {
+            foreach (var o in _map.Obstacles) if (Vector2.Distance(new Vector2(x, z), new Vector2(o.X, o.Z)) < o.R + r) return true;
+            return false;
+        }
+
         private static bool NearPortal(float x, float z, float r)
         {
             foreach (var p in _map.Portals) if (Vector2.Distance(new Vector2(x, z), new Vector2(p.X, p.Z)) < r) return true;
@@ -425,6 +432,36 @@ namespace Kezor.Client
                     float x = side ? (rnd.NextDouble() < 0.5 ? f.X0 + 1.2f : f.X1 - 1.2f) : Mathf.Lerp(f.X0 + 2, f.X1 - 2, (float)rnd.NextDouble());
                     float z = side ? Mathf.Lerp(f.Z0 + 2, f.Z1 - 2, (float)rnd.NextDouble()) : (rnd.NextDouble() < 0.5 ? f.Z0 + 1.2f : f.Z1 - 1.2f);
                     if (crystal != null) walls.Add(crystal, new Vector3(x, 0, z), Quaternion.Euler(0, (float)rnd.NextDouble() * 360, 0), Vector3.one * (1.2f + (float)rnd.NextDouble() * 0.9f), Color.white);
+                }
+            }
+            // Cripta: vigias de vidro negro de costas para as paredes compridas dos salões e montes de cacos caídos do teto
+            var statue = Env("EstatuaVigia"); var shards = Env("EstilhacosVidro");
+            if (look.Crystals && (statue != null || shards != null))
+            {
+                var crnd = new System.Random(5252);
+                foreach (var f in _map.Floors)
+                {
+                    float w = f.X1 - f.X0, d = f.Z1 - f.Z0;
+                    if (w < 12 || d < 12) continue;
+                    bool alongX = w >= d;   // as estátuas ficam nas duas paredes compridas, olhando para o meio
+                    if (statue != null)
+                        for (int i = 0; i < 2; i++)
+                        {
+                            float u = Mathf.Lerp(0.3f, 0.7f, i);
+                            float x = alongX ? Mathf.Lerp(f.X0, f.X1, u) : (i == 0 ? f.X0 + 1.3f : f.X1 - 1.3f);
+                            float z = alongX ? (i == 0 ? f.Z0 + 1.3f : f.Z1 - 1.3f) : Mathf.Lerp(f.Z0, f.Z1, u);
+                            if (!CryptFloor(x, z) || NearObstacle(x, z, 1.6f)) continue;
+                            var inward = new Vector3((f.X0 + f.X1) / 2f - x, 0, (f.Z0 + f.Z1) / 2f - z);
+                            if (alongX) inward.x = 0; else inward.z = 0;
+                            decor.Add(statue, new Vector3(x, 0, z), Quaternion.LookRotation(inward.normalized), Vector3.one, Color.white);
+                        }
+                    if (shards != null)
+                        for (int i = 0; i < 4; i++)
+                        {
+                            float x = Mathf.Lerp(f.X0 + 2.5f, f.X1 - 2.5f, (float)crnd.NextDouble()), z = Mathf.Lerp(f.Z0 + 2.5f, f.Z1 - 2.5f, (float)crnd.NextDouble());
+                            if (NearObstacle(x, z, 1.5f) || Mathf.Abs(z - look.CarpetZ) < 2f) continue;   // fora do tapete do trono
+                            decor.Add(shards, new Vector3(x, 0, z), Quaternion.Euler(0, (float)crnd.NextDouble() * 360f, 0), Vector3.one * (0.8f + (float)crnd.NextDouble() * 0.5f), Color.white);
+                        }
                 }
             }
             // trono do soberano

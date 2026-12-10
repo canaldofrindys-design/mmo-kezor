@@ -139,6 +139,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Placa de encruzilhada (Direção 2.0, `kezor_vale.py`) | Environment/PlacaEncruzilhada.fbx | 2 210 |
 | Altar de beira de estrada (Direção 2.0, `kezor_vale.py`) | Environment/SantuarioBeira.fbx | 2 874 |
 | Acampamento abandonado (Direção 2.0, `kezor_vale.py`) | Environment/AcampamentoAbandonado.fbx | 3 636 |
+| Vigia de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstatuaVigia.fbx | ~1 950 |
+| Cacos de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstilhacosVidro.fbx | 174 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -956,3 +958,8 @@ marco vira um altarzinho com telhado de ardósia, vela acesa e oferendas. Em cad
 três tábuas em seta (só símbolos queimados, sem letras) e uma lanterna apagada, e no meio do mato, longe da vila e das estradas,
 até quatro acampamentos abandonados (fogueira com a última brasa, troncos de assento, tenda caída, caldeirão tombado).
 `WorldBuilder.BuildValeLandmarks`. Prévia: `Art/previews/vale_marcos.png`.
+
+Cripta de Vidro Negro (`kezor_cripta.py`: `build_cripta()` + `export_v2(CRIPTA)`): cada salão grande ganha dois vigias
+encapuzados de vidro negro sobre pedestais, de costas para as paredes compridas, de mãos no pomo da espada fincada e com
+rachaduras de brilho frio, e até quatro montes de cacos caídos do teto, fora do tapete do trono e longe dos pilares. No Vale, o
+campo ganhou sub-bosque com o arbusto dos canteiros da vila. Prévia: `Art/previews/cripta_miudezas.png`.
