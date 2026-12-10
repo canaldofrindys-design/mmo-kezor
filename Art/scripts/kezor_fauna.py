@@ -4,6 +4,7 @@
 #            quadril; 0 = dianteira esq., 1 = dianteira dir., 2 = traseira esq., 3 = traseira dir.) para andar e correr.
 #   Corca  — a fêmea: mais baixa, sem galhada, orelhas maiores. Mesma hierarquia.
 #   Coelho — coelho-bravo agachado (~0,35 m), peça única: o jogo faz o pulo mexendo o corpo inteiro.
+#   LebreNeve — o mesmo coelho com a pelagem clara de inverno (Pico da Geada).
 #   Lagarto— lagarto das dunas (~0,5 m com a cauda), rente ao chão; peça única (o jogo faz a corrida e o rabear).
 #   Sapo   — sapo do brejo (~0,22 m) sentado na margem das poças dos pântanos; peça única (o jogo faz o salto para a água).
 # Origem no chão, entre as patas; frente -Y (focinho). Pelagem em tons de terra dessaturados (paleta sóbria da Direção 2.0).
@@ -16,7 +17,7 @@
 import math
 from mathutils import Matrix, Vector
 
-FAUNA = ['Cervo', 'Corca', 'Coelho', 'Sapo', 'Lagarto']
+FAUNA = ['Cervo', 'Corca', 'Coelho', 'Sapo', 'Lagarto', 'LebreNeve']
 
 
 def _fauna_mats():
@@ -33,6 +34,9 @@ def _fauna_mats():
         hareD=mat('HareFurDark', '#5a4c40', rough=0.9),
         hareL=mat('HareBelly', '#c4b8a4', rough=0.9),
         hareTip=mat('HareEarTip', '#2a2420', rough=0.9),
+        snow=mat('SnowHareFur', '#d8d6d0', rough=0.9),
+        snowD=mat('SnowHareFurDark', '#b4b0a8', rough=0.9),
+        snowL=mat('SnowHareBelly', '#ecebe6', rough=0.9),
         liz=mat('LizardScale', '#a48a66', rough=0.7),
         lizD=mat('LizardBand', '#6e5a44', rough=0.7),
         lizL=mat('LizardBelly', '#cdbb98', rough=0.7),
@@ -163,8 +167,10 @@ def corca(coll, name='Corca'):
     return _deer(coll, name, False)
 
 
-def coelho(coll, name='Coelho'):
+def coelho(coll, name='Coelho', snow=False):
     M = _fauna_mats()
+    if snow:   # lebre da neve: mesma forma, pelagem de inverno clara; só a ponta das orelhas e os olhos continuam escuros
+        M = dict(M, hare=M['snow'], hareD=M['snowD'], hareL=M['snowL'])
     b = B()
     b.ico((0, 0.03, 0.12), (0.085, 0.13, 0.1), M['hare'], jit=0.06, seed=21, sub=2, m2=M['hareD'], share=0.3)   # corpo agachado
     b.ico((0, 0.06, 0.07), (0.07, 0.09, 0.05), M['hareL'], jit=0.04, seed=22)                                      # barriga
@@ -178,6 +184,10 @@ def coelho(coll, name='Coelho'):
         b.seg((s * 0.035, -0.08, 0.08), (s * 0.035, -0.11, 0.01), 0.022, M['hare'], w2=0.018, d=0.022)             # pata dianteira
     b.ico((0, 0.17, 0.12), (0.03, 0.025, 0.03), M['hareL'], seed=26)                                               # rabo branco
     return env_single(name, coll, b)
+
+
+def lebre_neve(coll, name='LebreNeve'):
+    return coelho(coll, name, snow=True)
 
 
 def sapo(coll, name='Sapo'):
@@ -229,10 +239,10 @@ def lagarto(coll, name='Lagarto'):
 
 
 def build_fauna():
-    """Monta o cervo, a corça, o coelho, o sapo e o lagarto na coleção Environment, enfileirados, e devolve os nomes."""
+    """Monta o cervo, a corça, o coelho, o sapo, o lagarto e a lebre da neve na coleção Environment, enfileirados, e devolve os nomes."""
     c = collection('Environment')
     out = []
-    for i, fn in enumerate((cervo, corca, coelho, sapo, lagarto)):
+    for i, fn in enumerate((cervo, corca, coelho, sapo, lagarto, lebre_neve)):
         global BIG_SIZE
         old, BIG_SIZE = BIG_SIZE, 0.9             # caixas com 1 segmento por canto: fauna aparece em bando
         try:

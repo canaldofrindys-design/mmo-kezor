@@ -59,6 +59,7 @@ namespace Kezor.Client
         {
             if (map.Id == MapDefinition.SwampId || map.Id == MapDefinition.GloomMarshId) return BuildFrogs(parent, map);
             if (map.Id == MapDefinition.SaltDunesId) return BuildLizards(parent, map);
+            if (map.Id == MapDefinition.FrostPeakId) return BuildSnowHares(parent, map);
             if (map.Id != MapDefinition.ValeId) return null;
             bool deer = ModelLibrary.Prefab("Environment/Cervo") != null && ModelLibrary.Prefab("Environment/Corca") != null;
             bool hare = ModelLibrary.Prefab("Environment/Coelho") != null;
@@ -90,6 +91,24 @@ namespace Kezor.Client
                     fauna.Add("Environment/Coelho", new Vector2(x, z), true, rnd.Next());
                     k++;
                 }
+            return fauna;
+        }
+
+        /// <summary>Lebres da neve no Pico da Geada: o mesmo jeito do coelho do Vale, com a pelagem clara de inverno.</summary>
+        private static AmbientFauna? BuildSnowHares(Transform parent, MapDefinition map)
+        {
+            if (ModelLibrary.Prefab("Environment/LebreNeve") == null) return null;
+            var go = new GameObject("Lebres da neve");
+            go.transform.SetParent(parent, false);
+            var fauna = go.AddComponent<AmbientFauna>();
+            var rnd = new System.Random(map.Id * 509 + 17);
+            for (int k = 0, tries = 0; k < 20 && tries < 600; tries++)
+            {
+                float x = (float)rnd.NextDouble() * map.Size, z = (float)rnd.NextDouble() * map.Size;
+                if (!WorldBuilder.IsWildGround(x, z, 1.5f)) continue;
+                fauna.Add("Environment/LebreNeve", new Vector2(x, z), true, rnd.Next());
+                k++;
+            }
             return fauna;
         }
 
