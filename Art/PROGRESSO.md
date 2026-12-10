@@ -989,7 +989,7 @@ Miudezas de batalha (`kezor_armas.py`: `build_armas()` + `export_v2(ARMAS)`): su
 machado e escudo pendurado, e restos de luta (escudo partido, espada fincada, elmo caído, lanças quebradas e um pano rasgado).
 A Arena ganhou dois suportes nas pontas da arquibancada e quatro montes de restos entre a mureta e os paredões (nada dentro do
 fosso); o Santuário da Vigília, dois suportes dos lados da chegada e oito montes junto às muralhas, fora dos portões; a Fortaleza,
-dois suportes atrás do renascer do defensor e seis montes perto dos portões, fora do caminho reto. Prévia:
+dois suportes atrás do renascer do defensor e seis montes perto dos portões, fora do caminho reto. A Fortaleza também ganhou provisões do defensor: barris e caixotes da vila, puxados para o cinza, junto aos suportes e por dentro dos portões do meio e de dentro. Prévia:
 `Art/previews/armas_batalha.png`. Na vila, um suporte fica encostado na fachada da Ferraria do Bram, de frente para a rua.
 
 Chão do Bosque Cinzento (`kezor_bosque.py`: `build_bosque()` + `export_v2(BOSQUE)`): samambaias com frondes em dente de serra,

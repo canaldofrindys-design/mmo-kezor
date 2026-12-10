@@ -202,6 +202,16 @@ namespace Kezor.Client
                 foreach (var (fx, fz, yaw) in new[] { (c - 15f, c - 71f, 30f), (c + 14f, c - 72f, 200f), (c - 17f, c - 39f, 110f), (c + 18f, c - 37f, 290f),
                                                        (c - 11f, c - 22f, 60f), (c + 12f, c - 21f, 160f) })
                     debris.Add(fallen, new Vector3(fx, 0f, fz), Quaternion.Euler(0, yaw, 0), Vector3.one * 1.1f, Color.white);
+            // provisões do defensor: barris e caixotes (os da vila, puxados para o cinza da Fortaleza) junto aos suportes de armas e
+            // por dentro dos portões do meio e de dentro, encostados na muralha, fora do caminho reto
+            var barrels = Env("Barris4"); var crates = Env("Caixotes4");
+            var supplyTint = new Color(0.82f, 0.78f, 0.76f);
+            foreach (var (sx, sz, yaw, crate) in new[] { (c - 9f, c + 24.5f, 15f, false), (c + 9f, c + 24.5f, -20f, true), (c - 10f, c - 43.2f, 0f, true),
+                                                          (c + 11f, c - 43.4f, 80f, false), (c - 9.5f, c - 25.2f, 90f, false), (c + 9.5f, c - 25.3f, 0f, true) })
+            {
+                var pf = crate ? crates : barrels;
+                if (pf != null) debris.Add(pf, new Vector3(sx, 0f, sz), Quaternion.Euler(0, yaw, 0), Vector3.one, supplyTint);
+            }
             debris.Build("Fortaleza — restos do cerco (Blender)", parent);
             KezorLook.MakeObject("Fortaleza — muralhas", walls.ToMesh("fortress walls"), parent, occluder: true);
         }
