@@ -191,7 +191,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Fonte de Brasas (+ Gem) | Environment/FonteDeBrasas.fbx | 432 |
 | Pinheiro | Environment/Pinheiro.fbx | 68 |
 | Árvore de copa | Environment/ArvoreCopa.fbx | 116 |
-| Árvore morta | Environment/ArvoreMorta.fbx | 156 |
+| Árvore morta (refeita na Direção 2.0, `kezor_mortas.py`) | Environment/ArvoreMorta.fbx | 1 667 |
+| Toco do pântano (refeito na Direção 2.0, `kezor_mortas.py`) | Environment/TocoPantano.fbx | 616 |
 | Pedra | Environment/Pedra.fbx | 40 |
 
 Pré-visualizações: `Art/previews/Classes.png`, `Npcs.png`, `Monsters.png` e `Environment.png`.
@@ -997,3 +998,9 @@ nas estradas, nos portais, nas clareiras góticas nem nos obstáculos do servido
 Poças dos pântanos (`kezor_brejo.py`: `build_brejo()` + `export_v2(BREJO)`): ilhas de nenúfares com folhas cortadas em V, botões
 e flores claras boiando fora do anel de brilho de cada poça, e joelhos de raiz nodosos rasgando a água perto da margem das poças
 maiores. No Pântano Lúgubre há menos nenúfares, mais raízes e tudo puxado para o cinza. Prévia: `Art/previews/brejo_pocas.png`.
+
+Árvore morta e toco do pântano refeitos (`kezor_mortas.py`: `build_mortas()` + `export_v2(MORTAS)`): as duas peças antigas que
+aparecem em quase todo mapa (pântanos, Vale, Escarpa, Pico, dunas) eram um tronco reto com espetos e um toco cônico. A árvore
+agora tem tronco torto contínuo (tubo sem emendas), raízes abertas, galhos que se ramificam duas vezes e quebram em ponta e um
+galho caído no pé; o toco tem topo lascado com miolo podre, raízes em contraforte, musgo de turfa e orelhas-de-pau. Mesmo nome,
+tamanho e pivô dos antigos, então entram no lugar sem mudar código. Prévia: `Art/previews/arvore_toco_mortos.png`.
