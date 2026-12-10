@@ -622,6 +622,7 @@ referência a arquivos de outros jogos).
 - Sem TLS na conexão: a senha vai pela rede até o servidor (que só guarda o hash). Usar TLS/túnel antes de abrir ao público.
 - O recorte da câmera às vezes pega a borda de uma casa ao lado do herói (ela fica pontilhada).
 - ~~Peças de Rúnica sem item~~: resolvido; as Grevas, Manoplas e Botas de Placas Rúnicas (ids 142 a 144) usam os modelos `Runica_Calca*`, `Runica_Luva*` e `Runica_Bota*`.
+- Prédios da cidade v4 acima do teto de prédio (1 000 a 4 000), medidos em 2026-12-10: casas 24–27 mil triângulos, Loja 27 mil, Ferraria 25 mil, Estábulo 17 mil, Torre 15 mil, Portão 31 mil, Capela e Salão das Guildas 43–44 mil, Taverna 51 mil. O peso vem do chanfro (`bev`) em cada pedra do `kezor_city4.py`. O Vale roda a ~125 fps no editor, então ficou como está; se faltar desempenho, o primeiro corte é tirar o chanfro das pedras pequenas e comparar as prévias.
 - O cavaleiro montado não tem animação própria de ataque (desmonta ao atacar, como manda a regra).
 - ~~As faíscas são quadradinhos~~: desde 2026-12-10 as faíscas do refino e as brasas dos fogos são losangos 3D que giram no ar (`GearFx.DiamondMesh` e `GearFx.UseDiamond`). As faíscas das skills continuam esticadas pela velocidade.
 
