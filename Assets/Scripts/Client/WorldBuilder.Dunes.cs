@@ -73,7 +73,7 @@ namespace Kezor.Client
                 }
                 b.ResetMatrix();
             }
-            BuildSaltTemple(b, rnd);
+            BuildSaltTemple(b, rnd, parent);
             KezorLook.MakeObject("Dunas (sal)", b.ToMesh("dunes"), parent, occluder: true);
 
             // pedras de arenito, troncos secos e montes de sal (modelos do Blender com tom de areia)
@@ -106,7 +106,7 @@ namespace Kezor.Client
         }
 
         /// <summary>Templo de Sal: muralhas de arenito com o topo quebrado (as caixas do servidor), pilares nas passagens e o trono do Tirano.</summary>
-        private static void BuildSaltTemple(MeshBuilder b, System.Random rnd)
+        private static void BuildSaltTemple(MeshBuilder b, System.Random rnd, Transform parent)
         {
             var stoneA = KezorLook.Hex(KezorPalette.DunasSalRubro.Arenito[0]);
             var stoneB = KezorLook.Hex(KezorPalette.DunasSalRubro.Arenito[1]);
@@ -133,9 +133,12 @@ namespace Kezor.Client
             // trono do Tirano: degrau, assento e encosto de sal, virado para o oeste (a chegada)
             float tx = cx + 3.5f;
             var salt = KezorLook.Hex(KezorPalette.DunasSalRubro.Sal);
-            b.Box(new Vector3(tx, 0.25f, cz), new Vector3(4.2f, 0.5f, 5.5f), stoneA, stoneB);
-            b.Box(new Vector3(tx, 0.75f, cz), new Vector3(3.0f, 0.5f, 4.0f), salt);
-            b.Box(new Vector3(tx + 1.2f, 2.8f, cz), new Vector3(0.7f, 4.0f, 3.4f), salt);
+            if (!PlaceThrone("Environment/TronoSal", "Trono do Tirano", parent, new Vector3(tx, 0f, cz)))   // modelo do Blender (kezor_tronos.py)
+            {
+                b.Box(new Vector3(tx, 0.25f, cz), new Vector3(4.2f, 0.5f, 5.5f), stoneA, stoneB);
+                b.Box(new Vector3(tx, 0.75f, cz), new Vector3(3.0f, 0.5f, 4.0f), salt);
+                b.Box(new Vector3(tx + 1.2f, 2.8f, cz), new Vector3(0.7f, 4.0f, 3.4f), salt);
+            }
             b.Ring(new Vector3(cx, 0.04f, cz), 5.6f, 6.1f, 28, KezorLook.Glow(KezorLook.Hex(KezorPalette.DunasSalRubro.Brilho), 0.4f));
         }
     }

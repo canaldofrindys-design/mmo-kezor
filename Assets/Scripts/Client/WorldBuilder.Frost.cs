@@ -90,7 +90,7 @@ namespace Kezor.Client
                 }
                 b.ResetMatrix();
             }
-            if (IsPeak) BuildPeakThrone(b);
+            if (IsPeak) BuildPeakThrone(b, parent);
             // marca da Fenda (só na Escarpa): anel de gelo rubro e cristais em volta do centro
             if (!IsPeak)
             {
@@ -140,17 +140,21 @@ namespace Kezor.Client
         }
 
         /// <summary>Trono de gelo da Rainha no cume do Pico, com degraus e cristais de brilho azul-claro em volta.</summary>
-        private static void BuildPeakThrone(MeshBuilder b)
+        private static void BuildPeakThrone(MeshBuilder b, Transform parent)
         {
             float tx = MapDefinition.PeakX + 3.5f, tz = MapDefinition.PeakZ, y = Height(tx, tz);
             var ice = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo);
             var deep = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Rocha[1]);
             var glow = KezorLook.Glow(KezorLook.Hex(KezorPalette.PicoGeadaEterna.Brilho), 0.4f);
-            b.Box(new Vector3(tx, y + 0.25f, tz), new Vector3(4.2f, 0.5f, 5.5f), deep, ice);           // degrau
-            b.Box(new Vector3(tx, y + 0.75f, tz), new Vector3(3.0f, 0.5f, 4.0f), ice);                 // assento
-            b.Box(new Vector3(tx + 1.2f, y + 3.0f, tz), new Vector3(0.7f, 4.4f, 3.4f), ice);           // encosto
-            for (int k = -1; k <= 1; k++)                                                               // pontas de gelo no encosto
-                b.Cone(new Vector3(tx + 1.2f, y + 5.2f, tz + k * 1.1f), 0.45f, 1.6f + (k == 0 ? 1.0f : 0f), 5, ice);
+            // modelo do Blender (kezor_tronos.py): leque de lascas de gelo, de frente para o oeste; sem ele, as caixas de antes
+            if (!PlaceThrone("Environment/TronoGelo", "Trono da Rainha", parent, new Vector3(tx, y, tz)))
+            {
+                b.Box(new Vector3(tx, y + 0.25f, tz), new Vector3(4.2f, 0.5f, 5.5f), deep, ice);           // degrau
+                b.Box(new Vector3(tx, y + 0.75f, tz), new Vector3(3.0f, 0.5f, 4.0f), ice);                 // assento
+                b.Box(new Vector3(tx + 1.2f, y + 3.0f, tz), new Vector3(0.7f, 4.4f, 3.4f), ice);           // encosto
+                for (int k = -1; k <= 1; k++)                                                               // pontas de gelo no encosto
+                    b.Cone(new Vector3(tx + 1.2f, y + 5.2f, tz + k * 1.1f), 0.45f, 1.6f + (k == 0 ? 1.0f : 0f), 5, ice);
+            }
             float cy = Height(MapDefinition.PeakX, MapDefinition.PeakZ) + 0.04f;
             b.Ring(new Vector3(MapDefinition.PeakX, cy, MapDefinition.PeakZ), 5.6f, 6.1f, 28, glow);
             for (int k = 0; k < 6; k++)
@@ -159,6 +163,19 @@ namespace Kezor.Client
                 float x = MapDefinition.PeakX + Mathf.Cos(a) * 8.5f, z = MapDefinition.PeakZ + Mathf.Sin(a) * 8.5f;
                 b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.4f, 1.7f, glow);
             }
+        }
+
+        /// <summary>
+        /// Trono de chefe feito no Blender (frente -Y, encosto em +Y, 5,5 × 4,2 m): põe no centro do degrau com a frente para o
+        /// oeste, de onde o herói chega. Devolve false se o FBX faltar (o chamador desenha a versão procedural).
+        /// </summary>
+        private static bool PlaceThrone(string path, string label, Transform parent, Vector3 pos)
+        {
+            var go = ModelLibrary.Instantiate(path, label, parent);
+            if (go == null) return false;
+            go.transform.localPosition = pos;
+            go.transform.localRotation = Quaternion.LookRotation(Vector3.left);
+            return true;
         }
     }
 }

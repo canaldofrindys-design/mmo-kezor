@@ -71,6 +71,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Pira da Vigília (Direção 2.0, `kezor_vigilia.py`, mapa 11) | Environment/PiraVigilia.fbx | 14 022 |
 | Arco da Vigília (Direção 2.0, `kezor_vigilia.py`, portões das ondas) | Environment/ArcoVigilia.fbx | 7 130 |
+| Trono da Rainha (Direção 2.0, `kezor_tronos.py`, cume do Pico, mapa 7) | Environment/TronoGelo.fbx | 2 548 |
+| Trono do Tirano (Direção 2.0, `kezor_tronos.py`, Templo de Sal, mapa 8) | Environment/TronoSal.fbx | 6 080 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -674,3 +676,10 @@ degraus de blocos de pedra queimada com manchas de fuligem, a bacia de ferro com
 com carvão, uma fogueira cruzada de toras carbonizadas com rachaduras acesas e as línguas de fogo; cinza e ossos de oferenda no pé.
 O arco tem pilares de blocos com plinto e capitel, frisos de brasa nas juntas, uma rachadura acesa, viga com pedra-chave, um
 braseiro aceso em cima e correntes penduradas. Prévias: `Art/previews/pira_vigilia.png` e `Art/previews/arco_vigilia.png`.
+Tronos dos chefes de mapa aberto (`kezor_tronos.py`: `build_tronos()` + `export_v2(['TronoGelo', 'TronoSal'])`): trocam as três
+caixas de cada trono procedural (que ficam de reserva sem o FBX). O da Rainha da Geada Eterna é um leque de lascas de gelo de até
+6 m com veios azuis acesos, assento de gelo com neve dura, braços de lascas com pingentes, degraus de gelo velho e lascas menores
+brotando do estrado de rocha, mais do lado do vento. O do Tirano de Sal Rubro é um estrado de blocos de arenito com crosta de sal,
+assento de sal com manta desbotada, braços de arenito com crânios de chacal, encosto de laje de topo quebrado rasgado por colunas
+de sal, um sol rachado em baixo-relevo aceso no meio e um estandarte rasgado. Os dois olham para o oeste, de onde se chega
+(`WorldBuilder.PlaceThrone`). Prévias: `Art/previews/trono_gelo.png` e `Art/previews/trono_sal.png`.
