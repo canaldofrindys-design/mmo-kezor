@@ -82,7 +82,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Trono da Cripta (Direção 2.0, `kezor_tronos2.py`, Cripta de Vidro Negro) | Environment/TronoCripta.fbx | 398 |
 | Trono do Ossário (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/TronoOssario.fbx | 3 104 |
 | Trono da Cidadela (Direção 2.0, `kezor_tronos2.py`, Cidadela Partida) | Environment/TronoCidadela.fbx | 358 |
-| Pilar de ossos (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/PilarOssos.fbx | 6 348 |
+| Pilar de ossos (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/PilarOssos.fbx | 4 332 |
 | Coluna partida (Direção 2.0, `kezor_tronos2.py`, Cidadela; altura variada no cliente) | Environment/ColunaPartida.fbx | 276 |
 | Agulha de gelo (Direção 2.0, `kezor_cristais.py`, Escarpa e Pico) | Environment/AgulhaGelo.fbx | 284 |
 | Coluna de sal (Direção 2.0, `kezor_cristais.py`, Dunas) | Environment/ColunaSal.fbx | 240 |

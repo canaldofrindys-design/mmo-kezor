@@ -56,21 +56,21 @@ def trono_cripta(coll, name='TronoCripta'):
 
 
 # ================================================================ Catacumbas de Ossário
-def _bone(b, p0, p1, w, m):
-    """Osso longo: haste com as duas cabeças em nós."""
+def _bone(b, p0, p1, w, m, lo=False):
+    """Osso longo: haste com as duas cabeças em nós. lo=True: nós mais simples, para feixes repetidos."""
     b.seg(p0, p1, w, m, d=w)
     for p in (p0, p1):
-        blob(b, p, w * 0.9, m, n=6, rings=3, sq=(1.2, 1.0, 0.9))
+        blob(b, p, w * 0.9, m, n=4 if lo else 6, rings=3, sq=(1.2, 1.0, 0.9))
 
 
-def _skull(b, c, s, m, md, face=(0, -1)):
-    """Crânio pequeno virado para face (x, y): calota, maxilar e órbitas escuras."""
+def _skull(b, c, s, m, md, face=(0, -1), lo=False):
+    """Crânio pequeno virado para face (x, y): calota, maxilar e órbitas escuras. lo=True: versão leve para faixas repetidas."""
     fx, fy = face
-    blob(b, c, 0.12 * s, m, n=8, rings=5, sq=(0.9, 1.0, 0.9))
-    blob(b, (c[0] + fx * 0.07 * s, c[1] + fy * 0.07 * s, c[2] - 0.06 * s), 0.07 * s, m, n=6, rings=3, sq=(0.9, 0.8, 0.6))
+    blob(b, c, 0.12 * s, m, n=6 if lo else 8, rings=4 if lo else 5, sq=(0.9, 1.0, 0.9))
+    blob(b, (c[0] + fx * 0.07 * s, c[1] + fy * 0.07 * s, c[2] - 0.06 * s), 0.07 * s, m, n=5 if lo else 6, rings=3, sq=(0.9, 0.8, 0.6))
     for e in (-1, 1):
         ex, ey = -fy * e * 0.045 * s, fx * e * 0.045 * s
-        blob(b, (c[0] + fx * 0.1 * s + ex, c[1] + fy * 0.1 * s + ey, c[2] + 0.0), 0.028 * s, md, n=6, rings=3)
+        blob(b, (c[0] + fx * 0.1 * s + ex, c[1] + fy * 0.1 * s + ey, c[2] + 0.0), 0.028 * s, md, n=4 if lo else 6, rings=3)
 
 
 def trono_ossario(coll, name='TronoOssario'):
@@ -179,12 +179,12 @@ def pilar_ossos(coll, name='PilarOssos'):
             a = i * 2 * math.pi / 12 + tier * 0.26
             p0 = (math.cos(a) * R * 0.85, math.sin(a) * R * 0.85, z0 + 0.06)
             p1 = (math.cos(a) * R * 0.82, math.sin(a) * R * 0.82, z0 + 0.88)
-            _bone(b, p0, p1, 0.12, bone if (i + tier) % 2 else boneL)
+            _bone(b, p0, p1, 0.12, bone if (i + tier) % 2 else boneL, lo=True)
         # faixa de crânios entre os andares
         for i in range(10):
             a = i * 2 * math.pi / 10 + tier * 0.3
             c = (math.cos(a) * R * 0.92, math.sin(a) * R * 0.92, z0 + 0.98)
-            _skull(b, c, 1.15, boneL if i % 2 else bone, socket, face=(math.cos(a), math.sin(a)))
+            _skull(b, c, 1.15, boneL if i % 2 else bone, socket, face=(math.cos(a), math.sin(a)), lo=True)
     b.cyl((0, 0, 3.3), R * 0.95, R * 1.05, 0.22, 10, stone)
     return env_single(name, coll, b)
 
