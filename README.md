@@ -4,7 +4,7 @@ ARPG online isométrico de **fantasia sombria low poly**, feito em **Unity (C#)*
 Mecânicas clássicas do gênero (atributos por ponto, renascimento, refino +0~+15 com runas, forja com chance de falha,
 itens Ascendentes, combos, PvP, grupo, evento de invasão), com **mundo, classes, itens, monstros e arte 100% originais**.
 
-> Este *vertical slice* tem 4 mapas (Vale de Brasalume com a vila e o Bosque Cinzento, Pântano de Turfa Negra, a masmorra Cripta de Vidro Negro e a Escarpa da Geada Rubra, nível 80+), 7 classes, 23 monstros (incluindo 2 ecos invocáveis),
+> Este *vertical slice* tem 4 mapas (Vale de Brasalume com a vila e o Bosque Cinzento, Pântano de Turfa Negra, a masmorra Cripta de Vidro Negro e a Escarpa da Geada Rubra, nível 80+), 1 classe (Guardião Rúnico), 23 monstros,
 > ~45 itens, 4 runas, 2 receitas de forja e 2 eventos (Invasão das Cinzas no Vale e Fenda da Geada Rubra na Escarpa, com prêmio para quem mais causou dano). Tudo é gerado por código (malhas low poly procedurais), sem assets externos.
 
 ## Como jogar no Unity
@@ -45,18 +45,11 @@ Se a Unity pedir para mudar o *Active Input Handling*, deixe em **Input Manager 
 
 NPCs da vila: **Mercadora Tália** (loja/venda), **Ferreiro Bram** (Forja Arcana e reparo), **Sentinela Orvo**.
 
-### Classes
-| Classe | Papel |
-|---|---|
-| Guardião Rúnico | linha de frente, combo de skills |
-| Arcanista do Véu | magia em área |
-| Patrulheiro Selvagem | arco, à distância |
-| **Lâmina Arcana** | híbrido: força e energia somam no mesmo golpe |
-| **Comandante do Estandarte** | lança e estandartes com auras para o grupo; ordens em área |
-| **Invocadora de Ecos** | até 2 ecos que lutam por ela; maldições de lentidão e dano contínuo |
-| **Punho de Brasa** | manoplas, ataques rápidos e o Fluxo de Brasa (5 golpes seguidos = explosão) |
+### Classe
+Desde 2026-12-10 o jogo tem **uma classe só**, o **Guardião Rúnico** (guerreiro de linha de frente, combo de skills). As outras
+seis classes saíram para o projeto focar na progressão de um herói.
 
-Detalhes, números e o teste de equilíbrio em `docs/DESIGN.md`.
+Detalhes e números em `docs/DESIGN.md`.
 
 ### Interface
 Interface em **UI Toolkit** com estilo próprio (carvão, metal envelhecido e brasa), guia em `docs/UI_GUIDE.md`:
@@ -94,7 +87,7 @@ cada 10 s, então isso só acontece quando a conexão morreu de verdade. Uma con
 - Dá para testar na mão com `telnet`/`nc localhost 55901` e digitar `HELP`.
 
 ## Testes
-- `cd Build && dotnet test Tests/Kezor.Tests.csproj` (875 testes em 2026-12-02, 5 pulados sem MySQL; entre eles: guia da primeira hora, aviso da morte com o monstro e o nível, Lodos no portão mais perto da Fonte, pergaminhos da primeira hora (10 passos até o nível 20, prêmios, salvamento), conexão robusta pela rede (versão, volta depois de queda sem senha, conexão fantasma, freio de senha, limite por IP, motivo de saída, jogador lento), moderação por GM pela rede (expulsar, banir, desbanir, silenciar, ir até / trazer), Escarpa e evento da Fenda (ondas, Colosso, prêmio por dano), banco SQL (SQLite e MySQL: contas, heróis, guildas, ranking, reinício do servidor, importação dos JSON, backup), multiplayer por TCP de verdade (vários jogadores se vendo, chat, sussurro, grupo, trocar de personagem, conta duplicada, queda por inatividade, GM por conta), inventário em grade (encaixe, cheio, mover, troca, baú, equipar, migração), interface (buffs e recargas no protocolo), 7 classes e simulação de DPS, estandartes, ecos, maldições, Fluxo de Brasa, combate, itens, runas, forja, conjuntos, IA com A*, troca, guildas, loja pessoal, ranking, guerra de guildas, asas, montarias, mascotes, aparência, mapas e portais, baú, contas e saves, movimento e colisão, IA, drops, grupo, PvP, evento, protocolo TCP e cultura pt-BR).
+- `cd Build && dotnet test Tests/Kezor.Tests.csproj` (881 testes em 2026-12-10, 5 pulados sem MySQL; entre eles: guia da primeira hora, aviso da morte com o monstro e o nível, Lodos no portão mais perto da Fonte, pergaminhos da primeira hora (10 passos até o nível 20, prêmios, salvamento), conexão robusta pela rede (versão, volta depois de queda sem senha, conexão fantasma, freio de senha, limite por IP, motivo de saída, jogador lento), moderação por GM pela rede (expulsar, banir, desbanir, silenciar, ir até / trazer), Escarpa e evento da Fenda (ondas, Colosso, prêmio por dano), banco SQL (SQLite e MySQL: contas, heróis, guildas, ranking, reinício do servidor, importação dos JSON, backup), multiplayer por TCP de verdade (vários jogadores se vendo, chat, sussurro, grupo, trocar de personagem, conta duplicada, queda por inatividade, GM por conta), inventário em grade (encaixe, cheio, mover, troca, baú, equipar, migração), interface (buffs e recargas no protocolo), classe única e simulação de DPS, combate, itens, runas, forja, conjuntos, IA com A*, troca, guildas, loja pessoal, ranking, guerra de guildas, asas, montarias, mascotes, aparência, mapas e portais, baú, contas e saves, movimento e colisão, IA, drops, grupo, PvP, evento, protocolo TCP e cultura pt-BR).
 - No Unity: **Window ▸ General ▸ Test Runner ▸ EditMode**.
 - `Build/ClientCheck` compila o cliente fora do Unity (referências do UnityEngine via NuGet) para pegar erros cedo. Sem o Unity 6
   instalado, ele usa tipos falsos da URP e do Painter2D (`Build/ClientCheck/Stubs/`) para o compilador conferir o corpo de todos os

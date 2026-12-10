@@ -1,5 +1,10 @@
 # Guia da primeira hora — Design Document
 
+> **Decisão de 2026-12-10: classe única.** O jogo recomeça só com o **Guardião Rúnico**. Arcanista do Véu, Patrulheiro
+> Selvagem, Lâmina Arcana, Comandante do Estandarte, Invocadora de Ecos e Punho de Brasa saíram do código com as skills,
+> conjuntos, armas, asas de classe, profissões e ramos da Ascensão. O que este documento diz dessas classes fica como
+> histórico e não vale para o jogo atual (`docs/DESIGN.md`, seção "Classe: só o Guardião Rúnico").
+
 > **Proposta do Claude** (bloco autônomo de 2026-12-02; Alex escolheu "Primeira hora do jogador novo" e autorizou aplicar as
 > recomendações). Os textos e os prêmios podem ser ajustados por Alex sem mexer no resto: ficam todos em
 > `Assets/Scripts/Core/Characters/Guide.cs` (`GuideCatalog.Steps`).

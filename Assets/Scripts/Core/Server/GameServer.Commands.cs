@@ -17,7 +17,7 @@ namespace Kezor.Core.Server
         {
             var cs = c.GetCombatStats();
             return $"OK {c.Name} [{c.Def.DisplayName}] Nv {c.Level} Renasc. {c.Rebirths} Exp {c.Experience}/{Character.ExpToNext(c.Level)} " +
-                   $"HP {c.Hp}/{c.MaxHp} MP {c.Mp}/{c.MaxMp} Ouro {c.Gold} | FOR {c.Stats.Strength} AGI {c.Stats.Agility} VIT {c.Stats.Vitality} ENE {c.Stats.Energy}{(c.Class == CharacterClass.Commander ? $" COM {c.Stats.Command}" : "")} Livres {c.FreePoints} | " +
+                   $"HP {c.Hp}/{c.MaxHp} MP {c.Mp}/{c.MaxMp} Ouro {c.Gold} | FOR {c.Stats.Strength} AGI {c.Stats.Agility} VIT {c.Stats.Vitality} ENE {c.Stats.Energy} Livres {c.FreePoints} | " +
                    $"Dano {cs.MinDamage}-{cs.MaxDamage} Magia {cs.MinMagic}-{cs.MaxMagic} Def {cs.Defense} TA {cs.AttackRate} TD {cs.DefenseRate} | Pos {F(c.X)},{F(c.Z)}";
         }
 
@@ -567,12 +567,7 @@ namespace Kezor.Core.Server
                 if (ene > 0 && ene <= c.FreePoints) c.AddPoints(StatType.Energy, ene, out _);
             }
             int fp = c.FreePoints;
-            bool magic = c.Class == CharacterClass.Arcanist || c.Class == CharacterClass.Invoker;
-            if (magic) { c.AddPoints(StatType.Energy, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 20 / 100, out _); }
-            // a Lâmina é meio mágica, mas sem agilidade todo golpe a acerta (taxa de defesa quase zero)
-            else if (c.Class == CharacterClass.Bladeweaver) { c.AddPoints(StatType.Strength, fp * 30 / 100, out _); c.AddPoints(StatType.Energy, fp * 30 / 100, out _); c.AddPoints(StatType.Agility, fp * 15 / 100, out _); }
-            else if (c.Class == CharacterClass.Ranger) { c.AddPoints(StatType.Agility, fp * 55 / 100, out _); c.AddPoints(StatType.Strength, fp * 25 / 100, out _); }
-            else { c.AddPoints(StatType.Strength, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 25 / 100, out _); }
+            c.AddPoints(StatType.Strength, fp * 55 / 100, out _); c.AddPoints(StatType.Agility, fp * 25 / 100, out _);
             if (c.FreePoints > 0) c.AddPoints(StatType.Vitality, c.FreePoints, out _);
         }
 

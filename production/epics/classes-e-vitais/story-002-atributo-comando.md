@@ -1,7 +1,7 @@
 # Story 002: Atributo Comando do Comandante
 
 > **Epic**: Classes, atributos e vitais
-> **Status**: In Review
+> **Status**: Cancelled (2026-12-10: o Comandante saiu do jogo; classe única)
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M (4–6 h)

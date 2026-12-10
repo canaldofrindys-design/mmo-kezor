@@ -1,5 +1,10 @@
 # Conjuntos de armadura, joias, montarias e mascotes — Design Document
 
+> **Decisão de 2026-12-10: classe única.** O jogo recomeça só com o **Guardião Rúnico**. Arcanista do Véu, Patrulheiro
+> Selvagem, Lâmina Arcana, Comandante do Estandarte, Invocadora de Ecos e Punho de Brasa saíram do código com as skills,
+> conjuntos, armas, asas de classe, profissões e ramos da Ascensão. O que este documento diz dessas classes fica como
+> histórico e não vale para o jogo atual (`docs/DESIGN.md`, seção "Classe: só o Guardião Rúnico").
+
 > **Documentado a partir do código** (bloco autônomo de 2026-12-02, com a autorização de Alex Lima para aplicar as recomendações).
 > Sistemas 8 e 9 do `systems-index.md` estavam implementados sem GDD; este documento registra as regras como estão no código
 > (`ArmorSets.cs`, `ItemDatabase.cs`, `Character.cs`, `GameServer.cs`) e no `docs/DESIGN.md`. Nenhum número foi mudado aqui.

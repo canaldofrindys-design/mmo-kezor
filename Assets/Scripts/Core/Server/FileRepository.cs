@@ -125,6 +125,7 @@ namespace Kezor.Core.Server
         public static Character CharacterFromJson(IDictionary<string, object?> o, int id)
         {
             if (!Enum.TryParse<CharacterClass>(o.S("class"), out var cls)) cls = CharacterClass.Warden;
+            cls = ClassDefinition.FromSaved((int)cls);   // classe removida (ou número fora do enum) volta como Guardião
             var c = new Character(id, o.S("name"), cls);
             // Direção 2.0: save sem raça (ou com raça que não aceita a classe) recebe a raça padrão da classe; os atributos salvos
             // ficam como estão (o bônus de atributo da raça só vale na criação), os bônus percentuais passam a valer

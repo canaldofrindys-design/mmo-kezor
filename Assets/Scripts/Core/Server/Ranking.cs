@@ -188,7 +188,7 @@ namespace Kezor.Core.Server
             }
             CharacterClass? cls = null;
             if (kind != "GERAL" && ClassDefinition.TryParse(kind, out var parsed)) cls = parsed;
-            else if (kind != "GERAL") { line = null; return "ERR use RANKING GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN"; }
+            else if (kind != "GERAL") { line = null; return "ERR use RANKING GERAL|GUILDAS|ARENA|GUA"; }
             sb.Append(cls == null ? "GERAL" : kind);
             int i = 1;
             foreach (var e in Top(10, cls))
@@ -214,7 +214,7 @@ namespace Kezor.Core.Server
         public static RankingEntry FromJson(IDictionary<string, object?> o)
         {
             Enum.TryParse<CharacterClass>(o.S("class"), out var cls);
-            return new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp"), Command = o.I("cmd"), Ascension = o.I("asc"),
+            return new RankingEntry { Name = o.S("name"), Class = ClassDefinition.FromSaved((int)cls), Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp"), Command = o.I("cmd"), Ascension = o.I("asc"),
                                      ArenaWeek = o.I("aw"), ArenaPoints = o.I("ap"), ChampionWeek = o.I("cw", -1) };
         }
     }
@@ -239,7 +239,7 @@ namespace Kezor.Core.Server
                 if (MiniJson.Read(File.ReadAllText(f)) is IDictionary<string, object?> o)
                 {
                     Enum.TryParse<CharacterClass>(o.S("class"), out var cls);
-                    list.Add(new RankingEntry { Name = o.S("name"), Class = cls, Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp") });
+                    list.Add(new RankingEntry { Name = o.S("name"), Class = ClassDefinition.FromSaved((int)cls), Level = o.I("level", 1), Rebirths = o.I("rebirths"), Experience = o.L("exp") });
                 }
             return list;
         }

@@ -100,11 +100,12 @@ namespace Kezor.Core.Server
         }
 
         /// <summary>
-        /// Limite de membros pelo líder: nível ÷ 10, mais Comando ÷ 10 no Comandante, até <see cref="MemberCap"/> (GDD guilds-and-war §3.5).
+        /// Limite de membros pelo líder: nível ÷ 10, até <see cref="MemberCap"/> (GDD guilds-and-war §3.5; o bônus de Comando saiu
+        /// com o Comandante em 2026-12-10).
         /// </summary>
-        /// <example><code>Guild.MemberLimit(120, CharacterClass.Commander, 300) // 12 + 30 = 42</code></example>
+        /// <example><code>Guild.MemberLimit(120, CharacterClass.Warden, 0) // 12</code></example>
         public static int MemberLimit(int leaderLevel, CharacterClass leaderClass, int leaderCommand) =>
-            Math.Min(MemberCap, Math.Max(0, leaderLevel) / 10 + (leaderClass == CharacterClass.Commander ? Math.Max(0, leaderCommand) / 10 : 0));
+            Math.Min(MemberCap, Math.Max(0, leaderLevel) / 10);
         public GuildRank RankOf(string name) => Members.TryGetValue(name, out var r) ? r : GuildRank.Member;
 
         public static bool ValidName(string n) => n.Length >= 3 && n.Length <= 14 && n.All(char.IsLetterOrDigit);

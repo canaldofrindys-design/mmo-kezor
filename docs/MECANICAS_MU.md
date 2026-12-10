@@ -1,5 +1,10 @@
 # Mecânicas do Kezor x MU Online clássico
 
+> **Decisão de 2026-12-10: classe única.** O jogo recomeça só com o **Guardião Rúnico**. Arcanista do Véu, Patrulheiro
+> Selvagem, Lâmina Arcana, Comandante do Estandarte, Invocadora de Ecos e Punho de Brasa saíram do código com as skills,
+> conjuntos, armas, asas de classe, profissões e ramos da Ascensão. O que este documento diz dessas classes fica como
+> histórico e não vale para o jogo atual (`docs/DESIGN.md`, seção "Classe: só o Guardião Rúnico").
+
 Levantamento feito para deixar as **regras e fórmulas** do Kezor iguais às do MU Online. Nomes, arte, sons e textos
 continuam do Kezor. As fórmulas do MU foram conferidas no **OpenMU** (emulador de código aberto do MU, licença MIT),
 que reproduz o servidor original. Onde o OpenMU não tem o número, está marcado como **a confirmar**.

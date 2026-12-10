@@ -23,7 +23,7 @@ namespace Kezor.Tests
         private const int Sides = 4, PerSide = 25, Hz = 30, Seconds = 60, WarmupSeconds = 2;
         private const double TickBudgetMs = 33.0, BandwidthBudgetKBps = 32.0;
         private static readonly DateTimeOffset Start = new DateTimeOffset(2026, 12, 12, 21, 0, 0, TimeSpan.FromHours(-3));
-        private static readonly string[] Classes = { "GUA", "ARC", "PAT", "LAM", "COM", "INV", "PUN" };
+        private static readonly string[] Classes = { "GUA" };
         private static readonly string[] Guilds = { "Ursos", "Lobos", "Corvos", "Raposas" };
 
         /// <summary>Resultado de uma rodada (impresso no log do teste para a evidência).</summary>

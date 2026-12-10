@@ -38,7 +38,7 @@ namespace Kezor.Tests
             // Arrange: dois heróis na vila, com ouro e alguns itens
             var gs = new GameServer(new SystemRandom(9), options: new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0 });
             StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ana GUA"));
-            StringAssert.StartsWith("OK", gs.Handle(2, "CREATE Beto ARC"));
+            StringAssert.StartsWith("OK", gs.Handle(2, "CREATE Beto GUA"));
             var heroes = new[] { gs.GetCharacter(1)!, gs.GetCharacter(2)! };
             foreach (var c in heroes) { c.Gold = 1_000_000; c.Inventory.TryAdd(new Item(ItemDatabase.RuneOfDawn), out _); }
             heroes[1].X = heroes[0].X + 1; heroes[1].Z = heroes[0].Z;
@@ -70,8 +70,8 @@ namespace Kezor.Tests
         {
             // Arrange: heróis no 400 com Ascensão (Árvore e Maestria liberadas) e GM ligado, para os caminhos que o nível 1 não alcança
             var gs = new GameServer(new SystemRandom(11), options: new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0, AllowGm = true });
-            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ana LAM"));
-            StringAssert.StartsWith("OK", gs.Handle(2, "CREATE Beto INV"));
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ana GUA"));
+            StringAssert.StartsWith("OK", gs.Handle(2, "CREATE Beto GUA"));
             void Raise(int sid) { gs.Handle(sid, "GM LEVEL 400"); gs.Handle(sid, "GM ASC 120"); gs.GetCharacter(sid)!.Gold = 500_000_000; }
             Raise(1); Raise(2);
             Assert.AreEqual(Character.MaxLevel, gs.GetCharacter(1)!.Level);
@@ -88,7 +88,7 @@ namespace Kezor.Tests
                 for (int k = 1; k <= 2; k++)
                 {
                     var c = gs.GetCharacter(k);
-                    if (c == null) { gs.Handle(k, $"CREATE {(k == 1 ? "Ana" : "Beto")} PUN"); gs.Handle(k, $"LOGIN {(k == 1 ? "Ana" : "Beto")}"); if (gs.GetCharacter(k) != null) Raise(k); continue; }
+                    if (c == null) { gs.Handle(k, $"CREATE {(k == 1 ? "Ana" : "Beto")} GUA"); gs.Handle(k, $"LOGIN {(k == 1 ? "Ana" : "Beto")}"); if (gs.GetCharacter(k) != null) Raise(k); continue; }
                     if (c.Gold < 0 || c.Vault.Gold < 0) Assert.Fail($"ouro negativo depois de '{line}'");
                     if (c.Ascension.Mastery.Values.Any(r => r < 0 || r > SkillMastery.MaxRank)) Assert.Fail($"rank de Maestria fora de 0–20 depois de '{line}'");
                 }
@@ -102,7 +102,7 @@ namespace Kezor.Tests
             var gs = new GameServer(new SystemRandom(13), options: new ServerOptions { EventFirstDelay = 99999, AutosaveSeconds = 0, AllowGm = true });
             string[] names = { "Ana", "Beto", "Caio" };
             void Raise(int sid) { gs.Handle(sid, "GM LEVEL 400"); gs.GetCharacter(sid)!.Gold = 500_000_000; }
-            for (int k = 1; k <= 3; k++) { StringAssert.StartsWith("OK", gs.Handle(k, $"CREATE {names[k - 1]} PUN")); Raise(k); }
+            for (int k = 1; k <= 3; k++) { StringAssert.StartsWith("OK", gs.Handle(k, $"CREATE {names[k - 1]} GUA")); Raise(k); }
             StringAssert.StartsWith("OK", gs.Handle(1, "GM ARENA"));
             for (int k = 1; k <= 3; k++) StringAssert.StartsWith("OK", gs.Handle(k, "WARP ARENA"));
             StringAssert.StartsWith("OK", gs.Handle(1, "GM ARENA"));

@@ -303,8 +303,7 @@ namespace Kezor.Core.Items
     /// <summary>
     /// Asas de classe (4º nível): Asas de Brasalume +9 ou mais + 30 Penas de Brasa + 2 Cristais do Vórtice + 2 Aurora + 2 Eclipse.
     /// Taxa 25% + 5% por nível acima de +9 (+10% Sorte), máx. 55%; 50 kk de ouro. Se falhar, as asas voltam intactas.
-    /// Sai conforme a classe: Asas Demoníacas (Guardião, Lâmina, Punho de Brasa), Asas do Grifo (Patrulheiro, Comandante),
-    /// Asas da Fada Celeste (Arcanista, Invocadora).
+    /// Sai sempre as Asas Demoníacas (as do Guardião).
     /// </summary>
     public sealed class ClassWingsRecipe : IForgeRecipe
     {
@@ -313,12 +312,7 @@ namespace Kezor.Core.Items
         public string Name => "Asas de classe";
         public ItemDefinition? Creates(CharacterClass cls) => For(cls);
 
-        public static ItemDefinition For(CharacterClass c) => c switch
-        {
-            CharacterClass.Ranger or CharacterClass.Commander => ItemDatabase.GriffinWings,
-            CharacterClass.Arcanist or CharacterClass.Invoker => ItemDatabase.FaeWings,
-            _ => ItemDatabase.DemonWings,
-        };
+        public static ItemDefinition For(CharacterClass c) => ItemDatabase.DemonWings;
 
         private static Item? Main(IReadOnlyList<Item> items)
         {

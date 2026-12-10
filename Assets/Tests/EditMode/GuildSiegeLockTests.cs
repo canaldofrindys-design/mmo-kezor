@@ -171,7 +171,7 @@ namespace Kezor.Tests
             t.At(Brt(11, 10, 0));
             StringAssert.StartsWith("OK", t.Ask(t.W2, 1, $"REGISTER corvos {Pass}"));
             StringAssert.StartsWith("OK criado", t.Ask(t.W2, 1, "CREATE Corvos1 GUA"));
-            StringAssert.StartsWith("OK criado", t.Ask(t.W2, 1, "CREATE Corvos2 ARC"));
+            StringAssert.StartsWith("OK criado", t.Ask(t.W2, 1, "CREATE Corvos2 GUA"));
 
             // Act + Assert: apagar o membro travado é recusado
             Assert.AreEqual(Locked, t.Ask(t.W2, 1, "DELCHAR Corvos1 Corvos1"));

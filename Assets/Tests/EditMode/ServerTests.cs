@@ -48,7 +48,7 @@ namespace Kezor.Tests
                                         new ServerOptions { RequireAccounts = true, PasswordIterations = 10, EventFirstDelay = 99999 });
                 gs.Connect(1);
                 StringAssert.StartsWith("OK", gs.Handle(1, "REGISTER conta1 senha123"));
-                StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Novato ARC"));
+                StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Novato GUA"));
                 StringAssert.StartsWith("OK", gs.Handle(1, "PLAY Novato"));
                 var c = gs.GetCharacter(1)!;
                 Assert.IsTrue(gs.Map.InSafeZone(c.X, c.Z));
@@ -62,7 +62,7 @@ namespace Kezor.Tests
         public void MovementIsServerSideAndSpeedLimited()
         {
             var gs = NewServer();
-            gs.Handle(1, "CREATE Walker PAT");
+            gs.Handle(1, "CREATE Walker GUA");
             var c = gs.GetCharacter(1)!;
             c.X = gs.Map.SafeX + MapDefinition.FountainRadius + 2; c.Z = gs.Map.SafeZ;   // na clareira, logo a leste da Fonte
             float x0 = c.X;
@@ -101,7 +101,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer();
             var map = gs.Map;
-            gs.Handle(1, "CREATE Runner PAT");
+            gs.Handle(1, "CREATE Runner GUA");
             var c = gs.GetCharacter(1)!;
             float far = map.SafeRadius + 30f;
             for (int g = 0; g < 4; g++)
@@ -161,11 +161,11 @@ namespace Kezor.Tests
         public void ServerRejectsCheats()
         {
             var gs = NewServer(1);
-            gs.Handle(1, "CREATE Mage ARC");
+            gs.Handle(1, "CREATE Mage GUA");
             StringAssert.StartsWith("ERR", gs.Handle(1, "ADD ENE 999"));
             int id = gs.Monsters.Keys.First();
-            StringAssert.Contains("classe", gs.Handle(1, $"SKILL 1 {id}"));    // skill do Guardião
-            StringAssert.Contains("aprendeu", gs.Handle(1, $"SKILL 4 {id}"));  // skill que ainda não aprendeu (pergaminho)
+            StringAssert.Contains("aprendeu", gs.Handle(1, $"SKILL 2 {id}"));  // skill que ainda não aprendeu (orbe)
+            StringAssert.StartsWith("ERR", gs.Handle(1, $"SKILL 4 {id}"));     // skill de classe removida
             StringAssert.StartsWith("ERR", gs.Handle(1, "FORGE 0,0"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "ATTACK abc"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "ATTACK 99999999999"));
@@ -175,7 +175,7 @@ namespace Kezor.Tests
         public void CommandsRequireTown()
         {
             var gs = NewServer();
-            gs.Handle(1, "CREATE Buyer PAT");
+            gs.Handle(1, "CREATE Buyer GUA");
             var c = gs.GetCharacter(1)!;
             StringAssert.StartsWith("OK", gs.Handle(1, $"BUY {ItemDatabase.HealthPotion.Id} 5"));
             c.X = 10; c.Z = 10;
@@ -255,7 +255,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer(3);
             gs.Handle(1, "CREATE Leader GUA");
-            gs.Handle(2, "CREATE Healer ARC");
+            gs.Handle(2, "CREATE Healer GUA");
             StringAssert.StartsWith("OK", gs.Handle(1, "PARTY INVITE healer"));
             StringAssert.StartsWith("OK", gs.Handle(2, "PARTY ACCEPT"));
             var a = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
@@ -271,7 +271,7 @@ namespace Kezor.Tests
         {
             var gs = NewServer(3);
             gs.Handle(1, "CREATE Lider GUA");
-            gs.Handle(2, "CREATE Atrasado ARC");
+            gs.Handle(2, "CREATE Atrasado GUA");
             StringAssert.StartsWith("OK", gs.Handle(1, "PARTY INVITE atrasado"));
             Run(gs, 31f);
             StringAssert.StartsWith("ERR", gs.Handle(2, "PARTY ACCEPT"), "convite de mais de 30 s deve vencer");
@@ -354,13 +354,13 @@ namespace Kezor.Tests
                 var gs = new GameServer(new SystemRandom(5), options: new ServerOptions { EventFirstDelay = 99999, ViewRange = 200f });   // a vila v3 (raio 72) é maior que a AOI de 60 m
                 var conn = new LoopbackConnection(gs);
                 var st = new ClientState();
-                conn.Send("CREATE Viewer ARC");
+                conn.Send("CREATE Viewer GUA");
                 for (int i = 0; i < 10; i++) conn.Update(0.05f);
                 while (conn.TryReceive(out var l)) st.Process(l);
                 Assert.IsTrue(st.InWorld);
                 var me = gs.GetCharacter(1)!;
                 Assert.AreEqual(me.X, st.Me.X, 0.01f);
-                Assert.AreEqual(CharacterClass.Arcanist, st.Me.Class);
+                Assert.AreEqual(CharacterClass.Warden, st.Me.Class);
                 Assert.IsTrue(st.Entities.ContainsKey(me.Id));
                 Assert.IsTrue(st.Entities.Values.Any(e => e.Kind == EntityKind.Monster));
                 Assert.IsTrue(st.Inventory.Any(i => i?.Def == ItemDatabase.HealthPotion));
@@ -386,7 +386,7 @@ namespace Kezor.Tests
             var st = new ClientState();
             for (int i = 0; i < 200 && !conn.Connected; i++) Thread.Sleep(10);
             Assert.IsTrue(conn.Connected, conn.Error);
-            conn.Send("CREATE Netter PAT");
+            conn.Send("CREATE Netter GUA");
             for (int i = 0; i < 100 && st.Entities.Count == 0; i++)
             {
                 host.Pump(); gs.Tick(0.05f); host.Flush(); Thread.Sleep(10);

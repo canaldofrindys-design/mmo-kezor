@@ -18,9 +18,9 @@ namespace Kezor.Tests
             Assert.AreEqual((1, 1), ItemSize.Of(ItemDatabase.HealthPotion));
             Assert.AreEqual((2, 2), ItemSize.Of(ItemDatabase.LeatherHelm));
             Assert.AreEqual((2, 3), ItemSize.Of(ItemDatabase.WarAxe));
-            Assert.AreEqual((2, 4), ItemSize.Of(ItemDatabase.NorthwindBow));
+            Assert.AreEqual((1, 3), ItemSize.Of(ItemDatabase.IronBlade));
+            Assert.AreEqual((1, 4), ItemSize.Of(ItemDatabase.StormBlade));
             Assert.AreEqual((3, 2), ItemSize.Of(ItemDatabase.AshWings));
-            Assert.AreEqual((1, 4), ItemSize.Of(ItemDatabase.OracleStaff));
             Assert.AreEqual((2, 3), ItemSize.Of(ItemDatabase.ScaleArmor));
         }
 
@@ -36,7 +36,7 @@ namespace Kezor.Tests
             Assert.AreEqual(2, h, "o elmo vai para a primeira casa livre onde cabe");
             Assert.IsFalse(inv.Put(9, new Item(ItemDatabase.HealthPotion)), "casa ocupada");
             Assert.IsFalse(inv.Fits(ItemDatabase.WarAxe, 7), "passa da borda direita");
-            Assert.IsFalse(inv.Fits(ItemDatabase.OracleStaff, 8 * 6), "passa da borda de baixo");
+            Assert.IsFalse(inv.Fits(ItemDatabase.StormBlade, 8 * 6), "passa da borda de baixo");
             Assert.AreEqual(64 - 6 - 4, inv.FreeSlots);
         }
 
@@ -94,10 +94,10 @@ namespace Kezor.Tests
         public void TradeChecksRealSpaceForBigItems()
         {
             var gs = new GameServer(new SystemRandom(3), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999 });
-            gs.Handle(1, "CREATE Ana GUA"); gs.Handle(2, "CREATE Beto PAT");
+            gs.Handle(1, "CREATE Ana GUA"); gs.Handle(2, "CREATE Beto GUA");
             var a = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
             a.X = MapDefinition.ValeCenter; a.Z = MapDefinition.ValeCenter - 8; b.X = MapDefinition.ValeCenter + 1.5f; b.Z = MapDefinition.ValeCenter - 8;
-            a.Inventory.TryAdd(new Item(ItemDatabase.NorthwindBow), out var bow);    // 2×4
+            a.Inventory.TryAdd(new Item(ItemDatabase.StormBlade), out var bow);      // 1×4
             while (b.Inventory.TryAdd(new Item(ItemDatabase.LeatherHelm), out _)) { }              // Beto: 8×8 cheio de elmos
             gs.Handle(1, "TRADE Beto"); gs.Handle(2, "TRADE ACCEPT");
             gs.Handle(1, $"TRADE ADD {bow}");

@@ -79,10 +79,7 @@ namespace Kezor.Client.UI
 
         public static readonly Dictionary<CharacterClass, Color> ClassTint = new Dictionary<CharacterClass, Color>
         {
-            { CharacterClass.Warden, KezorLook.Hex("#7fa6d8") }, { CharacterClass.Arcanist, KezorLook.Hex("#b48bff") },
-            { CharacterClass.Ranger, KezorLook.Hex("#8fcf7a") }, { CharacterClass.Bladeweaver, KezorLook.Hex("#7fd8e8") },
-            { CharacterClass.Commander, KezorLook.Hex("#ff8a6a") }, { CharacterClass.Invoker, KezorLook.Hex("#c9b0ff") },
-            { CharacterClass.EmberFist, KezorLook.Hex("#ffa04a") },
+            { CharacterClass.Warden, KezorLook.Hex("#7fa6d8") },
         };
 
         public HudView(UiRoot ui)

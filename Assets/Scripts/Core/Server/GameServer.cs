@@ -135,7 +135,6 @@ namespace Kezor.Core.Server
             public int PendingUtility = -1; // buff/estandarte/eco pedido durante o intervalo do ataque: sai assim que der
             public int PendingPick;       // item no chão a pegar
             public readonly ComboTracker Combo = new ComboTracker();
-            public readonly EmberFlow Flow = new EmberFlow();
             /// <summary>Recarga das skills com Cooldown (id -> quando volta).</summary>
             public readonly Dictionary<int, double> SkillReadyAt = new Dictionary<int, double>();
             public int SentInvVersion = -1;
@@ -321,7 +320,7 @@ namespace Kezor.Core.Server
                 if (cmd == "RESUME") return Resume(s, parts);
                 if (cmd == "SELECT") return BackToSelect(s);
                 if (cmd == "PASS") return ChangePassword(s, parts);   // troca de senha (seguranca-login-tls story 007)
-                if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT|LAM|COM|INV|PUN> [HUM|SIL|UMB|CIN|ROC] | PROF [INFO|LIST|CHANGE <id>] | CRAFT LIST [pág] [MINHA]|INFO <id>|MAKE <id> [vezes] | ASSIST <membro> | BUYSHOP OPEN <nome>|ADD <itemId> <qtd> <ouro>|REMOVE <itemId>|CLOSE|MINE|VIEW <jogador>|SELL <jogador> <itemId> <slot> <qtd> <ouro> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
+                if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> GUA [HUM|SIL|UMB|CIN|ROC] | PROF [INFO|LIST|CHANGE <id>] | CRAFT LIST [pág] [MINHA]|INFO <id>|MAKE <id> [vezes] | ASSIST <membro> | BUYSHOP OPEN <nome>|ADD <itemId> <qtd> <ouro>|REMOVE <itemId>|CLOSE|MINE|VIEW <jogador>|SELL <jogador> <itemId> <slot> <qtd> <ouro> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
                                           "ADD <STR|AGI|VIT|ENE> <n> | STATS | LOOK | INV | EQUIP <slot> | UNEQUIP <RightHand|Helm..> | USE <slot> | RUNE <runa> <alvo> | " +
                                           "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | SKILLBAR <0-9> <skillId|0> | REBIRTH | ASC INFO|LEARN <nó>|RESET | MST INFO|LEARN <skill>|RESET | SAY <texto> | " +
                                           "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | ASAY <texto> | RANKING [GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN] | SIEGE INFO|REGISTER|INSIGNIA <n>|LIST [ADD|REMOVE <herói>]|SEALER <herói>|UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>|TAX <0-10>|SEAL|STONE | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | EVENTOS | RITMO [ZERAR] | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|ASC <n>|HEAL|ITEM <id> [nível]" : "");
@@ -410,7 +409,7 @@ namespace Kezor.Core.Server
             string name = p[1];
             if (name.Length < 3 || name.Length > 12 || !name.All(char.IsLetterOrDigit)) return "ERR nome deve ter 3-12 letras/números";
             if (_repo.Load(name) != null) return "ERR nome em uso";
-            if (!ClassDefinition.TryParse(p[2], out var cls)) return "ERR classe inválida (GUA, ARC, PAT, LAM, COM, INV ou PUN)";
+            if (!ClassDefinition.TryParse(p[2], out var cls)) return "ERR classe inválida (só GUA: Guardião Rúnico)";
             // Direção 2.0: raça opcional (HUM, SIL, UMB, CIN, ROC); sem ela, a raça padrão da classe
             Race race;
             if (p.Length > 3)
@@ -428,16 +427,7 @@ namespace Kezor.Core.Server
         private string CreateNow(Session s, string name, CharacterClass cls, Race race)
         {
             var c = new Character(_ids.Next(), name, cls, race) { Gold = StartingGold };
-            var starter = cls switch
-            {
-                CharacterClass.Warden => ItemDatabase.IronBlade,
-                CharacterClass.Arcanist => ItemDatabase.ApprenticeStaff,
-                CharacterClass.Bladeweaver => ItemDatabase.RuneShortblade,
-                CharacterClass.Commander => ItemDatabase.RecruitSpear,
-                CharacterClass.Invoker => ItemDatabase.LesserEchoTome,
-                CharacterClass.EmberFist => ItemDatabase.RawhideFists,
-                _ => ItemDatabase.HuntingBow
-            };
+            var starter = ItemDatabase.IronBlade;
             c.Inventory.TryAdd(new Item(starter) { Level = _opt.SliceStart ? ServerOptions.SliceStartWeaponLevel : 0 }, out var slot); c.Equip(slot, out _);
             c.Inventory.TryAdd(new Item(ItemDatabase.LeatherArmor), out slot); c.Equip(slot, out _);
             c.Inventory.TryAdd(new Item(ItemDatabase.LeatherBoots), out slot); c.Equip(slot, out _);
@@ -1038,13 +1028,6 @@ namespace Kezor.Core.Server
                 var hit = CombatResolver.Resolve(c, target, skill, _rng);
                 HitOne(target, hit, skill);
                 if (hit.Type != HitType.Miss && target is Monster tm) ApplyCurses(c, tm, skill);
-                // Fluxo de Brasa: cada acerto soma uma brasa; a 5ª solta o Golpe do Fluxo
-                if (c.Class == CharacterClass.EmberFist && c.Level >= EmberFlow.MinLevel && hit.Type != HitType.Miss && !target.IsDead && s.Flow.Register(target.Id, _time))
-                {
-                    var fr = new HitResult { Type = HitType.Combo };
-                    fr.Damage = CombatResolver.Apply(c.GetCombatStats(), target.GetCombatStats(), target, EmberFlow.FlowDamage(c.Stats), out fr.Killed);
-                    HitOne(target, fr, skill);
-                }
             }
 
             if (skill.AreaRadius > 0)
@@ -1193,7 +1176,6 @@ namespace Kezor.Core.Server
             var vs = SessionOf(victim.Id);
             vs?.ClearIntent();
             vs?.Combo.Reset();
-            vs?.Flow.Reset();
             victim.Dismount();
             victim.Hp = victim.MaxHp; victim.Mp = victim.MaxMp;
             // Desperta onde as regras mandam (hoje: sempre na vila do Vale, de qualquer mapa)

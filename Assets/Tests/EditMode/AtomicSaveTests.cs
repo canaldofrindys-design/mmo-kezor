@@ -75,7 +75,7 @@ namespace Kezor.Tests
             var repo = new AtomicRepo();
             var gs = Server(repo);
             var a = Enter(gs, 1, "alex", "Ana", "GUA");
-            var b = Enter(gs, 2, "bia", "Beto", "PAT");
+            var b = Enter(gs, 2, "bia", "Beto", "GUA");
             a.X = 80; a.Z = 72; b.X = 81.5f; b.Z = 72;
             a.Inventory.TryAdd(new Item(ItemDatabase.ScaleArmor, 4), out var armor);
             StringAssert.StartsWith("OK", gs.Handle(1, "TRADE Beto"));
@@ -118,7 +118,7 @@ namespace Kezor.Tests
             var repo = new AtomicRepo();
             var gs = Server(repo);
             var a = Enter(gs, 1, "alex", "Ana", "GUA");
-            var b = Enter(gs, 2, "bia", "Beto", "PAT");
+            var b = Enter(gs, 2, "bia", "Beto", "GUA");
             a.X = 80; a.Z = 72; b.X = 81.5f; b.Z = 72;
             a.Inventory.TryAdd(new Item(ItemDatabase.ScaleArmor, 4), out var armor);
             StringAssert.StartsWith("OK", gs.Handle(1, "TRADE Beto"));

@@ -68,7 +68,7 @@ namespace Kezor.Tests
             bool supreme = false;
             for (int i = 0; i < 3000 && !supreme; i++) supreme = DropSystem.Roll(MonsterCatalog.FrozenRevenant, rng).Any(d => d.Def == ItemDatabase.SupremeHealthPotion);
             Assert.IsTrue(supreme, "monstros de nível alto soltam a poção suprema");
-            Assert.IsTrue(Enumerable.Range(70, 7).All(id => ItemDatabase.Get(id) != null), "uma arma nova por classe");
+            Assert.IsNotNull(ItemDatabase.Get(70), "a arma nova do Guardião");
         }
 
         [Test]
@@ -77,7 +77,7 @@ namespace Kezor.Tests
             var clock = new Kezor.Core.Time.FakeClock(new System.DateTimeOffset(2026, 12, 1, 4, 29, 25, System.TimeSpan.Zero));   // terça 01:29:25 em Brasília (a fenda abre 35 s depois)
             var gs = NewServer(clock);
             gs.Handle(1, "CREATE Rubra GUA");
-            gs.Handle(2, "CREATE Ajuda ARC");
+            gs.Handle(2, "CREATE Ajuda GUA");
             var a = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
             a.Gold = b.Gold = 10_000_000;
             gs.Handle(1, "GM LEVEL 300"); gs.Handle(2, "GM LEVEL 300");

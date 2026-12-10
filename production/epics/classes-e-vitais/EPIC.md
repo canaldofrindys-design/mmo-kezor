@@ -10,7 +10,9 @@
 
 ## Overview
 
-7 classes, atributos, pontos por nível, vida, mana, AG e SD calculados (não salvos) e ticks de vitais no servidor. Implementado e aprovado; o épico fecha com testes o que os critérios de aceitação do GDD ainda não provam. **Pode começar já**: os testes viram rede de segurança para os refactors da Foundation. A persistência de classe e atributos (TR-classes-003) é do épico Persistência.
+> **2026-12-10**: classe única (Guardião Rúnico). As outras 6 classes e o atributo Comando saíram do código; TR-classes-005 cancelado.
+
+7 classes (hoje 1), atributos, pontos por nível, vida, mana, AG e SD calculados (não salvos) e ticks de vitais no servidor. Implementado e aprovado; o épico fecha com testes o que os critérios de aceitação do GDD ainda não provam. **Pode começar já**: os testes viram rede de segurança para os refactors da Foundation. A persistência de classe e atributos (TR-classes-003) é do épico Persistência.
 
 ## Governing ADRs
 

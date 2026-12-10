@@ -44,12 +44,12 @@ namespace Kezor.Tests
             StringAssert.StartsWith("ERR", gs.Handle(1, "REGISTER Aurelio 123"));      // senha curta
             StringAssert.StartsWith("OK", gs.Handle(1, "REGISTER Aurelio senha123"));
             StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Primo GUA"));
-            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Secundo ARC"));
-            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Tercio PAT"));
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Secundo GUA"));
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Tercio GUA"));
             Assert.IsNull(gs.GetCharacter(1), "com conta, criar não entra no mundo");
             var list = gs.Handle(1, "CHARS");
             StringAssert.Contains("Primo:0:1", list);
-            StringAssert.Contains("Tercio:2:1", list);
+            StringAssert.Contains("Tercio:0:1", list);
 
             StringAssert.StartsWith("ERR", gs.Handle(2, "AUTH Aurelio errada"));
             StringAssert.StartsWith("ERR", gs.Handle(2, "AUTH Aurelio senha123"));   // a conta já está conectada
@@ -78,10 +78,10 @@ namespace Kezor.Tests
         [Test]
         public void JsonRoundTripKeepsEverything()
         {
-            var c = new Character(5, "Salvo", CharacterClass.Ranger) { Gold = 123_456, Karma = 300, PkCount = 2, MapId = MapDefinition.SwampId, X = 24.5f, Z = 60.25f };   // chão livre do pântano
+            var c = new Character(5, "Salvo", CharacterClass.Warden) { Gold = 123_456, Karma = 300, PkCount = 2, MapId = MapDefinition.SwampId, X = 24.5f, Z = 60.25f };   // chão livre do pântano
             c.RestoreProgress(87, 4_000_000, 1, 15);
             c.Stats = new Attributes(200, 300, 120, 40);
-            var bow = new Item(ItemDatabase.EmberWhisperBow, 11) { Luck = true, Skill = true, Ascended = AscendedOption.SurgeChance };
+            var bow = new Item(ItemDatabase.StormBlade, 11) { Luck = true, Skill = true, Ascended = AscendedOption.SurgeChance };
             c.Equipment[EquipSlot.RightHand] = bow;
             c.Equipment[EquipSlot.Wings] = new Item(ItemDatabase.AshWings, 3);
             c.Inventory.Put(7, new Item(ItemDatabase.HealthPotion) { Quantity = 33 });
@@ -90,7 +90,7 @@ namespace Kezor.Tests
             var json = MiniJson.Write(SaveData.CharacterToJson(c, includeVault: true));
             var back = SaveData.CharacterFromJson((IDictionary<string, object?>)MiniJson.Read(json)!, 9);
             Assert.AreEqual("Salvo", back.Name);
-            Assert.AreEqual(CharacterClass.Ranger, back.Class);
+            Assert.AreEqual(CharacterClass.Warden, back.Class);
             Assert.AreEqual(87, back.Level);
             Assert.AreEqual(4_000_000, back.Experience);
             Assert.AreEqual(1, back.Rebirths);
@@ -148,7 +148,7 @@ namespace Kezor.Tests
             var opts = Opts(); opts.AutosaveSeconds = 1f;
             var gs = new GameServer(new SystemRandom(1), new JsonFileRepository(_dir), opts);
             gs.Handle(1, "REGISTER Vigia senha123");
-            gs.Handle(1, "CREATE Atento PAT");
+            gs.Handle(1, "CREATE Atento GUA");
             gs.Handle(1, "PLAY Atento");
             gs.GetCharacter(1)!.Gold = 4242;
             for (int i = 0; i < 25; i++) gs.Tick(0.05f);
@@ -160,7 +160,7 @@ namespace Kezor.Tests
         public void LocalModeStillPlaysAsGuest()
         {
             var gs = new GameServer(new SystemRandom(1), options: Opts(require: false));
-            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Visitante ARC"));
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Visitante GUA"));
             Assert.IsNotNull(gs.GetCharacter(1));
             Assert.AreEqual("", gs.GetCharacter(1)!.AccountName);
         }

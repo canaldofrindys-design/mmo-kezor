@@ -136,11 +136,10 @@ namespace Kezor.Tests
         // ------------------------------------------------------------ limite
 
         [TestCase(50, CharacterClass.Warden, 0, 5)]
-        [TestCase(120, CharacterClass.Commander, 300, 42)]
-        [TestCase(120, CharacterClass.Warden, 300, 12)]          // Comando só conta no Comandante
-        [TestCase(400, CharacterClass.Commander, 2000, Guild.MemberCap)]
+        [TestCase(120, CharacterClass.Warden, 300, 12)]          // Comando não conta (a única classe não tem Comando)
+        [TestCase(900, CharacterClass.Warden, 0, Guild.MemberCap)]
         [TestCase(1, CharacterClass.Warden, 0, 0)]               // líder que renasceu
-        public void MemberLimit_IsLevelOver10_PlusCommandOver10ForCommander_UpTo80(int level, CharacterClass cls, int command, int expected)
+        public void MemberLimit_IsLevelOver10_UpTo80(int level, CharacterClass cls, int command, int expected)
         {
             Assert.AreEqual(expected, Guild.MemberLimit(level, cls, command));
         }

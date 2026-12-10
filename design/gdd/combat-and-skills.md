@@ -1,5 +1,10 @@
 # Combate e skills — Design Document
 
+> **Decisão de 2026-12-10: classe única.** O jogo recomeça só com o **Guardião Rúnico**. Arcanista do Véu, Patrulheiro
+> Selvagem, Lâmina Arcana, Comandante do Estandarte, Invocadora de Ecos e Punho de Brasa saíram do código com as skills,
+> conjuntos, armas, asas de classe, profissões e ramos da Ascensão. O que este documento diz dessas classes fica como
+> histórico e não vale para o jogo atual (`docs/DESIGN.md`, seção "Classe: só o Guardião Rúnico").
+
 > **Reverse-documented from implementation** — gerado por `/reverse-document` a partir de `Assets/Scripts/Core/Combat`,
 > `Assets/Scripts/Core/Characters` e `Assets/Scripts/Core/Server/GameServer.Skills.cs` em 2026-11-29, no commit `3281ff2`.
 > Isto registra o que o código **faz**. O que está marcado `INTENT UNKNOWN` foi inferido e não confirmado pelo autor.

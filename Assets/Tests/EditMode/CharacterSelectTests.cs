@@ -18,9 +18,9 @@ namespace Kezor.Tests
         {
             var gs = Server();
             StringAssert.StartsWith("OK", gs.Handle(1, "REGISTER selecao segredo1"));
-            string[] codes = { "GUA", "ARC", "PAT", "LAM", "COM" };
+            string[] codes = { "GUA", "GUA", "GUA", "GUA", "GUA" };
             for (int i = 0; i < 5; i++) StringAssert.StartsWith("OK", gs.Handle(1, $"CREATE Heroi{i} {codes[i]}"), $"herói {i + 1}");
-            StringAssert.Contains("limite de 5", gs.Handle(1, "CREATE Sexto PUN"));
+            StringAssert.Contains("limite de 5", gs.Handle(1, "CREATE Sexto GUA"));
         }
 
         [Test]
@@ -29,7 +29,7 @@ namespace Kezor.Tests
             var gs = Server();
             gs.Handle(1, "REGISTER placas segredo1");
             gs.Handle(1, "CREATE Aldo GUA");
-            gs.Handle(1, "CREATE Bina INV");
+            gs.Handle(1, "CREATE Bina GUA");
             var r = gs.Handle(1, "CHARS");
             StringAssert.StartsWith("OK chars ", r);
             var entries = r.Substring("OK chars ".Length).Split('|');
@@ -51,7 +51,7 @@ namespace Kezor.Tests
         {
             var gs = Server();
             gs.Handle(1, "REGISTER apagar segredo1");
-            gs.Handle(1, "CREATE Ciro PAT");
+            gs.Handle(1, "CREATE Ciro GUA");
             StringAssert.Contains("confirmação", gs.Handle(1, "DELCHAR Ciro ciro"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "DELCHAR Ciro"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "DELCHAR Outro Outro"));
@@ -59,7 +59,7 @@ namespace Kezor.Tests
             StringAssert.StartsWith("OK", gs.Handle(1, "DELCHAR Ciro Ciro"));
             Assert.AreEqual("OK chars ", gs.Handle(1, "CHARS"));
             Assert.IsNull(gs.Ranking.Get("Ciro"), "personagem apagado sai do ranking");
-            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ciro ARC"), "o nome fica livre de novo");
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Ciro GUA"), "o nome fica livre de novo");
             // dentro do mundo não apaga
             gs.Handle(1, "PLAY Ciro");
             StringAssert.StartsWith("ERR", gs.Handle(1, "DELCHAR Ciro Ciro"));

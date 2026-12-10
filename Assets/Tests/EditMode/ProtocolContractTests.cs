@@ -35,7 +35,9 @@ namespace Kezor.Tests
         public void OtherProtocolEnumsAreFixed()
         {
             Pinned<BuffKind>("None", "Damage", "Defense", "Speed", "FlatDamage");
-            Pinned<CharacterClass>("Warden", "Arcanist", "Ranger", "Bladeweaver", "Commander", "Invoker", "EmberFist");
+            // 1 a 6 eram as classes removidas em 2026-12-10: não reaproveite esses números (saves e ranking antigos)
+            Pinned<CharacterClass>("Warden");
+            Assert.IsTrue(Enum.GetValues(typeof(CharacterClass)).Cast<CharacterClass>().All(c => (int)c == 0 || (int)c > 6), "1 a 6 ficam reservados");
             Pinned<GuildRank>("Member", "Officer", "Leader");
             Pinned<EquipSlot>("None", "RightHand", "LeftHand", "Helm", "Armor", "Pants", "Gloves", "Boots", "Wings", "Mount", "Pet", "Amulet", "Ring1", "Ring2");
             Pinned<ItemKind>("Sword", "Axe", "Staff", "Bow", "Shield", "Helm", "Armor", "Pants", "Gloves", "Boots", "Rune", "Potion", "Wings", "Mount", "Pet", "Material", "Lance", "Gauntlet", "Tome", "Ring", "Amulet", "SkillBook");

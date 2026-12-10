@@ -74,7 +74,7 @@ namespace Kezor.Tests
         public void AreaSkillAndEchoOfALowHeroDoNotHurtInvasionMonsters()
         {
             var gs = NewServer();
-            gs.Handle(1, "CREATE Baixo INV");
+            gs.Handle(1, "CREATE Baixo GUA");
             var inv = gs.GetCharacter(1)!;
             gs.Handle(1, "GM LEVEL 19"); gs.Handle(1, "GM SKILLS");
             inv.Stats.Energy = 200; inv.Mp = inv.MaxMp;

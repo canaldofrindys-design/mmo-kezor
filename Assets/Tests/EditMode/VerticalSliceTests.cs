@@ -30,7 +30,6 @@ namespace Kezor.Tests
         }
 
         [TestCase("GUA")]
-        [TestCase("ARC")]
         public void SliceServerCreatesPreparedHero(string cls)
         {
             var gs = NewServer(true);

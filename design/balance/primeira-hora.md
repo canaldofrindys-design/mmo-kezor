@@ -1,5 +1,10 @@
 # Primeira hora de um jogador novo (simulada)
 
+> **Decisão de 2026-12-10: classe única.** O jogo recomeça só com o **Guardião Rúnico**. Arcanista do Véu, Patrulheiro
+> Selvagem, Lâmina Arcana, Comandante do Estandarte, Invocadora de Ecos e Punho de Brasa saíram do código com as skills,
+> conjuntos, armas, asas de classe, profissões e ramos da Ascensão. O que este documento diz dessas classes fica como
+> histórico e não vale para o jogo atual (`docs/DESIGN.md`, seção "Classe: só o Guardião Rúnico").
+
 > Medição do Claude (bloco autônomo de 2026-12-02, bloco 2), para o guia da primeira hora (`design/gdd/first-hour-guide.md`).
 > Ferramenta: `dotnet run -c Release --project Build/Sim -- novato --minutes 60 --exp 10` (ou `--exp 1`).
 

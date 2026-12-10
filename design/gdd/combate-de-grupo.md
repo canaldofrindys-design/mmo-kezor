@@ -1,5 +1,10 @@
 # Combate de grupo e alvo travado — Design Document
 
+> **Decisão de 2026-12-10: classe única.** O jogo recomeça só com o **Guardião Rúnico**. Arcanista do Véu, Patrulheiro
+> Selvagem, Lâmina Arcana, Comandante do Estandarte, Invocadora de Ecos e Punho de Brasa saíram do código com as skills,
+> conjuntos, armas, asas de classe, profissões e ramos da Ascensão. O que este documento diz dessas classes fica como
+> histórico e não vale para o jogo atual (`docs/DESIGN.md`, seção "Classe: só o Guardião Rúnico").
+
 **Status**: Implementado (Direção 2.0, `direcao-mundo-aberto.md` área 4)
 **Data**: 2026-12-10
 **Código**: `GameServer.Assist.cs`, `GameServer.Skills.cs` (cura de grupo, provocação), `Combat.cs` (skills 60–63),

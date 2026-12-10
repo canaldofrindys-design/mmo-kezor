@@ -1,5 +1,10 @@
 # Ritmo de abates por faixa (medido no servidor)
 
+> **Decisão de 2026-12-10: classe única.** O jogo recomeça só com o **Guardião Rúnico**. Arcanista do Véu, Patrulheiro
+> Selvagem, Lâmina Arcana, Comandante do Estandarte, Invocadora de Ecos e Punho de Brasa saíram do código com as skills,
+> conjuntos, armas, asas de classe, profissões e ramos da Ascensão. O que este documento diz dessas classes fica como
+> histórico e não vale para o jogo atual (`docs/DESIGN.md`, seção "Classe: só o Guardião Rúnico").
+
 > **Pergunta**: `horas-por-faixa.md` e `primeira-runa.md` supõem **4 abates por minuto** sozinho ("15 s por monstro do próprio nível
 > com equipamento da faixa, sem medição ainda"). Quanto é de verdade? **Autor**: Claude (bloco autônomo de 2026-12-02).
 > **Ferramenta**: `Build/Ritmo` (`cd Build/Ritmo && dotnet run -c Release -- GUA 10 skill`).

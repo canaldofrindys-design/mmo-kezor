@@ -474,7 +474,7 @@ namespace Kezor.Core.Characters
             error = "";
             if (amount <= 0) { error = "quantidade inválida"; return false; }
             if (amount > FreePoints) { error = "pontos insuficientes"; return false; }
-            if (stat == StatType.Command && Class != CharacterClass.Commander) { error = "só o Comandante tem Comando"; return false; }
+            if (stat == StatType.Command) { error = "esta classe não tem Comando"; return false; }
             if (Stats.Get(stat) + amount > MaxStatValue) { error = "atributo no limite"; return false; }
             Stats.Add(stat, amount);
             FreePoints -= amount;

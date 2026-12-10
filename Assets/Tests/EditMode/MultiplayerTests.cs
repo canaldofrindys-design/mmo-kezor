@@ -96,7 +96,7 @@ namespace Kezor.Tests
         {
             using var w = new World();
             var a = w.Enter("contaana", "Ana");
-            var b = w.Enter("contabeto", "Beto", "ARC");
+            var b = w.Enter("contabeto", "Beto", "GUA");
             Assert.IsTrue(w.Step(() => Sees(a, "Beto") && Sees(b, "Ana")), "os dois devem se ver no mesmo mapa");
             Assert.AreNotEqual(a.State.MyId, b.State.MyId);
             Assert.IsTrue(a.All.Any(l => l.Contains("Beto entrou no mundo")), "aviso de entrada para quem já estava");
@@ -116,7 +116,7 @@ namespace Kezor.Tests
         {
             using var w = new World();
             var a = w.Enter("contaclara", "Clara");
-            var b = w.Enter("contadavi", "Davi", "PAT");
+            var b = w.Enter("contadavi", "Davi", "GUA");
 
             StringAssert.StartsWith("OK", w.Ask(a, "W Davi só pra você"));
             Assert.IsTrue(w.Step(() => b.State.Log.Any(l => l.Channel == "whisper" && l.Text.Contains("de Clara") && l.Text.Contains("só pra você"))));
@@ -150,7 +150,7 @@ namespace Kezor.Tests
             StringAssert.StartsWith("ERR", w.Ask(b, "SAY ainda aqui?"), "sem herói no mundo, nada de comandos de jogo");
 
             // mesma conexão: escolhe outro herói e volta
-            StringAssert.StartsWith("OK", w.Ask(b, "CREATE Fabinho PUN"));
+            StringAssert.StartsWith("OK", w.Ask(b, "CREATE Fabinho GUA"));
             StringAssert.StartsWith("OK", w.Ask(b, "PLAY Fabinho"));
             Assert.IsTrue(w.Step(() => Sees(a, "Fabinho")), "o novo herói aparece para os outros");
         }

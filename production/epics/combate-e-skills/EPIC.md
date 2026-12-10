@@ -10,6 +10,8 @@
 
 ## Overview
 
+> **2026-12-10**: classe única (Guardião Rúnico). As skills das outras classes, os Ecos e os estandartes saíram do jogo; TR-combat-008 cancelado.
+
 Resolução de golpe no servidor, catálogo de 48 skills, permissão de ataque herói × herói, ritmo de golpes, Ecos da Invocadora e auras. Implementado e aprovado; o épico cobre com testes os critérios de aceitação. **Pode começar já.**
 
 ## Governing ADRs

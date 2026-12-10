@@ -45,29 +45,22 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void CommanderKeepsCommandWithRaceBonus()
-        {
-            var c = new Character(1, "Bandeira", CharacterClass.Commander, Race.Cinzan);
-            Assert.AreEqual(ClassDefinition.InitialCommand, c.Stats.Command);
-        }
-
-        [Test]
-        public void CreateAcceptsRaceAndRefusesForbiddenPairs()
+        public void CreateAcceptsRaceAndRefusesUnknownOnes()
         {
             var gs = NewServer();
-            StringAssert.StartsWith("ERR", gs.Handle(1, "CREATE Arcrocha ARC ROC"));
-            StringAssert.StartsWith("ERR", gs.Handle(1, "CREATE Arcxyz ARC XYZ"));
-            StringAssert.Contains("Silvano", gs.Handle(1, "CREATE Folha ARC SIL"));
+            StringAssert.StartsWith("ERR", gs.Handle(1, "CREATE Arcxyz GUA XYZ"));
+            StringAssert.StartsWith("ERR", gs.Handle(1, "CREATE Arcano ARC SIL"), "classe removida");
+            StringAssert.Contains("Silvano", gs.Handle(1, "CREATE Folha GUA SIL"));
             Assert.AreEqual(Race.Silvan, gs.GetCharacter(1)!.Race);
-            gs.Handle(2, "CREATE Punho PUN");
-            Assert.AreEqual(RaceDefinition.DefaultFor(CharacterClass.EmberFist), gs.GetCharacter(2)!.Race);
+            gs.Handle(2, "CREATE Muro GUA");
+            Assert.AreEqual(RaceDefinition.DefaultFor(CharacterClass.Warden), gs.GetCharacter(2)!.Race);
         }
 
         [Test]
-        public void FortyTwoProfessionsInThreeTiers()
+        public void SixProfessionsInThreeTiers()
         {
-            Assert.AreEqual(42, ProfessionCatalog.All.Count);
-            Assert.AreEqual(42, ProfessionCatalog.All.Select(p => p.Name).Distinct().Count());
+            Assert.AreEqual(6, ProfessionCatalog.All.Count);
+            Assert.AreEqual(6, ProfessionCatalog.All.Select(p => p.Name).Distinct().Count());
             foreach (var cd in ClassDefinition.All)
             {
                 var mine = ProfessionCatalog.All.Where(p => p.Class == cd.Class).ToList();
@@ -104,15 +97,12 @@ namespace Kezor.Tests
             var other = ProfessionCatalog.All.First(p => p.Class == CharacterClass.Warden && p.Path == 2 && p.Tier == 2);
             c.RestoreProgress(60, 0, 0, 0); c.Gold = 10_000_000;
             StringAssert.Contains("não segue", ProfessionCatalog.CanChange(c, other));
-            // profissão de outra classe
-            var arc = ProfessionCatalog.All.First(p => p.Class == CharacterClass.Arcanist);
-            StringAssert.Contains("outra classe", ProfessionCatalog.CanChange(c, arc));
         }
 
         [Test]
         public void ThirdTierIsTheLast()
         {
-            var c = new Character(1, "Final", CharacterClass.Ranger, Race.Silvan);
+            var c = new Character(1, "Final", CharacterClass.Warden, Race.Silvan);
             c.RestoreProgress(70, 0, 0, 0); c.Gold = 100_000_000;
             for (int t = 1; t <= 3; t++) Assert.AreEqual("", c.ChangeProfession(ProfessionCatalog.Choices(c).First().Id));
             Assert.AreEqual(3, c.Profession!.Tier);
@@ -141,9 +131,9 @@ namespace Kezor.Tests
         [Test]
         public void SaveKeepsRaceAndProfessionAndMigratesOldSaves()
         {
-            var c = new Character(1, "Salvo", CharacterClass.Invoker, Race.Umbral);
+            var c = new Character(1, "Salvo", CharacterClass.Warden, Race.Umbral);
             c.RestoreProgress(45, 0, 0, 0); c.Gold = 1_000_000;
-            c.ChangeProfession(ProfessionCatalog.IdOf(CharacterClass.Invoker, 1, 1));
+            c.ChangeProfession(ProfessionCatalog.IdOf(CharacterClass.Warden, 1, 1));
             var back = RoundTrip(c);
             Assert.AreEqual(Race.Umbral, back.Race);
             Assert.AreEqual(c.ProfessionId, back.ProfessionId);
@@ -152,7 +142,7 @@ namespace Kezor.Tests
             var json = SaveData.CharacterToJson(c, includeVault: false);
             json.Remove("race"); json["prof"] = 999;   // profissão inexistente vira classe de base
             var old = SaveData.CharacterFromJson((IDictionary<string, object?>)MiniJson.Read(MiniJson.Write(json))!, 2);
-            Assert.AreEqual(RaceDefinition.DefaultFor(CharacterClass.Invoker), old.Race);
+            Assert.AreEqual(RaceDefinition.DefaultFor(CharacterClass.Warden), old.Race);
             Assert.AreEqual(0, old.ProfessionId);
         }
 

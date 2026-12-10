@@ -27,47 +27,6 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void ProfessionSkillsNeedTheirPathAndTier()
-        {
-            var c = new Character(1, "Sineira", CharacterClass.Invoker, Race.Silvan);
-            var bell = SkillCatalog.Find(60)!; var choir = SkillCatalog.Find(61)!;
-            Assert.IsFalse(c.HasSkill(bell));
-            Assert.IsFalse(SkillCatalog.ForClass(CharacterClass.Invoker).Contains(bell), "fora da lista da classe de base");
-            c.RestoreProgress(45, 0, 0, 0);
-            Prof(c, 2, 1);
-            Assert.IsFalse(c.HasSkill(bell), "caminho errado");
-            var d = new Character(2, "Sineira2", CharacterClass.Invoker, Race.Silvan);
-            d.RestoreProgress(45, 0, 0, 0);
-            Prof(d, 1, 1);
-            Assert.IsTrue(d.HasSkill(bell));
-            Assert.IsFalse(d.HasSkill(choir));
-            Assert.Contains(60, d.SkillBar, "entra no atalho ao trocar de profissão");
-            Prof2(d);
-            Assert.IsTrue(d.HasSkill(choir));
-        }
-
-        private static void Prof2(Character c) => Assert.AreEqual("", c.ChangeProfession(ProfessionCatalog.IdOf(c.Class, 1, 2)));
-
-        [Test]
-        public void ChoirHealsTheWholePartyWithTheHealerBonus()
-        {
-            var gs = NewServer();
-            gs.Handle(1, "CREATE Coro INV SIL"); gs.Handle(2, "CREATE Tanque GUA HUM"); gs.Handle(3, "CREATE Longe GUA HUM");
-            var h = gs.GetCharacter(1)!; var t = gs.GetCharacter(2)!; var far = gs.GetCharacter(3)!;
-            gs.Handle(1, "GM LEVEL 45");
-            Prof(h, 1, 2);
-            Party(gs, 1, 2, "Tanque"); Party(gs, 1, 3, "Longe");
-            t.X = h.X + 2; t.Z = h.Z; far.X = h.X + 30; far.Z = h.Z;
-            t.Hp = 1; far.Hp = 1; h.Hp = h.MaxHp - 500 > 0 ? h.MaxHp - 500 : 1;
-            int baseAmt = 20 + h.Stats.Energy / 4;
-            int expected = baseAmt + baseAmt * h.ProfBonus.HealPercent / 100;
-            StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 61"));
-            Assert.AreEqual(System.Math.Min(t.MaxHp, 1 + expected), t.Hp);
-            Assert.AreEqual(1, far.Hp, "fora do alcance");
-            Assert.Greater(h.ProfBonus.HealPercent, 0);
-        }
-
-        [Test]
         public void TauntPullsNearbyMonstersToTheWarden()
         {
             var gs = NewServer();
@@ -88,7 +47,7 @@ namespace Kezor.Tests
         public void AssistLocksOnTheMatesTarget()
         {
             var gs = NewServer();
-            gs.Handle(1, "CREATE Lider GUA"); gs.Handle(2, "CREATE Ajudante PAT"); gs.Handle(3, "CREATE Estranho GUA");
+            gs.Handle(1, "CREATE Lider GUA"); gs.Handle(2, "CREATE Ajudante GUA"); gs.Handle(3, "CREATE Estranho GUA");
             var a = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
             var m = gs.Monsters.Values.First(x => x.MapId == a.MapId && !x.IsDead && !x.Def.Structure && x.OwnerId == 0);
             a.X = m.X + 1.5f; a.Z = m.Z; b.X = m.X + 3; b.Z = m.Z;
@@ -104,10 +63,6 @@ namespace Kezor.Tests
         {
             PartyRole RoleOf(CharacterClass c, int path) => ProfessionCatalog.All.First(p => p.Class == c && p.Path == path && p.Tier == 1).PartyRole;
             Assert.AreEqual(PartyRole.Front, RoleOf(CharacterClass.Warden, 1));
-            Assert.AreEqual(PartyRole.Front, RoleOf(CharacterClass.EmberFist, 1));
-            Assert.AreEqual(PartyRole.Healer, RoleOf(CharacterClass.Invoker, 1));
-            Assert.AreEqual(PartyRole.Support, RoleOf(CharacterClass.Commander, 1));
-            Assert.AreEqual(PartyRole.Damage, RoleOf(CharacterClass.Arcanist, 1));
             Assert.AreEqual(PartyRole.Damage, RoleOf(CharacterClass.Warden, 2));
             foreach (var p in ProfessionCatalog.All)   // o papel é do caminho: segue igual nos três ofícios
                 Assert.AreEqual(RoleOf(p.Class, p.Path), p.PartyRole, p.Name);
@@ -134,10 +89,6 @@ namespace Kezor.Tests
             int before = c.FreePoints;
             c.GainExperience(Character.ExpToNext(c.Level));
             Assert.AreEqual(before + 3, c.FreePoints);
-            var fist = new Character(2, "Punho", CharacterClass.EmberFist, Race.Cinzan);
-            fist.RestoreProgress(20, 0, 0, 0); fist.Gold = 10_000_000;
-            Assert.AreEqual("", fist.ChangeProfession(ProfessionCatalog.Choices(fist).First().Id));
-            Assert.AreEqual(4, fist.PointsPerLevelNow, "7 viram 4");
         }
     }
 }

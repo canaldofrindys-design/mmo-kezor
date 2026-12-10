@@ -19,9 +19,8 @@ namespace Kezor.Tests
                 var mask = pieces[0].AllowedClasses;
                 Assert.IsTrue(pieces.All(p => p.AllowedClasses == mask), $"{set}: todas as peças servem para as mesmas classes");
             }
-            // Cada classe tem pelo menos 2 conjuntos completos
-            foreach (var cls in new[] { ClassMask.Warden, ClassMask.Arcanist, ClassMask.Ranger })
-                Assert.GreaterOrEqual(ItemDatabase.All.Where(d => d.Set != ArmorSet.None && (d.AllowedClasses & cls) != 0).Select(d => d.Set).Distinct().Count(), 2, cls.ToString());
+            // o Guardião tem pelo menos 2 conjuntos completos
+            Assert.GreaterOrEqual(ItemDatabase.All.Where(d => d.Set != ArmorSet.None && (d.AllowedClasses & ClassMask.Warden) != 0).Select(d => d.Set).Distinct().Count(), 2);
         }
 
         private static Character Wearing(CharacterClass cls, params ItemDefinition[] defs)
@@ -54,15 +53,5 @@ namespace Kezor.Tests
             Assert.AreEqual(ArmorSet.None, mixed.ActiveSet);
         }
 
-        [Test]
-        public void VeilSetBoostsMagic()
-        {
-            var veil = ItemDatabase.All.Where(d => d.Set == ArmorSet.Veil).ToArray();
-            var four = Wearing(CharacterClass.Arcanist, veil.Where(d => d.Slot != EquipSlot.Gloves).Append(ItemDatabase.LeatherGloves).ToArray());
-            var five = Wearing(CharacterClass.Arcanist, veil);
-            Assert.AreEqual(ArmorSet.Veil, five.ActiveSet);
-            Assert.Greater(five.GetCombatStats().MaxMagic, four.GetCombatStats().MaxMagic);
-            StringAssert.Contains("poder mágico +15%", new Item(veil[0]).Describe());
-        }
     }
 }

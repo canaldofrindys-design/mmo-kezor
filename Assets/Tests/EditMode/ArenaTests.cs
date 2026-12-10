@@ -262,7 +262,7 @@ namespace Kezor.Tests
             r.Update("Ana", CharacterClass.Warden, 200, 0, 0);
             r.AddArena("Ana", CharacterClass.Warden, 150, 9);
             r.AddArena("Ana", CharacterClass.Warden, 150, 4);
-            r.AddArena("Bia", CharacterClass.Ranger, 150, 20);
+            r.AddArena("Bia", CharacterClass.Warden, 150, 20);
             Assert.AreEqual(13, r.Get("Ana")!.ArenaPointsIn(150));
             CollectionAssert.AreEqual(new[] { "Bia", "Ana" }, r.ArenaTop(150).Select(e => e.Name).ToArray());
 
@@ -282,8 +282,8 @@ namespace Kezor.Tests
             // Arrange: semana 150, Bia em 1º; na 151 Bia luta de novo (zera os pontos dela) antes de alguém perguntar
             var r = new Ranking();
             r.AddArena("Ana", CharacterClass.Warden, 150, 9);
-            r.AddArena("Bia", CharacterClass.Ranger, 150, 20);
-            r.AddArena("Bia", CharacterClass.Ranger, 151, 1);
+            r.AddArena("Bia", CharacterClass.Warden, 150, 20);
+            r.AddArena("Bia", CharacterClass.Warden, 151, 1);
             r.AddArena("Ana", CharacterClass.Warden, 151, 50);
 
             // Act + Assert: o campeão da 151 é quem venceu a 150, mesmo com a Ana à frente nesta semana
@@ -301,12 +301,12 @@ namespace Kezor.Tests
             // Arrange: Bia venceu a semana passada no ranking deste canal
             var gs = NewServer();
             gs.Handle(1, "CREATE Ana GUA");
-            gs.Ranking.AddArena("Bia", CharacterClass.Ranger, gs.ArenaWeekNow - 1, 12);
+            gs.Ranking.AddArena("Bia", CharacterClass.Warden, gs.ArenaWeekNow - 1, 12);
             gs.DrainOutbox(1);
 
             // Act
             for (int i = 0; i < 12; i++) gs.Tick(0.1f);
-            gs.Handle(2, "CREATE Bia ARC");
+            gs.Handle(2, "CREATE Bia GUA");
 
             // Assert
             Assert.AreEqual("Bia", gs.ArenaChampion);

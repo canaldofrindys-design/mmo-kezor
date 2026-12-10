@@ -19,12 +19,6 @@ namespace Kezor.Client
         private static Color ClassColor(ClassMask m) => m switch
         {
             ClassMask.Warden => KezorLook.Hex("#3d5a80"),
-            ClassMask.Arcanist => KezorLook.Hex("#4b2d6b"),
-            ClassMask.Ranger => KezorLook.Hex("#3f6b3a"),
-            ClassMask.Bladeweaver => KezorLook.Hex("#2a5f6a"),
-            ClassMask.Commander => KezorLook.Hex("#6a2a24"),
-            ClassMask.Invoker => KezorLook.Hex("#2a2a5a"),
-            ClassMask.EmberFist => KezorLook.Hex("#7a3a12"),
             _ => KezorLook.Hex("#444444"),
         };
 
@@ -35,7 +29,6 @@ namespace Kezor.Client
             if (s.SlowPercent > 0 || s.DotPercent > 0) return KezorLook.Hex("#b0ff8a");
             if (s.Hybrid) return KezorLook.Hex(KezorPalette.Efeitos.Gelo[1]);
             if (s.Magic) return KezorLook.Hex("#ffb36a");
-            if (s.Classes == ClassMask.EmberFist) return KezorLook.Hex(KezorPalette.Efeitos.Fogo[1]);
             return KezorLook.Hex("#f0eadc");
         }
 

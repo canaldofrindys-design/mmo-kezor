@@ -15,7 +15,7 @@ namespace Kezor.Tests
         {
             var gs = new GameServer(new SystemRandom(3), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999 });
             gs.Handle(1, "CREATE Ana GUA");
-            gs.Handle(2, "CREATE Beto PAT");
+            gs.Handle(2, "CREATE Beto GUA");
             var a = gs.GetCharacter(1)!; var b = gs.GetCharacter(2)!;
             a.X = 80; a.Z = 72; b.X = 81.5f; b.Z = 72;
             return (gs, a, b);

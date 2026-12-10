@@ -66,7 +66,7 @@ namespace Kezor.Tests
             Assert.AreEqual(code, back.Encode());
 
             // Outro jogador vê a aparência pelo @S
-            gs.Handle(2, "CREATE Watcher ARC");
+            gs.Handle(2, "CREATE Watcher GUA");
             var watcher = gs.GetCharacter(2)!; watcher.X = c.X + 1; watcher.Z = c.Z;
             var view = new ClientState();
             Run(gs, 0.2f);
@@ -133,9 +133,7 @@ namespace Kezor.Tests
             var prev = forge.Preview(Mix(11));
             Assert.AreEqual("Asas de classe", prev.RecipeName);
             Assert.AreEqual(35, prev.RatePercent);                             // 25% + 2 níveis acima de +9
-            foreach (var (cls, wings) in new[] { (CharacterClass.Warden, ItemDatabase.DemonWings), (CharacterClass.EmberFist, ItemDatabase.DemonWings),
-                                                 (CharacterClass.Ranger, ItemDatabase.GriffinWings), (CharacterClass.Commander, ItemDatabase.GriffinWings),
-                                                 (CharacterClass.Arcanist, ItemDatabase.FaeWings), (CharacterClass.Invoker, ItemDatabase.FaeWings) })
+            foreach (var (cls, wings) in new[] { (CharacterClass.Warden, ItemDatabase.DemonWings) })
             {
                 long gold = 60_000_000;
                 var r = forge.Mix(Mix(9), ref gold, cls);
@@ -149,10 +147,6 @@ namespace Kezor.Tests
             var f = failing.Mix(items, ref g, CharacterClass.Warden);
             Assert.IsFalse(f.Success);
             Assert.IsFalse(f.Consumed.Contains(items[0]));                     // as asas voltam
-
-            var ranger = new Character(78, "Arqueira", CharacterClass.Ranger);
-            ranger.Inventory.TryAdd(new Item(ItemDatabase.DemonWings), out var slot);
-            Assert.IsFalse(ranger.Equip(slot, out var err));
         }
 
         [Test]
@@ -200,7 +194,7 @@ namespace Kezor.Tests
         public void MountRaisesSpeedOnlyWhileMountedAndServerValidates()
         {
             var gs = NewServer();
-            var c = Hero(gs, "PAT", 60);
+            var c = Hero(gs, "GUA", 60);
             StringAssert.StartsWith("ERR", gs.Handle(1, "MOUNT"));       // sem montaria
             Equip(c, ItemDatabase.EmberWolf);
             float walk = c.MoveSpeed;
@@ -261,8 +255,7 @@ namespace Kezor.Tests
         [Test]
         public void EpicWeaponsExistForEveryClassAndDropFromStrongMonsters()
         {
-            foreach (var mask in new[] { ClassMask.Warden, ClassMask.Arcanist, ClassMask.Ranger })
-                Assert.IsTrue(ItemDatabase.All.Any(d => d.Epic && d.IsWeapon && (d.AllowedClasses & mask) != 0), mask.ToString());
+            Assert.IsTrue(ItemDatabase.All.Any(d => d.Epic && d.IsWeapon && (d.AllowedClasses & ClassMask.Warden) != 0));
             var epics = ItemDatabase.All.Where(d => d.Epic).ToList();
             Assert.IsTrue(epics.All(d => d.DropLevel <= MonsterCatalog.BasaltGolem.Level + 5));
             Assert.IsTrue(epics.All(d => d.DropLevel > MonsterCatalog.Wanderer.Level + 5));   // não cai cedo demais

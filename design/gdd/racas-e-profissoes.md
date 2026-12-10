@@ -1,5 +1,10 @@
 # Raças e Profissões — Design Document
 
+> **Decisão de 2026-12-10: classe única.** O jogo recomeça só com o **Guardião Rúnico**. Arcanista do Véu, Patrulheiro
+> Selvagem, Lâmina Arcana, Comandante do Estandarte, Invocadora de Ecos e Punho de Brasa saíram do código com as skills,
+> conjuntos, armas, asas de classe, profissões e ramos da Ascensão. O que este documento diz dessas classes fica como
+> histórico e não vale para o jogo atual (`docs/DESIGN.md`, seção "Classe: só o Guardião Rúnico").
+
 **Status**: Implementado (Direção 2.0, `direcao-mundo-aberto.md` área 1)
 **Data**: 2026-12-10
 **Código**: `Core/Characters/Race.cs`, `Core/Characters/Profession.cs`, `Character.cs`, `GameServer.Profession.cs`

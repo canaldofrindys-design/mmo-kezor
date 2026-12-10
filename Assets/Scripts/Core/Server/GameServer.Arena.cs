@@ -225,7 +225,7 @@ namespace Kezor.Core.Server
             }
             else SysMap(MapDefinition.ArenaId, $"[Arena] {victim.Name} foi engolido pelo crepúsculo.");
             var vs = SessionOf(victim.Id);
-            vs?.ClearIntent(); vs?.Combo.Reset(); vs?.Flow.Reset();
+            vs?.ClearIntent(); vs?.Combo.Reset();
             victim.Dismount();
             victim.Hp = victim.MaxHp; victim.Mp = victim.MaxMp;
             if (vs != null) Teleport(vs, victim, MapDefinition.StandsX + _rng.Range(-2f, 2f), MapDefinition.StandsZ + _rng.Range(-2f, 2f));
