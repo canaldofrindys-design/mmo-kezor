@@ -1012,4 +1012,4 @@ pivô. Prévia: `Art/previews/pedra_refeita.png`.
 
 Vila: três modelos antigos que estavam no projeto sem uso entram na rua. A bigorna fica ao lado do Ferreiro Bram, na frente do
 galpão da forja; duas mesas de taverna ficam na frente da varanda da Taverna do Lume Velho; a lenha empilhada fica no oitão leste da
-taverna. O feno e o varal seguem fora (cores saturadas demais para a paleta da Direção 2.0).
+taverna. O feno e o varal antigos (amarelo e cores de bandeira saturados) foram refeitos na paleta sóbria (`kezor_feno_varal.py`: monte de feno com fardos amarrados e forcado; varal de quintal com lençol, camisa, panos, prendedores e cesto de vime) e entram também: o feno no lado norte do Estábulo do Doran, os varais em dois quintais dos cantos. Prévia: `Art/previews/feno_varal.png`.

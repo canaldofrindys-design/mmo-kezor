@@ -506,6 +506,7 @@ namespace Kezor.Core.World
                 PropAt("Caixotes4", C - (inner + 1.4f), C - 5.8f, 90f, 1f, 0.9f);
                 PropAt("SuporteArmas", C - (inner - 0.45f), C - 9f, 90f);   // armas do Bram encostadas na fachada da forja (sem colisão)
                 PropAt("Bigorna", C - 31.2f, C - 18.7f, 90f);   // bigorna ao lado do Bram, na frente do galpão da forja (sem colisão)
+                PropAt("Feno", C - 42.5f, C - 5.4f, 0f, 1f, 1.0f);   // feno encostado no lado norte do Estábulo do Doran
                 PropAt("Arvore2B", C - (inner + 2.5f), C - 30.5f, 40f, 0.9f, 0.6f);
             }
             // quintais dos cantos: árvore, poço ou caixotes
@@ -513,6 +514,7 @@ namespace Kezor.Core.World
             {
                 PropAt(qx * qz > 0 ? "Arvore2A" : "Arvore2B", C + qx * 36.5f, C + qz * 37.5f, qx * 40f, 1.05f, 0.6f);
                 PropAt("Caixotes4", C + qx * 36.0f, C + qz * 43.0f, qz * 90f, 1f, 0.9f);
+                if (qx * qz < 0) PropAt("Varal", C + qx * 37.0f, C + qz * 34.4f, 0f, 1f, 0.3f);   // varal de quintal (kezor_feno_varal.py)
             }
 
             // ---- quarteirões de dentro (entre as avenidas e a rua em quadrado), um bairro em cada canto
