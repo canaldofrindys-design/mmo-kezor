@@ -188,7 +188,7 @@ namespace Kezor.Client
             { 6, "Monsters/RastejanteTurfa" }, { 7, "Monsters/BruxaJunco" }, { 8, "Monsters/CarnicalAfogado" }, { 9, "Monsters/MariposaFatua" },
             { 10, "Monsters/SentinelaVidro" }, { 11, "Monsters/AranhaObsidiana" }, { 12, "Monsters/EspectroVitreo" }, { 52, "Monsters/SoberanoVidroNegro" },
             { 60, "Monsters/EcoSombrio" }, { 61, "Monsters/EcoLuminoso" },
-            { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" }, { 21, "Monsters/HarpiaNevasca" }, { 24, "Monsters/CavaleiroHibernal" }, { 26, "Monsters/GiganteSal" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
+            { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" }, { 21, "Monsters/HarpiaNevasca" }, { 24, "Monsters/CavaleiroHibernal" }, { 26, "Monsters/GiganteSal" }, { 16, "Monsters/SerpeGeada" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -199,7 +199,6 @@ namespace Kezor.Client
         {
             { 14, (5, new Color(0.7f, 0.85f, 1.3f)) },     // Guardião de Escarcha: golem de gelo
             { 15, (4, new Color(0.8f, 0.95f, 1.25f)) },    // Revenante Congelado: ossada azulada
-            { 16, (12, new Color(1.2f, 0.75f, 0.85f)) },   // Serpente de Escarcha: espectro avermelhado
             { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
             { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
             // Catacumbas de Ossário (design/gdd/map-catacombs.md §3.3), até os modelos próprios

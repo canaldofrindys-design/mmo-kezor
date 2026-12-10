@@ -35,6 +35,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Harpia da Nevasca (Direção 2.0, `kezor_monsters2.py`, id 21; Body → Head, WingL, WingR) | Monsters/HarpiaNevasca.fbx | 8 294 |
 | Cavaleiro Hibernal (Direção 2.0, `kezor_monsters2.py`, id 24; humanoide) | Monsters/CavaleiroHibernal.fbx | 8 384 |
 | Gigante de Sal (Direção 2.0, `kezor_monsters2.py`, id 26; pivôs do golem) | Monsters/GiganteSal.fbx | 3 680 |
+| Serpe de Geada (Direção 2.0, `kezor_monsters2.py`, id 16; Body → Head, WingL, WingR) | Monsters/SerpeGeada.fbx | 9 225 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -501,3 +502,6 @@ e montante de gelo. Prévia: `Art/previews/cavaleiro_hibernal.png`.
 Gigante de Sal (`build_gigante()` + `export_v2(['GiganteSal'])`): antes o golem recolorido. Corcunda de arenito vermelho com
 feixes de cristal de sal nas costas e nos ombros, braços longos, rosto de pedra com olhos de sal aceso; pivôs do golem.
 `preview(nome, caminho)` no mesmo arquivo renderiza as prévias (`Art/previews/gigante_sal.png`).
+Serpe de Geada (`build_serpe()` + `export_v2(['SerpeGeada'])`): antes o espectro recolorido. Corpo longo em S com ventre
+claro e espinhos de geada, cabeça de dragão com chifres de gelo, asas curtas de membrana (batem no cliente) e barbatana de
+gelo na cauda. Prévia: `Art/previews/serpe_geada.png`.

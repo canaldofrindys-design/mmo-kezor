@@ -472,18 +472,99 @@ def build_gigante():
     return r.name
 
 
+# ================================================================ Serpe de Geada (id 16, Pico da Geada Eterna)
+def serpe(coll, name='SerpeGeada', cat='Monsters'):
+    """Serpe que paira no vento gelado: corpo longo em S de escamas verde-gelo e ventre claro, cabeça de dragão pequena com
+    chifres de gelo, asas curtas de membrana azulada (batem no cliente), espinhos de geada na crista e barbatana de gelo
+    na cauda. Hierarquia: Body → Head, WingL, WingR."""
+    scale = mat('WyrmScale', '#9fbcc3')
+    scaleD = mat('WyrmScaleDark', '#4f6b78')
+    belly = mat('WyrmBelly', '#dfeaec')
+    memb = mat('WyrmMembrane', '#86b2c6')
+    horn = mat('WyrmHorn', '#e8eef0')
+    eye = mat('WyrmEyeGlow', '#b8f2ff', emit=3.5)
+    frost = mat('WyrmFrostGlow', '#c8f0ff', emit=1.6)
+    b = B()
+    # espinha em S: do pescoço (frente, alto) até a ponta da cauda (atrás, baixo)
+    pts = []
+    for i in range(15):
+        t = i / 14
+        y = -0.35 + t * 2.1
+        x = math.sin(t * math.pi * 1.6) * 0.32 * t
+        z = 1.55 - t * 0.75 + math.sin(t * math.pi * 2.2) * 0.12
+        pts.append((x, y, z))
+    for i in range(len(pts) - 1):
+        t = i / (len(pts) - 1)
+        r0 = 0.17 * (1 - t) ** 0.8 + 0.02
+        r1 = 0.17 * (1 - (i + 1) / (len(pts) - 1)) ** 0.8 + 0.02
+        b.seg(pts[i], pts[i + 1], r0 * 2, scaleD if i % 3 == 2 else scale, w2=r1 * 2, d=r0 * 1.9, d2=r1 * 1.9)
+        blob(b, pts[i + 1], r1 * 1.02, scale, n=10, rings=5)
+        blob(b, (pts[i][0], pts[i][1], pts[i][2] - r0 * 0.55), r0 * 0.75, belly, n=10, rings=5, sq=(1.0, 1.2, 0.45))   # ventre
+        if i % 2 == 0 and i < 12:
+            sp = (pts[i][0], pts[i][1], pts[i][2] + r0 * 0.9)
+            b.tf(loc=sp, rot=(25, 0, 0))
+            loft(b, [(0, 0, 0, r0 * 0.35, r0 * 0.18, 2), (0, 0, r0 * 1.1, 0.0, 0.0)], frost, n=6)
+            b.reset()
+    # barbatana de gelo na cauda
+    tip = pts[-1]
+    b.poly([(tip[0], tip[1] - 0.1, tip[2]), (tip[0], tip[1] + 0.28, tip[2] + 0.2), (tip[0], tip[1] + 0.32, tip[2] - 0.12)], [(0, 1, 2)], frost)
+    b.poly([(tip[0], tip[1] - 0.1, tip[2]), (tip[0], tip[1] + 0.28, tip[2] + 0.2), (tip[0], tip[1] + 0.32, tip[2] - 0.12)], [(2, 1, 0)], frost)
+    # pescoço subindo para a cabeça
+    b.seg((0, -0.35, 1.55), (0, -0.55, 1.78), 0.3, scale, w2=0.22, d=0.28, d2=0.2)
+    blob(b, (0, -0.55, 1.78), 0.11, scale, n=10, rings=5)
+
+    h = B()
+    h.tf(loc=(0, -0.55, 1.8), rot=(80, 0, 0))   # focinho para a frente (-Y), levemente para baixo
+    loft(h, [(0, 0.0, -0.06, 0.0, 0.0), (0, 0.0, -0.03, 0.11, 0.1, 2.2), (0, 0.0, 0.08, 0.13, 0.11, 2.3),
+             (0, -0.01, 0.2, 0.1, 0.08, 2.3), (0, -0.02, 0.32, 0.07, 0.055, 2.3), (0, -0.02, 0.38, 0.0, 0.0)],
+         [scale, scale, scale, belly, belly], n=14)
+    h.reset()
+    for xs in (-1, 1):
+        blob(h, (xs * 0.075, -0.66, 1.86), 0.022, eye, n=8, rings=4, sq=(1.3, 0.6, 0.7))
+        blob(h, (xs * 0.08, -0.65, 1.885), 0.028, scaleD, n=8, rings=4, sq=(1.3, 0.5, 0.35))
+        h.tf(loc=(xs * 0.07, -0.56, 1.9), rot=(-55, xs * 20, 0))
+        loft(h, [(0, 0, 0, 0.028, 0.028, 2), (0, 0.0, 0.12, 0.018, 0.018, 2), (0, 0.03, 0.24, 0.0, 0.0)], horn, n=8)
+        h.reset()
+        h.seg((xs * 0.04, -0.86, 1.73), (xs * 0.035, -0.87, 1.69), 0.012, horn, w2=0.002)   # presas
+    # asas curtas: braço + três dedos e membrana
+    parts = [('Head', h, (0, -0.55, 1.78))]
+    for side, pname in ((1, 'WingL'), (-1, 'WingR')):
+        w = B()
+        sh = (0.12 * side, -0.2, 1.5)
+        el = (0.55 * side, -0.05, 1.8)
+        fingers = [(1.05 * side, 0.1, 1.65), (0.95 * side, 0.35, 1.35), (0.65 * side, 0.45, 1.25)]
+        w.seg(sh, el, 0.06, scaleD, w2=0.045)
+        for f in fingers:
+            w.seg(el, f, 0.035, scaleD, w2=0.01)
+        poly = [sh, el] + fingers + [(0.2 * side, 0.2, 1.3)]
+        w.poly(poly, [tuple(range(len(poly)))], memb)
+        w.poly(poly, [tuple(reversed(range(len(poly))))], memb)
+        w.gem((el[0], el[1], el[2] + 0.04), 0.03, 0.1, frost)
+        parts.append((pname, w, sh))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_serpe():
+    """Monta a Serpe de Geada na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = serpe(c)
+    r.location = (67, 10, 0)
+    midpoly(r, level=1, sharp_deg=60, skip=('WingL', 'WingR'))   # corpo arredondado; asas finas sem subdivisão
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
-def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=40, res=(1200, 1200), dist=1.0):
+def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
     sc = bpy.context.scene
     r = bpy.data.objects[name]
     keep = {r.name} | {c.name for c in r.children_recursive}
-    lo = [c.matrix_world.translation for c in r.children_recursive]
-    mn = Vector((min(v.x for v in lo), min(v.y for v in lo), 0))
-    cx, cy = r.location.x, r.location.y
-    hgt = max((c.matrix_world @ Vector(co)).z for c in r.children_recursive if c.type == 'MESH' for co in c.bound_box)
-    tgt = Vector((cx, cy, hgt * 0.5))
-    k = max(1.0, hgt / 1.8) * dist
+    pts = [c.matrix_world @ Vector(co) for c in r.children_recursive if c.type == 'MESH' for co in c.bound_box]
+    lo = Vector((min(v.x for v in pts), min(v.y for v in pts), min(v.z for v in pts)))
+    hi = Vector((max(v.x for v in pts), max(v.y for v in pts), max(v.z for v in pts)))
+    cx, cy = (lo.x + hi.x) / 2, (lo.y + hi.y) / 2
+    tgt = Vector((cx, cy, (lo.z + hi.z) / 2))
+    k = max(0.6, max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) / 2.2) * dist   # enquadra pelo maior lado
     hidden, made = [], []
     for o in sc.objects:
         if o.type in ('MESH', 'EMPTY', 'CURVE') and o.name not in keep and not o.hide_render:
