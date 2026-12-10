@@ -61,6 +61,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Arauto da Ruptura (Direção 2.0, `kezor_monsters2.py`, id 37; rig do espectro) | Monsters/ArautoRuptura.fbx | 4 754 |
 | Rei Partido (Direção 2.0, `kezor_monsters2.py`, id 59, chefe; pivôs humanos) | Monsters/ReiPartido.fbx | 9 616 |
 | Faísca Faminta (Direção 2.0, `kezor_monsters2.py`, id 38; rig da mariposa) | Monsters/FaiscaFaminta.fbx | 5 304 |
+| Carvoeiro Oco (Direção 2.0, `kezor_monsters2.py`, id 39; pivôs humanos) | Monsters/CarvoeiroOco.fbx | 3 966 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -624,3 +625,6 @@ Faísca Faminta (`build_faisca()` + `export_v2(['FaiscaFaminta'])`): mariposa da
 chamuscada, abdômen de carvão em anéis com brasa entre eles, olhos compostos acesos, antenas de pena e tromba enrolada. Duas
 asas de papel queimado por lado, com a borda em brasa, nervuras de cinza, furos queimados e uma mancha de olho acesa; patas
 finas penduradas e três faíscas que orbitam. Prévia: `Art/previews/faisca_faminta.png`.
+Carvoeiro Oco (`build_carvoeiro()` + `export_v2(['CarvoeiroOco'])`): carvoeiro que queimou com a carvoaria e ficou oco,
+corpo curvado de carvão com o peito aberto como boca de forno e brasas dentro, capuz de fuligem com o rosto vazio e dois olhos
+de brasa, cesto de vime queimado cheio de carvão aceso nas costas e uma pá de cabo comprido. Prévia: `Art/previews/carvoeiro_oco.png`.

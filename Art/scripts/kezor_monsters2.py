@@ -2913,6 +2913,95 @@ def build_faisca():
     return r.name
 
 
+def carvoeiro_oco(coll, name='CarvoeiroOco', cat='Monsters'):
+    """Carvoeiro que queimou junto com a carvoaria e ficou oco: corpo curvado de carvão rachado, peito aberto como um forno
+    com brasas dentro, capuz de pano de fuligem com o rosto vazio e dois olhos de brasa. Nas costas, um cesto de vime
+    queimado cheio de carvão aceso; na direita, uma pá de cabo comprido com a lâmina chamuscada. Pele de carvão em placas
+    com rachaduras acesas, pés descalços de cinza. Pivôs humanos."""
+    char = mat('CollierChar', '#1e1a18', rough=0.95)
+    charL = mat('CollierCharLight', '#3a3430', rough=0.95)
+    ash = mat('CollierAsh', '#6a625a', rough=0.95)
+    cloth = mat('CollierCloth', '#2e2a26', rough=0.95)
+    wicker = mat('CollierWicker', '#4a3424', rough=0.95)
+    wood = mat('CollierWood', '#3a2a1e', rough=0.9)
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    P = hparts(1.0)
+    b = P['Body']
+    # tronco curvado para a frente, peito aberto como boca de forno
+    b.tf(loc=(0, 0.0, 0.88), rot=(14, 0, 0))
+    loft(b, [(0, 0.0, 0.0, 0.17, 0.13, 2.0), (0, 0.0, 0.12, 0.19, 0.14, 2.0), (0, 0.0, 0.34, 0.23, 0.16, 2.0),
+             (0, 0.01, 0.5, 0.26, 0.17, 2.0), (0, 0.02, 0.58, 0.14, 0.1, 2.0)], [char, char, charL, char], n=16, arc=(35, 325))
+    loft(b, [(0, 0.06, 0.02, 0.12, 0.07, 2.0), (0, 0.08, 0.5, 0.17, 0.08, 2.0)], char, n=12)
+    blob(b, (0, -0.02, 0.32), 0.11, core, n=10, rings=5, sq=(1.1, 0.7, 1.2))
+    for k in range(4):
+        b.ico((-0.06 + k * 0.04, -0.1, 0.2 + (k % 2) * 0.05), (0.035, 0.03, 0.03), char if k % 2 else charL, jit=0.3, seed=620 + k)
+    for xs in (-1, 1):   # bordas do forno, lascadas
+        b.ico((xs * 0.12, -0.13, 0.36), (0.05, 0.04, 0.16), charL, jit=0.3, seed=625 + xs)
+    _ember_crack(b, (0.2, -0.06, 0.5), (0.22, -0.02, 0.1), ember, w=0.016, seed=627, n=4)
+    _ember_crack(b, (-0.18, 0.08, 0.48), (-0.2, 0.1, 0.15), ember, w=0.014, seed=628, n=3)
+    b.reset()
+    loft(b, [(0, 0.0, 0.82, 0.2, 0.15, 2.0), (0, 0.0, 0.92, 0.2, 0.15, 2.0)], cloth, n=16)                 # cinto de pano
+    for k in range(5):   # trapos pendurados do cinto
+        x = -0.16 + k * 0.08
+        b.seg((x, -0.13 + abs(x) * 0.2, 0.86), (x * 1.2, -0.16, 0.58 - 0.04 * (k % 2)), 0.07, cloth if k % 2 else ash, w2=0.03, d=0.01)
+    # cesto de vime queimado nas costas, cheio de carvão aceso
+    b.tf(loc=(0, 0.28, 1.25), rot=(-10, 0, 4))
+    loft(b, [(0, 0, -0.25, 0.16, 0.12, 2.0), (0, 0, 0.1, 0.2, 0.15, 2.0), (0, 0, 0.18, 0.21, 0.16, 2.0)], wicker, n=12, caps=False)
+    for k in range(5):
+        loft(b, [(0, 0, -0.22 + k * 0.09, 0.17 + k * 0.009, 0.13 + k * 0.007, 2.0), (0, 0, -0.2 + k * 0.09, 0.17 + k * 0.009, 0.13 + k * 0.007, 2.0)],
+             wood, n=12)
+    loft(b, [(0, 0, -0.25, 0.0, 0.0), (0, 0, -0.25, 0.16, 0.12, 2.0)], wicker, n=12)
+    for k in range(7):
+        t = 2 * math.pi * k / 7
+        b.ico((math.cos(t) * 0.1, math.sin(t) * 0.07, 0.2), (0.07, 0.06, 0.06), char if k % 2 else charL, jit=0.3, seed=630 + k, m2=ember, share=0.3)
+    blob(b, (0, 0, 0.18), 0.12, core, n=10, rings=4, sq=(1.3, 1.0, 0.35))
+    b.reset()
+    for xs in (-1, 1):   # alças de corda
+        b.seg((xs * 0.14, -0.05, 1.36), (xs * 0.15, 0.2, 1.35), 0.025, cloth, d=0.02)
+        b.seg((xs * 0.15, -0.08, 1.0), (xs * 0.15, 0.2, 1.05), 0.025, cloth, d=0.02)
+    # braços compridos de carvão; pá na direita
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.25 * side
+        loft(a, [(x, -0.05, 1.38, 0.06, 0.06, 2.0), (x * 1.12, -0.1, 1.12, 0.05, 0.05, 2.0), (x * 1.15, -0.16, 0.9, 0.045, 0.045, 2.0),
+                 (x * 1.15, -0.2, 0.74, 0.04, 0.04, 2.0)], [char, charL, char], n=8)
+        blob(a, (x * 1.12, -0.1, 1.12), 0.03, core, n=6, rings=3)
+        a.ico((x * 1.16, -0.22, 0.7), (0.045, 0.04, 0.05), charL, jit=0.25, seed=640 + side)
+        for f in (-1, 0, 1):
+            a.seg((x * 1.16 + f * 0.018, -0.24, 0.67), (x * 1.18 + f * 0.024, -0.27, 0.58), 0.013, char, w2=0.005)
+    a = P['ArmR']
+    a.seg((-0.29, -0.0, 1.25), (-0.29, -0.42, 0.08), 0.035, wood)
+    a.tf(loc=(-0.29, -0.45, 0.06), rot=(-70, 0, 0))
+    a.box((0, 0, 0.05), (0.2, 0.025, 0.24), charL, top=(0.85, 1.0))
+    a.reset()
+    _ember_crack(a, (-0.36, -0.52, 0.08), (-0.22, -0.48, 0.12), ember, w=0.012, seed=645, n=3)
+    # pernas finas de carvão, pés de cinza
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.11 * side
+        loft(l, [(x, 0.0, 0.86, 0.075, 0.075, 2.0), (x, -0.03, 0.5, 0.055, 0.055, 2.0), (x, 0.0, 0.1, 0.04, 0.04, 2.0)], [char, charL], n=8)
+        blob(l, (x, -0.04, 0.5), 0.035, core, n=6, rings=3)
+        l.box((x, -0.06, 0.035), (0.1, 0.22, 0.07), ash, top=(0.8, 0.6))
+    # cabeça: capuz de fuligem com o rosto vazio e dois olhos de brasa
+    h = P['Head']
+    h.seg((0, 0.0, 1.42), (0, -0.06, 1.5), 0.06, char)
+    loft(h, [(0, -0.04, 1.44, 0.15, 0.14, 2.1), (0, -0.08, 1.58, 0.15, 0.15, 2.1), (0, -0.05, 1.72, 0.12, 0.12, 2.1),
+             (0, 0.02, 1.8, 0.06, 0.06, 2.1), (0, 0.08, 1.83, 0.0, 0.0)], cloth, n=14, arc=(38, 322))
+    blob(h, (0, -0.07, 1.6), 0.11, char, n=10, rings=5)
+    for xs in (-1, 1):
+        blob(h, (xs * 0.04, -0.17, 1.62), 0.018, core, n=8, rings=4, sq=(1.2, 0.6, 0.8))
+    h.ico((0.0, -0.18, 1.54), (0.03, 0.015, 0.02), ember, seed=648)
+    return finish(name, cat, coll, P)
+
+
+def build_carvoeiro():
+    """Monta o Carvoeiro Oco na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = carvoeiro_oco(c)
+    r.location = (170, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
