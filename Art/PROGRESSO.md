@@ -30,6 +30,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Mercadora Tália | Npcs/MercadoraTalia.fbx | 548 |
 | Ferreiro Bram | Npcs/FerreiroBram.fbx | 512 |
 | Sentinela Orvo | Npcs/SentinelaOrvo.fbx | 636 |
+| Lince da Geada (Direção 2.0, `kezor_monsters2.py`, id 13; Body → Head, Leg0..Leg3) | Monsters/LinceGeada.fbx | 9 856 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -478,3 +479,9 @@ Rodar depois da cadeia lib → humans → monsters → env → equip → classes
 chamar `build_oficios()` e `export_v2(['MestraOficios'])`. Prévia: `Art/previews/npc_mestra_oficios.png`.
 Bancada: `build_bancada()` e `export_v2(['BancadaOficios'])`; no jogo fica 1,9 m atrás da Mestra (`MapDefinition.CraftBench*`,
 obstáculo no servidor, `WorldBuilder.BuildCraftBench` no cliente). Prévia com as duas: `Art/previews/bancada_oficios.png`.
+
+## Direção 2.0: Lince da Geada com modelo próprio (10/12/2026)
+`Art/scripts/kezor_monsters2.py` (`build_lince()` + `export_v2(['LinceGeada'])`): felino do Pico da Geada Eterna, antes um lobo
+pintado de azul. Tronco, cabeça e pernas por loft, colar de pelos no rosto, orelhas com tufo, patas de neve, rosetas e
+cristais de geada na espinha; uma subdivisão no passe mid poly. Saiu de `MonsterSkins` e entrou em `MonsterModels`.
+Prévia: `Art/previews/lince_geada.png`.

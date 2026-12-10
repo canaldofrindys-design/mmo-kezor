@@ -188,6 +188,7 @@ namespace Kezor.Client
             { 6, "Monsters/RastejanteTurfa" }, { 7, "Monsters/BruxaJunco" }, { 8, "Monsters/CarnicalAfogado" }, { 9, "Monsters/MariposaFatua" },
             { 10, "Monsters/SentinelaVidro" }, { 11, "Monsters/AranhaObsidiana" }, { 12, "Monsters/EspectroVitreo" }, { 52, "Monsters/SoberanoVidroNegro" },
             { 60, "Monsters/EcoSombrio" }, { 61, "Monsters/EcoLuminoso" },
+            { 13, "Monsters/LinceGeada" },   // Direção 2.0: modelo próprio (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -196,7 +197,6 @@ namespace Kezor.Client
         /// </summary>
         public static readonly Dictionary<int, (int baseId, Color tint)> MonsterSkins = new Dictionary<int, (int, Color)>
         {
-            { 13, (2, new Color(0.75f, 0.9f, 1.25f)) },    // Lince da Geada: lobo azul-gelo
             { 14, (5, new Color(0.7f, 0.85f, 1.3f)) },     // Guardião de Escarcha: golem de gelo
             { 15, (4, new Color(0.8f, 0.95f, 1.25f)) },    // Revenante Congelado: ossada azulada
             { 16, (12, new Color(1.2f, 0.75f, 0.85f)) },   // Serpente de Escarcha: espectro avermelhado
