@@ -19,6 +19,21 @@ namespace Kezor.Client
             /// <summary>Gelo/sal assentado por cima da pedra (Escarpa, Pico, Dunas); alfa 0 = nada.</summary>
             public Color Frost;
 
+            /// <summary>
+            /// Multiplicador de cor para as peças do Blender: a pedra do mapa sobre a pedra fria em que elas foram feitas
+            /// (limitado para não estourar), puxado para o branco-azulado da geada ou do sal onde há <see cref="Frost"/>.
+            /// </summary>
+            public Color ModelTint()
+            {
+                var baseStone = KezorLook.Hex(KezorPalette.Mundo.PedraFria[1]);
+                var t = new Color(Mathf.Clamp(Stone.r / baseStone.r, 0.6f, 1.45f), Mathf.Clamp(Stone.g / baseStone.g, 0.6f, 1.45f),
+                                  Mathf.Clamp(Stone.b / baseStone.b, 0.6f, 1.45f), 1f);
+                if (Frost.a > 0f)
+                    t = Color.Lerp(t, new Color(Mathf.Clamp(Frost.r / baseStone.r * 0.45f, 0.8f, 1.4f), Mathf.Clamp(Frost.g / baseStone.g * 0.45f, 0.8f, 1.4f),
+                                                Mathf.Clamp(Frost.b / baseStone.b * 0.45f, 0.8f, 1.4f), 1f), 0.5f);
+                return new Color(Mathf.Round(t.r * 100f) / 100f, Mathf.Round(t.g * 100f) / 100f, Mathf.Round(t.b * 100f) / 100f, 1f);
+            }
+
             public static GothicTheme For(int artId)
             {
                 var P = KezorPalette.Mundo.Pedra; var F = KezorPalette.Mundo.PedraFria;

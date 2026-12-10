@@ -860,3 +860,8 @@ uma placa colorida vira estandarte de guerra de 3,2 m fincado num pé de três g
 bronze, travessa com pontas, pano em ondas com orla dourada, barra em ponta com pingente e franja, o emblema aceso num medalhão
 (chama na fúria, torre na muralha, redemoinho no vento) e a gema da cor da aura no topo. O anel do raio continua procedural,
 porque o raio vem do servidor. Prévias: `Art/previews/estandarte_furia.png`, `estandarte_muralha_aura.png` e `estandarte_vento.png`.
+Tom do mapa nas peças góticas: as peças do Blender da camada gótica (feitas na pedra fria neutra) passam a receber a pedra do
+mapa ao entrar na malha do chunk: pedra quente nas Catacumbas, Vigília, Arena, Fortaleza e Cidadela, arenito nas Dunas e um
+branco-azulado de geada na Escarpa e no Pico (`GothicTheme.ModelTint`). As partes acesas (velas, brasas, runas) ficam como estão.
+Isso devolve o efeito de geada e sal que se perdeu quando o kit procedural deu lugar aos modelos.
+

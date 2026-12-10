@@ -30,12 +30,21 @@ namespace Kezor.Client
                 for (int i = 0; i < _n; i++) for (int j = 0; j < _n; j++) { _tall[i, j] = new MeshBuilder(); _low[i, j] = new MeshBuilder(); _models[i, j] = new StaticBatch(); }
             }
 
+            /// <summary>
+            /// Tom do mapa nas peças do Blender (feitas na pedra fria neutra): pedra quente nas criptas e fortalezas, arenito nas
+            /// Dunas, geada nas terras frias. Branco = sem mudança. As partes acesas (alfa &lt; 0,5) não são tingidas.
+            /// </summary>
+            public Color Tint = Color.white;
+
             /// <summary>Peça do Blender (prefab legível) no chunk da posição da matriz; junta numa malha só por chunk.</summary>
             public void AddModel(GameObject prefab, Matrix4x4 m)
             {
                 var p = (Vector3)m.GetColumn(3);
                 int i = Mathf.Clamp((int)(p.x / Cell), 0, _n - 1), j = Mathf.Clamp((int)(p.z / Cell), 0, _n - 1);
-                _models[i, j].Add(prefab, m, Color.white);
+                if (Tint == Color.white) { _models[i, j].Add(prefab, m, Color.white); return; }
+                var t = Tint;
+                _models[i, j].Add(prefab, m, Color.white, c => c.a < 128 ? c
+                    : new Color32((byte)Mathf.Min(255f, c.r * t.r), (byte)Mathf.Min(255f, c.g * t.g), (byte)Mathf.Min(255f, c.b * t.b), c.a));
             }
 
             public MeshBuilder Get(Vector3 p, bool tall)
@@ -71,6 +80,7 @@ namespace Kezor.Client
             _occupied.Clear(); _gothicLights.Clear(); _shafts.Clear(); _clearings.Clear();
             _gc = new GothicChunks(_map.Size);
             _kit = new Kit { T = GothicTheme.For(_map.ArtId), R = new System.Random(9000 + _map.Id * 131) };
+            _gc.Tint = _kit.T.ModelTint();
             // lugares que nunca recebem nada: portais, chegada e o miolo das áreas de caça
             foreach (var p in _map.Portals) _occupied.Add((p.X, p.Z, 5.5f));
             _occupied.Add((_map.RespawnX, _map.RespawnZ, 6f));
