@@ -434,6 +434,29 @@ namespace Kezor.Core.Characters
             return gained;
         }
 
+        // ----- Morte custa experiência (Direção 2.0, progression.md "Direção 2.0") -----
+        /// <summary>% da experiência do nível perdida ao morrer (o dobro para o caótico).</summary>
+        public const int DeathExpLossPercent = 3;
+        /// <summary>Abaixo deste nível a morte não custa experiência (proteção do novato).</summary>
+        public const int DeathExpMinLevel = 10;
+
+        /// <summary>Experiência que a morte vai custar agora: % do que falta para o próximo nível, sem passar do que já tem
+        /// no nível (não perde nível). 0 abaixo do <see cref="DeathExpMinLevel"/> e no nível máximo.</summary>
+        public long DeathExpPenalty()
+        {
+            if (Level < DeathExpMinLevel || Level >= MaxLevel) return 0;
+            long loss = ExpToNext(Level) * DeathExpLossPercent * (IsChaotic ? 2 : 1) / 100;
+            return Math.Min(Experience, loss);
+        }
+
+        /// <summary>Aplica a perda de experiência da morte e devolve quanto perdeu.</summary>
+        public long LoseDeathExperience()
+        {
+            long loss = DeathExpPenalty();
+            Experience -= loss;
+            return loss;
+        }
+
         public bool AddPoints(StatType stat, int amount, out string error)
         {
             error = "";

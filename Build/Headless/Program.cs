@@ -61,7 +61,7 @@ string name = Arg("--name", Env("KEZOR_NAME", "Kezor"));
 int channel = int.TryParse(Arg("--channel", "1"), out var ch) ? ch : 1;
 int max = int.TryParse(Arg("--max", "500"), out var mx) ? mx : 500;
 // taxa de experiência (MU oficial = 1x): --exp 10 ou KEZOR_EXP=10
-float expRate = float.TryParse(Arg("--exp", Env("KEZOR_EXP", "1")), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var er) && er > 0 ? er : 1f;
+float expRate = float.TryParse(Arg("--exp", Env("KEZOR_EXP", "0.5")), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var er) && er > 0 ? er : 1f;
 
 // VERTICAL SLICE - NOT FOR PRODUCTION: --slice ou KEZOR_SLICE=1 (runa x5, herói novo nível 15 com arma +6)
 bool slice = Array.IndexOf(args, "--slice") >= 0 || Env("KEZOR_SLICE", "0") == "1";

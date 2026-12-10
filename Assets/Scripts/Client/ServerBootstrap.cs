@@ -22,7 +22,7 @@ namespace Kezor.Client
         [SerializeField] private int channel = 1;
         [SerializeField] private int maxPlayers = 500;
         [Tooltip("Taxa de experiência (MU oficial = 1x)")]
-        [SerializeField] private float experienceRate = 1f;
+        [SerializeField] private float experienceRate = 0.5f;   // Direção 2.0: progressão mais lenta (meia taxa)
         [Tooltip("VERTICAL SLICE - NOT FOR PRODUCTION: runa x5 e herói novo nível 15 com arma +6")]
         [SerializeField] private bool sliceMode;
         [Tooltip("Pasta dos saves JSON; vazio = Application.persistentDataPath/kezor-data")]

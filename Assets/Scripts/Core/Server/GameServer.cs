@@ -1137,6 +1137,12 @@ namespace Kezor.Core.Server
                 SysRealm($"{killer.Name} derrotou {victim.Name} em combate!");
             }
             else Sys(victim, DeathNote.Text(victim.Level, byMonster?.Def));
+            // a morte custa experiência (não na guerra, na Arena nem no cerco: as mesmas regras da perda de item)
+            if (victim.MapId != MapDefinition.FortressBattleId && _pvp.CanLoseItem(victim, killer))
+            {
+                long lost = victim.LoseDeathExperience();
+                if (lost > 0) Sys(victim, $"Você perdeu {lost} de experiência ao cair.");
+            }
             if (victim.IsChaotic && victim.MapId != MapDefinition.FortressBattleId && _pvp.CanLoseItem(victim, killer)) DropPkItem(victim);
             var vs = SessionOf(victim.Id);
             vs?.ClearIntent();
