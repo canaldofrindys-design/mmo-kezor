@@ -2588,6 +2588,96 @@ def build_juiz():
     return r.name
 
 
+def arauto_ruptura(coll, name='ArautoRuptura', cat='Monsters'):
+    """Arauto que anuncia a ruptura e flutua no santuário da Cidadela: tronco oco de pedra rachada com o peito aberto e um
+    núcleo de brasa entre costelas de pedra, panos de fuligem rasgados no lugar das pernas e um rastro de pedras soltas que
+    cai embaixo. No lugar do rosto, dentro de um capuz de pedra, uma trombeta curva cuja boca brilha. Uma coroa de lascas
+    paira sobre o capuz. Braços longos com dedos de pedra lascada; três estilhaços com brasa dentro orbitam (Orb0..2).
+    Ombros desencontrados: um chifre de pedra na esquerda, um monte de entulho na direita. Rig do espectro (Hover)."""
+    stone = mat('CitadelStone', '#4a4a50', rough=0.95)
+    stoneD = mat('CitadelStoneDark', '#34343a', rough=0.95)
+    basalt = mat('CitadelBasalt', '#1f1f23', rough=0.95)
+    soot = mat('CitadelSoot', '#2a2624', rough=0.95)
+    ash = mat('HeraldAsh', '#5c5650', rough=0.95)
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    b = B()
+    # tronco oco aberto na frente, núcleo de brasa dentro e costelas de pedra atravessando a abertura
+    loft(b, [(0, 0.04, 0.92, 0.16, 0.13, 2.0), (0, 0.02, 1.15, 0.2, 0.15, 2.0), (0, 0.0, 1.45, 0.25, 0.17, 2.0),
+             (0, 0.0, 1.66, 0.26, 0.16, 2.0), (0, 0.01, 1.74, 0.14, 0.1, 2.0)], [stoneD, stone, stone, stoneD], n=18, arc=(40, 320))
+    loft(b, [(0, 0.06, 0.92, 0.12, 0.08, 2.0), (0, 0.08, 1.5, 0.18, 0.08, 2.0), (0, 0.06, 1.72, 0.1, 0.06, 2.0)], basalt, n=12)   # parede de trás
+    blob(b, (0, -0.02, 1.4), 0.13, core, n=10, rings=6, sq=(1.0, 0.8, 1.3))
+    for k, z in enumerate((1.58, 1.46, 1.34, 1.22)):
+        w = 0.17 - abs(k - 1.5) * 0.02
+        b.seg((-w, -0.12, z), (0.0, -0.18, z - 0.03), 0.03, stone, w2=0.022, d=0.03)
+        b.seg((0.0, -0.18, z - 0.03), (w, -0.12, z + 0.01 * (k % 2)), 0.03, stoneD, w2=0.022, d=0.03)
+    _ember_crack(b, (0.2, -0.08, 1.66), (0.15, -0.1, 1.0), ember, w=0.02, seed=470, n=5)
+    _ember_crack(b, (-0.18, 0.1, 1.6), (-0.12, 0.12, 1.05), ember, w=0.018, seed=471, n=4)
+    # panos de fuligem rasgados no lugar das pernas, mais longos atrás
+    rnd = random.Random(472)
+    for k in range(11):
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 11
+        ca, sa = math.cos(a), math.sin(a)
+        L = 0.3 + 0.2 * rnd.random() + 0.25 * max(0.0, sa)
+        b.seg((ca * 0.15, 0.04 + sa * 0.12, 1.02), (ca * 0.24, 0.1 + sa * 0.3, 0.96 - L), 0.11, soot if k % 3 else ash, w2=0.02, d=0.012)
+    # rastro de pedras soltas embaixo
+    for k, (y, z, s) in enumerate(((0.06, 0.72, 0.09), (0.12, 0.54, 0.07), (0.17, 0.4, 0.05), (0.21, 0.29, 0.035))):
+        b.ico((0.02 * (k % 2), y, z), (s, s, s * 1.1), stoneD if k % 2 else stone, jit=0.3, seed=473 + k, m2=ember, share=0.15)
+    # ombros desencontrados: chifre de pedra na esquerda, entulho na direita
+    b.ico((0.27, 0.0, 1.7), (0.1, 0.1, 0.08), stoneD, jit=0.25, seed=478)
+    b.tf(loc=(0.3, 0.02, 1.74), rot=(-10, 35, 0))
+    loft(b, [(0, 0, 0.0, 0.07, 0.06, 2.0), (0, 0.02, 0.18, 0.05, 0.045, 2.0), (0, 0.06, 0.34, 0.025, 0.022, 2.0), (0, 0.1, 0.44, 0.0, 0.0)],
+         [stone, stone, stoneD], n=8)
+    b.reset()
+    b.ico((-0.27, 0.0, 1.7), (0.11, 0.1, 0.08), stone, jit=0.3, seed=479)
+    b.ico((-0.35, 0.05, 1.76), (0.06, 0.06, 0.05), stoneD, jit=0.3, seed=480)
+    b.ico((-0.22, -0.06, 1.78), (0.045, 0.045, 0.04), basalt, jit=0.3, seed=481)
+    # capuz de pedra e a trombeta curva no lugar do rosto
+    b.seg((0, 0.02, 1.72), (0, 0.0, 1.82), 0.08, basalt)
+    loft(b, [(0, 0.02, 1.76, 0.15, 0.14, 2.1), (0, -0.01, 1.92, 0.16, 0.15, 2.1), (0, 0.02, 2.06, 0.12, 0.12, 2.1),
+             (0, 0.08, 2.14, 0.05, 0.05, 2.1), (0, 0.14, 2.17, 0.0, 0.0)], stoneD, n=16, arc=(40, 320))
+    blob(b, (0, 0.0, 1.92), 0.11, basalt, n=10, rings=5)
+    b.tf(loc=(0, -0.06, 1.92), rot=(100, 0, 0))
+    loft(b, [(0, 0.0, 0.0, 0.045, 0.045, 2.0), (0, 0.01, 0.1, 0.035, 0.035, 2.0), (0, 0.035, 0.2, 0.05, 0.05, 2.0),
+             (0, 0.05, 0.27, 0.09, 0.09, 2.0), (0, 0.055, 0.3, 0.12, 0.12, 2.0)], [stone, stone, stoneD, stoneD], n=14, caps=False)
+    loft(b, [(0, 0.055, 0.29, 0.11, 0.11, 2.0), (0, 0.055, 0.28, 0.0, 0.0)], core, n=14)
+    b.reset()
+    # coroa de lascas pairando sobre o capuz
+    for k in range(6):
+        t = 2 * math.pi * k / 6 + 0.3
+        c = (math.cos(t) * 0.17, 0.04 + math.sin(t) * 0.15, 2.24 + 0.03 * (k % 2))
+        b.tf(loc=c, rot=(math.sin(t) * -20, math.cos(t) * 20, 0))
+        loft(b, [(0, 0, 0.0, 0.025, 0.02, 2.0), (0, 0, 0.1 + 0.04 * (k % 3), 0.0, 0.0)], stone if k % 2 else ember, n=5)
+        b.reset()
+    parts = []
+    # braços longos de pedra, dedos de lasca
+    for side, pname in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = B(); x = 0.25 * side
+        loft(a, [(x, 0.0, 1.66, 0.06, 0.06, 2.0), (x * 1.5, -0.1, 1.44, 0.05, 0.05, 2.0), (x * 1.8, -0.2, 1.3, 0.045, 0.045, 2.0),
+                 (x * 2.05, -0.3, 1.16, 0.05, 0.045, 2.0)], [stone, stoneD, stone], n=8)
+        blob(a, (x * 1.5, -0.1, 1.44), 0.04, core, n=8, rings=4)
+        a.ico((x * 2.1, -0.32, 1.12), (0.06, 0.05, 0.06), stoneD, jit=0.25, seed=485 + side)
+        for f in (-1.5, -0.5, 0.5, 1.5):
+            a.seg((x * 2.1 + f * 0.022, -0.34, 1.09), (x * 2.15 + f * 0.04, -0.44, 0.92 - abs(f) * 0.02), 0.022, stone, w2=0.006, d=0.02)
+        _ember_crack(a, (x * 1.2, -0.04, 1.58), (x * 1.9, -0.24, 1.24), ember, w=0.012, seed=487 + side, n=3)
+        parts.append((pname, a, (x, 0, 1.66)))
+    for i in range(3):   # estilhaços com brasa que orbitam
+        o = B()
+        o.ico((1.0, 0, 1.6), (0.06, 0.05, 0.12), stoneD, jit=0.3, seed=490 + i, m2=ember, share=0.25)
+        blob(o, (1.0, -0.035, 1.6), 0.03, core, n=8, rings=4)
+        parts.append(('Orb%d' % i, o, (1.0, 0, 1.6)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_arauto_ruptura():
+    """Monta o Arauto da Ruptura na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = arauto_ruptura(c)
+    r.location = (158, 10, 0)
+    midpoly(r, level=0, sharp_deg=50)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
