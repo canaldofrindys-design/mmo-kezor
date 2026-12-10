@@ -97,7 +97,7 @@ o mascote são o toque pessoal da build; a montaria é o conforto de quem já te
 | Defesa com conjunto | `(defesa base + itens + b.Defense) / 2` (a metade do MU vem depois do bônus) | Soberano: +42 na soma, +21 na defesa final |
 | Taxa de defesa | `taxa + ⌊taxa × b.DefenseRatePercent / 100⌋` | taxa 200 com Sentinela Rubra (18%): 236 |
 | Poder mágico | `mágico + ⌊mágico × (b.MagicPercent + outros %) / 100⌋` | 300 com Arquimago (28%): 384 |
-| Velocidade | `base × (1 + montaria% / 100) × (1 + (buff + aura + Ascensão)% / 100)` | base 5,5 m/s, Lobo (+60%), sem buff: 8,8 m/s |
+| Velocidade | `base × (1 + montaria% / 100) × (1 + (buff + aura + Ascensão)% / 100)` | base 6,8 m/s (era 5,5), Lobo (+60%), sem buff: 10,9 m/s |
 | Ouro com Diabrete | `ouro + ⌊ouro × 10 / 100⌋` | 1 000 → 1 100 |
 
 Variáveis: `b` = bônus do conjunto ativo (`ArmorSets.Bonus`); `%` em inteiros. A redução de dano das joias, do conjunto e do Lume

@@ -58,6 +58,13 @@ namespace Kezor.Client
             return _codes.TryGetValue(id, out var k) && k != KeyCode.None && InputK.KeyDown(k);
         }
 
+        /// <summary>Tecla da ação segurada agora (giro da câmera pelas setas).</summary>
+        public static bool Held(string id)
+        {
+            _ = Map;
+            return _codes.TryGetValue(id, out var k) && k != KeyCode.None && InputK.KeyHeld(k);
+        }
+
         /// <summary>Nome curto da tecla da ação, para textos de ajuda ("X", "Espaço").</summary>
         public static string Label(string id) { _ = Map; return _labels.TryGetValue(id, out var l) ? l : ""; }
 

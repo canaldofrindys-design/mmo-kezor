@@ -16,6 +16,9 @@ namespace Kezor.Client
         public bool Dying { get; private set; }
 
         private float _walk, _speed, _attackT = 1f, _hitT = 1f, _dieT, _phase;
+        private float _prevSpeed, _leanSide, _leanFwd;
+        /// <summary>Inclinação máxima do corpo (graus): para dentro da curva e para a frente/trás na arrancada e na freada.</summary>
+        private const float MaxLeanSide = 9f, MaxLeanFwd = 5f;
         private Vector3 _lastPos;
         private Vector3? _face;
         private MaterialPropertyBlock? _mpb;
@@ -103,8 +106,22 @@ namespace Kezor.Client
                 if (_face.HasValue && _attackT < 0.6f) look = _face.Value - p;
                 else if (delta.sqrMagnitude > 0.0004f) look = delta;
                 look.y = 0;
+                float yaw0 = transform.eulerAngles.y;
+                var yawRot = Quaternion.Euler(0f, yaw0, 0f);   // só a direção, sem a inclinação do quadro anterior
                 if (look.sqrMagnitude > 0.0001f)
-                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), 1f - Mathf.Exp(-(Id == KezorGame.MyIdForViews ? 22f : 14f) * dt));
+                    yawRot = Quaternion.Slerp(yawRot, Quaternion.LookRotation(look), 1f - Mathf.Exp(-(Id == KezorGame.MyIdForViews ? 16f : 12f) * dt));
+                // peso do corpo (movimento-e-camera.md): inclina para dentro da curva e para a frente na arrancada,
+                // para trás na freada; some parado e no golpe
+                float yawRate = Mathf.DeltaAngle(yaw0, yawRot.eulerAngles.y) / Mathf.Max(dt, 0.0001f);
+                float accel = (_speed - _prevSpeed) / Mathf.Max(dt, 0.0001f);
+                _prevSpeed = _speed;
+                float moving = Mathf.Clamp01(_speed / 4f) * (_attackT < 0.5f ? 0.3f : 1f);
+                float side = Mathf.Clamp(-yawRate * 0.045f, -MaxLeanSide, MaxLeanSide) * moving;
+                float fwd = Mathf.Clamp(accel * 0.35f, -MaxLeanFwd, MaxLeanFwd) * (_speed > 0.5f || accel < 0f ? 1f : 0f);
+                float k = 1f - Mathf.Exp(-8f * dt);
+                _leanSide = Mathf.Lerp(_leanSide, side, k);
+                _leanFwd = Mathf.Lerp(_leanFwd, fwd, k);
+                transform.rotation = yawRot * Quaternion.Euler(_leanFwd, 0f, _leanSide);
             }
             if (_animHasSpeed && _anim != null) { _anim.SetFloat(SpeedId, _speed, 0.1f, dt); return; }   // modelo com Animator
             Animate(dt);
@@ -125,7 +142,6 @@ namespace Kezor.Client
             // Asas só levantam voo fora da vila/zonas seguras; dentro delas o herói pousa e anda no chão.
             var here = transform.position; var map = WorldBuilder.Current;
             bool safe = map != null && map.InSafeZone(here.x, here.z);
-            _inTown = safe;
             _fly = Mathf.Lerp(_fly, Rig.Flying && !Rig.Seated && !safe ? 1f : 0f, 1f - Mathf.Exp(-3f * dt));
             _walk += dt * (moving ? Mathf.Clamp(_speed * 1.9f, 4f, 13f) : 0f);
             _attackT += dt;
@@ -292,7 +308,6 @@ namespace Kezor.Client
         // ================================================================ animações do Blender (KezorAnim)
         private KezorAnim? _clips;
         private float _gait, _idleT, _flyT;
-        private bool _inTown;
         private string _atkClip = "Slash1";
         private Vector3 _hip;
         private readonly Quaternion[] _qa = new Quaternion[KezorAnim.Count], _qb = new Quaternion[KezorAnim.Count], _qc = new Quaternion[KezorAnim.Count];
@@ -310,7 +325,7 @@ namespace Kezor.Client
             var A = _clips!;
             float sx = Rig.MirrorX, sc = Rig.BoneScale;
             float spd = _speed / Mathf.Max(0.3f, sc);
-            float runW = _inTown && !Rig.Seated ? 0f : Smooth01(2.6f, 3.8f, spd);   // na vila só caminha
+            float runW = Smooth01(2.6f, 3.8f, spd);   // andar ↔ correr pela velocidade (na vila o herói trota)
             float sw = A.Stride.TryGetValue("Walk", out var a1) ? a1 : 1f, sr = A.Stride.TryGetValue("Run", out var a2) ? a2 : 3.1f;
             _gait += dt * spd / Mathf.Lerp(sw, sr, runW);
             _idleT += dt; _flyT += dt;

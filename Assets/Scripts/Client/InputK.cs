@@ -20,12 +20,16 @@ namespace Kezor.Client
         public static Vector3 MousePosition => UnityEngine.InputSystem.Mouse.current != null ? (Vector3)UnityEngine.InputSystem.Mouse.current.position.ReadValue() : Vector3.zero;
         public static float Scroll => UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.scroll.ReadValue().y / 120f : 0f;
         public static float MouseDeltaX => UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.delta.ReadValue().x * 0.1f : 0f;
+        public static float MouseDeltaY => UnityEngine.InputSystem.Mouse.current != null ? UnityEngine.InputSystem.Mouse.current.delta.ReadValue().y * 0.1f : 0f;
         public static bool MouseDown(int b) => Btn(b)?.wasPressedThisFrame ?? false;
         public static bool MouseUp(int b) => Btn(b)?.wasReleasedThisFrame ?? false;
         public static bool MouseHeld(int b) => Btn(b)?.isPressed ?? false;
-        public static bool KeyDown(KeyCode k)
+        public static bool KeyDown(KeyCode k) { var c = Ctl(k); return c != null && c.wasPressedThisFrame; }
+        /// <summary>Tecla segurada (setas da câmera).</summary>
+        public static bool KeyHeld(KeyCode k) { var c = Ctl(k); return c != null && c.isPressed; }
+        private static UnityEngine.InputSystem.Controls.KeyControl? Ctl(KeyCode k)
         {
-            var kb = Keyboard.current; if (kb == null) return false;
+            var kb = Keyboard.current; if (kb == null) return null;
             Key key;
             if (k >= KeyCode.A && k <= KeyCode.Z) key = Key.A + (k - KeyCode.A);                     // todas as letras
             else if (k >= KeyCode.Alpha1 && k <= KeyCode.Alpha9) key = Key.Digit1 + (k - KeyCode.Alpha1);
@@ -33,9 +37,10 @@ namespace Kezor.Client
             {
                 KeyCode.Alpha0 => Key.Digit0, KeyCode.Space => Key.Space, KeyCode.F1 => Key.F1, KeyCode.Escape => Key.Escape,
                 KeyCode.Return => Key.Enter, KeyCode.Tab => Key.Tab, KeyCode.Home => Key.Home,
+                KeyCode.LeftArrow => Key.LeftArrow, KeyCode.RightArrow => Key.RightArrow, KeyCode.UpArrow => Key.UpArrow, KeyCode.DownArrow => Key.DownArrow,
                 _ => Key.None
             };
-            return key != Key.None && kb[key].wasPressedThisFrame;
+            return key != Key.None ? kb[key] : null;
         }
         /// <summary>Ctrl segurado (Ctrl + número põe a skill sob o mouse no atalho, como no MU).</summary>
         public static bool Ctrl => Keyboard.current != null && (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed);
@@ -51,10 +56,13 @@ namespace Kezor.Client
         public static Vector3 MousePosition => Input.mousePosition;
         public static float Scroll => Input.mouseScrollDelta.y;
         public static float MouseDeltaX => Input.GetAxis("Mouse X");
+        public static float MouseDeltaY => Input.GetAxis("Mouse Y");
         public static bool MouseDown(int b) => Input.GetMouseButtonDown(b);
         public static bool MouseUp(int b) => Input.GetMouseButtonUp(b);
         public static bool MouseHeld(int b) => Input.GetMouseButton(b);
         public static bool KeyDown(KeyCode k) => Input.GetKeyDown(k);
+        /// <summary>Tecla segurada (setas da câmera).</summary>
+        public static bool KeyHeld(KeyCode k) => Input.GetKey(k);
         public static bool Ctrl => Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         private static KeyCode[]? _allKeys;
         /// <summary>Tecla do teclado apertada neste quadro (para reconfigurar atalhos), ou None. Ignora os botões do mouse e joystick.</summary>

@@ -152,38 +152,77 @@ namespace Kezor.Client
         }
     }
 
-    /// <summary>Câmera isométrica que segue o personagem. Roda do mouse = zoom; botão do meio arrastando = girar.</summary>
+    /// <summary>
+    /// Câmera livre de mundo aberto (movimento-e-camera.md): orbita em volta do herói arrastando o botão direito (ou o do
+    /// meio), com giro e inclinação; setas também giram. Roda = zoom de perto (por cima do ombro) até bem longe. Não entra
+    /// no chão (raio no terreno e marcha pela altura) e, com o herói andando, volta devagar para as costas dele, a não
+    /// ser que o jogador tenha mexido nela há pouco ou desligado isso em Opções. Ângulo, zoom e preferências ficam salvos.
+    /// </summary>
     public sealed class IsoCamera : MonoBehaviour
     {
         public Transform? Target;
         public Vector3 OrbitCenter;
-        // Câmera no estilo do MU: alta (50°) e perto, o herói ocupa ~1/4 da altura da tela no zoom padrão.
-        // (a chave do zoom salvo mudou para todo mundo começar no novo padrão)
-        public const float DefaultDistance = 11f, DefaultYaw = 45f;
-        public const string PrefYaw = "kz.camYaw", PrefDist = "kz.camDist2";
-        public float Yaw = DefaultYaw, Pitch = 50f, Distance = DefaultDistance, MinDistance = 7f, MaxDistance = 22f;
-        /// <summary>Distância pedida pela roda do mouse; a real chega nela suavemente.</summary>
+        // (as chaves salvas mudaram para todo mundo começar no novo padrão de câmera livre)
+        public const float DefaultDistance = 13f, DefaultYaw = 45f, DefaultPitch = 34f;
+        public const string PrefYaw = "kz.cam3Yaw", PrefPitch = "kz.cam3Pitch", PrefDist = "kz.cam3Dist",
+                            PrefFollow = "kz.camFollow", PrefSens = "kz.camSens", PrefInvert = "kz.camInvert";
+        public float Yaw = DefaultYaw, Pitch = DefaultPitch, Distance = DefaultDistance;
+        public const float MinDistance = 2.6f, MaxDistance = 40f, MinPitch = 6f, MaxPitch = 82f;
+        /// <summary>Arrastar mais que isso (pixels) com o botão direito gira a câmera em vez de usar a skill.</summary>
+        public const float DragThreshold = 6f;
+        /// <summary>Volta para as costas do herói (graus por segundo no máximo) e o tempo sem mexer antes de começar.</summary>
+        public const float FollowRate = 70f, FollowDelay = 1.6f;
+
+        /// <summary>Opções (salvas): voltar para as costas do herói, sensibilidade do mouse e eixo vertical invertido.</summary>
+        public static bool AutoFollow = true, InvertY;
+        public static float Sensitivity = 1f;
+
+        /// <summary>O botão direito está arrastando a câmera (não é clique de skill).</summary>
+        public static bool RightDragging { get; private set; }
+        /// <summary>O último aperto do botão direito virou arrasto: ao soltar, não usa a skill.</summary>
+        public static bool RightWasDrag { get; private set; }
+
         private float _wantDistance = DefaultDistance;
         private float _orbitYaw;
-        private Vector3 _focus;
-        private float _saveAt = -1f;
-        /// <summary>Tempo de suavização do seguir (SmoothDamp) e do zoom.</summary>
-        public float FollowSmoothTime = 0.15f, ZoomSmoothTime = 0.12f;
+        private Vector3 _focus, _lastTarget, _rightFrom;
+        private float _saveAt = -1f, _lastManual = -99f, _heroSpeed;
+        private bool _rightDown, _middleDown;
+        /// <summary>Tempo de suavização do seguir (SmoothDamp), do zoom e da distância quando o terreno empurra.</summary>
+        public float FollowSmoothTime = 0.12f, ZoomSmoothTime = 0.14f;
         private Vector3 _followVel;
-        private float _zoomVel;
+        private float _zoomVel, _blocked = MaxDistance, _blockedVel;
 
-        private void Awake() => Load();
+        private void Awake() { Load(); LoadOptions(); }
 
-        /// <summary>Rotação e zoom do jogador ficam salvos (valem entre mapas e ao relogar). Só a tecla Home volta ao padrão.</summary>
+        /// <summary>Ângulo e zoom do jogador ficam salvos (valem entre mapas e ao relogar). A tecla Home volta ao padrão.</summary>
         public void Load()
         {
             Yaw = PlayerPrefs.GetFloat(PrefYaw, DefaultYaw);
+            Pitch = Mathf.Clamp(PlayerPrefs.GetFloat(PrefPitch, DefaultPitch), MinPitch, MaxPitch);
             _wantDistance = Distance = Mathf.Clamp(PlayerPrefs.GetFloat(PrefDist, DefaultDistance), MinDistance, MaxDistance);
+        }
+
+        /// <summary>Lê as opções da câmera (Opções ▸ Câmera).</summary>
+        public static void LoadOptions()
+        {
+            AutoFollow = PlayerPrefs.GetInt(PrefFollow, 1) == 1;
+            InvertY = PlayerPrefs.GetInt(PrefInvert, 0) == 1;
+            Sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(PrefSens, 1f), 0.3f, 2.5f);
+        }
+
+        /// <summary>Grava as opções da câmera.</summary>
+        public static void SaveOptions()
+        {
+            PlayerPrefs.SetInt(PrefFollow, AutoFollow ? 1 : 0);
+            PlayerPrefs.SetInt(PrefInvert, InvertY ? 1 : 0);
+            PlayerPrefs.SetFloat(PrefSens, Sensitivity);
+            PlayerPrefs.Save();
         }
 
         public void ResetView()
         {
-            Yaw = DefaultYaw; _wantDistance = DefaultDistance;
+            Yaw = Target != null ? Target.eulerAngles.y : DefaultYaw;   // atrás do herói
+            Pitch = DefaultPitch; _wantDistance = DefaultDistance;
             SaveSoon();
         }
 
@@ -194,11 +233,13 @@ namespace Kezor.Client
             if (_saveAt > 0 && Time.unscaledTime >= _saveAt)
             {
                 _saveAt = -1f;
-                PlayerPrefs.SetFloat(PrefYaw, Mathf.Repeat(Yaw, 360f)); PlayerPrefs.SetFloat(PrefDist, _wantDistance); PlayerPrefs.Save();
+                PlayerPrefs.SetFloat(PrefYaw, Mathf.Repeat(Yaw, 360f)); PlayerPrefs.SetFloat(PrefPitch, Pitch);
+                PlayerPrefs.SetFloat(PrefDist, _wantDistance); PlayerPrefs.Save();
             }
             if (Target == null)
             {   // sem personagem (login): passeio cinematográfico com o seu próprio ângulo (não mexe na câmera do jogador)
                 KezorLook.SetSeeThroughTarget(Vector3.zero, false);
+                RightDragging = false;
                 _orbitYaw += Time.deltaTime * 3f;
                 float pitch = 20f + Mathf.Sin(Time.time * 0.11f) * 6f;
                 var orbit = Quaternion.Euler(pitch, _orbitYaw, 0);
@@ -207,19 +248,100 @@ namespace Kezor.Client
                 _focus = OrbitCenter;
                 return;
             }
-            _focus = Vector3.SmoothDamp(_focus, Target.position + Vector3.up * 1f, ref _followVel, FollowSmoothTime);
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            OrbitInput(dt);
+            FollowBehind(dt);
+
+            // zoom: passos proporcionais à distância (fino de perto, largo de longe)
             float wheel = InputK.Scroll;
             if (Mathf.Abs(wheel) > 0.01f && !KezorGame.PointerOverUi)
             {
-                _wantDistance = Mathf.Clamp(_wantDistance - wheel * 1.0f, MinDistance, MaxDistance);
+                _wantDistance = Mathf.Clamp(_wantDistance * Mathf.Pow(0.88f, wheel), MinDistance, MaxDistance);
                 SaveSoon();
             }
-            Distance = Mathf.SmoothDamp(Distance, _wantDistance, ref _zoomVel, ZoomSmoothTime);       // zoom suave
-            if (InputK.MouseHeld(2)) { Yaw += InputK.MouseDeltaX * 4f; SaveSoon(); }
+            Distance = Mathf.SmoothDamp(Distance, _wantDistance, ref _zoomVel, ZoomSmoothTime);
+
+            // foco: o peito do herói; de perto sobe um pouco (por cima do ombro)
+            float close = Mathf.InverseLerp(8f, MinDistance, Distance);
+            var aim = Target.position + Vector3.up * Mathf.Lerp(1.1f, 1.6f, close);
+            _focus = Vector3.SmoothDamp(_focus, aim, ref _followVel, FollowSmoothTime);
+
             var rot = Quaternion.Euler(Pitch, Yaw, 0);
-            transform.position = _focus - rot * Vector3.forward * Distance + ShakeOffset();
-            transform.rotation = rot;
+            var back = rot * Vector3.back;
+            float want = Distance;
+            float limit = GroundLimit(_focus, back, want);
+            // o terreno puxa a câmera na hora; ao liberar, ela volta devagar
+            _blocked = limit < _blocked ? limit : Mathf.SmoothDamp(_blocked, limit, ref _blockedVel, 0.35f);
+            float dist = Mathf.Min(want, _blocked);
+            var pos = _focus + back * dist;
+            float floor = WorldBuilder.Height(pos.x, pos.z) + 0.45f;
+            if (pos.y < floor) pos.y = floor;
+            transform.position = pos + ShakeOffset();
+            transform.rotation = Quaternion.LookRotation(_focus - pos, Vector3.up);
             KezorLook.SetSeeThroughTarget(Target.position + Vector3.up * 1.1f, true); // muralha/casas/árvores na frente viram pontilhado
+        }
+
+        /// <summary>Botão direito ou do meio arrastando: giro e inclinação. Setas: giro e inclinação pelo teclado.</summary>
+        private void OrbitInput(float dt)
+        {
+            bool overUi = KezorGame.PointerOverUi;
+            if (InputK.MouseDown(1) && !overUi) { _rightDown = true; _rightFrom = InputK.MousePosition; RightWasDrag = false; }
+            if (InputK.MouseDown(2) && !overUi) _middleDown = true;
+            if (!InputK.MouseHeld(1)) { _rightDown = false; RightDragging = false; }
+            if (!InputK.MouseHeld(2)) _middleDown = false;
+            if (_rightDown && !RightDragging && (InputK.MousePosition - _rightFrom).sqrMagnitude > DragThreshold * DragThreshold)
+            { RightDragging = true; RightWasDrag = true; }
+
+            if (RightDragging || _middleDown)
+            {
+                float sx = InputK.MouseDeltaX * 4f * Sensitivity, sy = InputK.MouseDeltaY * 3f * Sensitivity * (InvertY ? 1f : -1f);
+                if (Mathf.Abs(sx) + Mathf.Abs(sy) > 0.001f)
+                {
+                    Yaw += sx;
+                    Pitch = Mathf.Clamp(Pitch + sy, MinPitch, MaxPitch);
+                    _lastManual = Time.time; SaveSoon();
+                }
+            }
+            if (GUIUtility.keyboardControl != 0 || (KezorGame.Instance != null && KezorGame.Instance.ChatFocused) || KeyBinds.Suspended) return;
+            float kx = (KeyBinds.Held("camRight") ? 1f : 0f) - (KeyBinds.Held("camLeft") ? 1f : 0f);
+            float ky = (KeyBinds.Held("camUp") ? 1f : 0f) - (KeyBinds.Held("camDown") ? 1f : 0f);
+            if (kx != 0f || ky != 0f)
+            {
+                Yaw += kx * 110f * dt;
+                Pitch = Mathf.Clamp(Pitch + ky * 60f * dt, MinPitch, MaxPitch);
+                _lastManual = Time.time; SaveSoon();
+            }
+        }
+
+        /// <summary>Herói andando e câmera parada há um tempo: o giro vai, sem pressa, para as costas dele.</summary>
+        private void FollowBehind(float dt)
+        {
+            var p = Target!.position;
+            var d = p - _lastTarget; d.y = 0f;
+            _lastTarget = p;
+            _heroSpeed = Mathf.Lerp(_heroSpeed, d.magnitude / Mathf.Max(dt, 0.0001f), 1f - Mathf.Exp(-6f * dt));
+            if (!AutoFollow || RightDragging || _middleDown || Time.time - _lastManual < FollowDelay || _heroSpeed < 2f || d.sqrMagnitude < 1e-6f) return;
+            float heading = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            float diff = Mathf.DeltaAngle(Yaw, heading);
+            if (Mathf.Abs(diff) > 150f) return;   // vindo na direção da câmera: não dá meia-volta sozinha
+            float rate = FollowRate * Mathf.Clamp01(_heroSpeed / 6f) * Mathf.Clamp01(Mathf.Abs(diff) / 25f + 0.15f);
+            Yaw += Mathf.Clamp(diff, -rate * dt, rate * dt);
+        }
+
+        /// <summary>
+        /// Até onde a câmera pode ir do foco na direção <paramref name="back"/> sem entrar no chão: raio na camada Ground
+        /// (terreno e lajes) e, sem ela, marcha pela função de altura do mapa.
+        /// </summary>
+        private static float GroundLimit(Vector3 focus, Vector3 back, float want)
+        {
+            if (WorldBuilder.GroundMask != 0 && Physics.SphereCast(focus, 0.3f, back, out var hit, want, WorldBuilder.GroundMask, QueryTriggerInteraction.Ignore))
+                return Mathf.Max(MinDistance * 0.6f, hit.distance - 0.15f);
+            for (float t = 1f; t <= want; t += 0.75f)
+            {
+                var q = focus + back * t;
+                if (q.y < WorldBuilder.Height(q.x, q.z) + 0.35f) return Mathf.Max(MinDistance * 0.6f, t - 0.6f);
+            }
+            return want;
         }
 
         private static float _shakeAmp, _shakeEnd, _shakeDur = 1f;
@@ -248,8 +370,9 @@ namespace Kezor.Client
         public void SnapToTarget()
         {
             if (Target == null) return;
-            _focus = Target.position + Vector3.up;
-            _followVel = Vector3.zero; _zoomVel = 0f;
+            _focus = Target.position + Vector3.up * 1.1f;
+            _lastTarget = Target.position;
+            _followVel = Vector3.zero; _zoomVel = 0f; _blockedVel = 0f; _blocked = MaxDistance;
             Distance = _wantDistance;
         }
     }

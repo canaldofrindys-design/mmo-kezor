@@ -75,7 +75,7 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void TownWalkIsAtMostTwoPointTwoAndOutsideIsNormalSpeed()
+        public void TownPaceIsCappedAndOutsideIsNormalSpeed()
         {
             var gs = NewServer();
             var c = Hero(gs, 1);
@@ -83,13 +83,13 @@ namespace Kezor.Tests
             float inside = WalkOneSecond(gs, c, map.SafeX + 4, map.SafeZ);   // linha do portão leste
             Assert.IsTrue(map.InSafeZone(c.X, c.Z));
             Assert.That(inside, Is.LessThanOrEqualTo(GameServer.TownWalkSpeed + 0.06f));
-            Assert.That(inside, Is.GreaterThan(GameServer.TownWalkSpeed - 0.2f));
+            Assert.AreEqual(GameServer.DistanceFromRest(GameServer.TownWalkSpeed, 1f), inside, 0.2f);   // 1 s saindo parado
 
             float ox = map.SafeX + map.SafeRadius + 4;                      // fora da área segura, ainda antes dos portais
             Assert.IsFalse(map.InSafeZone(ox, map.SafeZ));
             float outside = WalkOneSecond(gs, c, ox, map.SafeZ);
-            Assert.AreEqual(c.MoveSpeed, outside, 0.3f);
-            Assert.AreEqual(5.5f, c.MoveSpeed, 0.01f);
+            Assert.AreEqual(GameServer.DistanceFromRest(c.MoveSpeed, 1f), outside, 0.3f);
+            Assert.AreEqual(ClassDefinition.BaseRunSpeed, c.MoveSpeed, 0.01f);
         }
 
         [Test]
@@ -102,8 +102,8 @@ namespace Kezor.Tests
             Assert.IsTrue(c.Equip(slot, out var err), err);
             StringAssert.StartsWith("OK", gs.Handle(1, "MOUNT"));
             float d = WalkOneSecond(gs, c, gs.Map.SafeX + 4, gs.Map.SafeZ);
-            Assert.That(d, Is.GreaterThan(GameServer.TownWalkSpeed * 2), "montado na vila não caminha");
-            Assert.AreEqual(c.MoveSpeed, d, 0.4f);
+            Assert.That(d, Is.GreaterThan(GameServer.TownWalkSpeed * 1.5f), "montado na vila não fica no trote");
+            Assert.AreEqual(GameServer.DistanceFromRest(c.MoveSpeed, 1f), d, 0.4f);
         }
     }
 }

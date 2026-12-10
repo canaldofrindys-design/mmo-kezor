@@ -84,8 +84,12 @@ namespace Kezor.Core.Characters
         /// <summary>Multiplicador das skills: SkillMultiplier + SkillMultiplierPerEnergy·ENE.</summary>
         public float SkillMultiplier = 1f, SkillMultiplierPerEnergy;
         public float BasicRange;                       // alcance do ataque básico (unidades do mundo)
+        /// <summary>Corrida a pé de todas as classes (m/s). Era 5,5; subiu para 6,8 no remodelamento de movimento e câmera
+        /// (movimento-e-camera.md), pedido de Alex Lima em 2026-12-10 para a exploração de mundo aberto.</summary>
+        public const float BaseRunSpeed = 6.8f;
+
         /// <summary>Velocidade de movimento: igual para todas as classes (decidido por Alex Lima em 2026-11-29).</summary>
-        public float MoveSpeed = 5.5f;
+        public float MoveSpeed = BaseRunSpeed;
         /// <summary>Resumo do papel para a tela de criação.</summary>
         public string Role = "";
 

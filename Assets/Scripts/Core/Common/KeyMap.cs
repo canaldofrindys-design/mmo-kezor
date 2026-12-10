@@ -61,6 +61,10 @@ namespace Kezor.Core
             a.Add(new Action("options", "Opções", "O"));
             a.Add(new Action("help", "Ajuda", "H"));
             a.Add(new Action("camera", "Câmera no padrão", "Home"));
+            a.Add(new Action("camLeft", "Câmera: girar à esquerda", "LeftArrow"));
+            a.Add(new Action("camRight", "Câmera: girar à direita", "RightArrow"));
+            a.Add(new Action("camUp", "Câmera: subir o ângulo", "UpArrow"));
+            a.Add(new Action("camDown", "Câmera: baixar o ângulo", "DownArrow"));
             return a;
         }
 
