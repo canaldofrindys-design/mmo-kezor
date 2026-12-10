@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Kezor.Core;
 using Kezor.Core.Characters;
+using Kezor.Core.Net;
 using Kezor.Core.Server;
 using NUnit.Framework;
 
@@ -153,6 +154,31 @@ namespace Kezor.Tests
             var old = SaveData.CharacterFromJson((IDictionary<string, object?>)MiniJson.Read(MiniJson.Write(json))!, 2);
             Assert.AreEqual(RaceDefinition.DefaultFor(CharacterClass.Invoker), old.Race);
             Assert.AreEqual(0, old.ProfessionId);
+        }
+
+        [Test]
+        public void OtherHeroesSeeRaceAndProfessionInTheSnapshot()
+        {
+            var gs = new GameServer(new SystemRandom(1), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999, AutosaveSeconds = 0 });
+            StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Rocha GUA ROC"));
+            var c = gs.GetCharacter(1)!;
+            for (int i = 0; i < 3; i++) gs.Tick(1f / 30);
+            var plus = gs.SnapEntry(c.Id)!.Plus;
+            var cs = new ClientState();
+            cs.Process("@S 1|" + plus);
+            var e = cs.Entities[c.Id];
+            Assert.AreEqual(Race.Rochan, e.Race);
+            Assert.AreEqual(0, e.ProfessionId);
+            Assert.AreEqual(-1, e.Side, "fora do cerco o lado continua −1");
+            StringAssert.StartsWith(RaceDefinition.Get(Race.Rochan).DisplayName + " · ", e.TitleName);
+
+            int prof = ProfessionCatalog.Choices(c).First().Id;
+            c.RestoreProgress(ProfessionCatalog.Get(prof)!.MinLevel, 0, 0, 0); c.Gold = 10_000_000;
+            Assert.AreEqual("", c.ChangeProfession(prof));
+            for (int i = 0; i < 3; i++) gs.Tick(1f / 30);
+            cs.Process("@S 2|" + gs.SnapEntry(c.Id)!.Plus);
+            Assert.AreEqual(prof, cs.Entities[c.Id].ProfessionId, "trocar de ofício refaz a ficha");
+            StringAssert.EndsWith(ProfessionCatalog.Get(prof)!.Name, cs.Entities[c.Id].TitleName);
         }
     }
 }

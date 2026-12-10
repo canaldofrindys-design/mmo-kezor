@@ -43,12 +43,12 @@ namespace Kezor.Core.Server
             => Add(Add(Add(Add(Add(Seed, Tenths(x)), Tenths(z)), hp), maxHp), dir);
 
         public static ulong Player(int id, string name, int level, int cls, int party, int infamy, int weapon, string appearance,
-                                   string guild, string shop, int rebirths)
+                                   string guild, string shop, int rebirths, int race = 0, int profession = 0)
         {
             ulong h = Add(Seed, 'P');
             h = Add(Add(Add(Add(h, id), name), level), cls);
             h = Add(Add(Add(Add(h, party), infamy), weapon), appearance);
-            return Add(Add(Add(h, guild), shop), rebirths);
+            return Add(Add(Add(Add(Add(h, guild), shop), rebirths), race), profession);
         }
 
         /// <summary><paramref name="lives"/> conta os renascimentos do monstro: renascer com o mesmo id é ficha nova.</summary>

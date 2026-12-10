@@ -276,8 +276,9 @@ namespace Kezor.Tests
             var f = new Field();
             f.Tick(1.0);
             var ana = f.H["Ana"];
-            StringAssert.EndsWith(";1;1", f.W.SnapEntry(ana.Id)!.Plus, "lado 1 e líder da guilda principal (coroa)");
-            StringAssert.EndsWith(";1;0", f.W.SnapEntry(f.H["Gil"].Id)!.Plus, "membro: sem coroa");
+            static string SideLead(string plus) { var p = plus.Split(';'); return p[13] + ";" + p[14]; }   // lado;líder (raça e profissão vêm depois)
+            Assert.AreEqual("1;1", SideLead(f.W.SnapEntry(ana.Id)!.Plus), "lado 1 e líder da guilda principal (coroa)");
+            Assert.AreEqual("1;0", SideLead(f.W.SnapEntry(f.H["Gil"].Id)!.Plus), "membro: sem coroa");
             var gate = f.F.All.First(s => s.Kind == StructureKind.Gate);
             Assert.AreEqual($"+;S;{gate.Body.Id};0;0;0", f.W.SnapEntry(gate.Body.Id)!.Plus);
             var lines = f.W.DrainOutbox(3)!;

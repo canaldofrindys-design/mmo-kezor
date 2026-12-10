@@ -375,7 +375,7 @@ namespace Kezor.Client.UI
             // herói
             var cls = ClassDefinition.Get(me.Class);
             _name.Set(me.Name);
-            _class.Set(cls.DisplayName + (me.Rebirths > 0 ? $"  ·  Renasc. {me.Rebirths}" : ""));
+            _class.Set(me.TitleName + (me.Rebirths > 0 ? $"  ·  Renasc. {me.Rebirths}" : ""));
             _lvl.Set(me.Level.ToString());
             _portraitGlyph.style.unityBackgroundImageTintColor = ClassTint.TryGetValue(me.Class, out var tint) ? tint : Color.white;
             bool safe = G.InSafeZone;
@@ -498,7 +498,7 @@ namespace Kezor.Client.UI
             }
             else
             {
-                var cls = ClassDefinition.Get((CharacterClass)e.TypeId).DisplayName;
+                var cls = e.TitleName;
                 bool party = S.Me.PartyId != 0 && e.PartyId == S.Me.PartyId;
                 sub = $"Nível {e.Level} · {cls}" + (e.Guild != "" ? $" · ‹{e.Guild}›" : "") + (e.Infamy >= 2 ? " · <color=#ff6a5a>caótico</color>" : e.Infamy == 1 ? " · <color=#c48cff>em combate</color>" : "");
                 _targetBar.SetClass("kz-bar--ally", party); _targetBar.RemoveFromClassList("kz-bar--echo");

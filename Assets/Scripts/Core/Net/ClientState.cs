@@ -38,6 +38,21 @@ namespace Kezor.Core.Net
         public int ItemLevel; public ItemRarity Rarity;
         public double LastSeen;
         public int Rebirths;
+        /// <summary>Player: raça (Direção 2.0; None em heróis antigos).</summary>
+        public Characters.Race Race;
+        /// <summary>Player: profissão (0 = classe de base).</summary>
+        public int ProfessionId;
+
+        /// <summary>Player: nome do papel que aparece no alvo, "Raça · Profissão" (ou a classe quando ainda não trocou de ofício).</summary>
+        public string TitleName
+        {
+            get
+            {
+                string role = Characters.ProfessionCatalog.Get(ProfessionId)?.Name ?? Characters.ClassDefinition.Get((Characters.CharacterClass)TypeId).DisplayName;
+                var r = Characters.RaceDefinition.Get(Race);
+                return Race != Characters.Race.None && r != null ? r.DisplayName + " · " + role : role;
+            }
+        }
     }
 
     public sealed class GameEvent
@@ -309,13 +324,15 @@ namespace Kezor.Core.Net
             e.LastSeen = ServerTime;
             switch (f[1])
             {
-                case "P":   // +;P;id;nome;nível;classe;grupo;infâmia;arma;aparência;guilda;loja;renascimentos
+                case "P":   // +;P;id;nome;nível;classe;grupo;infâmia;arma;aparência;guilda;loja;renascimentos;lado;líder;raça;profissão
                     e.Kind = EntityKind.Player; e.Name = f[3]; e.Level = PI(f[4]); e.TypeId = PI(f[5]); e.PartyId = PI(f[6]); e.Infamy = PI(f[7]);
                     e.WeaponId = PI(f[8]);
                     if (f[9] != e.Look) { e.Look = f[9]; e.Appearance = Appearance.Parse(f[9]); }
                     e.Guild = f[10]; e.Shop = f[11]; e.Rebirths = f.Length > 12 ? PI(f[12]) : 0;
                     e.Side = f.Length > 13 ? PI(f[13]) : -1;   // lado na batalha do cerco (−1 = fora dela)
                     e.SideLeader = f.Length > 14 && f[14] == "1";   // líder do lado (coroa)
+                    e.Race = f.Length > 15 ? (Characters.Race)PI(f[15]) : Characters.Race.None;
+                    e.ProfessionId = f.Length > 16 ? PI(f[16]) : 0;
                     break;
                 case "M":   // +;M;id;def;dono
                 {

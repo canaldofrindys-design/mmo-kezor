@@ -1431,9 +1431,9 @@ namespace Kezor.Core.Server
                 string app = Appearance.Encode(c), guild = GuildOf(c.Name)?.Name ?? "", shop = Clean(ShopTitle(o));
                 int side = _siegeBattle?.SideOf(c) ?? -1;   // lado na batalha do cerco vai no fim da ficha (ADR-0015 Decisão 13)
                 int lead = side >= 0 && _siegeBattle!.IsSideLeader(c) ? 1 : 0;   // líder do lado: coroa
-                var e = SnapOf(c.Id, c.MapId, EntitySig.Player(c.Id, c.Name, c.Level, (int)c.Class, party, c.Infamy, weapon, app, side >= 0 ? guild + "#" + side + "#" + lead : guild, shop, c.Rebirths),
+                var e = SnapOf(c.Id, c.MapId, EntitySig.Player(c.Id, c.Name, c.Level, (int)c.Class, party, c.Infamy, weapon, app, side >= 0 ? guild + "#" + side + "#" + lead : guild, shop, c.Rebirths, (int)c.Race, c.ProfessionId),
                                EntitySig.Move(c.X, c.Z, c.Hp, c.MaxHp, (int)c.Facing), out bool info, out bool move);
-                if (info) e.Plus = $"+;P;{c.Id};{c.Name};{c.Level};{(int)c.Class};{party};{c.Infamy};{weapon};{app};{guild};{shop};{c.Rebirths}" + (side >= 0 ? $";{side};{lead}" : "");
+                if (info) e.Plus = $"+;P;{c.Id};{c.Name};{c.Level};{(int)c.Class};{party};{c.Infamy};{weapon};{app};{guild};{shop};{c.Rebirths};{side};{lead};{(int)c.Race};{c.ProfessionId}";   // Direção 2.0: raça e profissão no fim
                 if (move) e.Move = $"~;{c.Id};{F(c.X)};{F(c.Z)};{c.Hp};{c.MaxHp};{(int)c.Facing}";
                 e.X = c.X; e.Z = c.Z; ents.Add(e);
             }
