@@ -52,6 +52,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Sanguessuga Lúgubre (Direção 2.0, `kezor_monsters2.py`, id 29; Body → Head, Leg0..5) | Monsters/SanguessugaLugubre.fbx | 6 958 |
 | Ogro do Lodo (Direção 2.0, `kezor_monsters2.py`, id 30; pivôs humanos) | Monsters/OgroLodo.fbx | 5 710 |
 | Lamentadora (Direção 2.0, `kezor_monsters2.py`, id 31; rig do espectro: braços e Orb0..2) | Monsters/Lamentadora.fbx | 2 414 |
+| Guardião Afogado (Direção 2.0, `kezor_monsters2.py`, id 32; pivôs da sentinela) | Monsters/GuardiaoAfogado.fbx | 3 850 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -574,3 +575,6 @@ torto. Prévia: `Art/previews/ogro_lodo.png`.
 Lamentadora (`build_lamentadora()` + `export_v2(['Lamentadora'])`): afogada que flutua, vestido verde-água que afina em
 fiapos, cabelo negro molhado sobre o rosto, boca aberta num grito com luz fria dentro, algas enroscadas, braços esticados e
 três gotas de luz que orbitam. Prévia: `Art/previews/lamentadora.png`.
+Guardião Afogado (`build_guardiao()` + `export_v2(['GuardiaoAfogado'])`): estátua-guardiã de um templo engolido pelo pântano,
+pedra lisa de água com cracas, algas e musgo, máscara com olhos ocos acesos, escudo de concha gigante e tridente de madeira de
+deriva com pontas de osso de peixe. Prévia: `Art/previews/guardiao_afogado.png`.

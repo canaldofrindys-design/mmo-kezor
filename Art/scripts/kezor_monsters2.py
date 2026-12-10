@@ -1995,6 +1995,88 @@ def build_lamentadora():
     return r.name
 
 
+def guardiao_afogado(coll, name='GuardiaoAfogado', cat='Monsters'):
+    """Estátua-guardiã de um templo que o pântano engoliu e que voltou a andar: pedra cinza-esverdeada lisa de água, cracas e
+    algas por todo lado, máscara de pedra com olhos ocos de luz verde-água, um escudo que é uma concha gigante no braço esquerdo
+    e um tridente de madeira de deriva com pontas de osso de peixe na direita. Pivôs da sentinela (ombros largos)."""
+    stone = mat('DrownStone', '#6a7468', rough=0.9)
+    stoneD = mat('DrownStoneDark', '#4c564c', rough=0.9)
+    algae = mat('Seaweed', '#2f5a3a')
+    moss = mat('PeatMoss', '#4a5a2a')
+    barn = mat('Barnacle', '#c8c4b0')
+    shell = mat('ClamShell', '#b8a890')
+    shellD = mat('ClamShellDark', '#8a7a66')
+    wood = mat('Driftwood', '#8a8070')
+    bone = mat('OldBone', '#cdbf9c')
+    glow = mat('DrownGlow', '#7affd8', emit=4.0)
+    P = hparts(1.0)
+    b = P['Body']
+    loft(b, [(0, 0.0, 0.8, 0.0, 0.0), (0, 0.0, 0.82, 0.2, 0.15, 2.4), (0, 0.0, 1.0, 0.22, 0.16, 2.4), (0, -0.01, 1.25, 0.3, 0.19, 2.4),
+             (0, 0.0, 1.42, 0.34, 0.2, 2.4), (0, 0.0, 1.5, 0.16, 0.12, 2.3)], [stoneD, stone, stone, stone, stone], n=16)
+    b.box((0, -0.18, 1.22), (0.34, 0.05, 0.3), stoneD, top=(0.8, 1.0))                          # placa do peito
+    b.gem((0, -0.21, 1.24), 0.04, 0.1, glow)
+    loft(b, [(0, 0.0, 0.8, 0.22, 0.17, 2.4), (0, 0.0, 0.62, 0.26, 0.2, 2.4)], stoneD, n=16, caps=False)   # saiote de pedra
+    rnd = random.Random(32)
+    for k in range(18):   # cracas
+        a = rnd.random() * 2 * math.pi
+        z = 0.75 + rnd.random() * 0.7
+        rr = 0.24 + 0.08 * (z > 1.2)
+        blob(b, (math.cos(a) * rr, math.sin(a) * rr * 0.65, z), 0.02 + 0.012 * rnd.random(), barn, n=6, rings=3, sq=(1.0, 1.0, 0.7))
+    for k in range(7):    # algas penduradas
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 7
+        b.seg((math.cos(a) * 0.32, math.sin(a) * 0.2, 1.42), (math.cos(a) * 0.3, math.sin(a) * 0.22, 1.0 - 0.1 * rnd.random()), 0.04, algae, w2=0.01, d=0.008)
+    for xs in (-1, 1):    # ombreiras de pedra com musgo
+        b.ico((xs * 0.38, 0.0, 1.46), (0.15, 0.14, 0.09), stoneD, jit=0.15, seed=320 + xs)
+        b.ico((xs * 0.38, 0.02, 1.54), (0.13, 0.12, 0.04), moss, jit=0.25, seed=322 + xs)
+    # braços de pedra
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.42 * side
+        loft(a, [(x, 0.0, 1.42, 0.09, 0.09, 2.3), (x * 1.02, 0.0, 1.12, 0.08, 0.08, 2.3), (x * 1.03, -0.03, 0.88, 0.09, 0.09, 2.3),
+                 (x * 1.04, -0.05, 0.76, 0.07, 0.07, 2.3)], stone, n=12)
+        blob(a, (x * 1.04, -0.06, 0.7), 0.075, stoneD, n=10, rings=6)
+        for k in range(3):
+            blob(a, (x * 1.02 + side * 0.06, -0.04, 1.0 + k * 0.12), 0.018, barn, n=6, rings=3)
+    # escudo de concha gigante na esquerda
+    a = P['ArmL']
+    loft(a, [(0.56, -0.12, 0.62, 0.0, 0.0), (0.56, -0.12, 0.66, 0.12, 0.05, 2.0), (0.57, -0.13, 0.88, 0.28, 0.09, 2.0),
+             (0.57, -0.13, 1.1, 0.3, 0.08, 2.0), (0.57, -0.12, 1.2, 0.2, 0.05, 2.0)], shell, n=14)
+    for k in range(7):    # estrias da concha
+        t = (k - 3) / 3.0
+        a.seg((0.56, -0.2, 0.66), (0.57 + t * 0.26, -0.21, 1.16 - 0.06 * abs(t)), 0.018, shellD, w2=0.026, d=0.02)
+    # tridente de deriva com pontas de osso de peixe na direita
+    a = P['ArmR']
+    a.seg((-0.44, -0.1, 0.1), (-0.44, -0.1, 1.85), 0.035, wood)
+    for k in (-1, 0, 1):
+        a.seg((-0.44 + k * 0.07, -0.1, 1.82 if k else 1.84), (-0.44 + k * 0.09, -0.1, 2.05 if k else 2.12), 0.03, bone, w2=0.004)
+    a.seg((-0.52, -0.1, 1.82), (-0.36, -0.1, 1.82), 0.035, wood)
+    a.seg((-0.44, -0.12, 1.75), (-0.42, -0.14, 1.55), 0.025, algae, w2=0.008, d=0.008)
+    # pernas de pedra
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.15 * side
+        loft(l, [(x, 0.0, 0.84, 0.1, 0.1, 2.3), (x, -0.01, 0.48, 0.09, 0.09, 2.3), (x, 0.0, 0.14, 0.085, 0.085, 2.3)], stone, n=12)
+        l.box((x, -0.05, 0.06), (0.17, 0.27, 0.12), stoneD, top=(0.85, 0.8))
+        blob(l, (x + 0.06 * side, -0.05, 0.4), 0.02, barn, n=6, rings=3)
+    # cabeça: máscara de pedra, olhos ocos acesos, crista de concha
+    h = P['Head']
+    h.seg((0, 0.0, 1.48), (0, 0.0, 1.56), 0.06, stoneD)
+    loft(h, [(0, -0.01, 1.54, 0.1, 0.11, 2.4), (0, -0.02, 1.64, 0.12, 0.13, 2.4), (0, -0.01, 1.76, 0.11, 0.12, 2.4), (0, 0.0, 1.82, 0.0, 0.0)], stone, n=14)
+    h.box((0, -0.13, 1.68), (0.2, 0.03, 0.04), stoneD, top=(0.85, 1))
+    for xs in (-1, 1):
+        h.box((xs * 0.045, -0.14, 1.64), (0.04, 0.02, 0.03), glow)
+    loft(h, [(0, 0.0, 1.76, 0.02, 0.14, 2.0), (0, 0.04, 1.86, 0.02, 0.16, 2.0), (0, 0.08, 1.9, 0.015, 0.1, 2.0)], shell, n=10)   # crista
+    h.seg((0.08, 0.0, 1.78), (0.1, 0.06, 1.52), 0.03, algae, w2=0.008, d=0.008)
+    return finish(name, cat, coll, P, piv={'Head': (0, 0, 1.47), 'ArmL': (0.4, 0, 1.45), 'ArmR': (-0.4, 0, 1.45), 'LegL': (0.15, 0, 0.82), 'LegR': (-0.15, 0, 0.82)})
+
+
+def build_guardiao():
+    """Monta o Guardião Afogado na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = guardiao_afogado(c)
+    r.location = (134, 10, 0)
+    midpoly(r, level=0, sharp_deg=45)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
