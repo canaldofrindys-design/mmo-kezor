@@ -15,6 +15,11 @@ namespace Kezor.Client
         public const string Pref = "kz.keys";
         private static KeyMap? _map;
         private static readonly Dictionary<string, KeyCode> _codes = new Dictionary<string, KeyCode>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> _labels = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Ids dos atalhos de skill e de poção por posição (evita montar string a cada quadro).</summary>
+        public static readonly string[] SkillIds = { "skill0", "skill1", "skill2", "skill3", "skill4", "skill5", "skill6", "skill7", "skill8", "skill9" };
+        public static readonly string[] QuickIds = { "quick0", "quick1", "quick2", "quick3" };
 
         /// <summary>Ação esperando a próxima tecla na janela de Opções, ou null.</summary>
         public static string? Capturing;
@@ -38,8 +43,12 @@ namespace Kezor.Client
         private static void Rebuild()
         {
             _codes.Clear();
+            _labels.Clear();
             foreach (var a in KeyMap.Actions)
+            {
                 _codes[a.Id] = Enum.TryParse<KeyCode>(_map!.Get(a.Id), out var k) ? k : KeyCode.None;
+                _labels[a.Id] = KeyMap.Display(_map.Get(a.Id));
+            }
         }
 
         /// <summary>Tecla da ação apertada neste quadro.</summary>
@@ -50,7 +59,7 @@ namespace Kezor.Client
         }
 
         /// <summary>Nome curto da tecla da ação, para textos de ajuda ("X", "Espaço").</summary>
-        public static string Label(string id) => KeyMap.Display(Map.Get(id));
+        public static string Label(string id) { _ = Map; return _labels.TryGetValue(id, out var l) ? l : ""; }
 
         /// <summary>Troca a tecla e salva. Devolve false se a tecla é reservada; <paramref name="swapped"/> é a ação que trocou.</summary>
         public static bool Assign(string id, KeyCode key, out string? swapped)

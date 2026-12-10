@@ -715,7 +715,7 @@ namespace Kezor.Client
             // atalhos de skill (1–9 e 0 de fábrica, reconfiguráveis); com Ctrl, põe a skill sob o mouse (janela de skills) no atalho
             for (int i = 0; i < SkillCatalog.BarSize; i++)
             {
-                if (!KeyBinds.Down(SkillKeys[i])) continue;
+                if (!KeyBinds.Down(KeyBinds.SkillIds[i])) continue;
                 if (InputK.Ctrl && HoverSkillId != 0) Send($"SKILLBAR {i} {HoverSkillId}");
                 else { _skillSlot = i; CastOnLockedTarget(i); }   // com alvo travado, o número já usa a skill (Direção 2.0)
             }
@@ -742,8 +742,6 @@ namespace Kezor.Client
             if (KeyBinds.Down("shop")) { _showMyShop = !_showMyShop; if (_showMyShop) { _showInv = true; Send("SHOP MINE"); } }
             if (InputK.KeyDown(KeyCode.Escape)) CloseAll();
         }
-
-        private static readonly string[] SkillKeys = { "skill0", "skill1", "skill2", "skill3", "skill4", "skill5", "skill6", "skill7", "skill8", "skill9" };
 
         /// <summary>Todas as skills da classe (aprendidas ou não) e as de arma que o herói tem agora: a lista da janela de skills.</summary>
         public List<SkillDefinition> ClassSkills()

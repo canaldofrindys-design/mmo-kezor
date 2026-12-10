@@ -306,11 +306,10 @@ namespace Kezor.Client.UI
 
         private string QuickTip(int q)
         {
-            string[] keys = { "Q", "W", "E", "R" };
-            int id = S.Me.Quick[q];
+                        int id = S.Me.Quick[q];
             var def = id != 0 ? ItemDatabase.Get(id) : null;
-            if (def == null) return $"<b>Atalho {keys[q]}</b> (vazio)\nPegue uma poção na mochila e clique aqui.";
-            return $"<b>{def.Name}</b>  ({keys[q]})\nRecupera {def.PotionRecover(def.Potion == PotionType.Health ? S.Me.MaxHp : S.Me.MaxMp, S.Me.Level)} de {(def.Potion == PotionType.Health ? "vida" : "mana")} ({def.PotionDescription}).\nNa mochila: <b>{G.ItemCount(id)}</b>\n<color=#7d7366>Clique direito limpa o atalho.</color>";
+            if (def == null) return $"<b>Atalho {KeyBinds.Label(KeyBinds.QuickIds[q])}</b> (vazio)\nPegue uma poção na mochila e clique aqui.";
+            return $"<b>{def.Name}</b>  ({KeyBinds.Label(KeyBinds.QuickIds[q])})\nRecupera {def.PotionRecover(def.Potion == PotionType.Health ? S.Me.MaxHp : S.Me.MaxMp, S.Me.Level)} de {(def.Potion == PotionType.Health ? "vida" : "mana")} ({def.PotionDescription}).\nNa mochila: <b>{G.ItemCount(id)}</b>\n<color=#7d7366>Clique direito limpa o atalho.</color>";
         }
 
         private string ExpTip()
@@ -587,6 +586,8 @@ namespace Kezor.Client.UI
             _shieldText.Set(me.Shield.ToString());
 
             for (int i = 0; i < SkillSlots; i++) FillSkill(_skills[i], G.BarSkill(i), i == G.SkillSlot, me);
+            for (int i = 0; i < SkillSlots; i++) { var t = SkillTooltip.KeyOf(i); if (_skills[i].Key.text != t) _skills[i].Key.text = t; }
+            for (int i = 0; i < _quick.Length; i++) { var t = KeyBinds.Label(KeyBinds.QuickIds[i]); if (_quick[i].Key.text != t) _quick[i].Key.text = t; }
             FillSkill(_active, G.BarSkill(G.SkillSlot), false, me);
             _active.Key.text = G.SkillSlot >= SkillSlots ? SkillTooltip.KeyOf(G.SkillSlot) : "";   // atalhos 6–0 aparecem na magia ativa
 

@@ -44,6 +44,6 @@ namespace Kezor.Client.UI
         }
 
         /// <summary>Tecla do atalho (0–8 = "1"–"9", 9 = "0").</summary>
-        public static string KeyOf(int slot) => slot == 9 ? "0" : (slot + 1).ToString();
+        public static string KeyOf(int slot) => slot >= 0 && slot < KeyBinds.SkillIds.Length ? KeyBinds.Label(KeyBinds.SkillIds[slot]) : "";   // tecla escolhida em Opções ▸ Teclas
     }
 }
