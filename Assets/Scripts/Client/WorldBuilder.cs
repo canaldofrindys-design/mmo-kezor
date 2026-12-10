@@ -31,6 +31,7 @@ namespace Kezor.Client
             if (IsRoad(x, z)) h *= 0.35f;
             float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
             if (edge < 10f) h += Mathf.Pow((10f - edge) / 10f, 1.6f) * (9f + Mathf.PerlinNoise(x * 0.2f, z * 0.2f) * 6f);
+            if (_map.RiverX0 > 0) h = RiverShape(x, z, h);
             return h;
         }
 
@@ -41,10 +42,9 @@ namespace Kezor.Client
         public static bool IsRoad(float x, float z)
         {
             if (_map.Id != MapDefinition.ValeId) return false;
-            float c = _map.SafeX;
             if (TownDist(x, z) < TownWallRadius + 1f) return _map.IsTownStreet(x, z) || Mathf.Abs(TownDist(x, z) - TownWallRadius) < 1.5f;
-            float wob = Mathf.Sin(z * 0.11f) * 1.5f, wob2 = Mathf.Sin(x * 0.09f) * 1.5f;
-            return Mathf.Abs(x - c - wob) < 2.6f || Mathf.Abs(z - _map.SafeZ - wob2) < 2.6f;
+            if (_map.OnBridge(x, z)) return true;
+            return Mathf.Abs(x - _map.RoadCenterX(z)) < RoadHalf || Mathf.Abs(z - _map.RoadCenterZ(x)) < RoadHalf;
         }
 
         /// <summary>
@@ -66,6 +66,7 @@ namespace Kezor.Client
             float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
             if (edge < 14f) return false;
             if (avoidRoad && IsRoad(x, z)) return false;
+            if (_map.InRiver(x, z, clear + 3f)) return false;
             return !NearPortal(x, z, 8f) && !InGothicClearing(x, z) && !NearObstacle(x, z, clear);
         }
 
@@ -109,6 +110,7 @@ namespace Kezor.Client
                 default:
                     BuildTerrain(root.transform);
                     BuildTown(root.transform);
+                    BuildRiver(root.transform);
                     BuildGothic(root.transform);      // antes do bosque: as clareiras dos cemitérios e ruínas ficam sem árvore
                     BuildNature(root.transform);
                     BuildValeLandmarks(root.transform);
@@ -193,11 +195,12 @@ namespace Kezor.Client
                 float tx = -nz, tz = nx;
                 var rot = Quaternion.Euler(0, MapDefinition.YawTo(nx, nz), 0);
                 var gp = new Vector3(cx + nx * W, 0, cz + nz * W);
-                if (gatePf != null) Slice(gp).Add(gatePf, Matrix4x4.TRS(gp, rot, Vector3.one), Color.white);
-                LocalLights.Add(gp + new Vector3(nx, 0, nz) * 4.8f + Vector3.up * 2.2f, new Color(1f, 0.6f, 0.28f), 9f);   // braseiros de fora do portão
+                float ws = MapDefinition.WallScale;
+                if (gatePf != null) Slice(gp).Add(gatePf, Matrix4x4.TRS(gp, rot, Vector3.one * ws), Color.white);
+                LocalLights.Add(gp + new Vector3(nx, 0, nz) * 4.8f * ws + Vector3.up * 2.2f * ws, new Color(1f, 0.6f, 0.28f), 11f);   // braseiros de fora do portão
                 if (wallPf == null) continue;
                 float L = W - gateEnd + 0.5f;
-                int n = Mathf.Max(1, Mathf.RoundToInt(L / 8f));
+                int n = Mathf.Max(1, Mathf.RoundToInt(L / (8f * ws)));
                 float len = L / n;
                 foreach (var s in new[] { -1f, 1f })
                     for (int i = 0; i < n; i++)
@@ -205,7 +208,7 @@ namespace Kezor.Client
                         float t = s * (gateEnd - 0.3f + (i + 0.5f) * len);
                         var p = new Vector3(cx + nx * W + tx * t, 0, cz + nz * W + tz * t);
                         var pf = (i + g) % 3 == 1 ? ivyPf! : wallPf;
-                        Slice(p).Add(pf, Matrix4x4.TRS(p, rot, new Vector3(len / 8f * 1.02f, 1f, 1f)), Color.white);
+                        Slice(p).Add(pf, Matrix4x4.TRS(p, rot, new Vector3(len / 8f * 1.02f, ws, ws)), Color.white);
                     }
             }
             if (towerPf != null)
@@ -247,6 +250,12 @@ namespace Kezor.Client
                     case "Taverna4":
                         LocalLights.Add(hp + hr * (new Vector3(0f, 2.3f, 5.6f) * h.Scale), new Color(1f, 0.6f, 0.3f), 8f);   // varanda
                         break;
+                    case "Castelo5":
+                        CapitalLights(parent, h.Kind, hp, hr, h.Scale);
+                        break;
+                    case "Templo5":
+                        CapitalLights(parent, h.Kind, hp, hr, h.Scale);
+                        break;
                 }
             }
 
@@ -255,18 +264,21 @@ namespace Kezor.Client
             if (pisoPf != null)
             {
                 var piso = new StaticBatch();
-                piso.Add(pisoPf, Matrix4x4.TRS(new Vector3(cx, 0.01f, cz), Quaternion.identity, Vector3.one), Color.white);
+                float ps = MapDefinition.PlazaRadius / 15f;   // o piso Praca4 tem 15 m de raio
+                piso.Add(pisoPf, Matrix4x4.TRS(new Vector3(cx, 0.01f, cz), Quaternion.identity, new Vector3(ps, 1f, ps)), Color.white);
                 piso.Build("Praça da Fonte (piso)", parent, occluder: false);
             }
             var fonte = ModelLibrary.Instantiate("Environment/Fonte4", "Fonte da Brasa", parent);
             if (fonte != null)
             {
                 fonte.transform.localPosition = new Vector3(cx, 0, cz);
+                fonte.transform.localScale = Vector3.one * MapDefinition.FountainScale;
                 var gem = FindDeep(fonte.transform, "Gem");
                 if (gem != null) gem.gameObject.AddComponent<Spinner>();
             }
-            LocalLights.Add(new Vector3(cx, 6.8f, cz), new Color(1f, 0.6f, 0.25f), 13f);
-            AmbientFx.Embers(parent, new Vector3(cx, 6.2f, cz), 0.3f, 7f);
+            float fs = MapDefinition.FountainScale;
+            LocalLights.Add(new Vector3(cx, 6.8f * fs, cz), new Color(1f, 0.6f, 0.25f), 13f * fs);
+            AmbientFx.Embers(parent, new Vector3(cx, 6.2f * fs, cz), 0.3f * fs, 7f * fs);
 
             // ---- peças: barracas, postes, braseiros, estandartes, poço, obelisco, árvores, caixotes
             foreach (var pr in _map.Props)
@@ -277,12 +289,13 @@ namespace Kezor.Client
                 var pos = new Vector3(pr.X, 0, pr.Z);
                 var sb = Slice(pos);
                 // modelos v4 já têm blocos e tábuas modelados: sem a textura extra de alvenaria/tábua (Building)
-                sb.Building = !(pr.Kind.EndsWith("4") || pr.Kind.StartsWith("Arvore") || pr.Kind.StartsWith("Pinheiro") || pr.Kind == "Arbusto" || pr.Kind is "SuporteArmas" or "Feno" or "Varal");
-                sb.Add(pf, Matrix4x4.TRS(pos, rot, Vector3.one * pr.Scale), Color.white);
+                sb.Building = !(pr.Kind.EndsWith("4") || pr.Kind.StartsWith("Arvore") || pr.Kind.StartsWith("Pinheiro") || pr.Kind == "Arbusto" || pr.Kind is "SuporteArmas" or "Feno" or "Varal" or "Muralha4Hera" or "EstatuaVigia" or "EstatuaCarpideira" or "BraseiroMuralha" or "EstandarteMuralha" or "EstandarteFuria");
+                sb.Add(pf, Matrix4x4.TRS(pos, rot, new Vector3(pr.Scale * (pr.Stretch > 0f ? pr.Stretch : 1f), pr.Scale, pr.Scale)), Color.white);
                 sb.Building = false;
                 switch (pr.Kind)
                 {
                     case "Poste4": LocalLights.Add(pos + rot * new Vector3(0, 3.3f, 0.8f), new Color(1f, 0.62f, 0.3f), 7.5f); break;
+                    case "BraseiroMuralha": LocalLights.Add(pos + Vector3.up * 2.2f * pr.Scale, new Color(1f, 0.55f, 0.22f), 9f); AmbientFx.Embers(parent, pos + Vector3.up * 1.9f * pr.Scale, 0.25f, 6f); break;
                     case "Braseiro4": LocalLights.Add(pos + Vector3.up * 2.0f, new Color(1f, 0.55f, 0.22f), 8f); AmbientFx.Embers(parent, pos + Vector3.up * 1.7f, 0.25f, 6f); break;
                     case "Obelisco4": LocalLights.Add(pos + Vector3.up * 5.9f * pr.Scale, new Color(1f, 0.55f, 0.22f), 6f); break;
                 }
@@ -302,13 +315,17 @@ namespace Kezor.Client
             var leafPfs = new[] { Env("Arvore2A") ?? Env("ArvoreCopa"), Env("Arvore2B") ?? Env("ArvoreCopa") };
             var deadPf = Env("ArvoreMorta");
             var trunk = KezorLook.Hex("#4a3627");
-            int count = Mathf.RoundToInt(700f * (_map.Size * _map.Size) / (160f * 160f));
+            // mundo aberto: no Vale grande a mata vem em manchas (Perlin) com campinas abertas entre elas
+            bool open = _map.Size > 400f;
+            int count = Mathf.RoundToInt(700f * (_map.Size * _map.Size) / (160f * 160f) * (open ? 0.75f : 1f));
             for (int k = 0; k < count; k++)
             {
                 float x = (float)rnd.NextDouble() * _map.Size, z = (float)rnd.NextDouble() * _map.Size;
                 float dTown = Vector2.Distance(new Vector2(x, z), new Vector2(_map.SafeX, _map.SafeZ));
                 if (TownDist(x, z) < TownWallRadius + 8f || IsRoad(x, z) || IsRoad(x + 1.5f, z + 1.5f) || IsRoad(x - 1.5f, z - 1.5f) || NearPortal(x, z, 6f)) continue;
                 if (InGothicClearing(x, z)) continue;
+                if (_map.InRiver(x, z, 4f)) continue;
+                if (open && Mathf.PerlinNoise(x * 0.011f + 5.3f, z * 0.011f + 2.9f) < 0.42f && rnd.NextDouble() < 0.88) continue;   // campina
                 bool nearSpawn = false;
                 foreach (var g in _map.Spawns) if (Vector2.Distance(new Vector2(x, z), new Vector2(g.X, g.Z)) < g.Radius * 0.6f) { nearSpawn = true; break; }
                 if (nearSpawn && rnd.NextDouble() < 0.8) continue;
@@ -320,7 +337,7 @@ namespace Kezor.Client
                 var p = new Vector3(x, y - 0.1f, z);
                 float s = (0.7f + (float)rnd.NextDouble() * 0.8f) * TreeScale;
                 double kind = rnd.NextDouble();
-                float far = Mathf.InverseLerp(85f, 150f, dTown);
+                float far = Mathf.InverseLerp(TownWallRadius + 33f, TownWallRadius + 98f + (open ? 120f : 0f), TownDist(x, z));
                 var rot = Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0);
                 b.SetTRS(p, rot, Vector3.one * s);
                 var cool = Color.Lerp(Color.white, new Color(0.66f, 0.7f, 0.8f), far);
@@ -378,7 +395,7 @@ namespace Kezor.Client
             Vector2 RoadAt(bool vertical, float t) => vertical ? new Vector2(cx + Mathf.Sin(t * 0.11f) * 1.5f, t) : new Vector2(t, cz + Mathf.Sin(t * 0.09f) * 1.5f);
             void Put(GameObject? pf, Vector2 at, Vector2 faceTo, float scale)
             {
-                if (pf == null || NearPortal(at.x, at.y, 4f) || InGothicClearing(at.x, at.y)) return;
+                if (pf == null || NearPortal(at.x, at.y, 4f) || InGothicClearing(at.x, at.y) || _map.InRiver(at.x, at.y, 3f)) return;
                 var dir = faceTo - at;
                 var rot = Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.y)) * Quaternion.Euler(0, (float)rnd.NextDouble() * 16f - 8f, 0);   // frente (+Z) para a estrada
                 batch.Add(pf, new Vector3(at.x, Height(at.x, at.y) - 0.05f, at.y), rot, Vector3.one * scale, Color.white);
@@ -419,7 +436,7 @@ namespace Kezor.Client
                     float x = (float)brnd.NextDouble() * _map.Size, z = (float)brnd.NextDouble() * _map.Size;
                     float far = Mathf.InverseLerp(TownWallRadius + 10f, TownWallRadius + 60f, TownDist(x, z));
                     if (far <= 0f || brnd.NextDouble() > 0.35 + far * 0.65) continue;
-                    if (IsRoad(x, z) || IsRoad(x + 1.2f, z + 1.2f) || IsRoad(x - 1.2f, z - 1.2f) || NearPortal(x, z, 5f) || InGothicClearing(x, z)) continue;
+                    if (IsRoad(x, z) || IsRoad(x + 1.2f, z + 1.2f) || IsRoad(x - 1.2f, z - 1.2f) || NearPortal(x, z, 5f) || InGothicClearing(x, z) || _map.InRiver(x, z, 2f)) continue;
                     float sc = 0.8f + (float)brnd.NextDouble() * 0.7f;
                     var tint = Color.Lerp(Color.white, new Color(0.8f, 0.9f, 0.75f), (float)brnd.NextDouble());
                     batch.Add(bush, new Vector3(x, Height(x, z) - 0.08f, z), Quaternion.Euler(0, (float)brnd.NextDouble() * 360f, 0), Vector3.one * sc, tint);
@@ -493,7 +510,7 @@ namespace Kezor.Client
                     if (TownDist(x, z) < TownWallRadius + 8f || roll > chance(far)) continue;
                     if (x < 8f || z < 8f || x > _map.Size - 8f || z > _map.Size - 8f) continue;
                     if (IsRoad(x, z) || IsRoad(x + clear, z + clear) || IsRoad(x - clear, z - clear) || IsRoad(x + clear, z - clear) || IsRoad(x - clear, z + clear)) continue;
-                    if (NearPortal(x, z, 5f) || InGothicClearing(x, z) || NearObstacle(x, z, clear)) continue;
+                    if (NearPortal(x, z, 5f) || InGothicClearing(x, z) || NearObstacle(x, z, clear) || _map.InRiver(x, z, clear + 1.5f)) continue;
                     int ci = Mathf.Clamp((int)(x / 40f), 0, nc - 1), cj = Mathf.Clamp((int)(z / 40f), 0, nc - 1);
                     var tint = Color.Lerp(Color.white, new Color(0.82f, 0.9f, 0.8f), (float)rnd.NextDouble() * 0.6f + far * 0.4f);
                     var q = Quaternion.Euler(0, yaw, 0);

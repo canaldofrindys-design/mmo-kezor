@@ -108,17 +108,26 @@ namespace Kezor.Tests
             var map = gs.Map;
             gs.Handle(1, "CREATE Runner PAT");
             var c = gs.GetCharacter(1)!;
+            var pf = new Pathfinder(map);
             for (int g = 0; g < 4; g++)
             {
                 double a = g * System.Math.PI / 2;
                 float ux = (float)System.Math.Cos(a), uz = (float)System.Math.Sin(a);
+                c.X = map.SafeX + ux * (map.WallRadius + 6f); c.Z = map.SafeZ + uz * (map.WallRadius + 6f);
+                float tx = map.SafeX + ux * (MapDefinition.FountainRadius + 1.5f), tz = map.SafeZ + uz * (MapDefinition.FountainRadius + 1.5f);
+                if (g == 1)
+                {   // portão norte: o Castelo de Brasalume fecha a avenida; entra-se pela rua da muralha e contorna o castelo
+                    Assert.IsNotNull(pf.Find(c.X, c.Z, tx, tz), "portão norte: sem caminho até a praça");
+                    gs.Handle(1, $"MOVE {Protocol.F(tx)} {Protocol.F(tz)}");
+                    Run(gs, 2.2f * (map.WallRadius + 2f) / GameServer.TownWalkSpeed + 2f);
+                    Assert.AreEqual(0f, MathK.Dist(c.X, c.Z, tx, tz), 0.2f, "portão norte");
+                    continue;
+                }
                 // Estrada reta do lado de fora do portão até a borda da praça: nenhum obstáculo a menos de 1,2 m do eixo.
                 for (float r = MapDefinition.FountainRadius + 0.6f; r <= map.WallRadius + 6f; r += 0.25f)
                     for (float side = -1.2f; side <= 1.2f; side += 0.6f)
                         Assert.IsFalse(map.IsBlocked(map.SafeX + ux * r - uz * side, map.SafeZ + uz * r + ux * side), $"portão {g}: bloqueado a {r} m");
                 // E o herói anda de fora do portão até a praça em linha reta, no tempo da distância.
-                c.X = map.SafeX + ux * (map.WallRadius + 6f); c.Z = map.SafeZ + uz * (map.WallRadius + 6f);
-                float tx = map.SafeX + ux * (MapDefinition.FountainRadius + 1.5f), tz = map.SafeZ + uz * (MapDefinition.FountainRadius + 1.5f);
                 gs.Handle(1, $"MOVE {Protocol.F(tx)} {Protocol.F(tz)}");
                 Run(gs, (map.WallRadius + 2f) / GameServer.TownWalkSpeed + 1f);   // dentro da vila trota (mais a arrancada e o freio)
                 Assert.AreEqual(0f, MathK.Dist(c.X, c.Z, tx, tz), 0.2f, $"portão {g}");

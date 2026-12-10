@@ -81,7 +81,7 @@ namespace Kezor.Tests
                         problems.Add($"{h.Kind} #{i} sobreposto a {m.Houses[j].Kind} #{j}");
                 // a porta (frente) dá para um lugar livre: 1 m à frente do prédio não é parede nem outro prédio
                 var (fx, fz) = MapDefinition.LocalToWorld(h.X, h.Z, h.Yaw, h.Scale, 0f, MapDefinition.HouseFootprint(h.Kind)[0].HZ + 1.6f);
-                if (h.Kind != "Taverna4" && h.Kind != "Guilda4" && h.Kind != "Capela4" && h.Kind != "Loja4" && m.IsBlocked(fx, fz))
+                if (h.Kind != "Taverna4" && h.Kind != "Guilda4" && h.Kind != "Capela4" && h.Kind != "Loja4" && h.Kind != "Castelo5" && h.Kind != "Templo5" && m.IsBlocked(fx, fz))
                     problems.Add($"{h.Kind} #{i}: porta bloqueada");
             }
             foreach (var p in m.Props)
@@ -219,21 +219,24 @@ namespace Kezor.Tests
         }
     
         [Test]
-        public void CityV4IsWalledNavigableAndCoherent()
+        public void CapitalV5IsWalledNavigableAndCoherent()
         {
             var m = MapDefinition.Get(MapDefinition.ValeId);
-            Assert.AreEqual(MapDefinition.TownWallRadius, m.WallRadius, 0.01f, "muralha quadrada de 104 m (cidade v4)");
+            Assert.AreEqual(MapDefinition.TownWallRadius, m.WallRadius, 0.01f, "muralha quadrada de 200 m (capital v5)");
+            Assert.GreaterOrEqual(m.Size, 700f, "mundo aberto: Vale de 720 m");
             Assert.Greater(m.Size, 2 * (m.WallRadius * 1.42f + 40), "mapa com bosque em volta da cidade");
             Assert.GreaterOrEqual(m.Houses.Count, 40, "quarteirões de casas");
             Assert.IsTrue(m.InSafeZone(m.RespawnX, m.RespawnZ));
             Assert.IsTrue(m.InSafeZone(m.SafeX + m.WallRadius - 3, m.SafeZ + m.WallRadius - 3), "canto de dentro da muralha é cidade");
             Assert.IsFalse(m.InSafeZone(m.SafeX + m.WallRadius + 4, m.SafeZ), "fora da muralha não é cidade");
             Assert.IsFalse(m.IsBlocked(m.RespawnX, m.RespawnZ), "renascer na praça, fora da fonte");
-            foreach (var kind in new[] { "Taverna4", "Loja4", "Ferraria4", "Capela4", "Guilda4", "Estabulo4" })
+            foreach (var kind in new[] { "Taverna4", "Loja4", "Ferraria4", "Templo5", "Castelo5", "Guilda4", "Estabulo4" })
                 Assert.IsTrue(m.Houses.Exists(h => h.Kind == kind), $"falta {kind}");
             foreach (var kind in new[] { "Barraca4R", "Poste4", "Braseiro4", "Poco4", "Estandarte4" })
                 Assert.IsTrue(m.Props.Exists(p => p.Kind == kind), $"falta {kind}");
-            Assert.AreEqual(12, m.Towers.Count, "4 torres de canto e 8 no meio dos trechos");
+            Assert.AreEqual(20, m.Towers.Count, "4 torres de canto e 4 em cada lado da muralha");
+            Assert.GreaterOrEqual(m.Npcs.Count, 30, "cidade cheia de gente");
+            Assert.AreEqual(m.Npcs.Count, m.Npcs.Select(n => n.Id).Distinct().Count(), "ids de NPC repetidos");
             var pf = new Pathfinder(m);
             // cada NPC é alcançável a pé da praça (ponto de conversa do lado da praça, como o cliente faz)
             foreach (var n in m.Npcs)
@@ -283,15 +286,14 @@ namespace Kezor.Tests
             var vale = MapDefinition.Get(MapDefinition.ValeId);
             System.Collections.Generic.IDictionary<string, object?> Save(Character ch) =>
                 (System.Collections.Generic.IDictionary<string, object?>)MiniJson.Read(MiniJson.Write(SaveData.CharacterToJson(ch, includeVault: false)))!;
-            // save antigo (sem versão, ou planta v2 de 260 m): o mesmo lugar em relação à vila, deslocado pelo centro novo
-            float shift = MapDefinition.ValeCenter - MapDefinition.ValeCenterV2;
+            // save de uma planta antiga do Vale (sem versão, ou v4 da cidade de 104 m): a planta mudou toda, volta à Fonte
             var c = new Character(1, "Andarilho", CharacterClass.Warden) { MapId = MapDefinition.ValeId, X = 91, Z = 67 };
             var j = Save(c); j.Remove("mapv");
             var back = SaveData.CharacterFromJson(j, 2);
-            Assert.AreEqual(91 + shift, back.X, 0.01f); Assert.AreEqual(67 + shift, back.Z, 0.01f);
-            j = Save(c); j["mapv"] = 2;
+            Assert.AreEqual(vale.RespawnX, back.X, 0.01f); Assert.AreEqual(vale.RespawnZ, back.Z, 0.01f);
+            j = Save(c); j["mapv"] = 4;
             back = SaveData.CharacterFromJson(j, 2);
-            Assert.AreEqual(91 + shift, back.X, 0.01f); Assert.AreEqual(67 + shift, back.Z, 0.01f);
+            Assert.AreEqual(vale.RespawnX, back.X, 0.01f); Assert.AreEqual(vale.RespawnZ, back.Z, 0.01f);
             // save da planta atual em lugar livre: fica exatamente onde saiu
             back = SaveData.CharacterFromJson(Save(c), 2);
             Assert.AreEqual(91, back.X, 0.01f); Assert.AreEqual(67, back.Z, 0.01f);
@@ -304,11 +306,44 @@ namespace Kezor.Tests
             back = SaveData.CharacterFromJson(Save(c), 4);
             Assert.IsFalse(vale.IsBlocked(back.X, back.Z));
             Assert.Less(MathK.Dist(back.X, back.Z, h.X, h.Z), 6f, "fica ao lado da casa");
+            // dentro do rio: vai para a margem mais perto
+            float rz = vale.SafeZ + 60f, rx = vale.RiverCenterX(rz);
+            c.X = rx; c.Z = rz;
+            back = SaveData.CharacterFromJson(Save(c), 6);
+            Assert.IsFalse(vale.IsBlocked(back.X, back.Z));
+            Assert.Less(MathK.Dist(back.X, back.Z, rx, rz), vale.RiverHalfWidth + 1f, "sai na margem");
             // fora do mapa: puxado para a borda, livre
-            c.X = -5; c.Z = 400;
+            c.X = -5; c.Z = 900;
             back = SaveData.CharacterFromJson(Save(c), 5);
             Assert.IsTrue(back.X >= 1 && back.Z <= vale.Size - 1);
             Assert.IsFalse(vale.IsBlocked(back.X, back.Z));
+        }
+
+        [Test]
+        public void RiverBlocksTheWaterButTheBridgesCross()
+        {
+            var m = MapDefinition.Get(MapDefinition.ValeId);
+            Assert.AreEqual(3, m.Bridges.Count, "três pontes");
+            // a água bloqueia de norte a sul (fora das pontes)
+            for (float z = 12f; z < m.Size - 12f; z += 7f)
+            {
+                if (m.OnBridge(m.RiverCenterX(z), z)) continue;
+                Assert.IsTrue(m.IsBlocked(m.RiverCenterX(z), z), $"rio aberto em z {z}");
+            }
+            var pf = new Pathfinder(m);
+            foreach (var (bx, bz) in m.BridgeCenters)
+            {
+                Assert.IsFalse(m.IsBlocked(bx, bz), "meio da ponte livre");
+                float wx = bx - MapDefinition.BridgeHalfLength - 3f, ex = bx + MapDefinition.BridgeHalfLength + 3f;
+                Assert.IsFalse(m.IsBlocked(wx, bz)); Assert.IsFalse(m.IsBlocked(ex, bz));
+                Assert.IsTrue(m.LineClear(wx, bz, ex, bz), "atravessa a ponte em linha reta");
+                Assert.IsNotNull(pf.Find(m.RespawnX, m.RespawnZ, ex, bz), "da Fonte até o outro lado do rio");
+            }
+            // a ponte da estrada do leste fica na estrada
+            Assert.IsTrue(m.BridgeCenters.Exists(b => System.Math.Abs(b.Z - m.RoadCenterZ(b.X)) < 0.5f), "ponte na estrada do leste");
+            // os portais do leste ficam do outro lado do rio
+            foreach (var p in m.Portals.Where(p => p.TargetMap == MapDefinition.SwampId || p.TargetMap == MapDefinition.CryptId))
+                Assert.Greater(p.X, m.RiverCenterX(p.Z) + m.RiverHalfWidth + 10f, p.Label);
         }
 
         [Test]

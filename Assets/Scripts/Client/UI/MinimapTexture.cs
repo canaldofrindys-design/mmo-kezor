@@ -43,7 +43,7 @@ namespace Kezor.Client.UI
                     if (map.SafeRadius > 0 && map.HasWall)
                     {   // vila quadrada murada: ruas calçadas, quarteirões e muralha
                         float d = map.TownDistance(wx, wz);
-                        bool road = map.IsTownStreet(wx, wz) || (d > map.WallRadius && (Mathf.Abs(wx - map.SafeX) < 1.9f || Mathf.Abs(wz - map.SafeZ) < 1.9f));
+                        bool road = map.IsTownStreet(wx, wz) || (d > map.WallRadius && (Mathf.Abs(wx - map.RoadCenterX(wz)) < 2.6f || Mathf.Abs(wz - map.RoadCenterZ(wx)) < 2.6f));
                         if (d < map.WallRadius) c = Color.Lerp(new Color(0.42f, 0.4f, 0.36f), c, road ? 0.4f : 0.15f);
                         if (road) c = Color.Lerp(c, new Color(0.5f, 0.46f, 0.4f), 0.8f);
                         bool gate = Mathf.Abs(wx - map.SafeX) < map.GateHalfWidth || Mathf.Abs(wz - map.SafeZ) < map.GateHalfWidth;
@@ -62,6 +62,11 @@ namespace Kezor.Client.UI
                         bool road = Mathf.Abs(wx - map.SafeX) < 1.9f || Mathf.Abs(wz - map.SafeZ) < 1.9f;
                         if (road) c = Color.Lerp(c, new Color(0.42f, 0.33f, 0.21f), 0.85f);
                         if (d < map.SafeRadius) c = Color.Lerp(new Color(0.42f, 0.4f, 0.36f), c, road ? 0.4f : 0.15f);
+                    }
+                    if (map.RiverX0 > 0f)
+                    {   // Rio Cinzento e as pontes
+                        if (map.OnBridge(wx, wz)) c = new Color(0.5f, 0.46f, 0.4f);
+                        else if (map.InRiver(wx, wz)) c = new Color(0.12f, 0.17f, 0.21f);
                     }
                     foreach (var f in map.Floors)
                         if (wx >= f.X0 && wx <= f.X1 && wz >= f.Z0 && wz <= f.Z1) { c = new Color(0.25f, 0.23f, 0.31f); break; }

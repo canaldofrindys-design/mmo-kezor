@@ -29,6 +29,7 @@ namespace Kezor.Tests
                 if (Math.Abs(dx - m.WallRadius) < t && dz < m.WallRadius + t && dz > m.GateHalfWidth) return true;
                 if (Math.Abs(dz - m.WallRadius) < t && dx < m.WallRadius + t && dx > m.GateHalfWidth) return true;
             }
+            if (m.RiverX0 > 0 && m.InRiver(x, z, -0.6f) && !m.OnBridge(x, z)) return true;
             foreach (var o in m.Obstacles) if (MathK.Dist(x, z, o.X, o.Z) < o.R + MapDefinition.BodyRadius) return true;
             foreach (var b in m.Boxes) if (b.Contains(x, z, MapDefinition.BodyRadius)) return true;
             return false;

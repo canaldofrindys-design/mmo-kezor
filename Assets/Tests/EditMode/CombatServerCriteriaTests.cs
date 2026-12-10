@@ -25,7 +25,7 @@ namespace Kezor.Tests
         }
 
         // Fora da vila, perto dos lodos do oeste (mesmo lugar do teste dos ecos)
-        private static readonly float FieldX = MapDefinition.ValeCenter - 60, FieldZ = MapDefinition.ValeCenter - 6;
+        private static readonly float FieldX = MapDefinition.ValeCenter - 150, FieldZ = MapDefinition.ValeCenter - 6;
 
         private static Monster Slime(GameServer gs, float x, float z, params Monster[] not)
         {

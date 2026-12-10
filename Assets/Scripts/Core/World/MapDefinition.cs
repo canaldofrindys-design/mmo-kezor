@@ -64,6 +64,8 @@ namespace Kezor.Core.World
     {
         public string Kind;
         public float X, Z, Yaw, Scale, R;
+        /// <summary>Esticar no x local (muros retos); 0 = sem esticar.</summary>
+        public float Stretch;
     }
 
     /// <summary>Portal: pisar no círculo leva a outro mapa (se o nível permitir). Grátis, ao contrário do /warp.</summary>
@@ -128,28 +130,33 @@ namespace Kezor.Core.World
         /// <summary>Raio do corpo de personagens e monstros para a colisão.</summary>
         public const float BodyRadius = 0.35f;
         /// <summary>
-        /// Cidade de Brasalume v4: cidade murada quadrada (104 m de lado) no estilo clássico dos MMOs isométricos — praça
-        /// calçada com a Fonte da Brasa no centro, quatro avenidas em cruz até os portões fortificados, uma rua em quadrado
-        /// ligando os bairros, rua junto à muralha e quarteirões fechados de casas de pedra e enxaimel. Bairros: Mercado
-        /// (nordeste), Capela (noroeste), Guilda (sudeste) e Taverna/Estábulo (sudoeste); ferraria no bairro oeste.
+        /// Capital de Brasalume v5 (mundo aberto): cidade murada quadrada de 200 m de lado no meio de um Vale de 720 m. Praça da
+        /// Fonte com 48 m de diâmetro no centro, quatro avenidas de 10 m até os portões fortificados, uma rua em quadrado ligando os
+        /// bairros e a rua larga junto à muralha. O Castelo de Brasalume fecha a avenida norte; o Templo do Lume fica no noroeste, o
+        /// Grande Mercado no nordeste, o Salão das Guildas no sudeste e o bairro dos ofícios (taverna, forja, estábulo) no sudoeste.
+        /// Em volta, quarteirões de casas com quintais. Fora da muralha, o Bosque Cinzento com clareiras e o Rio Cinzento (três pontes).
         /// </summary>
-        public const float TownScale = 1.0f;
-        /// <summary>Raio da praça calçada em volta da fonte (piso de lajes Praca4).</summary>
-        public const float PlazaRadius = 15f;
-        /// <summary>Raio da bacia da Fonte da Brasa (obstáculo).</summary>
-        public const float FountainRadius = 4.0f;
+        public const float WallScale = 1.4f;
+        /// <summary>Raio da praça calçada em volta da fonte (piso de lajes Praca4 esticado: o modelo tem 15 m de raio).</summary>
+        public const float PlazaRadius = 24f;
+        /// <summary>Escala da Fonte da Brasa na praça e raio da bacia (obstáculo).</summary>
+        public const float FountainScale = 1.6f, FountainRadius = 4.0f * FountainScale;
         /// <summary>Rua em quadrado que liga os bairros (distância do centro ao eixo) e começo da rua junto à muralha.</summary>
-        public const float RingRoadRadius = 30f, LaneRadius = 47.5f;
+        public const float RingRoadRadius = 50f, LaneRadius = 88f;
         /// <summary>Meia largura das quatro avenidas (do centro aos portões) e da rua em quadrado.</summary>
-        public const float AvenueHalfWidth = 4f, RingHalfWidth = 2.5f;
-        /// <summary>Centro do Vale (o mapa tem 340 m).</summary>
-        public const float ValeCenter = 170f;
-        /// <summary>Centro do Vale na planta v2 (mapa de 260 m), para trazer posições salvas antigas para a planta nova.</summary>
-        public const float ValeCenterV2 = 130f;
+        public const float AvenueHalfWidth = 5f, RingHalfWidth = 3.5f;
+        /// <summary>Centro do Vale (o mapa tem 720 m).</summary>
+        public const float ValeCenter = 360f, ValeSize = 2 * ValeCenter;
         /// <summary>Metade do lado da muralha quadrada da cidade.</summary>
-        public const float TownWallRadius = 52f;
-        /// <summary>Torres do portão (Portao4): centro a 5,9 m do eixo, meia largura 2,7 m e meia profundidade 3,2 m.</summary>
-        public const float GateTowerOffset = 5.9f, GateTowerHalfW = 2.7f, GateTowerHalfD = 3.2f;
+        public const float TownWallRadius = 100f;
+        /// <summary>Torres do portão (Portao4 em escala 1,4): centro a 8,26 m do eixo, meia largura 3,78 m e meia profundidade 4,48 m.</summary>
+        public const float GateTowerOffset = 5.9f * WallScale, GateTowerHalfW = 2.7f * WallScale, GateTowerHalfD = 3.2f * WallScale;
+        /// <summary>Castelo de Brasalume: pátio murado no fim da avenida norte (eixos das muralhas, relativos ao centro da cidade).</summary>
+        public const float CastleHalfX = 32f, CastleSouthZ = 58f, CastleNorthZ = 86f;
+        /// <summary>Rio Cinzento: corre de norte a sul a leste da cidade (eixo médio em x, relativo ao centro) e meia largura da água.</summary>
+        public const float RiverOffsetX = 175f, RiverHalfWidthV = 8f;
+        /// <summary>Portais do leste (Pântano e Cripta), do outro lado do rio.</summary>
+        public const float ValeEastPortalX = ValeCenter + 232f;
 
         /// <summary>Pracinhas calçadas dos bairros (centro e raio). O cliente pinta o calçamento.</summary>
         public readonly List<(float X, float Z, float R)> Squares = new List<(float, float, float)>();
@@ -200,6 +207,7 @@ namespace Kezor.Core.World
                 if (Math.Abs(dx - WallRadius) < t && dz < WallRadius + t && dz > GateHalfWidth) return true;   // muralhas leste/oeste
                 if (Math.Abs(dz - WallRadius) < t && dx < WallRadius + t && dx > GateHalfWidth) return true;   // muralhas norte/sul
             }
+            if (RiverX0 > 0 && InRiver(x, z, -0.6f) && !OnBridge(x, z)) return true;   // água funda do rio, fora das pontes
             var index = Index();
             int cell = index.CellOf(x, z);
             foreach (int i in index.Obstacles[cell])
@@ -323,6 +331,9 @@ namespace Kezor.Core.World
             "Capela4" => new[] { (0f, 0f, 4.6f, 7.3f), (0f, -0.9f, 4.95f, 5.9f), (-2.6f, 8.4f, 0.5f, 0.5f), (2.6f, 8.4f, 0.5f, 0.5f) },
             "Guilda4" => new[] { (0f, 0f, 6.8f, 4.8f), (0f, 6.1f, 3.0f, 0.45f), (-6.7f, 4.7f, 1.6f, 1.6f), (6.7f, 4.7f, 1.6f, 1.6f), (-4.2f, 6.9f, 0.5f, 0.5f), (4.2f, 6.9f, 0.5f, 0.5f) },
             "Estabulo4" => new[] { (0f, 0f, 5.65f, 3.65f), (-6.4f, -0.3f, 0.6f, 1.2f) },
+            // v5 (kezor_capital5.py): torreão do Castelo de Brasalume (corpo, escadaria da porta e as torres de trás) e o Templo do Lume
+            "Castelo5" => new[] { (0f, 0f, 13f, 7f), (0f, 8.5f, 4f, 1.5f), (-12.5f, -5f, 3.2f, 3.2f), (12.5f, -5f, 3.2f, 3.2f), (-5.2f, 9.6f, 0.55f, 0.55f), (5.2f, 9.6f, 0.55f, 0.55f) },
+            "Templo5" => new[] { (0f, -1.5f, 8f, 11f), (0f, 10.4f, 6.5f, 0.9f), (-5.6f, 11.7f, 0.5f, 0.5f), (5.6f, 11.7f, 0.5f, 0.5f) },   // corpo, colunata do pórtico e os braseiros (a escadaria é andável)
             _ => new[] { (0f, 0f, 3f, 3f) },
         };
 
@@ -418,14 +429,40 @@ namespace Kezor.Core.World
             }
         }
 
+        /// <summary>Muro de pedra reto (Muralha4 esticado no comprimento) de (x0, z0) a (x1, z1), com a frente para (fx, fz).</summary>
+        private void WallRun(float x0, float z0, float x1, float z1, float fx, float fz, float scale = 1f, float seg = 8f)
+        {
+            float len = MathK.Dist(x0, z0, x1, z1);
+            int n = Math.Max(1, (int)Math.Round(len / (seg * scale)));
+            float each = len / n, yaw = YawTo(fx, fz);
+            for (int i = 0; i < n; i++)
+            {
+                float t = (i + 0.5f) / n;
+                float x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+                Props.Add(new TownProp { Kind = i % 3 == 1 ? "Muralha4Hera" : "Muralha4", X = x, Z = z, Yaw = yaw, Scale = scale, Stretch = each / (8f * scale) * 1.02f });
+                Boxes.Add(new ObstacleBox(x, z, each / 2f, 1.3f * scale, yaw));
+            }
+        }
+
+        /// <summary>Portão fortificado (Portao4) com as duas torres bloqueando e o vão livre no meio; frente para (fx, fz).</summary>
+        private void GateAt(float x, float z, float fx, float fz, float scale)
+        {
+            float yaw = YawTo(fx, fz);
+            Props.Add(new TownProp { Kind = "Portao4", X = x, Z = z, Yaw = yaw, Scale = scale });
+            float tx = -fz, tz = fx;
+            foreach (var s in new[] { -1f, 1f })
+                Boxes.Add(new ObstacleBox(x + tx * s * 5.9f * scale, z + tz * s * 5.9f * scale, 2.7f * scale, 3.2f * scale, yaw));
+        }
+
         private void AddTown()
         {
             HasWall = true;
-            float W = TownWallRadius;
-            WallRadius = W; WallHalfThickness = 1.3f;          // Muralha4: 2,6 m de espessura
-            GateHalfWidth = 2.8f;                              // vão do Portao4: 6,4 m entre as torres (o corpo cabe com folga)
-            float C = SafeX;
-            // torres do portão (retângulos) e torres da muralha (cantos e meio de cada trecho)
+            float W = TownWallRadius, C = SafeX;
+            WallRadius = W; WallHalfThickness = 1.3f * WallScale;   // Muralha4 em escala 1,4: 3,6 m de espessura e ~11 m de altura
+            GateHalfWidth = 2.8f * WallScale;                     // vão do Portao4: 9 m entre as torres
+            (float, float) P(float dx, float dz) => (C + dx, SafeZ + dz);
+
+            // ---- muralha: torres dos portões (retângulos), quatro torres em cada lado e as quatro de canto
             for (int g = 0; g < 4; g++)
             {
                 float nx = g == 0 ? 1 : g == 2 ? -1 : 0, nz = g == 1 ? 1 : g == 3 ? -1 : 0;
@@ -434,198 +471,334 @@ namespace Kezor.Core.World
                 {
                     float x = C + nx * W + tx * s * GateTowerOffset, z = C + nz * W + tz * s * GateTowerOffset;
                     Boxes.Add(new ObstacleBox(x, z, GateTowerHalfW, GateTowerHalfD, YawTo(nx, nz)));
-                    // torres no meio de cada trecho da muralha
-                    // (meio para fora da muralha, para não fechar a rua de dentro)
-                    float mx = C + nx * (W + 1.2f) + tx * s * 29f, mz = C + nz * (W + 1.2f) + tz * s * 29f;
-                    Towers.Add(new TownProp { Kind = "Torre4", X = mx, Z = mz, Yaw = YawTo(nx, nz), Scale = 0.82f, R = 3.6f });
-                    Obstacles.Add(new Obstacle(mx, mz, 3.6f));
+                    foreach (var along in new[] { 34f, 68f })
+                    {   // torres no lado de fora da muralha, para não fechar a rua de dentro
+                        float mx = C + nx * (W + 1.7f) + tx * s * along, mz = C + nz * (W + 1.7f) + tz * s * along;
+                        Towers.Add(new TownProp { Kind = "Torre4", X = mx, Z = mz, Yaw = YawTo(nx, nz), Scale = 0.82f * WallScale, R = 3.6f * WallScale });
+                        Obstacles.Add(new Obstacle(mx, mz, 3.6f * WallScale));
+                    }
+                    // braseiros na boca do portão (por dentro) e postes ao longo da avenida
+                    PropAt("Braseiro4", C + nx * (W - 7f) + tx * s * 4.2f, C + nz * (W - 7f) + tz * s * 4.2f, 0f, 1.2f, 0.6f);
+                    for (float r = PlazaRadius + 6f; r < LaneRadius - 4f; r += 16f)
+                        if (!(g == 1 && r > RingRoadRadius))   // a avenida norte termina no portão do castelo
+                            PropAt("Poste4", C + nx * r + tx * s * (AvenueHalfWidth - 0.4f), C + nz * r + tz * s * (AvenueHalfWidth - 0.4f), YawTo(-tx * s, -tz * s), 1f, 0.3f);
                 }
-                // torres de canto (no canto entre este lado e o seguinte)
-                float cx2 = C + (g == 0 || g == 1 ? W : -W), cz2 = C + (g == 0 || g == 3 ? W : -W);
-                if (g == 0) { cx2 = C + W; cz2 = C + W; }
-                else if (g == 1) { cx2 = C - W; cz2 = C + W; }
-                else if (g == 2) { cx2 = C - W; cz2 = C - W; }
-                else { cx2 = C + W; cz2 = C - W; }
-                Towers.Add(new TownProp { Kind = "Torre4", X = cx2, Z = cz2, Yaw = YawTo(cx2 - C, cz2 - C), Scale = 1f, R = 4.4f });
-                Obstacles.Add(new Obstacle(cx2, cz2, 4.4f));
-                // braseiros por dentro do portão e guarita
-                foreach (var s in new[] { -1f, 1f })
-                {   // braseiros na boca do portão (por dentro) e postes nas bordas da avenida
-                    PropAt("Braseiro4", C + nx * (W - 4.8f) + tx * s * 3.4f, C + nz * (W - 4.8f) + tz * s * 3.4f, 0f, 1f, 0.6f);
-                    foreach (var r in new[] { 21f, 40f })
-                        PropAt("Poste4", C + nx * r + tx * s * 3.6f, C + nz * r + tz * s * 3.6f, YawTo(-tx * s, -tz * s), 1f, 0.3f);
-                }
+                float cx2 = g == 0 || g == 3 ? C + W : C - W, cz2 = g < 2 ? C + W : C - W;
+                Towers.Add(new TownProp { Kind = "Torre4", X = cx2, Z = cz2, Yaw = YawTo(cx2 - C, cz2 - C), Scale = WallScale, R = 4.4f * WallScale });
+                Obstacles.Add(new Obstacle(cx2, cz2, 4.4f * WallScale));
             }
-            Obstacles.Add(new Obstacle(SafeX, SafeZ, FountainRadius));   // Fonte da Brasa na praça (ponto de renascer)
 
-            // ---- praça: canteiros, bancos, estandartes e postes em volta do piso; baú da Ilsa
+            // ---- Praça da Fonte: fonte grande, canteiros, bancos, estátuas dos vigias, estandartes e postes em volta do piso
+            Obstacles.Add(new Obstacle(SafeX, SafeZ, FountainRadius));   // Fonte da Brasa (ponto de renascer ao sul dela)
             foreach (var deg in new[] { 45f, 135f, 225f, 315f })
             {
                 double a = deg * Math.PI / 180;
                 float ux = (float)Math.Cos(a), uz = (float)Math.Sin(a);
-                PropAt("Canteiro4", C + ux * 11.2f, C + uz * 11.2f, YawTo(-uz, ux), 1f, 0f);
-                Boxes.Add(new ObstacleBox(C + ux * 11.2f, C + uz * 11.2f, 1.25f, 0.65f, YawTo(-uz, ux)));
-                PropAt("Banco4", C + ux * 9.3f, C + uz * 9.3f, YawTo(-ux, -uz), 1f, 0f);
+                PropAt("Canteiro4", C + ux * 15.5f, C + uz * 15.5f, YawTo(-uz, ux), 1.3f, 0f);
+                Boxes.Add(new ObstacleBox(C + ux * 15.5f, C + uz * 15.5f, 1.25f * 1.3f, 0.65f * 1.3f, YawTo(-uz, ux)));
+                PropAt("Banco4", C + ux * 12.6f, C + uz * 12.6f, YawTo(-ux, -uz), 1f, 0f);
+                PropAt("EstatuaVigia", C + ux * 20.5f, C + uz * 20.5f, YawTo(-ux, -uz), 1.15f, 1.2f);
                 foreach (var s in new[] { -1f, 1f })
                 {
-                    double b = (deg + s * 19) * Math.PI / 180;
-                    PropAt("Poste4", C + (float)Math.Cos(b) * 13.6f, C + (float)Math.Sin(b) * 13.6f, YawTo(-(float)Math.Cos(b), -(float)Math.Sin(b)), 1f, 0.3f);
+                    double b = (deg + s * 22) * Math.PI / 180;
+                    PropAt("Poste4", C + (float)Math.Cos(b) * 22.5f, C + (float)Math.Sin(b) * 22.5f, YawTo(-(float)Math.Cos(b), -(float)Math.Sin(b)), 1f, 0.3f);
                 }
             }
-            foreach (var deg in new[] { 70f, 110f })
+            foreach (var deg in new[] { 78f, 102f, 258f, 282f })
             {
                 double a = deg * Math.PI / 180;
-                PropAt("Estandarte4", C + (float)Math.Cos(a) * 13.5f, C + (float)Math.Sin(a) * 13.5f, 0f, 1f, 0.35f);
+                PropAt("Estandarte4", C + (float)Math.Cos(a) * 21.5f, C + (float)Math.Sin(a) * 21.5f, 0f, 1.2f, 0.4f);
             }
             Obstacles.Add(new Obstacle(VaultChestX, VaultChestZ, 0.7f));   // baú da Ilsa (o cliente desenha em BuildVaultChest)
             Obstacles.Add(new Obstacle(CraftBenchX, CraftBenchZ, CraftBenchRadius));   // bancada da Mestra Oriel (BuildCraftBench)
 
+            // ---- Castelo de Brasalume (norte): pátio murado com torres nos cantos, portão no fim da avenida e o torreão no fundo
+            {
+                float hx = CastleHalfX, zs = CastleSouthZ, zn = CastleNorthZ, gateEnd = 5.9f + 2.7f;
+                var (gx, gz) = P(0, zs);
+                GateAt(gx, gz, 0f, -1f, 1f);
+                foreach (var s in new[] { -1f, 1f })
+                {
+                    var (a0x, a0z) = P(s * gateEnd, zs); var (a1x, a1z) = P(s * hx, zs);
+                    WallRun(a0x, a0z, a1x, a1z, 0f, -1f);                                       // frente (sul), dos dois lados do portão
+                    var (b0x, b0z) = P(s * hx, zs); var (b1x, b1z) = P(s * hx, zn);
+                    WallRun(b0x, b0z, b1x, b1z, s, 0f);                                         // laterais
+                }
+                { var (n0x, n0z) = P(-hx, zn); var (n1x, n1z) = P(hx, zn); WallRun(n0x, n0z, n1x, n1z, 0f, 1f); }   // fundo (norte)
+                foreach (var (sx, sz) in new[] { (-1f, zs), (1f, zs), (-1f, zn), (1f, zn) })
+                {
+                    var (tx, tz) = P(sx * hx, sz);
+                    PropAt("Torre4", tx, tz, YawTo(sx, sz > 70f ? 1f : -1f), 0.75f, 4.4f);
+                }
+                var (kx, kz) = P(0f, 76f);
+                House("Castelo5", kx, kz, 0f, -1f);
+                // pátio: braseiros, estandartes e o caminho calçado até o torreão
+                Paved.Add(new FloorRect(C - hx + 1.5f, SafeZ + zs + 1.4f, C + hx - 1.5f, SafeZ + 68.5f));   // só o pátio na frente do torreão
+                foreach (var s in new[] { -1f, 1f })
+                {
+                    var (bx, bz) = P(s * 9f, 63.5f); PropAt("BraseiroMuralha", bx, bz, 0f, 1.2f, 0.7f);
+                    var (ex, ez) = P(s * 21f, 62f); PropAt("EstandarteMuralha", ex, ez, 180f, 1.3f, 0.5f);
+                    var (ox, oz) = P(s * 25f, 74f); PropAt("Arvore2B", ox, oz, s * 60f, 1.1f, 0.6f);
+                    var (wx, wz) = P(s * 26.5f, 64f); PropAt("SuporteArmas", wx, wz, s > 0 ? -90f : 90f, 1f, 0.4f);
+                }
+                // avenida norte: o largo do castelo entre a rua em quadrado e o portão, com estandartes de guarda
+                foreach (var s in new[] { -1f, 1f })
+                {
+                    var (ex, ez) = P(s * 8.5f, 52.5f); PropAt("Estandarte4", ex, ez, 0f, 1.3f, 0.4f);
+                }
+            }
+
+            // ---- quarteirões de fora (entre a rua em quadrado e a rua da muralha): uma fileira de frente para cada rua, quintais
+            // no meio. No norte, as fileiras só começam depois das torres do castelo.
             string[] mix = { "Casa4A", "Casa4B", "Casa4D", "Casa4C", "Casa4B", "Casa4A", "Casa4D", "Casa4B", "Casa4C" };
             int k = 0;
             float inner = RingRoadRadius + RingHalfWidth + 0.3f;          // frente das casas da rua em quadrado (lado de fora)
             float lane = LaneRadius - 0.3f;                               // frente das casas da rua da muralha
-            float ringIn = RingRoadRadius - RingHalfWidth - 0.3f;         // frente das casas viradas para a rua em quadrado (lado de dentro)
+            float ringIn = RingRoadRadius - RingHalfWidth - 0.3f;         // borda de dentro da rua em quadrado
             float av = AvenueHalfWidth + 0.5f;                            // começo das fileiras junto às avenidas
-
-            // ---- quarteirões de fora (entre a rua em quadrado e a rua da muralha): duas fileiras costas com costas.
-            // A fileira da rua da muralha nos lados leste/oeste vai até o canto; o resto para antes do canto (os cantos
-            // ficam como quintais com árvore).
             for (int side = 0; side < 4; side++)
                 foreach (var s in new[] { -1f, 1f })
                 {
+                    bool north = side == 1;
+                    float ringStart = north ? CastleHalfX + 4.5f : av;
+                    float laneStart = north ? CastleHalfX + 5f : GateTowerOffset + GateTowerHalfW + 0.8f;
                     float laneEnd = (side == 0 || side == 2) ? LaneRadius - 0.2f : inner - 0.5f;
-                    if (side == 2 && s > 0) continue;        // oeste-sul (no lado oeste, t positivo = sul): ferraria e estábulo (abaixo)
-                    Row(side, s * av, s * (inner - 0.5f), inner, true, side == 0 && s > 0 ? new[] { "Loja4", "Casa4C", "Casa4B", "Casa4A" } : mix, ref k, 5);
-                    Row(side, s * (GateTowerOffset + GateTowerHalfW + 0.6f), s * laneEnd, lane, false, mix, ref k, 4);
+                    Row(side, s * ringStart, s * (inner - 0.5f), inner, true, side == 0 && s > 0 ? new[] { "Loja4", "Casa4C", "Loja4", "Casa4B", "Casa4A" } : mix, ref k, 5);
+                    Row(side, s * laneStart, s * laneEnd, lane, false, mix, ref k, 4);
                 }
-            {   // quarteirão oeste-sul: Ferraria do Bram e uma casa viradas para a rua em quadrado; Estábulo na rua da muralha
-                House("Ferraria4", C - (inner + 3.35f), C - 11f, 1f, 0f);
-                House("Casa4D", C - (inner + 3.2f), C - 23.2f, 1f, 0f);
-                House("Estabulo4", C - (lane - 3.7f), C - 12.4f, -1f, 0f);
-                Row(2, 20.2f, LaneRadius - 0.2f, lane, false, mix, ref k);
-                PropAt("Caixotes4", C - (inner + 1.4f), C - 5.8f, 90f, 1f, 0.9f);
-                PropAt("SuporteArmas", C - (inner - 0.45f), C - 9f, 90f);   // armas do Bram encostadas na fachada da forja (sem colisão)
-                PropAt("Bigorna", C - 31.2f, C - 18.7f, 90f);   // bigorna ao lado do Bram, na frente do galpão da forja (sem colisão)
-                PropAt("Feno", C - 42.5f, C - 5.4f, 0f, 1f, 1.0f);   // feno encostado no lado norte do Estábulo do Doran
-                PropAt("Arvore2B", C - (inner + 2.5f), C - 30.5f, 40f, 0.9f, 0.6f);
+            // quintais entre as fileiras (meio dos quarteirões de fora): árvores, poços, varais, feno e caixotes
+            for (int side = 0; side < 4; side++)
+            {
+                float nx = side == 0 ? 1 : side == 2 ? -1 : 0, nz = side == 1 ? 1 : side == 3 ? -1 : 0;
+                float tx = -nz, tz = nx, mid = (inner + 8.5f + lane - 8.5f) / 2f;
+                foreach (var t in new[] { -44f, -26f, -12f, 12f, 26f, 44f })
+                {
+                    if (side == 1 && Math.Abs(t) < CastleHalfX + 6f) continue;
+                    float x = C + nx * mid + tx * t, z = SafeZ + nz * mid + tz * t;
+                    int v = (int)Math.Abs(t * 7 + side * 13) % 4;
+                    if (v == 0) PropAt("Poco4", x, z, t * 3f, 1f, 1.3f);
+                    else if (v == 1) { PropAt("Arvore2A", x, z, t * 5f, 1.05f, 0.6f); PropAt("Varal", x + tx * 3.5f, z + tz * 3.5f, YawTo(nx, nz), 1f, 0.3f); }
+                    else if (v == 2) { PropAt("Arvore2B", x, z, t * 5f, 1.0f, 0.6f); PropAt("Feno", x + tx * 3.8f, z + tz * 3.8f, t, 1f, 1.0f); }
+                    else { PropAt("Caixotes4", x, z, t * 9f, 1f, 0.9f); PropAt("Barris4", x + tx * 2.6f, z + tz * 2.6f, t, 1f, 0.8f); }
+                }
             }
-            // quintais dos cantos: árvore, poço ou caixotes
+            // quintais dos cantos: árvores, poço e caixotes
             foreach (var (qx, qz) in new[] { (1f, 1f), (-1f, 1f), (-1f, -1f), (1f, -1f) })
             {
-                PropAt(qx * qz > 0 ? "Arvore2A" : "Arvore2B", C + qx * 36.5f, C + qz * 37.5f, qx * 40f, 1.05f, 0.6f);
-                PropAt("Caixotes4", C + qx * 36.0f, C + qz * 43.0f, qz * 90f, 1f, 0.9f);
-                if (qx * qz < 0) PropAt("Varal", C + qx * 37.0f, C + qz * 34.4f, 0f, 1f, 0.3f);   // varal de quintal (kezor_feno_varal.py)
+                PropAt(qx * qz > 0 ? "Arvore2A" : "Arvore2B", C + qx * 71f, SafeZ + qz * 70f, qx * 40f, 1.15f, 0.6f);
+                PropAt("Poco4", C + qx * 78f, SafeZ + qz * 78f, qz * 30f, 1f, 1.3f);
+                PropAt("Caixotes4", C + qx * 64f, SafeZ + qz * 79f, qz * 90f, 1f, 0.9f);
             }
 
-            // ---- quarteirões de dentro (entre as avenidas e a rua em quadrado), um bairro em cada canto
-            // Mercado (nordeste): largo calçado com barracas em volta do poço e do obelisco; lojas de frente para o largo
-            Paved.Add(new FloorRect(C + av - 0.5f, C + av - 0.5f, C + ringIn + 0.3f, C + ringIn + 0.3f));
-            Squares.Add((C + 17f, C + 17f, 6f));                              // o primeiro da lista é o mercado (som ambiente)
-            PropAt("Poco4", C + 17f, C + 17f, 20f, 1f, 1.3f);
-            PropAt("Obelisco4", C + 24f, C + 24f, 45f, 1f, 1.4f);
-            var stalls = new (float x, float z)[] { (11.5f, 22f), (16.5f, 23.5f), (22f, 18.5f), (23.5f, 13.5f), (11f, 12f) };
-            for (int i = 0; i < stalls.Length; i++)
+            // ---- Grande Mercado (nordeste): o quarteirão de dentro todo calçado, dois anéis de barracas em volta do poço e do obelisco
+            Paved.Add(new FloorRect(C + av - 0.5f, SafeZ + av - 0.5f, C + ringIn + 0.3f, SafeZ + ringIn + 0.3f));
+            Squares.Add((C + 26f, SafeZ + 26f, 9f));                          // o primeiro da lista é o mercado (som ambiente)
+            PropAt("Poco4", C + 26f, SafeZ + 26f, 20f, 1.1f, 1.4f);
+            PropAt("Obelisco4", C + 40f, SafeZ + 40f, 45f, 1.2f, 1.6f);
+            string[] tents = { "Barraca4R", "Barraca4B", "Barraca4Y" };
+            for (int i = 0; i < 8; i++)
+            {   // anel de dentro: 8 barracas viradas para o poço
+                double a = (i * 45 + 22.5) * Math.PI / 180;
+                float sx = 26f + (float)Math.Cos(a) * 9.5f, sz = 26f + (float)Math.Sin(a) * 9.5f;
+                PropBox(tents[i % 3], C + sx, SafeZ + sz, YawTo(26f - sx, 26f - sz), 1.75f, 1.25f);
+            }
+            for (int i = 0; i < 12; i++)
+            {   // anel de fora: 12 barracas viradas para fora (para os corredores do mercado)
+                double a = (i * 30) * Math.PI / 180;
+                float sx = 26f + (float)Math.Cos(a) * 17f, sz = 26f + (float)Math.Sin(a) * 17f;
+                if (sx < 9f || sz < 9f || sx > 44f || sz > 44f) continue;
+                if (MathK.Dist(sx, sz, 40f, 40f) < 4.5f) continue;
+                PropBox(tents[(i + 1) % 3], C + sx, SafeZ + sz, YawTo(sx - 26f, sz - 26f), 1.75f, 1.25f);
+            }
+            PropBox("Carroca", C + 10f, SafeZ + 40f, 75f, 1.0f, 1.9f);
+            PropBox("Carroca", C + 42f, SafeZ + 12f, 10f, 1.0f, 1.9f);
+            PropAt("Caixotes4", C + 13f, SafeZ + 44f, 10f, 1f, 1.0f); PropAt("Barris4", C + 44f, SafeZ + 20f, 80f, 1f, 0.9f);
+            PropAt("Caixotes4", C + 31f, SafeZ + 7f, 40f, 1f, 1.0f); PropAt("Barris4", C + 9f, SafeZ + 31f, 0f, 1f, 0.9f);
+
+            // ---- Templo do Lume (noroeste): o templo de frente para a avenida norte, adro calçado com obeliscos, braseiros e jardim
+            House("Templo5", C - 29f, SafeZ + 26f, 1f, 0f);
+            Paved.Add(new FloorRect(C - 16f, SafeZ + av - 0.5f, C - av + 0.5f, SafeZ + ringIn + 0.3f));
+            foreach (var s in new[] { -1f, 1f })
             {
-                var (sx, sz) = stalls[i];
-                float yaw = YawTo(17f - sx, 17f - sz);
-                PropBox(i % 3 == 0 ? "Barraca4R" : i % 3 == 1 ? "Barraca4B" : "Barraca4Y", C + sx, C + sz, yaw, 1.75f, 1.25f);
+                PropAt("Obelisco4", C - 10f, SafeZ + 26f + s * 11f, 0f, 1f, 1.4f);
+                PropAt("Braseiro4", C - 13.5f, SafeZ + 26f + s * 5.5f, 0f, 1.1f, 0.6f);
+                PropAt("EstatuaCarpideira", C - 33f, SafeZ + 26f + s * 15f, s > 0 ? 180f : 0f, 1.1f, 1.0f);
             }
-            PropAt("Caixotes4", C + 13.5f, C + 25.5f, 10f, 1f, 1.0f); PropAt("Barris4", C + 25.5f, C + 15.5f, 80f, 1f, 0.9f);
-            PropBox("Carroca", C + 8.5f, C + 25f, 75f, 1.0f, 1.9f);
+            PropAt("Arvore2B", C - 43f, SafeZ + 9f, 100f, 1.05f, 0.6f); PropAt("Arvore2A", C - 43f, SafeZ + 43f, 20f, 1.05f, 0.6f);
+            PropAt("Arvore2A", C - 20f, SafeZ + 9.5f, 50f, 0.95f, 0.6f);
+            PropAt("Banco4", C - 8f, SafeZ + 17f, 90f); PropAt("Banco4", C - 8f, SafeZ + 35f, 90f);
+            PropAt("Canteiro4", C - 20f, SafeZ + 44f, 0f); Boxes.Add(new ObstacleBox(C - 20f, SafeZ + 44f, 1.25f, 0.65f, 0f));
 
-            // Capela (noroeste): Capela do Lume com o portal para a avenida leste-oeste, jardim com árvores e bancos
-            House("Capela4", C - 18.5f, C + 15.8f, 0f, -1f);
-            Paved.Add(new FloorRect(C - 23f, C + av - 0.5f, C - 14f, C + 8.2f));
-            PropAt("Arvore2B", C - 25.3f, C + 25.3f, 100f, 1.05f, 0.6f);
-            PropAt("Obelisco4", C - 25.3f, C + 6.9f, 0f, 0.8f, 1.1f);
-            PropAt("Banco4", C - 9.6f, C + 17f, 90f); PropAt("Banco4", C - 9.6f, C + 12.5f, 90f);
-            PropAt("Canteiro4", C - 15f, C + 25.5f, 0f); Boxes.Add(new ObstacleBox(C - 15f, C + 25.5f, 1.25f, 0.65f, 0f));
-            House("Casa4A", C - 7.9f, C + 23.5f, 1f, 0f);       // junto à avenida norte
+            // ---- Salão das Guildas (sudeste): o salão grande de frente para a avenida leste-oeste e o campo de treino atrás
+            House("Guilda4", C + 26f, SafeZ - 24f, 0f, 1f, 1.35f);
+            Paved.Add(new FloorRect(C + 12f, SafeZ - 12.5f, C + 40f, SafeZ - av + 0.5f));
+            PropAt("Estandarte4", C + 13f, SafeZ - 10.5f, 0f, 1.2f, 0.4f); PropAt("Estandarte4", C + 39f, SafeZ - 10.5f, 0f, 1.2f, 0.4f);
+            PropAt("Braseiro4", C + 17f, SafeZ - 11f, 0f, 1f, 0.6f); PropAt("Braseiro4", C + 35f, SafeZ - 11f, 0f, 1f, 0.6f);
+            Squares.Add((C + 26f, SafeZ - 40f, 6f));                            // campo de treino atrás do salão
+            PropAt("SuporteArmas", C + 20f, SafeZ - 42.5f, 0f, 1f, 0.4f); PropAt("SuporteArmas", C + 32f, SafeZ - 42.5f, 0f, 1f, 0.4f);
+            PropAt("EstandarteFuria", C + 26f, SafeZ - 44.5f, 0f, 1f, 0.4f);
+            PropAt("Arvore2B", C + 9f, SafeZ - 43f, 10f, 0.95f, 0.6f); PropAt("Arvore2A", C + 43f, SafeZ - 43f, 60f, 0.95f, 0.6f);
+            PropAt("Canteiro4", C + 9f, SafeZ - 28f, 90f); Boxes.Add(new ObstacleBox(C + 9f, SafeZ - 28f, 1.25f, 0.65f, 90f));
 
-            // Guilda (sudeste): Salão das Guildas de frente para a avenida leste-oeste, braseiros e estandartes
-            House("Guilda4", C + 17.5f, C - 17.5f, 0f, 1f);
-            PropAt("Estandarte4", C + 8.5f, C - 8.6f, 0f, 1f, 0.35f); PropAt("Estandarte4", C + 26f, C - 8.6f, 0f, 1f, 0.35f);
-            PropAt("Canteiro4", C + 9f, C - 25f, 90f); Boxes.Add(new ObstacleBox(C + 9f, C - 25f, 1.25f, 0.65f, 90f));
-            PropAt("Arvore2B", C + 25.5f, C - 26f, 10f, 0.95f, 0.6f);
-
-            // Taverna (sudoeste): Taverna do Lume Velho de frente para a avenida norte-sul, quintal com barris e carroça
-            House("Taverna4", C - 13.5f, C - 20.5f, 0f, 1f);
-            House("Casa4C", C - 23.3f, C - 8.6f, 0f, 1f);
-            PropAt("Barris4", C - 22f, C - 25.5f, 0f, 1f, 0.9f); PropAt("Caixotes4", C - 6.5f, C - 25.8f, 90f, 1f, 0.9f);
-            PropBox("Carroca", C - 6.2f, C - 13f, 0f, 1.0f, 1.9f);
-            PropAt("MesaTaverna", C - 17.6f, C - 11.4f, 8f, 1f, 0.9f); PropAt("MesaTaverna", C - 9.9f, C - 11.6f, -6f, 1f, 0.9f);   // mesas na frente da varanda
-            PropAt("Lenha", C - 6.0f, C - 20.5f, 90f);   // lenha empilhada no oitão leste da taverna (sem colisão)
-
+            // ---- bairro dos ofícios (sudoeste): Taverna do Lume Velho, Estábulo do Doran e a Forja do Bram com a bancada da Oriel
+            House("Taverna4", C - 28f, SafeZ - 17f, 0f, 1f);
+            House("Estabulo4", C - 36f, SafeZ - 34f, 1f, 0f);
+            House("Ferraria4", C - 14f, SafeZ - 36f, 1f, 0f);
+            PropAt("MesaTaverna", C - 32f, SafeZ - 8f, 8f, 1f, 0.9f); PropAt("MesaTaverna", C - 24f, SafeZ - 8f, -6f, 1f, 0.9f);
+            PropAt("Lenha", C - 21.3f, SafeZ - 18.5f, 90f);
+            PropAt("Barris4", C - 36.5f, SafeZ - 22.5f, 0f, 1f, 0.9f); PropAt("Caixotes4", C - 19.5f, SafeZ - 22.5f, 90f, 1f, 0.9f);
+            PropBox("Carroca", C - 44f, SafeZ - 20f, 0f, 1.0f, 1.9f);
+            PropAt("SuporteArmas", C - 9.6f, SafeZ - 33.5f, 90f);   // armas do Bram encostadas na fachada da forja (sem colisão)
+            PropAt("Bigorna", C - 9.4f, SafeZ - 43.5f, 90f);       // bigorna na frente do telheiro da forja (sem colisão)
+            PropAt("Feno", C - 44f, SafeZ - 44f, 0f, 1f, 1.0f);
+            PropAt("Arvore2B", C - 44f, SafeZ - 9f, 40f, 0.9f, 0.6f);
+            Squares.Add((C - 22f, SafeZ - 27f, 5.5f));                            // largo dos ofícios entre a taverna e a forja
+            PropAt("Poco4", C - 22f, SafeZ - 27f, 0f, 1f, 1.3f);
         }
 
         /// <summary>
-        /// Vale de Brasalume: a vila de Brasalume no centro (área segura) e o Bosque Cinzento em volta,
-        /// com monstros mais fortes quanto mais longe da vila. Layout original.
+        /// Vale de Brasalume v5 (mundo aberto, 720 m): a capital murada no centro (área segura) e o Bosque Cinzento em volta, com
+        /// monstros mais fortes quanto mais longe; a leste corre o Rio Cinzento, cruzado por três pontes, e do outro lado ficam os
+        /// portais do Pântano e da Cripta. Layout original.
         /// </summary>
         public static MapDefinition Brasalume()
         {
             const float C = ValeCenter;
-            var m = new MapDefinition { Id = 1, Name = "Vale de Brasalume", Size = 2 * C, SafeX = C, SafeZ = C, SafeRadius = TownWallRadius * 1.42f, RespawnX = C, RespawnZ = C - 7f };
+            var m = new MapDefinition { Id = ValeId, Name = "Vale de Brasalume", Size = ValeSize, SafeX = C, SafeZ = C, SafeRadius = TownWallRadius * 1.42f, RespawnX = C, RespawnZ = C - 10f };
             m.AddTown();
+            m.AddRiver();
             void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = C + x, Z = C + z, Radius = r, Count = n });
-            // Anel próximo (fora dos quatro portões). O portão sul é o mais perto da Fonte, onde o herói desperta: fora dele ficam os
-            // Lodos, que não atacam; os Lobos (nível 8; o grupo mata um herói de nível 1) ficam ao norte (ValeFirstContactTests).
-            G(MonsterCatalog.MossSlime, 0, -100, 8, 6);
-            G(MonsterCatalog.MossSlime, 100, -42, 8, 6);
-            G(MonsterCatalog.MossSlime, -100, 0, 8, 5);
-            G(MonsterCatalog.AshWolf, 0, 100, 9, 5);
-            G(MonsterCatalog.AshWolf, 76, 76, 9, 5);
-            // Anel médio
-            G(MonsterCatalog.Weaver, -84, 84, 10, 6);
-            G(MonsterCatalog.Weaver, 84, -84, 10, 6);
-            G(MonsterCatalog.Wanderer, -90, -90, 11, 6);
-            G(MonsterCatalog.Wanderer, 108, 108, 11, 5);
+            // Campo perto da muralha. O portão sul é o mais perto da Fonte, onde o herói desperta: fora dele ficam os Lodos, que não
+            // atacam; os Lobos (nível 8; o grupo mata um herói de nível 1) ficam ao norte (ValeFirstContactTests).
+            G(MonsterCatalog.MossSlime, 0, -150, 10, 8);
+            G(MonsterCatalog.MossSlime, 62, -140, 9, 6);
+            G(MonsterCatalog.MossSlime, -62, -138, 9, 6);
+            G(MonsterCatalog.MossSlime, 140, -40, 9, 6);
+            G(MonsterCatalog.MossSlime, -140, -40, 9, 6);
+            G(MonsterCatalog.AshWolf, 0, 152, 10, 6);
+            G(MonsterCatalog.AshWolf, 112, 124, 9, 5);
+            G(MonsterCatalog.AshWolf, -112, 130, 9, 5);
+            G(MonsterCatalog.AshWolf, 140, 52, 9, 5);
             // Fundo do bosque
-            G(MonsterCatalog.BasaltGolem, -120, 120, 9, 3);
-            G(MonsterCatalog.BasaltGolem, 120, -120, 9, 3);
-            // NPCs: cada um no seu lugar (serviços na praça e nos bairros, guardas nos portões, moradores pela cidade)
-            float GD = TownWallRadius - 7f;   // guardas por dentro de cada portão, ao lado da avenida
-            m.Npc(1, "Mercadora Tália", "shop", C + 15f, C + 20.6f);                                          // no largo do mercado
-            m.Npc(2, "Ferreiro Bram", "forge", C - 31.6f, C - 16.8f);                                          // na frente do galpão da forja
-            m.Npc(15, "Mestra Oriel, dos Ofícios", "craft", C + CraftMasterDX, C + CraftMasterDZ,                             // bancada ao lado da forja (Direção 2.0)
+            G(MonsterCatalog.Weaver, -175, 178, 11, 7);
+            G(MonsterCatalog.Weaver, -212, -64, 11, 7);
+            G(MonsterCatalog.Weaver, 70, 230, 11, 6);
+            G(MonsterCatalog.Wanderer, -182, -186, 11, 7);
+            G(MonsterCatalog.Wanderer, 60, -232, 11, 6);
+            G(MonsterCatalog.Wanderer, -240, 60, 11, 6);
+            // Além do rio: as terras perigosas do leste
+            G(MonsterCatalog.Wanderer, 250, -150, 11, 7);
+            G(MonsterCatalog.Weaver, 250, 140, 11, 7);
+            G(MonsterCatalog.BasaltGolem, 285, -275, 9, 4);
+            G(MonsterCatalog.BasaltGolem, 285, 275, 9, 4);
+            G(MonsterCatalog.BasaltGolem, -275, 275, 9, 4);
+            G(MonsterCatalog.BasaltGolem, -275, -275, 9, 4);
+
+            // NPCs: serviços na praça e nos bairros, guardas nos portões e no castelo, moradores espalhados pela cidade
+            float GD = TownWallRadius - 9f;   // guardas por dentro de cada portão, na beira da avenida
+            m.Npc(1, "Mercadora Tália", "shop", C + 26f, C + 14.5f);                                           // no anel de dentro do mercado
+            m.Npc(2, "Ferreiro Bram", "forge", C - 9.2f, C - 39f);                                              // na frente do telheiro da forja
+            m.Npc(15, "Mestra Oriel, dos Ofícios", "craft", C + CraftMasterDX, C + CraftMasterDZ,
                   "Materiais viram armas na minha bancada, e heróis viram mestres no meu livro de ofícios.");
-            m.Npc(3, "Sentinela Orvo", "guard", C + 2.2f, C - GD, "Lá fora ficam os lodos, bons para começar. E as cinzas rondam este portão: fique atento aos avisos de invasão!");
+            m.Npc(3, "Sentinela Orvo", "guard", C + 6.6f, C - GD, "Lá fora ficam os lodos, bons para começar. E as cinzas rondam este portão: fique atento aos avisos de invasão!");
             m.Npc(4, "Ilsa, a Guardiã", "vault", C + (float)Math.Cos(293 * Math.PI / 180) * 12.8f, C + (float)Math.Sin(293 * Math.PI / 180) * 12.8f);
-            m.Npc(5, "Hadrik, o Arauto das Guildas", "guild", C + 17.5f, C - 8.2f);                           // na escadaria do Salão das Guildas
-            m.Npc(6, "Sentinela Brena", "guard", C - 2.2f, C + GD, "O portão norte dá para a toca dos lobos. Volte quando tiver uns níveis.");
-            m.Npc(7, "Sentinela Caio", "guard", C + GD, C + 2.2f, "Os portais ficam logo depois do portão leste: verde para o pântano, violeta para a cripta.");
-            m.Npc(8, "Sentinela Mírian", "guard", C - GD, C - 2.2f, "Do portão oeste se vê a fumaça das tecelãs. Vá em grupo.");
-            // suporte de armas de cada guarda, na beira da avenida do outro lado, de frente para ele (kezor_armas.py)
-            m.PropAt("SuporteArmas", C - 3.5f, C - (GD - 1f), 90f, 1f, 0.4f);
-            m.PropAt("SuporteArmas", C + 3.5f, C + (GD - 1f), -90f, 1f, 0.4f);
-            m.PropAt("SuporteArmas", C + (GD - 1f), C - 3.5f, 0f, 1f, 0.4f);
-            m.PropAt("SuporteArmas", C - (GD - 1f), C + 3.5f, 180f, 1f, 0.4f);
-            m.Npc(9, "Irmã Vesna", "deco", C - 15.8f, C + 5.9f, "O lume da capela nunca se apaga. Que ele guie seus passos, viajante.");
-            m.Npc(10, "Cavalariço Doran", "deco", C - 46.0f, C - 4.2f, "Lagartos de basalto aguentam qualquer estrada. A Tália vende os filhotes.");
-            m.Npc(11, "Velha Moira", "deco", C - 10.5f, C + 3.8f, "Na minha época a fonte era só uma brasa num buraco. Veja como cresceu!");
-            m.Npc(12, "Mestre Talo, o Escriba", "deco", C - 12.0f, C + 9.5f, "Cada runa tem seu humor. A da Aurora é gentil; a do Eclipse, nem tanto.");
-            m.Npc(14, "Capitão Varek, da Fortaleza", "siege", C + 22.0f, C - 8.0f);                           // ao pé do Salão das Guildas (cerco, castle-siege.md §3.1)
-            m.Npc(13, "Pequeno Bento", "deco", C - 3.8f, C - 10.3f, "Você já viu um golem de basalto? Dizem que moram depois das torres!");
-            // Portais fora do portão leste, longe da muralha (o cliente desenha o arco de pedra com o vórtice da cor do destino)
-            m.Portals.Add(new Portal { X = C + 92, Z = C - 12, TargetMap = SwampId, TargetX = 20, TargetZ = 70, Label = "Pântano de Turfa Negra (nível 20+)" });
-            m.Portals.Add(new Portal { X = C + 92, Z = C + 12, TargetMap = CryptId, TargetX = 20, TargetZ = 60, Label = "Cripta de Vidro Negro (nível 45+)" });
+            m.Npc(5, "Hadrik, o Arauto das Guildas", "guild", C + 26f, C - 11f);                               // na escadaria do Salão das Guildas
+            m.Npc(6, "Sentinela Brena", "guard", C - 6.6f, C + GD + 1f, "O portão norte dá para a toca dos lobos. Volte quando tiver uns níveis.");
+            m.Npc(7, "Sentinela Caio", "guard", C + GD, C + 6.6f, "Siga a estrada do leste até a grande ponte: do outro lado do rio ficam os portais do pântano e da cripta.");
+            m.Npc(8, "Sentinela Mírian", "guard", C - GD, C - 6.6f, "Do portão oeste se vê a fumaça das tecelãs. A Fortaleza fica logo ali na estrada. Vá em grupo.");
+            m.PropAt("SuporteArmas", C - 7.8f, C - (GD - 1f), 90f, 1f, 0.4f);
+            m.PropAt("SuporteArmas", C + 7.8f, C + (GD - 1f), -90f, 1f, 0.4f);
+            m.PropAt("SuporteArmas", C + (GD - 1f), C - 7.8f, 0f, 1f, 0.4f);
+            m.PropAt("SuporteArmas", C - (GD - 1f), C + 7.8f, 180f, 1f, 0.4f);
+            m.Npc(9, "Irmã Vesna", "deco", C - 11.5f, C + 20f, "O lume do templo nunca se apaga. Que ele guie seus passos, viajante.");
+            m.Npc(10, "Cavalariço Doran", "deco", C - 28f, C - 30f, "Lagartos de basalto aguentam qualquer estrada. A Tália vende os filhotes.");
+            m.Npc(11, "Velha Moira", "deco", C - 9.5f, C + 5.5f, "Na minha época a fonte era só uma brasa num buraco. Veja como a cidade cresceu!");
+            m.Npc(12, "Mestre Talo, o Escriba", "deco", C - 11.5f, C + 32f, "Cada runa tem seu humor. A da Aurora é gentil; a do Eclipse, nem tanto.");
+            m.Npc(14, "Capitão Varek, da Fortaleza", "siege", C + 11f, C + 64f);                                 // no pátio do castelo (cerco, castle-siege.md §3.1)
+            m.Npc(13, "Pequeno Bento", "deco", C - 4f, C - 14.5f, "Você já foi até o rio? Dizem que golens de basalto andam do outro lado!");
+            // moradores novos (v5): a cidade cheia de gente
+            m.Npc(16, "Lorde Aldren, Regente de Brasalume", "deco", C, C + 62.5f, "Brasalume resistiu a três invasões das cinzas. Enquanto eu for regente, resistirá à quarta.");
+            m.Npc(17, "Guarda Teodoro", "guard", C - 5.5f, C + 51.5f, "O castelo recebe heróis, não curiosos. Fale com o Capitão Varek se quiser servir no cerco.");
+            m.Npc(18, "Guarda Lia", "guard", C + 5.5f, C + 51.5f, "Do alto do torreão se vê o rio inteiro. Às vezes, à noite, as margens brilham.");
+            m.Npc(19, "Escudeiro Pim", "deco", C - 14f, C + 66f, "Eu limpo as armaduras do capitão. Um dia vou usar uma dessas!");
+            m.Npc(20, "Sacerdotisa Elara", "deco", C - 13f, C + 26f, "O Templo do Lume guarda a primeira chama de Brasalume. Ajoelhe-se, se quiser; ela escuta.");
+            m.Npc(21, "Peregrino Osmar", "deco", C - 18f, C + 13f, "Andei do Pântano até aqui só para ver o templo. Valeu cada bolha nos pés.");
+            m.Npc(22, "Mercador Joaquim", "deco", C + 14f, C + 26f, "Couro do bosque, seda das tecelãs, pedra do rio! Tudo passa pelo Grande Mercado.");
+            m.Npc(23, "Especieira Dalva", "deco", C + 40.5f, C + 26f, "Sal das dunas, pimenta do sul e raiz de brasa. Uma pitada e a sopa ressuscita um morto.");
+            m.Npc(24, "Menestrel Ivo", "deco", C + 10f, C - 16f, "Uma moeda e eu canto a balada da Fonte. Duas, e eu paro de cantar.");
+            m.Npc(25, "Taberneira Rosa", "deco", C - 28f, C - 6f, "Cerveja de cevada escura e ensopado de cervo. Quem volta do bosque sempre tem fome.");
+            m.Npc(26, "Gualter, o Bêbado", "deco", C - 36f, C - 6.5f, "Eu já matei um golem... ou foi uma pedra? Dava no mesmo.");
+            m.Npc(27, "Lavadeira Inês", "deco", C + 3.2f, C - 65f, "A água do Rio Cinzento lava tudo, menos a fuligem das cinzas.");
+            m.Npc(28, "Velho Tomé, o Barqueiro", "deco", C + 65f, C + 3.2f, "Antes das pontes eu levava todo mundo no meu barco. Hoje só levo histórias.");
+            m.Npc(29, "Aprendiz Nilo", "deco", C - 9f, C - 47f, "O mestre Bram diz que eu bato o martelo como quem pede desculpa.");
+            m.Npc(30, "Arqueira Sabina", "deco", C + 20f, C - 47f, "Treino aqui todo dia antes do sol. Lobo nenhum chega perto de mim.");
+            m.Npc(31, "Sentinela Rurik", "guard", C - 72f, C - 3.2f, "Patrulho a rua de dentro da muralha. Se vir fumaça fora do lugar, me chame.");
+            m.Npc(32, "Sentinela Odila", "guard", C + 12f, C + 50f, "Ninguém passa pelo largo do castelo sem ser visto da torre.");
+            m.Npc(33, "Viúva Celeste", "deco", C - 65f, C + 3.2f, "Meu marido foi cortar lenha no bosque e não voltou. Cuidado com as tecelãs.");
+            m.Npc(34, "Cartógrafo Belmiro", "deco", C + 9f, C + 4.5f, "Desenhei o Vale inteiro: a cidade, o bosque, o rio e as três pontes. Falta só o que tem depois do Pico.");
+
+            // Portais: Pântano e Cripta do outro lado do rio, no fim da estrada do leste; a Fortaleza na estrada do oeste
+            m.Portals.Add(new Portal { X = ValeEastPortalX, Z = C - 14, TargetMap = SwampId, TargetX = 20, TargetZ = 70, Label = "Pântano de Turfa Negra (nível 20+)" });
+            m.Portals.Add(new Portal { X = ValeEastPortalX, Z = C + 14, TargetMap = CryptId, TargetX = 20, TargetZ = 60, Label = "Cripta de Vidro Negro (nível 45+)" });
             m.Portals.Add(new Portal { X = FortressLayout.ValePortalX, Z = FortressLayout.ValePortalZ, TargetMap = FortressId,
                                        TargetX = FortressLayout.ArrivalX, TargetZ = FortressLayout.ArrivalZ, Label = "Fortaleza de Cinzarrubra" });
             m.WarpCode = "VALE";
-            m.LayoutVersion = 4;   // v4: cidade murada quadrada (104 m) num Vale de 340 m; posições salvas dentro de prédios vão para o lugar livre mais perto
+            m.LayoutVersion = 5;   // v5: capital murada de 200 m num Vale de 720 m com rio; quem saiu no Vale numa planta antiga volta à Fonte
             return m;
+        }
+
+        /// <summary>Centro x da estrada norte-sul fora da cidade em cada z (a mesma ondulação que o cliente desenha).</summary>
+        public float RoadCenterX(float z) => SafeX + (float)Math.Sin(z * 0.11f) * 1.5f;
+        /// <summary>Centro z da estrada leste-oeste fora da cidade em cada x.</summary>
+        public float RoadCenterZ(float x) => SafeZ + (float)Math.Sin(x * 0.09f) * 1.5f;
+
+        /// <summary>Rio do mapa (0 = sem rio): eixo médio em x; o eixo serpenteia com z.</summary>
+        public float RiverX0, RiverHalfWidth;
+        /// <summary>Tabuleiros das pontes (andáveis por cima do rio).</summary>
+        public readonly List<FloorRect> Bridges = new List<FloorRect>();
+        /// <summary>Centro das pontes (o cliente desenha a Ponte5 ali, com o comprimento no eixo x).</summary>
+        public readonly List<(float X, float Z)> BridgeCenters = new List<(float, float)>();
+        /// <summary>Meio comprimento (x) e meia largura (z) do tabuleiro da ponte.</summary>
+        public const float BridgeHalfLength = 12f, BridgeHalfWidth = 3.4f;
+
+        /// <summary>Eixo do rio (x) em cada z.</summary>
+        public float RiverCenterX(float z) => RiverX0 + 9f * (float)Math.Sin(z * 0.011f + 0.7f) + 3.5f * (float)Math.Sin(z * 0.037f + 2.1f);
+
+        /// <summary>True se o ponto está na água (sem contar as pontes).</summary>
+        public bool InRiver(float x, float z, float margin = 0f) => RiverX0 > 0 && Math.Abs(x - RiverCenterX(z)) < RiverHalfWidth + margin;
+
+        /// <summary>True se o ponto está no tabuleiro de uma ponte.</summary>
+        public bool OnBridge(float x, float z)
+        {
+            foreach (var b in Bridges) if (b.Contains(x, z, 0f)) return true;
+            return false;
+        }
+
+        /// <summary>Rio Cinzento: corre de norte a sul a leste da cidade; pontes na estrada do leste, no norte e no sul.</summary>
+        private void AddRiver()
+        {
+            RiverX0 = SafeX + RiverOffsetX; RiverHalfWidth = RiverHalfWidthV;
+            float roadX = RiverCenterX(SafeZ);
+            foreach (var bz in new[] { RoadCenterZ(roadX), SafeZ + 178f, SafeZ - 186f })
+            {
+                float bx = RiverCenterX(bz);
+                Bridges.Add(new FloorRect(bx - BridgeHalfLength, bz - BridgeHalfWidth, bx + BridgeHalfLength, bz + BridgeHalfWidth));
+                BridgeCenters.Add((bx, bz));
+                foreach (var s in new[] { -1f, 1f })   // parapeitos
+                    Boxes.Add(new ObstacleBox(bx, bz + s * (BridgeHalfWidth + 0.3f), BridgeHalfLength - 0.4f, 0.3f, 0f));
+            }
         }
 
         public const int ValeId = 1, SwampId = 2, CryptId = 3, EscarpId = 4, CatacombsId = 6, FrostPeakId = 7, SaltDunesId = 8, GloomMarshId = 9, BrokenCitadelId = 10, VigilId = 11, ArenaId = 12;
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
-        /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
-        /// <summary>Posição da Mestra Oriel, dos Ofícios, no Vale (deslocamento a partir do centro da vila).</summary>
-        public const float CraftMasterDX = -27.6f, CraftMasterDZ = -19.4f;
+        /// <summary>Posição da Mestra Oriel, dos Ofícios, no Vale (deslocamento a partir do centro da vila): no largo dos ofícios.</summary>
+        public const float CraftMasterDX = -11f, CraftMasterDZ = -25.5f;
         /// <summary>Bancada de ofícios: 1,9 m atrás da Mestra, no sentido de fora da vila, para ela ficar entre a bancada e a rua.</summary>
-        public static readonly float CraftBenchX = ValeCenter + CraftMasterDX * (1f + 1.9f / 33.74f), CraftBenchZ = ValeCenter + CraftMasterDZ * (1f + 1.9f / 33.74f);
+        public static readonly float CraftBenchX = ValeCenter + CraftMasterDX * (1f + 1.9f / 27.77f), CraftBenchZ = ValeCenter + CraftMasterDZ * (1f + 1.9f / 27.77f);
         /// <summary>Raio de colisão da bancada (ela tem ~1,9 x 0,9 m).</summary>
         public const float CraftBenchRadius = 0.95f;
+        /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>
         public static readonly float VaultChestX = ValeCenter + (float)Math.Cos(300 * Math.PI / 180) * 12.5f, VaultChestZ = ValeCenter + (float)Math.Sin(300 * Math.PI / 180) * 12.5f;
 
         /// <summary>
@@ -651,7 +824,7 @@ namespace Kezor.Core.World
                 (34, 72, 4.5f), (58, 66, 6f), (60, 92, 5f), (82, 56, 5.5f), (86, 84, 7f), (108, 92, 6f), (110, 48, 5f), (50, 30, 4f), (92, 30, 4.5f), (64, 118, 5f),
             };
             foreach (var (x, z, r) in pools) m.Obstacles.Add(new Obstacle(x, z, r));
-            m.Portals.Add(new Portal { X = 12, Z = 70, TargetMap = ValeId, TargetX = ValeCenter + 86, TargetZ = ValeCenter - 20, Label = "Vale de Brasalume" });
+            m.Portals.Add(new Portal { X = 12, Z = 70, TargetMap = ValeId, TargetX = ValeEastPortalX - 7, TargetZ = ValeCenter - 14, Label = "Vale de Brasalume" });
             m.Portals.Add(new Portal { X = 127, Z = 70, TargetMap = EscarpId, TargetX = 22, TargetZ = 75, Label = "Escarpa da Geada Rubra (nível 80+)" });
             return m;
         }
@@ -681,7 +854,7 @@ namespace Kezor.Core.World
             // Pilares de cristal (obstáculos)
             foreach (var (x, z) in new (float, float)[] { (55, 49), (69, 49), (55, 71), (69, 71), (97, 47), (109, 47), (97, 73), (109, 73) })
                 m.Obstacles.Add(new Obstacle(x, z, 0.9f));
-            m.Portals.Add(new Portal { X = 13, Z = 60, TargetMap = ValeId, TargetX = ValeCenter + 86, TargetZ = ValeCenter + 20, Label = "Vale de Brasalume" });
+            m.Portals.Add(new Portal { X = 13, Z = 60, TargetMap = ValeId, TargetX = ValeEastPortalX - 7, TargetZ = ValeCenter + 14, Label = "Vale de Brasalume" });
             return m;
         }
 

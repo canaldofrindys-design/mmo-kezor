@@ -238,7 +238,7 @@ namespace Kezor.Tests
             Assert.AreEqual(baseDef.DamageReductionPercent + Item.GuardianPetReduction, g.DamageReductionPercent);
             Assert.IsTrue(c.Unequip(EquipSlot.Pet, out _));
 
-            c.X = MapDefinition.ValeCenter - 60; c.Z = MapDefinition.ValeCenter;                  // fora da vila, perto dos lodos (sem mascote ainda)
+            c.X = MapDefinition.ValeCenter - 150; c.Z = MapDefinition.ValeCenter;                  // fora da vila, perto dos lodos (sem mascote ainda)
             for (int i = 0; i < 300 && !gs.GroundItems.Values.Any(x => x.OwnerId == c.Id); i++)
             {
                 var m = gs.Monsters.Values.Where(x => x.Def == MonsterCatalog.MossSlime && !x.IsDead).OrderBy(x => MathK.Dist(c.X, c.Z, x.X, x.Z)).First();
