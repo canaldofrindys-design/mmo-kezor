@@ -62,6 +62,8 @@ namespace Kezor.Client
         // login
         internal string _name = "";
         internal int _classIndex;
+        /// <summary>Raça escolhida na criação (índice em RaceDefinition.Playable).</summary>
+        internal int _raceIndex;
         /// <summary>Nome do servidor e canal onde o jogador entrou (para a interface).</summary>
         internal string _serverLabel = "";
         internal string _host = "127.0.0.1", _port = Protocol.DefaultPort.ToString();

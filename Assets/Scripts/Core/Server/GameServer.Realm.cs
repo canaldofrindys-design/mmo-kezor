@@ -42,6 +42,7 @@ namespace Kezor.Core.Server
             /// <summary>CREATE: nome e classe do herói que espera a reserva do nome.</summary>
             public string CharName = "";
             public CharacterClass CharClass;
+            public Race CharRace;
             /// <summary>Vault: o comando de baú que roda quando o lease chegar.</summary>
             public string Line = "";
             public readonly Queue<string> Held = new Queue<string>();
@@ -230,9 +231,9 @@ namespace Kezor.Core.Server
         }
 
         /// <summary>CREATE com Realm: pede a reserva do nome; a sessão espera (as linhas seguintes ficam guardadas, em ordem).</summary>
-        private string BeginCreate(Session s, string name, CharacterClass cls)
+        private string BeginCreate(Session s, string name, CharacterClass cls, Race race)
         {
-            _pendingLogin[s.Id] = new PendingLogin { Kind = LoginKind.Create, Account = s.Account!.Name, Created = WallNow, CharName = name, CharClass = cls };
+            _pendingLogin[s.Id] = new PendingLogin { Kind = LoginKind.Create, Account = s.Account!.Name, Created = WallNow, CharName = name, CharClass = cls, CharRace = race };
             _realm!.Post(new CharNameRequest(WorldId, s.Id, name));
             return Deferred;
         }
@@ -259,7 +260,7 @@ namespace Kezor.Core.Server
                     else if (s.Account == null) answer = "ERR entre na sua conta primeiro (AUTH ou REGISTER)";
                     else if (s.Account.Characters.Count >= Account.MaxCharacters) answer = $"ERR limite de {Account.MaxCharacters} personagens por conta";
                     else if (_repo.Load(p.CharName) != null) answer = "ERR nome em uso";
-                    else answer = CreateNow(s, p.CharName, p.CharClass);
+                    else answer = CreateNow(s, p.CharName, p.CharClass, p.CharRace);
                 }
                 finally { _realm?.Post(new CharNameRelease(WorldId, r.Name)); }
             }

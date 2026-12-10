@@ -101,7 +101,7 @@ namespace Kezor.Core.Server
             foreach (var kv in c.Equipment) { var j = ItemToJson(kv.Value); j["slot"] = kv.Key.ToString(); eq.Add(j); }
             var d = new Dictionary<string, object?>
             {
-                ["v"] = Version, ["name"] = c.Name, ["class"] = c.Class.ToString(), ["level"] = c.Level, ["exp"] = c.Experience,
+                ["v"] = Version, ["name"] = c.Name, ["class"] = c.Class.ToString(), ["race"] = c.Race.ToString(), ["prof"] = c.ProfessionId, ["level"] = c.Level, ["exp"] = c.Experience,
                 ["rebirths"] = c.Rebirths, ["points"] = c.FreePoints, ["gold"] = c.Gold, ["infamy"] = c.Infamy, ["pksec"] = c.PkSeconds,
                 ["str"] = c.Stats.Strength, ["agi"] = c.Stats.Agility, ["vit"] = c.Stats.Vitality, ["ene"] = c.Stats.Energy, ["cmd"] = c.Stats.Command,
                 ["account"] = c.AccountName, ["hp"] = c.Hp, ["mp"] = c.Mp, ["map"] = c.MapId, ["x"] = c.X, ["z"] = c.Z,
@@ -126,6 +126,13 @@ namespace Kezor.Core.Server
         {
             if (!Enum.TryParse<CharacterClass>(o.S("class"), out var cls)) cls = CharacterClass.Warden;
             var c = new Character(id, o.S("name"), cls);
+            // Direção 2.0: save sem raça (ou com raça que não aceita a classe) recebe a raça padrão da classe; os atributos salvos
+            // ficam como estão (o bônus de atributo da raça só vale na criação), os bônus percentuais passam a valer
+            // ("None" gravado de propósito, herói de teste, continua sem raça)
+            c.Race = !o.ContainsKey("race") ? RaceDefinition.DefaultFor(cls)
+                   : Enum.TryParse<Race>(o.S("race"), out var race) && (race == Race.None || RaceDefinition.Get(race).Allows(cls)) ? race : RaceDefinition.DefaultFor(cls);
+            var prof = ProfessionCatalog.Get(o.I("prof"));
+            c.ProfessionId = prof != null && prof.Class == cls ? prof.Id : 0;
             c.RestoreProgress(o.I("level", 1), o.L("exp"), o.I("rebirths"), o.I("points"));
             c.Stats = new Attributes { Strength = o.I("str", c.Stats.Strength), Agility = o.I("agi", c.Stats.Agility), Vitality = o.I("vit", c.Stats.Vitality), Energy = o.I("ene", c.Stats.Energy), Command = o.I("cmd", c.Stats.Command) };   // "cmd" novo: save antigo fica com o inicial da classe
             c.Gold = o.L("gold"); c.Infamy = o.I("infamy"); c.PkSeconds = o.I("pksec", c.Infamy > 0 ? Character.PkStageSeconds : 0); c.AccountName = o.S("account");

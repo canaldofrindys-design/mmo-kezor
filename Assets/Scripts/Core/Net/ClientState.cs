@@ -66,6 +66,9 @@ namespace Kezor.Core.Net
         public readonly int[] SkillBar = new int[Combat.SkillCatalog.BarSize];
         public bool HasSkill(int id) => id == 0 || Skills.Contains(id);
         public float X, Z;
+        /// <summary>Raça e profissão (0 = classe de base). Nome do papel: <see cref="TitleName"/>.</summary>
+        public Race Race; public int ProfessionId;
+        public string TitleName => ProfessionCatalog.Get(ProfessionId)?.Name ?? ClassDefinition.Get(Class).DisplayName;
     }
 
     public sealed class LogLine { public string Channel = ""; public string Text = ""; public double Time; }
@@ -368,6 +371,8 @@ namespace Kezor.Core.Net
                 for (int i = 0; i < m.SkillBar.Length; i++) m.SkillBar[i] = i < b.Length && b[i].Length > 0 ? PI(b[i]) : 0;
             }
             m.Cmd = k < f.Length && f[k].Length > 0 ? PI(f[k++]) : 0;   // Comando (só o Comandante; servidores antigos não mandam)
+            // Direção 2.0: raça e profissão (servidores antigos não mandam)
+            if (k + 1 < f.Length) { m.Race = (Race)PI(f[k++]); m.ProfessionId = PI(f[k++]); }
         }
 
         // ----- Árvore da Ascensão (@ASC liberado;nível;exp;próximo;pontos;nó:rank,...) -----

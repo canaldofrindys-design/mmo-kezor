@@ -41,6 +41,33 @@ namespace Kezor.Core.Characters
         public float Facing { get; set; }
         public int MapId { get; set; } = 1;
 
+        // ----- Raça e profissão (design/gdd/racas-e-profissoes.md) -----
+        /// <summary>Raça do herói. <see cref="Race.None"/> = herói de teste ou anterior às raças (sem bônus).</summary>
+        public Race Race { get; set; }
+        public RaceDefinition RaceDef => RaceDefinition.Get(Race);
+        /// <summary>Profissão atual (0 = classe de base). Só muda por <see cref="ChangeProfession"/> ou ao carregar o save.</summary>
+        public int ProfessionId { get; set; }
+        public ProfessionDefinition? Profession => ProfessionCatalog.Get(ProfessionId);
+        /// <summary>Bônus da profissão atual (zeros na classe de base).</summary>
+        public ProfessionBonus ProfBonus => Profession?.Bonus ?? default;
+        /// <summary>Nome mostrado do papel: a profissão, ou a classe de base.</summary>
+        public string TitleName => Profession?.Name ?? Def.DisplayName;
+        /// <summary>Atributos de partida: base da classe + bônus da raça.</summary>
+        public Attributes StartingStats => Def.BaseStats.Plus(RaceDef.StatBonus);
+
+        /// <summary>Troca de profissão (o servidor confere a vila): cobra o ouro e muda o ofício. "" = trocou.</summary>
+        public string ChangeProfession(int professionId)
+        {
+            var p = ProfessionCatalog.Get(professionId);
+            if (p == null) return "profissão desconhecida";
+            var why = ProfessionCatalog.CanChange(this, p);
+            if (why != "") return why;
+            Gold -= p.GoldCost;
+            ProfessionId = p.Id;
+            Hp = MaxHp; Mp = MaxMp;
+            return "";
+        }
+
         public Inventory Inventory { get; } = new Inventory(InventorySize, InventoryColumns);
         /// <summary>Baú da cidade (vai para a conta na etapa de contas).</summary>
         public Vault Vault { get; set; } = new Vault();
@@ -48,10 +75,13 @@ namespace Kezor.Core.Characters
         /// <summary>Árvore da Ascensão (nível 400): permanente, sobrevive ao renascimento.</summary>
         public AscensionState Ascension { get; } = new AscensionState();
 
-        public Character(int id, string name, CharacterClass cls)
+        public Character(int id, string name, CharacterClass cls) : this(id, name, cls, Race.None) { }
+
+        /// <summary>Herói com raça (Direção 2.0): os atributos começam na base da classe mais o bônus da raça.</summary>
+        public Character(int id, string name, CharacterClass cls, Race race)
         {
-            Id = id; Name = name; Class = cls;
-            Stats = Def.BaseStats;
+            Id = id; Name = name; Class = cls; Race = race;
+            Stats = StartingStats;
             Hp = MaxHp; Mp = MaxMp;
             Vigor = MaxVigor;
             SyncSkillBar();
@@ -204,8 +234,9 @@ namespace Kezor.Core.Characters
                 foreach (var it in Equipment.Values)
                     if (it.Durability > 0 && (it.Ascended & AscendedOption.MaxHpPlus) != 0) hp += hp * 4 / 100;
                 hp += hp * Ascension.Total(AscEffect.HpPct) / 100;
+                hp += hp * (RaceDef.HpPercent + ProfBonus.HpPercent) / 100;
                 foreach (var it in Equipment.Values) if (it.Def.IsJewel) hp += it.Def.JewelHp;
-                return hp;
+                return Math.Max(1, hp);
             }
         }
         public int MaxMp
@@ -216,6 +247,7 @@ namespace Kezor.Core.Characters
                 foreach (var it in Equipment.Values)
                     if (it.Durability > 0 && (it.Ascended & AscendedOption.MaxMpPlus) != 0) mp += mp * 4 / 100;
                 mp += mp * Ascension.Total(AscEffect.MpPct) / 100;
+                mp += mp * (RaceDef.MpPercent + ProfBonus.MpPercent) / 100;
                 foreach (var it in Equipment.Values) if (it.Def.IsJewel) mp += it.Def.JewelMp;
                 return mp;
             }
@@ -236,7 +268,7 @@ namespace Kezor.Core.Characters
         public ArmorSet ActiveSet => ArmorSets.Complete(Equipment);
         public PetType ActivePet => Equipment.TryGetValue(EquipSlot.Pet, out var p) ? p.Def.Pet : PetType.None;
         public float MoveSpeed => Def.MoveSpeed * (Mounted && MountItem != null ? 1f + MountItem.Def.MountSpeedPercent / 100f : 1f)
-                                  * (1f + (BuffSpeedPercent + AuraSpeedPercent + Ascension.Total(AscEffect.SpeedPct)) / 100f);
+                                  * (1f + (BuffSpeedPercent + AuraSpeedPercent + Ascension.Total(AscEffect.SpeedPct) + RaceDef.MoveSpeedPercent + ProfBonus.MoveSpeedPercent) / 100f);
 
         // ----- Skills (como no MU: da classe, aprendidas com orbe/pergaminho e da arma com Skill) -----
         /// <summary>Skills aprendidas com orbe/pergaminho (ids). Ficam para sempre, até depois do renascimento.</summary>
@@ -398,7 +430,7 @@ namespace Kezor.Core.Characters
             Gold -= cost;
             Rebirths++;
             Level = 1; Experience = 0;
-            Stats = Def.BaseStats;
+            Stats = StartingStats;
             FreePoints = Rebirths * RebirthBonusPoints;
             Hp = MaxHp; Mp = MaxMp;
             return true;
@@ -525,6 +557,15 @@ namespace Kezor.Core.Characters
                 s.LifeOnKill += asc.Total(AscEffect.LifeOnKill);
                 magicPct += asc.Total(AscEffect.MagicPct);
             }
+            // raça e profissão (Direção 2.0)
+            var rd = RaceDef; var pb = ProfBonus;
+            s.CriticalChancePercent += rd.CritPercent + pb.CritPercent;
+            s.DefenseRate += s.DefenseRate * rd.DefenseRatePercent / 100;
+            s.DamageBonusPercent += pb.DamagePercent;
+            s.DamageReductionPercent += pb.ReductionPercent;
+            s.AttackSpeed += pb.AttackSpeed;
+            s.Defense += s.Defense * pb.DefensePercent / 100;
+            magicPct += pb.MagicPercent;
             // buffs e auras
             s.DamageBonusPercent += BuffDamagePercent + AuraDamagePercent;
             int flat = BuffSum(Kezor.Core.Combat.BuffKind.FlatDamage);   // dano fixo a mais (Fúria do Bosque), físico e mágico

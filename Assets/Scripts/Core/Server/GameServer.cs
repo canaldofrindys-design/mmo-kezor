@@ -317,7 +317,7 @@ namespace Kezor.Core.Server
                 if (cmd == "RESUME") return Resume(s, parts);
                 if (cmd == "SELECT") return BackToSelect(s);
                 if (cmd == "PASS") return ChangePassword(s, parts);   // troca de senha (seguranca-login-tls story 007)
-                if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT|LAM|COM|INV|PUN> | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
+                if (cmd == "HELP") return "OK REGISTER <conta> <senha> | AUTH <conta> <senha> | CHARS | PLAY <nome> | CREATE <nome> <GUA|ARC|PAT|LAM|COM|INV|PUN> [HUM|SIL|UMB|CIN|ROC] | PROF [INFO|LIST|CHANGE <id>] | LOGIN <nome> | MOVE <x> <z> | STOP | ATTACK <id> | SKILL <skillId> <id> | PICK <id> | " +
                                           "ADD <STR|AGI|VIT|ENE> <n> | STATS | LOOK | INV | EQUIP <slot> | UNEQUIP <RightHand|Helm..> | USE <slot> | RUNE <runa> <alvo> | " +
                                           "FORGEPREVIEW <s1,s2,..> | FORGE <s1,s2,..> | BUY <itemId> [qtd] | SELL <slot> | REPAIR | QUICK <0-3> <itemId> | USEQ <0-3> | SKILLBAR <0-9> <skillId|0> | REBIRTH | ASC INFO|LEARN <nó>|RESET | MST INFO|LEARN <skill>|RESET | SAY <texto> | " +
                                           "PARTY INVITE <nome>|ACCEPT|LEAVE | MOUNT | WARP [destino] | VAULT | VPUT <slot> [qtd] [casa] | VTAKE <slot> [qtd] [casa] | IMOVE <de> <para> | VMOVE <de> <para> | VGOLDIN <n> | VGOLDOUT <n> | VCLOSE | TRADE <nome>|ACCEPT|DECLINE|ADD <slot>|REMOVE <slot>|GOLD <n>|LOCK|CONFIRM|CANCEL | GUILD CREATE|INVITE|ACCEPT|LEAVE|KICK|PROMOTE|DEMOTE|DISBAND|INFO|WAR <guilda>|WARACCEPT|WARDECLINE|WARINFO | GSAY <texto> | ASAY <texto> | RANKING [GERAL|GUILDAS|ARENA|GUA|ARC|PAT|LAM|COM|INV|PUN] | SIEGE INFO|REGISTER|INSIGNIA <n>|LIST [ADD|REMOVE <herói>]|SEALER <herói>|UPGRADE <PORTAO|ESTATUA> <VIDA|DEFESA>|TAX <0-10>|SEAL|STONE | SHOP OPEN <nome>|ADD <slot> <preço>|REMOVE <slot>|CLOSE|VIEW <jogador>|BUY <jogador> <slot> <preço> | W <nome> <texto> | ONLINE | EVENTOS | RITMO [ZERAR] | SELECT | PASS <senha atual> <senha nova> | PING" + (IsGm(s) ? " | GM KICK <nome> [motivo]|BAN <conta> <dias|perm> [motivo]|UNBAN <conta>|MUTE <nome> [min]|UNMUTE <nome>|INFO <nome>|GOTO <nome>|BRING <nome>|AVISO <texto>|LEVEL <n>|GOLD <n>|RUNES|SKILLS|EVENT|RIFT|VIGIL|ARENA|ASC <n>|HEAL|ITEM <id> [nível]" : "");
@@ -345,6 +345,7 @@ namespace Kezor.Core.Server
                     case "QUICK": return Quick(c, parts);
                     case "SKILLBAR": return SkillBarCmd(c, parts);
                     case "ASC": return AscensionCmd(s, c, parts);
+                    case "PROF": return ProfessionCmd(c, parts);
                     case "MST": return MasteryCmd(s, c, parts);
                     case "USEQ": return UseQuick(s, c, parts);
                     case "RUNE": return Rune(c, parts);
@@ -402,15 +403,24 @@ namespace Kezor.Core.Server
             string name = p[1];
             if (name.Length < 3 || name.Length > 12 || !name.All(char.IsLetterOrDigit)) return "ERR nome deve ter 3-12 letras/números";
             if (_repo.Load(name) != null) return "ERR nome em uso";
-            if (!ClassDefinition.TryParse(p[2], out var cls)) return "ERR classe inválida (GUA, ARC ou PAT)";
-            if (_realm != null && s.Account != null) return BeginCreate(s, name, cls);   // nome reservado em todos os canais antes de gravar
-            return CreateNow(s, name, cls);
+            if (!ClassDefinition.TryParse(p[2], out var cls)) return "ERR classe inválida (GUA, ARC, PAT, LAM, COM, INV ou PUN)";
+            // Direção 2.0: raça opcional (HUM, SIL, UMB, CIN, ROC); sem ela, a raça padrão da classe
+            Race race;
+            if (p.Length > 3)
+            {
+                if (!RaceDefinition.TryParse(p[3], out race)) return "ERR raça inválida (HUM, SIL, UMB, CIN ou ROC)";
+                var rd = RaceDefinition.Get(race);
+                if (!rd.Allows(cls)) return $"ERR {rd.DisplayName} não pode ser {ClassDefinition.Get(cls).DisplayName}";
+            }
+            else race = RaceDefinition.DefaultFor(cls);
+            if (_realm != null && s.Account != null) return BeginCreate(s, name, cls, race);   // nome reservado em todos os canais antes de gravar
+            return CreateNow(s, name, cls, race);
         }
 
         /// <summary>Monta o herói novo e grava (nome e limite já conferidos).</summary>
-        private string CreateNow(Session s, string name, CharacterClass cls)
+        private string CreateNow(Session s, string name, CharacterClass cls, Race race)
         {
-            var c = new Character(_ids.Next(), name, cls) { Gold = StartingGold };
+            var c = new Character(_ids.Next(), name, cls, race) { Gold = StartingGold };
             var starter = cls switch
             {
                 CharacterClass.Warden => ItemDatabase.IronBlade,
@@ -436,11 +446,11 @@ namespace Kezor.Core.Server
                 s.Account.Characters.Add(c.Name);
                 _repo.Save(c);
                 _accounts.Save(s.Account);
-                return $"OK criado {c.Name} ({c.Def.DisplayName})";
+                return $"OK criado {c.Name} ({c.RaceDef.DisplayName} · {c.Def.DisplayName})";
             }
             _repo.Save(c);
             EnterWorld(s, c);
-            return $"OK criado {c.Name} ({c.Def.DisplayName})";
+            return $"OK criado {c.Name} ({c.RaceDef.DisplayName} · {c.Def.DisplayName})";
         }
 
         // ------------------------------------------------------------ contas
@@ -1505,7 +1515,7 @@ namespace Kezor.Core.Server
             return $"@ME {c.Id};{Clean(c.Name)};{(int)c.Class};{c.Level};{c.Experience};{Character.ExpToNext(c.Level)};{c.Hp};{c.MaxHp};{c.Mp};{c.MaxMp};{c.Gold};{c.FreePoints};" +
                    $"{c.Stats.Strength};{c.Stats.Agility};{c.Stats.Vitality};{c.Stats.Energy};{c.Rebirths};{cs.MinDamage};{cs.MaxDamage};{cs.MinMagic};{cs.MaxMagic};{cs.Defense};{cs.AttackRate};{cs.DefenseRate};{party};{c.Infamy};;;{c.MapId};{EffectsField(s, c)};" +
                    $"{(int)c.Vigor};{c.MaxVigor};{(int)c.Shield};{c.MaxShield};{string.Join(",", c.QuickSlots)};" +
-                   $"{string.Join(",", c.KnownSkills().Select(k => k.Id))};{string.Join(",", c.SkillBar)};{c.Stats.Command}";
+                   $"{string.Join(",", c.KnownSkills().Select(k => k.Id))};{string.Join(",", c.SkillBar)};{c.Stats.Command};{(int)c.Race};{c.ProfessionId}";
         }
 
         public static string ItemFields(Item it) =>
