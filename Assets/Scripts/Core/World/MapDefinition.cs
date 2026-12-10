@@ -504,6 +504,7 @@ namespace Kezor.Core.World
                 House("Estabulo4", C - (lane - 3.7f), C - 12.4f, -1f, 0f);
                 Row(2, 20.2f, LaneRadius - 0.2f, lane, false, mix, ref k);
                 PropAt("Caixotes4", C - (inner + 1.4f), C - 5.8f, 90f, 1f, 0.9f);
+                PropAt("SuporteArmas", C - (inner - 0.45f), C - 9f, 90f);   // armas do Bram encostadas na fachada da forja (sem colisão)
                 PropAt("Arvore2B", C - (inner + 2.5f), C - 30.5f, 40f, 0.9f, 0.6f);
             }
             // quintais dos cantos: árvore, poço ou caixotes

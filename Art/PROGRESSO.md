@@ -979,4 +979,4 @@ machado e escudo pendurado, e restos de luta (escudo partido, espada fincada, el
 A Arena ganhou dois suportes nas pontas da arquibancada e quatro montes de restos entre a mureta e os paredões (nada dentro do
 fosso); o Santuário da Vigília, dois suportes dos lados da chegada e oito montes junto às muralhas, fora dos portões; a Fortaleza,
 dois suportes atrás do renascer do defensor e seis montes perto dos portões, fora do caminho reto. Prévia:
-`Art/previews/armas_batalha.png`.
+`Art/previews/armas_batalha.png`. Na vila, um suporte fica encostado na fachada da Ferraria do Bram, de frente para a rua.

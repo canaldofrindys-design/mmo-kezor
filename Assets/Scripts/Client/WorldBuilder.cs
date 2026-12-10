@@ -252,7 +252,7 @@ namespace Kezor.Client
                 var pos = new Vector3(pr.X, 0, pr.Z);
                 var sb = Slice(pos);
                 // modelos v4 já têm blocos e tábuas modelados: sem a textura extra de alvenaria/tábua (Building)
-                sb.Building = !(pr.Kind.EndsWith("4") || pr.Kind.StartsWith("Arvore") || pr.Kind.StartsWith("Pinheiro") || pr.Kind == "Arbusto");
+                sb.Building = !(pr.Kind.EndsWith("4") || pr.Kind.StartsWith("Arvore") || pr.Kind.StartsWith("Pinheiro") || pr.Kind == "Arbusto" || pr.Kind == "SuporteArmas");
                 sb.Add(pf, Matrix4x4.TRS(pos, rot, Vector3.one * pr.Scale), Color.white);
                 sb.Building = false;
                 switch (pr.Kind)
