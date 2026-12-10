@@ -189,7 +189,7 @@ namespace Kezor.Client
             { 10, "Monsters/SentinelaVidro" }, { 11, "Monsters/AranhaObsidiana" }, { 12, "Monsters/EspectroVitreo" }, { 52, "Monsters/SoberanoVidroNegro" },
             { 60, "Monsters/EcoSombrio" }, { 61, "Monsters/EcoLuminoso" },
             { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" }, { 21, "Monsters/HarpiaNevasca" }, { 24, "Monsters/CavaleiroHibernal" }, { 26, "Monsters/GiganteSal" }, { 16, "Monsters/SerpeGeada" }, { 14, "Monsters/VigiaGeloRubro" }, { 15, "Monsters/OssadaCongelada" }, { 23, "Monsters/EremitaGeada" }, { 22, "Monsters/BrutamontesPico" }, { 56, "Monsters/RainhaGeada" },
-            { 17, "Monsters/VigiaOssudo" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
+            { 17, "Monsters/VigiaOssudo" }, { 18, "Monsters/MortalhaErrante" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -201,7 +201,6 @@ namespace Kezor.Client
             { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
             { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
             // Catacumbas de Ossário (design/gdd/map-catacombs.md §3.3), até os modelos próprios
-            { 18, (12, new Color(0.85f, 1.15f, 0.9f)) },   // Mortalha Errante: espectro esverdeado
             { 19, (5, new Color(1.1f, 1.0f, 0.85f)) },     // Carniceiro de Ossos: golem cor de osso
             { 20, (7, new Color(1.2f, 1.05f, 0.75f)) },    // Sacerdote Ossário: bruxa cor de cera
             { 55, (52, new Color(1.25f, 0.95f, 0.7f)) },   // Arquiconde de Ossário: soberano de osso e ferrugem

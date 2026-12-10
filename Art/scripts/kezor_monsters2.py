@@ -1151,6 +1151,75 @@ def build_vigia_ossudo():
     return r.name
 
 
+def mortalha(coll, name='MortalhaErrante', cat='Monsters'):
+    """Mortalha que flutua sozinha: lençol de enterro amarelado, dobrado em capuz vazio com escuridão dentro e dois olhos de
+    luz pálida, faixas de bandagem soltas que arrastam atrás, braços de bandagem com dedos de osso, um rosário de contas de
+    osso no pescoço e três velas de cera que orbitam acesas (Orb0..2). Rig do espectro (Hover)."""
+    linen = mat('ShroudLinen', '#b9ae98')
+    linenD = mat('ShroudLinenDark', '#8a806e')
+    void = mat('ShroudVoid', '#14110f')
+    bone = mat('OldBone', '#cdbf9c')
+    wax = mat('CandleWax', '#e9dfc4')
+    flame = mat('CandleFlame', '#ffc46a', emit=4.5)
+    eye = mat('ShroudEyeGlow', '#c8fff0', emit=5.0)
+    b = B()
+    # corpo: lençol caindo do capuz, sem pernas, a barra se abre em tiras
+    loft(b, [(0, 0.06, 0.55, 0.32, 0.3, 2.0), (0, 0.04, 0.85, 0.3, 0.27, 2.0), (0, 0.02, 1.2, 0.25, 0.2, 2.0),
+             (0, 0.0, 1.5, 0.24, 0.17, 2.0), (0, 0.0, 1.7, 0.2, 0.15, 2.0), (0, 0.0, 1.76, 0.0, 0.0)],
+         [linenD, linen, linen, linen, linen], n=18, caps=False)
+    rnd = random.Random(18)
+    for k in range(12):  # tiras rasgadas na barra, mais longas atrás
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 12
+        ca, sa = math.cos(a), math.sin(a)
+        L = 0.25 + 0.2 * rnd.random() + 0.25 * max(0.0, sa)
+        b.seg((ca * 0.3, 0.06 + sa * 0.28, 0.6), (ca * 0.36, 0.1 + sa * 0.4, 0.58 - L), 0.1, linen if k % 2 else linenD, w2=0.02, d=0.012)
+    for k in range(3):   # bandagens que arrastam atrás
+        x = -0.12 + k * 0.12
+        b.seg((x, 0.16, 1.3 - k * 0.12), (x * 1.6, 0.6 + 0.05 * k, 0.35 + 0.08 * k), 0.06, linenD, w2=0.02, d=0.01)
+    for k in range(4):   # dobras do tecido na frente
+        x = -0.12 + k * 0.08
+        b.seg((x, -0.19, 1.45), (x * 1.6, -0.3, 0.62), 0.025, linenD, w2=0.035, d=0.012)
+    # rosário de contas de osso
+    for k in range(11):
+        t = math.radians(-80 + k * 16) - math.pi / 2
+        blob(b, (math.cos(t) * 0.19, math.sin(t) * 0.15 - 0.01, 1.58 - 0.12 * math.cos(math.radians(-80 + k * 16)) ** 6), 0.022, bone, n=6, rings=3)
+    b.gem((0, -0.17, 1.36), 0.03, 0.08, bone)
+    # capuz vazio: tecido em arco aberto na frente, escuridão dentro e olhos
+    loft(b, [(0, 0.0, 1.66, 0.17, 0.16, 2.1), (0, -0.04, 1.84, 0.17, 0.17, 2.1), (0, -0.02, 2.0, 0.14, 0.15, 2.1),
+             (0, 0.05, 2.1, 0.07, 0.08, 2.1), (0, 0.12, 2.14, 0.0, 0.0)], linen, n=16, arc=(35, 325))
+    blob(b, (0, -0.02, 1.86), 0.13, void, n=12, rings=6, sq=(1.0, 0.9, 1.2))
+    for xs in (-1, 1):
+        blob(b, (xs * 0.045, -0.135, 1.9), 0.018, eye, n=8, rings=4, sq=(1.3, 0.6, 0.8))
+    loft(b, [(0, -0.16, 1.72, 0.16, 0.05, 2.0), (0, -0.19, 1.76, 0.17, 0.05, 2.0)], linenD, n=12, arc=(-80, 80))   # borda do capuz
+    parts = []
+    for side, pname in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = B(); x = 0.22 * side
+        loft(a, [(x, 0.0, 1.66, 0.06, 0.06, 2.0), (x * 1.6, -0.12, 1.45, 0.05, 0.05, 2.0), (x * 2.0, -0.28, 1.3, 0.045, 0.045, 2.0)], linen, n=10)
+        for k in range(3):   # voltas de bandagem soltas
+            t = 0.25 + k * 0.3
+            c = (x + (x * 2.0 - x) * t, -0.28 * t, 1.66 - 0.36 * t)
+            a.seg(c, (c[0] + side * 0.03, c[1] + 0.12, c[2] - 0.14), 0.035, linenD, w2=0.01, d=0.008)
+        for f in (-1, 0, 1):
+            a.seg((x * 2.0 + f * 0.02, -0.29, 1.29), (x * 2.05 + f * 0.035, -0.4, 1.16), 0.014, bone, w2=0.005)
+        parts.append((pname, a, (x, 0, 1.66)))
+    for i in range(3):   # velas que orbitam
+        o = B()
+        o.seg((1.0, 0, 1.5), (1.0, 0, 1.66), 0.04, wax)
+        o.seg((1.03, 0, 1.64), (1.035, 0, 1.55), 0.014, wax, w2=0.006)
+        o.gem((1.0, 0, 1.72), 0.02, 0.07, flame)
+        parts.append(('Orb%d' % i, o, (1.0, 0, 1.6)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_mortalha():
+    """Monta a Mortalha Errante na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = mortalha(c)
+    r.location = (94, 10, 0)
+    midpoly(r, level=0, sharp_deg=50)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

@@ -42,6 +42,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Brutamontes do Pico (Direção 2.0, `kezor_monsters2.py`, id 22; pivôs do golem) | Monsters/BrutamontesPico.fbx | 16 230 |
 | Rainha da Geada Eterna (Direção 2.0, `kezor_monsters2.py`, id 56, chefe; rig do espectro: braços e Orb0..2) | Monsters/RainhaGeada.fbx | 7 558 |
 | Vigia Ossudo (Direção 2.0, `kezor_monsters2.py`, id 17; pivôs humanos) | Monsters/VigiaOssudo.fbx | 6 698 |
+| Mortalha Errante (Direção 2.0, `kezor_monsters2.py`, id 18; rig do espectro: braços e Orb0..2) | Monsters/MortalhaErrante.fbx | 3 246 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -531,3 +532,6 @@ Prévia: `Art/previews/rainha_geada.png`. Com ela, o Pico da Geada Eterna não u
 Vigia Ossudo (`build_vigia_ossudo()` + `export_v2(['VigiaOssudo'])`): primeiro das Catacumbas. Esqueleto de osso velho
 (`_skeleton`, base comum dos mortos das Catacumbas) sob mortalha de linho e corda, elmo de crânio de fera com chifres,
 escudo de omoplata gigante, maça de fêmur e uma vela acesa no ombro. Prévia: `Art/previews/vigia_ossudo.png`.
+Mortalha Errante (`build_mortalha()` + `export_v2(['MortalhaErrante'])`): lençol de enterro que flutua sozinho, capuz
+vazio com escuridão e olhos pálidos, tiras e bandagens arrastando, dedos de osso, rosário de contas e três velas que
+orbitam acesas. Prévia: `Art/previews/mortalha_errante.png`.
