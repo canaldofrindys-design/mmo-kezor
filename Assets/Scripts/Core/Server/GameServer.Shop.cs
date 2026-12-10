@@ -32,7 +32,8 @@ namespace Kezor.Core.Server
 
         private readonly Dictionary<int, PersonalShop> _shops = new Dictionary<int, PersonalShop>();   // sessão -> loja
         public PersonalShop? ShopOfSession(int sessionId) => _shops.TryGetValue(sessionId, out var p) ? p : null;
-        private string ShopTitle(Session s) => _shops.TryGetValue(s.Id, out var p) && p.Open ? p.Title : "";
+        private string ShopTitle(Session s) => _shops.TryGetValue(s.Id, out var p) && p.Open ? p.Title
+                                             : _buyShops.TryGetValue(s.Id, out var b) && b.Open ? "Compra: " + b.Title : "";
         private bool ShopOpen(Session s) => _shops.TryGetValue(s.Id, out var p) && p.Open;
 
         private string ShopCmd(Session s, Character c, string[] p, string line)
@@ -46,6 +47,7 @@ namespace Kezor.Core.Server
                     var map = MapOf(c.MapId);
                     if (!map.InSafeZone(c.X, c.Z)) return "ERR a loja só abre dentro da vila";
                     if (_tradeOf.ContainsKey(s.Id)) return "ERR termine a troca primeiro";
+                    if (BuyShopOpen(s)) return "ERR feche a loja de compra primeiro (BUYSHOP CLOSE)";
                     var title = Clean(line.Trim().Length > 9 ? line.Trim().Substring(9).Trim() : "");
                     if (title.Length == 0) title = $"Loja de {c.Name}";
                     if (title.Length > 24) title = title.Substring(0, 24);

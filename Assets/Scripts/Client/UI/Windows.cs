@@ -101,6 +101,8 @@ namespace Kezor.Client.UI
             Add(new HelpWindow(ui));
             Add(new AscensionWindow(ui));
             Add(new CraftingWindow(ui));
+            Add(new MyBuyShopWindow(ui));
+            Add(new BuyShopViewWindow(ui));
         }
 
         public void Tick()
@@ -952,7 +954,8 @@ namespace Kezor.Client.UI
                 "• Níveis 20, 40 e 70: troque de profissão no Personagem (C) ▸ Ver ofícios, dentro da vila.\n" +
                 "• Bater em quem não é caótico deixa seu nome roxo por 30 s. Matar um inocente dá karma (nome vermelho): só caçando ele vai embora.\n" +
                 "• Cair custa um pouco da experiência do nível (o dobro para caóticos).\n" +
-                "• N abre o crafting: monstros deixam materiais que viram equipamento na vila.");
+                "• N abre o crafting: monstros deixam materiais que viram equipamento na vila.\n" +
+                "• B monta a loja de venda e U a loja de compra (anuncie o que quer comprar; os outros vendem direto da mochila).");
             Section("Progressão",
                 "• Cada nível dá 5 pontos de atributo (C). No nível 400, renasça para recomeçar mais forte.\n" +
                 "• Runa da Aurora: +0→+6. Runa do Eclipse: +6→+9 (pode falhar). Runa Vital: opção adicional.\n" +

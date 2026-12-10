@@ -126,6 +126,11 @@ namespace Kezor.Core.Net
         public double WarEndsLocal;
         public bool AtWar => WarA != "";
         public bool ShopIsOpen, ShopVisible;
+        /// <summary>Loja de compra vista (@BSHOP): de quem é, título, aberta e os pedidos (item, quantos ainda quer, preço por unidade).</summary>
+        public string BuyShopOwner = "", BuyShopTitle = "";
+        public bool BuyShopIsOpen, BuyShopVisible;
+        public readonly List<(int itemId, int remaining, long unit)> BuyOrders = new List<(int, int, long)>();
+        public int BuyShopVersion;
         public readonly List<(int slot, long price, Item item)> ShopListings = new List<(int, long, Item)>();
         /// <summary>Preço em runas de cada anúncio da vitrine, por espaço, no texto do protocolo ("AURORA:2,ECLIPSE:1").</summary>
         public readonly Dictionary<int, string> ShopRunes = new Dictionary<int, string>();
@@ -226,6 +231,7 @@ namespace Kezor.Core.Net
                 case "@SIEGE": ParseSiege(body); break;
                 case "@ALLY": ParseAlly(body); break;
                 case "@PSHOP": ParseShop(body); break;
+                case "@BSHOP": ParseBuyShop(body); break;
                 case "@RANK":
                 {
                     var rp = body.Split(ListSep);
@@ -461,6 +467,21 @@ namespace Kezor.Core.Net
             }
             VaultOpen = true;
             VaultVersion++;
+        }
+
+        private void ParseBuyShop(string body)
+        {
+            var p = body.Split(ListSep);
+            BuyShopOwner = p[0]; BuyShopTitle = p.Length > 1 ? p[1] : ""; BuyShopIsOpen = p.Length > 2 && p[2] == "1";
+            BuyOrders.Clear();
+            for (int i = 3; i < p.Length; i++)
+            {
+                var f = p[i].Split(Sep);
+                if (f.Length < 3) continue;
+                BuyOrders.Add((PI(f[0]), PI(f[1]), PL(f[2])));
+            }
+            BuyShopVisible = true;
+            BuyShopVersion++;
         }
 
         private void ParseShop(string body)
