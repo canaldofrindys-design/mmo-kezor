@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Converte o "knight warrior" (modelo gerado no Tripo, esqueleto Mixamo) no herói base do Kezor (Guardião Rúnico).
+"""Converte um personagem do Tripo (esqueleto Mixamo) no formato do Kezor: o herói base (Guardião Rúnico) ou, com
+--monstro, um monstro humanoide.
 
-Fonte: Art/fontes/cavaleiro/knight_warrior.glb. Saída: Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx.
+Herói: Art/fontes/cavaleiro/knight_armor.glb (cavaleiro de armadura em T-pose) → Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx.
 Roda fora da Unity, com o Blender como módulo Python (pip install bpy):
-    python kezor_cavaleiro.py Art/fontes/cavaleiro/knight_warrior.glb Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx
+    python kezor_cavaleiro.py Art/fontes/cavaleiro/knight_armor.glb Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx
+    python kezor_cavaleiro.py --monstro Art/fontes/sacerdote/xama_cranio.glb Assets/Resources/Models/Monsters/SacerdoteOssario.fbx
 
   1. pose neutra: coxas, canelas, braços e antebraços apontados para baixo e a pose aplicada na malha;
   2. escala: coxa na altura 0,92 (a do esqueleto do jogo), pés no chão, quadril no centro;
@@ -18,6 +20,13 @@ import bpy, bmesh, sys, os, math
 import numpy as np
 from mathutils import Vector, Quaternion, Matrix
 SRC, OUT = sys.argv[-2], sys.argv[-1]
+# --monstro: mesmo caminho para um monstro humanoide (ex.: xamã → Monsters/SacerdoteOssario.fbx): sem corte e ossos
+# de capa e sem girar a cabeça (só o herói tem essas correções do modelo do cavaleiro)
+HERO = '--monstro' not in sys.argv
+# --corta-capa: corta o que voa para fora da caixa do corpo (capa esculpida ao vento); --capa-azul: dá 3 ossos de balanço
+# ao tecido azul atrás do tronco (CapeSway). Eram do primeiro cavaleiro; o herói atual (knight_armor) não usa nenhum dos dois.
+CUT_CAPE = '--corta-capa' in sys.argv
+CAPE = HERO and '--capa-azul' in sys.argv
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
 arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
@@ -74,35 +83,37 @@ J = {n.replace(P, ''): (arm.matrix_world @ pbn.head) for n, pbn in [(b.name, b) 
 # malha em coordenadas do mundo
 mesh.data.transform(mesh.matrix_world); mesh.parent = None; mesh.matrix_world = Matrix.Identity(4)
 
-# cabeça: o modelo olha para o lado (rosto virado ~90° para a direita). O rosto é a pele (cor quente e clara) da
-# cabeça: a direção do centro da cabeça até o centro da pele é para onde ele olha. Gira a cabeça (pesos da cabeça e
-# metade do pescoço) em torno do pescoço até o rosto apontar para a frente (-Y)
-gH = mesh.vertex_groups.get(P + 'Head'); gN = mesh.vertex_groups.get(P + 'Neck')
-def gw(v, g):
-    return next((x.weight for x in v.groups if g is not None and x.group == g.index), 0.0)
-hw = np.array([min(1.0, gw(v, gH) + 0.5 * gw(v, gN)) for v in mesh.data.vertices])
-HV = np.array([v.co[:] for v in mesh.data.vertices])
-_im = next(i for i in bpy.data.images if 'basecolor' in i.name.lower())
-_w, _h = _im.size
-_px = np.zeros(_w * _h * _im.channels, np.float32); _im.pixels.foreach_get(_px); _px = _px.reshape(_h, _w, _im.channels)[:, :, :3]
-_uv = np.zeros(len(mesh.data.loops) * 2, np.float32); mesh.data.uv_layers[0].data.foreach_get('uv', _uv); _uv = _uv.reshape(-1, 2)
-_li = np.zeros(len(mesh.data.loops), np.int32); mesh.data.loops.foreach_get('vertex_index', _li)
-_c = _px[np.clip(((_uv[:, 1] % 1) * (_h - 1)).astype(int), 0, _h - 1), np.clip(((_uv[:, 0] % 1) * (_w - 1)).astype(int), 0, _w - 1)]
-VCOL = np.zeros((len(HV), 3)); _n = np.zeros(len(HV)); np.add.at(VCOL, _li, _c); np.add.at(_n, _li, 1); VCOL /= np.maximum(_n, 1)[:, None]
-head = hw > 0.8
-lum = VCOL @ np.array([0.3, 0.59, 0.11])
-skin = head & (VCOL[:, 0] > VCOL[:, 2] * 1.2) & (lum > np.percentile(lum[head], 60))
-fd = HV[skin, :2].mean(0) - HV[head, :2].mean(0)
-yaw = math.atan2(-1.0, 0.0) - math.atan2(fd[1], fd[0])
-yaw = (yaw + math.pi) % (2 * math.pi) - math.pi
-print('cabeça: rosto a %.1f°, gira %.1f° (pele %d vértices)' % (math.degrees(math.atan2(fd[1], fd[0])), math.degrees(yaw), int(skin.sum())))
-neck = J['Neck']
-R = Matrix.Rotation(yaw, 3, 'Z')
-for v, w in zip(mesh.data.vertices, hw):
-    if w <= 0: continue
-    q = Vector((v.co.x - neck.x, v.co.y - neck.y, v.co.z))
-    r = R @ q
-    v.co = v.co.lerp(Vector((r.x + neck.x, r.y + neck.y, r.z)), float(w))
+if HERO:
+    # cabeça: o modelo olha para o lado (rosto virado ~90° para a direita). O rosto é a pele (cor quente e clara) da
+    # cabeça: a direção do centro da cabeça até o centro da pele é para onde ele olha. Gira a cabeça (pesos da cabeça e
+    # metade do pescoço) em torno do pescoço até o rosto apontar para a frente (-Y)
+    gH = mesh.vertex_groups.get(P + 'Head'); gN = mesh.vertex_groups.get(P + 'Neck')
+    def gw(v, g):
+        return next((x.weight for x in v.groups if g is not None and x.group == g.index), 0.0)
+    hw = np.array([min(1.0, gw(v, gH) + 0.5 * gw(v, gN)) for v in mesh.data.vertices])
+    HV = np.array([v.co[:] for v in mesh.data.vertices])
+    _im = next(i for i in bpy.data.images if 'basecolor' in i.name.lower())
+    _w, _h = _im.size
+    _px = np.zeros(_w * _h * _im.channels, np.float32); _im.pixels.foreach_get(_px); _px = _px.reshape(_h, _w, _im.channels)[:, :, :3]
+    _uv = np.zeros(len(mesh.data.loops) * 2, np.float32); mesh.data.uv_layers[0].data.foreach_get('uv', _uv); _uv = _uv.reshape(-1, 2)
+    _li = np.zeros(len(mesh.data.loops), np.int32); mesh.data.loops.foreach_get('vertex_index', _li)
+    _c = _px[np.clip(((_uv[:, 1] % 1) * (_h - 1)).astype(int), 0, _h - 1), np.clip(((_uv[:, 0] % 1) * (_w - 1)).astype(int), 0, _w - 1)]
+    VCOL = np.zeros((len(HV), 3)); _n = np.zeros(len(HV)); np.add.at(VCOL, _li, _c); np.add.at(_n, _li, 1); VCOL /= np.maximum(_n, 1)[:, None]
+    head = hw > 0.8
+    lum = VCOL @ np.array([0.3, 0.59, 0.11])
+    skin = head & (VCOL[:, 0] > VCOL[:, 2] * 1.2) & (lum > np.percentile(lum[head], 60))
+    fd = HV[skin, :2].mean(0) - HV[head, :2].mean(0)
+    yaw = math.atan2(-1.0, 0.0) - math.atan2(fd[1], fd[0])
+    yaw = (yaw + math.pi) % (2 * math.pi) - math.pi
+    print('cabeça: rosto a %.1f°, gira %.1f° (pele %d vértices)' % (math.degrees(math.atan2(fd[1], fd[0])), math.degrees(yaw), int(skin.sum())))
+    if abs(yaw) < math.radians(25) or skin.sum() < 50: yaw = 0.0     # já olha para a frente: não mexe
+    neck = J['Neck']
+    R = Matrix.Rotation(yaw, 3, 'Z')
+    for v, w in zip(mesh.data.vertices, hw):
+        if w <= 0 or yaw == 0.0: continue
+        q = Vector((v.co.x - neck.x, v.co.y - neck.y, v.co.z))
+        r = R @ q
+        v.co = v.co.lerp(Vector((r.x + neck.x, r.y + neck.y, r.z)), float(w))
 
 # ---------------------------------------------------------------- 2. escala e posição: coxa na altura 0,92 do esqueleto do jogo
 hipz = (J['LeftUpLeg'].z + J['RightUpLeg'].z) / 2
@@ -116,30 +127,31 @@ print('ESCALA', S, 'altura', max(v.co.z for v in mesh.data.vertices))
 for k in ['Hips','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','Spine2','Neck','Head','HeadTop_End','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand']:
     if k in J: print('J', k, tuple(round(x, 3) for x in J[k]))
 
-# ---------------------------------------------------------------- 3. capa
-import bmesh
-XMIN, XMAX, YMIN = -0.33, 0.36, -0.32   # caixa do corpo (m): o que passa daqui é a capa voando
-bm = bmesh.new(); bm.from_mesh(mesh.data)
-dead = [f for f in bm.faces if (lambda c: c.x < XMIN or c.x > XMAX or c.y < YMIN)(f.calc_center_median())]
-n0 = len(bm.faces)
-touched = set(v.index for f in dead for v in f.verts)
-bmesh.ops.delete(bm, geom=dead, context='FACES')
-# ilhas pequenas que sobraram soltas
-bm.faces.ensure_lookup_table()
-seen = set(); small = []
-for f in bm.faces:
-    if f.index in seen: continue
-    stack = [f]; isl = []; seen.add(f.index)
-    while stack:
-        g = stack.pop(); isl.append(g)
-        for e in g.edges:
-            for h in e.link_faces:
-                if h.index not in seen: seen.add(h.index); stack.append(h)
-    if len(isl) < 60 and any(v.index in touched for g in isl for v in g.verts): small += isl
-bmesh.ops.delete(bm, geom=small, context='FACES')
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
-print('faces', n0, '->', len(bm.faces), 'cortadas', len(dead), 'ilhas', len(small))
-bm.to_mesh(mesh.data); bm.free()
+if CUT_CAPE:
+    # ---------------------------------------------------------------- 3. capa
+    import bmesh
+    XMIN, XMAX, YMIN = -0.33, 0.36, -0.32   # caixa do corpo (m): o que passa daqui é a capa voando
+    bm = bmesh.new(); bm.from_mesh(mesh.data)
+    dead = [f for f in bm.faces if (lambda c: c.x < XMIN or c.x > XMAX or c.y < YMIN)(f.calc_center_median())]
+    n0 = len(bm.faces)
+    touched = set(v.index for f in dead for v in f.verts)
+    bmesh.ops.delete(bm, geom=dead, context='FACES')
+    # ilhas pequenas que sobraram soltas
+    bm.faces.ensure_lookup_table()
+    seen = set(); small = []
+    for f in bm.faces:
+        if f.index in seen: continue
+        stack = [f]; isl = []; seen.add(f.index)
+        while stack:
+            g = stack.pop(); isl.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen: seen.add(h.index); stack.append(h)
+        if len(isl) < 60 and any(v.index in touched for g in isl for v in g.verts): small += isl
+    bmesh.ops.delete(bm, geom=small, context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    print('faces', n0, '->', len(bm.faces), 'cortadas', len(dead), 'ilhas', len(small))
+    bm.to_mesh(mesh.data); bm.free()
 
 me = mesh.data
 o = mesh
@@ -246,11 +258,16 @@ for v in me.vertices:
         far = seg_dist(co, J[side + 'Arm'], tip) > 0.12 and (co.y > 0.10 or co.z > J[side + 'Hand'].z + 0.1)
         if co.z < J[side + 'Arm'].z - 0.08 and far:     # (a palma junto da coxa continua na mão)
             for b in ('Arm' + sd, 'ForeArm' + sd, 'Hand' + sd):
-                if b in acc: acc['Chest'] = acc.get('Chest', 0) + acc.pop(b)
+                # (monstro: o que pende na cintura vai para o quadril; no peito balançava no golpe)
+                to = 'Body' if (not HERO and co.z < J['Spine1'].z) else 'Chest'
+                if b in acc: acc[to] = acc.get(to, 0) + acc.pop(b)
         hx = J[side + 'UpLeg'].x
-        if co.y > 0.14 and math.hypot(co.x - hx, co.y) > 0.17:    # só atrás das pernas (os pés vão para a frente)
+        # só atrás das pernas (os pés vão para a frente); passagem suave, sem costura entre o que vai e o que fica
+        f = smooth(0.10, 0.16, co.y) * smooth(0.12, 0.19, math.hypot(co.x - hx, co.y))
+        if f > 0:
             for b in ('Leg' + sd, 'Shin' + sd, 'Foot' + sd):
-                if b in acc: acc['Body'] = acc.get('Body', 0) + acc.pop(b)
+                if b in acc:
+                    x = acc[b] * f; acc[b] -= x; acc['Body'] = acc.get('Body', 0) + x
     # mão encostada na coxa: vértice com peso de braço e de perna ao mesmo tempo fica só com o lado mais forte
     # (o SkinRig corta as faces entre braço e perna; meio a meio a malha esticava ao andar)
     armw = sum(x for b, x in acc.items() if b[:-1] in ('Arm', 'ForeArm', 'Hand'))
@@ -262,63 +279,120 @@ for v in me.vertices:
     tot = sum(x for _, x in lst)
     lst = [(BONE_ORDER.index(b), x / tot) for b, x in lst] + [(0, 0.0)] * 4
     per_v.append(lst[:4])
-# ---------------------------------------------------------------- capa: 3 ossos de balanço (Cape0..2, índices 15..17)
-# A capa é o tecido azul atrás do tronco. Os vértices dela passam do peito para uma corrente de 3 ossos que o jogo
-# balança por mola (CapeSway.cs): o topo continua preso aos ombros, a barra é quem mais balança.
 li = np.zeros(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', li)
-NV = len(me.vertices)
-vcol = np.zeros((NV, 3)); cnt = np.zeros(NV); np.add.at(vcol, li, col); np.add.at(cnt, li, 1); vcol /= np.maximum(cnt, 1)[:, None]
-VC = np.array([v.co[:] for v in me.vertices])
-blue = (vcol[:, 2] > vcol[:, 0] * 1.15) & (vcol[:, 2] > vcol[:, 1] * 1.05)
-cand = blue & (VC[:, 1] > 0.02) & (VC[:, 2] > 0.35) & (VC[:, 2] < 1.40)
-# só as ilhas grandes (a capa em si); manchas azuis soltas nas pernas e nos braços ficam como estão
-# (o glTF duplica vértices nas costuras de UV: solda por posição antes de juntar as ilhas)
-key = {}
-weld = np.array([key.setdefault(tuple(np.round(VC[i] * 1000).astype(int)), i) for i in range(NV)])
-adj = [[] for _ in range(NV)]
-for i in range(NV):
-    if weld[i] != i: adj[i].append(weld[i]); adj[weld[i]].append(i)
-for e in me.edges:
-    a, b = e.vertices
-    if cand[a] and cand[b]: adj[a].append(b); adj[b].append(a)
-cape = np.zeros(NV, bool); seen = np.zeros(NV, bool)
-for st in np.nonzero(cand)[0]:
-    if seen[st]: continue
-    comp = [st]; seen[st] = True; k = 0
-    while k < len(comp):
-        for nb in adj[comp[k]]:
-            if not seen[nb]: seen[nb] = True; comp.append(nb)
-        k += 1
-    if len(comp) >= 40: cape[comp] = True
-CV = VC[cape]
-z_top, z_bot = CV[:, 2].max(), CV[:, 2].min()
-CAPE_T = (0.0, 0.42, 0.76)          # posição de cada osso ao longo da capa (0 = ombros, 1 = barra)
-def at_t(t):
-    zz = z_top - t * (z_top - z_bot)
-    band = CV[np.abs(CV[:, 2] - zz) < 0.06]
-    return Vector((float(np.median(CV[:, 0])), float(np.median(band[:, 1])), float(zz)))
-cape_pos = [at_t(t) for t in CAPE_T]
-cape_pos[0].z -= 0.03              # pivô um pouco abaixo da costura dos ombros
-NODES = [(-1, -0.12)] + [(15 + i, t) for i, t in enumerate(CAPE_T)]   # -1 = peito (topo preso)
-def tent(t):
-    out = {}
-    for j, (b, tb) in enumerate(NODES):
-        lo = NODES[j - 1][1] if j > 0 else None; hi = NODES[j + 1][1] if j + 1 < len(NODES) else None
-        if t <= tb: w = 1.0 if lo is None else max(0.0, (t - lo) / (tb - lo))
-        else: w = 1.0 if hi is None else max(0.0, (hi - t) / (hi - tb))
-        if w > 0: out[1 if b < 0 else b] = out.get(1 if b < 0 else b, 0) + w
-    return out
-for i in np.nonzero(cape)[0]:
-    t = float((z_top - VC[i, 2]) / (z_top - z_bot))
-    k = min(1.0, max(0.0, t / 0.15)); k = k * k * (3 - 2 * k)      # topo: mistura com os pesos originais
-    acc = {}
-    for b, x in per_v[i]:
-        if x > 0: acc[b] = acc.get(b, 0) + x * (1 - k)
-    for b, x in tent(t).items(): acc[b] = acc.get(b, 0) + x * k
-    lst = sorted(acc.items(), key=lambda q: -q[1])[:4]
-    tot = sum(x for _, x in lst)
-    per_v[i] = ([(b, x / tot) for b, x in lst] + [(0, 0.0)] * 4)[:4]
-print('capa', int(cape.sum()), 'vértices; z', round(z_bot, 3), '..', round(z_top, 3), '; ossos', [tuple(round(c, 3) for c in p) for p in cape_pos])
+# pano entre as pernas (tabardo, saia): o auto-rig passa de uma coxa para a outra em poucos centímetros e o pano
+# rasgava ao abrir o passo. Suaviza os pesos ali (média com os vizinhos), espalhando a transição pelo pano todo
+NVs = len(me.vertices)
+VCs = np.array([v.co[:] for v in me.vertices])
+Wd = np.zeros((NVs, len(BONE_ORDER)))
+for i, lst in enumerate(per_v):
+    for b, x in lst: Wd[i, b] += x
+keys = {}
+welds = np.array([keys.setdefault(tuple(np.round(VCs[i] * 1000).astype(int)), i) for i in range(NVs)])
+ea = np.array([e.vertices[0] for e in me.edges]); eb = np.array([e.vertices[1] for e in me.edges])
+ea, eb = welds[ea], welds[eb]
+region = (np.abs(VCs[:, 0]) < 0.16) & (VCs[:, 2] > 0.30) & (VCs[:, 2] < 0.98)
+Wm = Wd.copy()
+for i in range(NVs): Wm[welds[i]] = Wd[i] if welds[i] == i else Wm[welds[i]]
+for it in range(25):
+    acc_ = np.zeros_like(Wm); cnt_ = np.zeros(NVs)
+    np.add.at(acc_, ea, Wm[eb]); np.add.at(acc_, eb, Wm[ea]); np.add.at(cnt_, ea, 1); np.add.at(cnt_, eb, 1)
+    avg = acc_ / np.maximum(cnt_, 1)[:, None]
+    m = region & (cnt_ > 0)
+    Wm[m] = 0.5 * Wm[m] + 0.5 * avg[m]
+Wm = Wm[welds]
+nsm = 0
+for i in np.nonzero(region)[0]:
+    order = np.argsort(-Wm[i])[:4]
+    tot = Wm[i, order].sum()
+    if tot <= 1e-6: continue
+    per_v[i] = [(int(b), float(Wm[i, b] / tot)) for b in order]; nsm += 1
+print('pesos suavizados entre as pernas', nsm)
+if not HERO:
+    # monstro: penduricalhos soltos (crânios, bolsas, contas) são ilhas pequenas da malha com pesos misturados
+    # (metade quadril, metade coxa) que esticavam ao andar e no golpe. Cada ilha pequena fica rígida no osso que
+    # mais pesa nela.
+    NVm = len(me.vertices)
+    VCm = np.array([v.co[:] for v in me.vertices])
+    keym = {}
+    weldm = np.array([keym.setdefault(tuple(np.round(VCm[i] * 1000).astype(int)), i) for i in range(NVm)])
+    par = list(range(NVm))
+    def root(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    for i in range(NVm): par[root(i)] = root(int(weldm[i]))
+    for e in me.edges:
+        a, b = root(e.vertices[0]), root(e.vertices[1])
+        if a != b: par[a] = b
+    groups = {}
+    for i in range(NVm): groups.setdefault(root(i), []).append(i)
+    nrig = 0
+    for vs in groups.values():
+        if len(vs) > 400: continue
+        tot = {}
+        for i in vs:
+            for b, x in per_v[i]: tot[b] = tot.get(b, 0) + x
+        best = max(tot, key=tot.get)
+        for i in vs: per_v[i] = [(best, 1.0)] + [(0, 0.0)] * 3
+        nrig += 1
+    print('ilhas rígidas', nrig)
+if CAPE:
+    # ---------------------------------------------------------------- capa: 3 ossos de balanço (Cape0..2, índices 15..17)
+    # A capa é o tecido azul atrás do tronco. Os vértices dela passam do peito para uma corrente de 3 ossos que o jogo
+    # balança por mola (CapeSway.cs): o topo continua preso aos ombros, a barra é quem mais balança.
+    NV = len(me.vertices)
+    vcol = np.zeros((NV, 3)); cnt = np.zeros(NV); np.add.at(vcol, li, col); np.add.at(cnt, li, 1); vcol /= np.maximum(cnt, 1)[:, None]
+    VC = np.array([v.co[:] for v in me.vertices])
+    blue = (vcol[:, 2] > vcol[:, 0] * 1.15) & (vcol[:, 2] > vcol[:, 1] * 1.05)
+    cand = blue & (VC[:, 1] > 0.02) & (VC[:, 2] > 0.35) & (VC[:, 2] < 1.40)
+    # só as ilhas grandes (a capa em si); manchas azuis soltas nas pernas e nos braços ficam como estão
+    # (o glTF duplica vértices nas costuras de UV: solda por posição antes de juntar as ilhas)
+    key = {}
+    weld = np.array([key.setdefault(tuple(np.round(VC[i] * 1000).astype(int)), i) for i in range(NV)])
+    adj = [[] for _ in range(NV)]
+    for i in range(NV):
+        if weld[i] != i: adj[i].append(weld[i]); adj[weld[i]].append(i)
+    for e in me.edges:
+        a, b = e.vertices
+        if cand[a] and cand[b]: adj[a].append(b); adj[b].append(a)
+    cape = np.zeros(NV, bool); seen = np.zeros(NV, bool)
+    for st in np.nonzero(cand)[0]:
+        if seen[st]: continue
+        comp = [st]; seen[st] = True; k = 0
+        while k < len(comp):
+            for nb in adj[comp[k]]:
+                if not seen[nb]: seen[nb] = True; comp.append(nb)
+            k += 1
+        if len(comp) >= 40: cape[comp] = True
+    CV = VC[cape]
+    z_top, z_bot = CV[:, 2].max(), CV[:, 2].min()
+    CAPE_T = (0.0, 0.42, 0.76)          # posição de cada osso ao longo da capa (0 = ombros, 1 = barra)
+    def at_t(t):
+        zz = z_top - t * (z_top - z_bot)
+        band = CV[np.abs(CV[:, 2] - zz) < 0.06]
+        return Vector((float(np.median(CV[:, 0])), float(np.median(band[:, 1])), float(zz)))
+    cape_pos = [at_t(t) for t in CAPE_T]
+    cape_pos[0].z -= 0.03              # pivô um pouco abaixo da costura dos ombros
+    NODES = [(-1, -0.12)] + [(15 + i, t) for i, t in enumerate(CAPE_T)]   # -1 = peito (topo preso)
+    def tent(t):
+        out = {}
+        for j, (b, tb) in enumerate(NODES):
+            lo = NODES[j - 1][1] if j > 0 else None; hi = NODES[j + 1][1] if j + 1 < len(NODES) else None
+            if t <= tb: w = 1.0 if lo is None else max(0.0, (t - lo) / (tb - lo))
+            else: w = 1.0 if hi is None else max(0.0, (hi - t) / (hi - tb))
+            if w > 0: out[1 if b < 0 else b] = out.get(1 if b < 0 else b, 0) + w
+        return out
+    for i in np.nonzero(cape)[0]:
+        t = float((z_top - VC[i, 2]) / (z_top - z_bot))
+        k = min(1.0, max(0.0, t / 0.15)); k = k * k * (3 - 2 * k)      # topo: mistura com os pesos originais
+        acc = {}
+        for b, x in per_v[i]:
+            if x > 0: acc[b] = acc.get(b, 0) + x * (1 - k)
+        for b, x in tent(t).items(): acc[b] = acc.get(b, 0) + x * k
+        lst = sorted(acc.items(), key=lambda q: -q[1])[:4]
+        tot = sum(x for _, x in lst)
+        per_v[i] = ([(b, x / tot) for b, x in lst] + [(0, 0.0)] * 4)[:4]
+    print('capa', int(cape.sum()), 'vértices; z', round(z_bot, 3), '..', round(z_top, 3), '; ossos', [tuple(round(c, 3) for c in p) for p in cape_pos])
 
 while len(me.uv_layers) < 2: me.uv_layers.new(name='MatId')
 me.uv_layers[1].name = 'MatId'
@@ -358,7 +432,8 @@ empty('Chest', J['Spine1'], o)
 empty('ForeArmL', J['LeftForeArm'] - J['LeftArm'], E['ArmL']); empty('HandL', J['LeftHand'] - J['LeftArm'], E['ArmL'])
 empty('ForeArmR', J['RightForeArm'] - J['RightArm'], E['ArmR']); empty('HandR', J['RightHand'] - J['RightArm'], E['ArmR'])
 # joelho e tornozelo sem marcador: o SkinRig usa as alturas padrão, as mesmas dos pesos das pernas
-for i, cp in enumerate(cape_pos): empty('Cape%d' % i, cp, o)   # o SkinRig monta a corrente Cape0 > Cape1 > Cape2
+if CAPE:
+    for i, cp in enumerate(cape_pos): empty('Cape%d' % i, cp, o)   # o SkinRig monta a corrente Cape0 > Cape1 > Cape2
 bpy.context.view_layer.update()
 for x in bpy.data.objects: x.select_set(True)
 bpy.context.view_layer.objects.active = o

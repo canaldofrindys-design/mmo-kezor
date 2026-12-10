@@ -40,8 +40,10 @@ namespace Kezor.Client
             v.transform.position = v.Target = v._lastPos = v._segFrom = v._segTo = pos;
             v._phase = Random.value * 10f;
             v._anim = rig.Root.GetComponentInChildren<Animator>();
-            // heróis e NPCs humanos: esqueleto com pele e animações feitas no Blender (Anim/Heroi)
-            if (kind == EntityKind.Player && rig.ArmR != null && rig.LegL != null && !rig.Bouncy && !rig.Hover && KezorAnim.Hero is KezorAnim ka)
+            // heróis e NPCs humanos: esqueleto com pele e animações feitas no Blender (Anim/Heroi). Monstro humanoide
+            // convertido com as juntas marcadas (kezor_cavaleiro.py --monstro, ex.: Sacerdote Ossário) usa o mesmo esqueleto
+            bool skinned = kind == EntityKind.Player || SkinRig.Marker(rig.Body, "Chest") != null;
+            if (skinned && rig.ArmR != null && rig.LegL != null && !rig.Bouncy && !rig.Hover && KezorAnim.Hero is KezorAnim ka)
             {
                 try { if (SkinRig.Build(rig, ka)) v._clips = ka; }
                 catch (System.Exception e) { Debug.LogWarning("[Kezor] esqueleto do herói falhou: " + e.Message); }

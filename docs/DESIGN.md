@@ -18,18 +18,18 @@ Online clássico (`docs/MECANICAS_MU.md`; as seções das outras classes ficaram
 |---|---|---|---|---|
 | Guardião Rúnico | GUA | 28/20/25/10 | 5 | 2,3 (corpo a corpo) |
 
-**Modelo do herói** (2026-12-10): cavaleiro sombrio de capa rasgada (gerado no Tripo, esqueleto Mixamo), convertido por
-`Art/scripts/kezor_cavaleiro.py`: pose neutra, capa que voava cortada, cores da textura passadas para a cor de vértice,
-pesos dos ossos Mixamo somados nos 15 ossos do jogo e as juntas do modelo marcadas (o SkinRig e a arma na mão usam elas).
-Correção de 2026-12-10 (o herói estava escuro, borrado e andava torto): o jogo usa as texturas do próprio modelo
-(`Resources/Models/Textures/<nome>_Base/_Normal/_Mask`, caminho `_UseMaps` do Kezor/LowPoly, `ModelLibrary.MappedMaterial`);
-o script endireita quadril, coluna e ombros, gira a cabeça para a frente (vinha virada 90°), deixa pernas e pés retos e
-calcula os pesos das pernas pela altura com as juntas padrão do jogo (o esqueleto do Tripo tinha a perna esquerda 10% mais curta).
-Pedaços da capa presos aos braços e às pernas passam para o peito e o quadril. Não é T-pose: o esqueleto do jogo
-(`Anim/Heroi.txt`) tem os braços para baixo no repouso, e o modelo segue esse repouso.
-A capa tem 3 ossos próprios (Cape0..2) e balança por mola no cliente (`CapeSway.cs`, só visual): andar e correr
-levantam a capa para trás (até 55°), andar de lado e virar jogam a barra para o lado (até 28°), parado ela ondula de leve;
-para a frente ela não passa de 4°, então não atravessa as pernas. Sem física da Unity: algumas contas por herói por quadro.
+**Modelo do herói** (2026-12-10, troca do mesmo dia): cavaleiro de armadura de aço, elmo aberto, tabardo vermelho e escudo
+redondo nas costas ("knight armor", Tripo, esqueleto Mixamo, T-pose simétrica), convertido por `Art/scripts/kezor_cavaleiro.py`.
+O primeiro cavaleiro (capa azul rasgada) saiu: vinha numa pose torta, com a cabeça virada e uma perna mais curta no esqueleto.
+O script baixa braços e pernas para o repouso do jogo (`Anim/Heroi.txt`, braços para baixo), soma os ossos Mixamo nos 15 do
+jogo, calcula os pesos das pernas pela altura com as juntas padrão, suaviza os pesos do pano entre as pernas (o tabardo
+rasgava ao abrir o passo) e marca as juntas do modelo (o SkinRig e a arma na mão usam elas). O jogo usa as texturas do
+próprio modelo (`Resources/Models/Textures/<nome>_Base/_Normal/_Mask`, caminho `_UseMaps` do Kezor/LowPoly,
+`ModelLibrary.MappedMaterial`). O balanço de capa (`CapeSway.cs`, ossos Cape0..2) continua no cliente para um modelo com
+capa; o cavaleiro atual não tem capa.
+**Sacerdote Ossário** (2026-12-10): o modelo é um xamã de máscara de crânio com chifres (Tripo), convertido pelo mesmo script com
+`--monstro`. Monstro cujo modelo tem a junta marcada `Chest` usa o esqueleto e as animações do herói (`EntityView.Create`);
+penduricalhos soltos ficam rígidos no osso que mais pesa neles.
 
 Nível máx. 400 · tabela de experiência do MU (ver `docs/MECANICAS_MU.md`).
 **Renascimento**: no nível 400, custa 1.000.000 × (renascimentos+1) de ouro; volta ao nível 1 com atributos base e 500 pontos por renascimento (máx. 50).
