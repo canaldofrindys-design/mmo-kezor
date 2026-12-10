@@ -193,17 +193,17 @@ namespace Kezor.Client
             { 27, "Monsters/NomadeRessequido" }, { 28, "Monsters/VidenteAreias" }, { 57, "Monsters/TiranoSalRubro" },
             { 29, "Monsters/SanguessugaLugubre" }, { 30, "Monsters/OgroLodo" }, { 31, "Monsters/Lamentadora" }, { 32, "Monsters/GuardiaoAfogado" }, { 58, "Monsters/AfogadorAncestral" },
             { 33, "Monsters/SentinelaPartida" }, { 34, "Monsters/CaoBrasaNegra" }, { 35, "Monsters/ColossoRachado" }, { 36, "Monsters/JuizSemRosto" }, { 37, "Monsters/ArautoRuptura" }, { 59, "Monsters/ReiPartido" },
-            { 38, "Monsters/FaiscaFaminta" }, { 39, "Monsters/CarvoeiroOco" }, { 40, "Monsters/AticadorCinzas" }, { 41, "Monsters/BrutoEscoria" }, { 62, "Monsters/DevoradorBrasas" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
+            { 38, "Monsters/FaiscaFaminta" }, { 39, "Monsters/CarvoeiroOco" }, { 40, "Monsters/AticadorCinzas" }, { 41, "Monsters/BrutoEscoria" }, { 62, "Monsters/DevoradorBrasas" },
+            { 54, "Monsters/EstilhacoFenda" }, { 53, "Monsters/ColossoGeadaRubra" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
-        /// Monstros da Escarpa reaproveitam modelos existentes com outra cor (tinta multiplicada no shader):
-        /// id do monstro → (id do modelo base, cor).
+        /// Monstro que reaproveita o modelo de outro com outra cor (tinta multiplicada no shader):
+        /// id do monstro → (id do modelo base, cor). Vazio desde a Direção 2.0 (todos têm modelo próprio);
+        /// fica para um monstro novo que ainda não tenha modelo.
         /// </summary>
         public static readonly Dictionary<int, (int baseId, Color tint)> MonsterSkins = new Dictionary<int, (int, Color)>
         {
-            { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
-            { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
         };
 
         private static readonly Dictionary<int, string> MonsterNames = new Dictionary<int, string>

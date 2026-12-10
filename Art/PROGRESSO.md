@@ -65,6 +65,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Atiçador de Cinzas (Direção 2.0, `kezor_monsters2.py`, id 40; pivôs humanos) | Monsters/AticadorCinzas.fbx | 5 086 |
 | Bruto de Escória (Direção 2.0, `kezor_monsters2.py`, id 41; pivôs do golem) | Monsters/BrutoEscoria.fbx | 3 600 |
 | Devorador de Brasas (Direção 2.0, `kezor_monsters2.py`, id 62, chefe; pivôs do golem) | Monsters/DevoradorBrasas.fbx | 8 568 |
+| Estilhaço da Fenda (Direção 2.0, `kezor_monsters2.py`, id 54; pivôs humanos) | Monsters/EstilhacoFenda.fbx | 1 668 |
+| Colosso da Geada Rubra (Direção 2.0, `kezor_monsters2.py`, id 53, chefe; pivôs humanos) | Monsters/ColossoGeadaRubra.fbx | 1 920 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -645,3 +647,10 @@ duas fileiras de dentes e a garganta acesa. Cabeça baixa com chifres de carvão
 braços longos com garras de obsidiana e um punhado de brasas na mão esquerda. Antes ele usava o modelo do Arauto das Cinzas
 (flutuante); agora anda com pivôs do golem. Prévia: `Art/previews/devorador_brasas.png`. Com ele, a Vigília da Chama não usa
 mais nenhum recolor.
+Estilhaço da Fenda (`build_estilhaco()`) e Colosso da Geada Rubra (`build_colosso_geada()`), exportados juntos com
+`export_v2(['EstilhacoFenda', 'ColossoGeadaRubra'])`: os dois da Fenda da Geada Rubra, facetados de propósito (gelo lascado). O
+Estilhaço é um caçador curvado de lascas de gelo com veios rubros saindo do núcleo, lâmina longa de gelo na direita, três garras
+na esquerda e lascas soltas pairando atrás. O Colosso tem o peito rachado com coração rubro, ombros de geleira com neve, punhos de
+rocha e, como peça marcante de chefe, um cristal rubro enorme brotando das costas como chama congelada. Prévias:
+`Art/previews/estilhaco_fenda.png` e `Art/previews/colosso_geada_rubra.png`. Com eles, `Models.MonsterSkins` ficou vazio: nenhum
+monstro usa mais o modelo de outro com outra cor.

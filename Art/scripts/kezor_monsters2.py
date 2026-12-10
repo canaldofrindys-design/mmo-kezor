@@ -3275,6 +3275,149 @@ def build_devorador():
     return r.name
 
 
+# ================================================================ Fenda da Geada Rubra
+def estilhaco_fenda(coll, name='EstilhacoFenda', cat='Monsters'):
+    """Caçador rápido que sai da Fenda da Geada Rubra: corpo curvado de lascas de gelo turvo com veios rubros acesos por
+    dentro e crosta de geada branca nas juntas, cabeça de feixe de lascas com uma fresta rubra, braço direito que termina numa
+    lâmina longa de gelo e esquerdo com três garras de lasca. Lascas soltas pairam atrás dos ombros. Pivôs humanos."""
+    ice = mat('RimeIce', '#a9c7d6', rough=0.3)
+    iceD = mat('RimeIceDeep', '#6f93a8', rough=0.3)
+    snow = mat('RimeSnow', '#eef2f4')
+    rock = mat('RimeRock', '#4c4f57', rough=0.95)
+    core = mat('RimeCoreGlow', '#ff4a4a', emit=4.0)
+    vein = mat('RimeVeinGlow', '#d8394a', emit=1.6)
+    P = hparts(1.0)
+    b = P['Body']
+    # tronco curvado de lascas
+    b.ico((0, 0.02, 1.22), (0.22, 0.16, 0.24), iceD, jit=0.2, seed=900)
+    b.ico((0, 0.0, 0.98), (0.16, 0.12, 0.14), rock, jit=0.2, seed=901)
+    _crystal_cluster(b, (0.0, 0.1, 1.32), 5, 0.38, ice, seed=902, up=(0, 0.7, 0.7))
+    _crystal_cluster(b, (0.15, 0.05, 1.38), 3, 0.25, iceD, seed=903, up=(0.6, 0.4, 0.7))
+    b.gem((0.02, -0.15, 1.22), 0.05, 0.14, core)
+    for k in range(5):   # veios rubros saindo do núcleo
+        a = math.radians(k * 72 + 20)
+        b.seg((0.02 + math.cos(a) * 0.04, -0.15, 1.22 + math.sin(a) * 0.05), (0.02 + math.cos(a) * 0.18, -0.12, 1.22 + math.sin(a) * 0.2),
+              0.018, vein, w2=0.006, d=0.015)
+    for xs in (-1, 1):   # ombros de geada
+        b.ico((xs * 0.22, 0.0, 1.4), (0.09, 0.09, 0.07), snow, jit=0.25, seed=905 + xs)
+    # lascas soltas pairando atrás
+    for k, (x, y, z) in enumerate(((0.28, 0.3, 1.6), (-0.22, 0.34, 1.55), (0.05, 0.42, 1.72))):
+        b.tf(loc=(x, y, z), rot=(20 * k - 20, 15, 30 * k))
+        loft(b, [(0, 0, -0.08, 0.0, 0.0), (0, 0, 0.0, 0.035, 0.03, 2), (0, 0, 0.12, 0.0, 0.0)], ice if k % 2 else iceD, n=6)
+        b.reset()
+    # braço direito: lâmina longa de gelo
+    a = P['ArmR']
+    a.ico((-0.29, 0.0, 1.24), (0.07, 0.07, 0.14), iceD, jit=0.2, seed=910)
+    a.ico((-0.31, -0.04, 1.0), (0.06, 0.06, 0.12), ice, jit=0.2, seed=911)
+    a.ico((-0.31, -0.06, 0.86), (0.05, 0.05, 0.05), snow, jit=0.25, seed=912)
+    a.tf(loc=(-0.31, -0.1, 0.82), rot=(150, 0, 0))
+    loft(a, [(0, 0, -0.05, 0.03, 0.06, 1.2), (0, 0, 0.3, 0.02, 0.07, 1.2), (0, 0, 0.62, 0.0, 0.0)], ice, n=4)
+    a.seg((0, -0.0, 0.0), (0, 0.0, 0.5), 0.012, vein, w2=0.003, d=0.045)
+    a.reset()
+    # braço esquerdo: três garras de lasca
+    a = P['ArmL']
+    a.ico((0.29, 0.0, 1.24), (0.07, 0.07, 0.14), iceD, jit=0.2, seed=915)
+    a.ico((0.31, -0.04, 1.0), (0.06, 0.06, 0.12), ice, jit=0.2, seed=916)
+    a.ico((0.31, -0.07, 0.84), (0.06, 0.05, 0.05), rock, jit=0.25, seed=917)
+    for f in (-1, 0, 1):
+        a.seg((0.31 + f * 0.03, -0.09, 0.8), (0.32 + f * 0.05, -0.2, 0.6), 0.03, ice, w2=0.004, d=0.03)
+    # pernas de lascas, pés de rocha com geada
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.12 * side
+        l.ico((x, 0.0, 0.72), (0.08, 0.08, 0.16), iceD, jit=0.2, seed=920 + side)
+        l.ico((x, -0.03, 0.34), (0.07, 0.07, 0.21), ice, jit=0.2, seed=922 + side)
+        l.box((x, -0.06, 0.06), (0.12, 0.24, 0.12), rock, top=(0.8, 0.6))
+        l.ico((x, -0.06, 0.13), (0.08, 0.12, 0.03), snow, jit=0.25, seed=924 + side)
+    # cabeça: feixe de lascas com fresta rubra
+    h = P['Head']
+    h.ico((0, -0.04, 1.56), (0.11, 0.11, 0.11), iceD, jit=0.2, seed=930)
+    h.box((0, -0.15, 1.56), (0.12, 0.02, 0.022), core)
+    _crystal_cluster(h, (0, 0.0, 1.62), 5, 0.26, ice, seed=931, up=(0, 0.6, 0.8))
+    return finish(name, cat, coll, P)
+
+
+def build_estilhaco():
+    """Monta o Estilhaço da Fenda na coleção Monsters (facetado: gelo lascado) e devolve o nome."""
+    c = collection('Monsters')
+    r = estilhaco_fenda(c)
+    r.location = (188, 10, 0)
+    midpoly(r, level=0, sharp_deg=35)
+    return r.name
+
+
+def colosso_geada_rubra(coll, name='ColossoGeadaRubra', cat='Monsters'):
+    """Chefe da Fenda da Geada Rubra: colosso de geleira e rocha escura com o peito rachado mostrando um coração de cristal
+    rubro, veios vermelhos acesos correndo pelo gelo, ombros de geleira com neve e punhos de rocha. A peça marcante: um cristal
+    rubro enorme que brota das costas como uma chama congelada, cercado de espinhos de gelo azul. Cabeça baixa de gelo com
+    chifres de lasca e olhos rubros. Pivôs humanos."""
+    ice = mat('RimeIce', '#a9c7d6', rough=0.3)
+    iceD = mat('RimeIceDeep', '#6f93a8', rough=0.3)
+    snow = mat('RimeSnow', '#eef2f4')
+    rock = mat('RimeRock', '#4c4f57', rough=0.95)
+    rockD = mat('RimeRockDark', '#33353c', rough=0.95)
+    red = mat('CrimsonCrystal', '#b8303a', rough=0.3)
+    core = mat('RimeCoreGlow', '#ff4a4a', emit=4.0)
+    vein = mat('RimeVeinGlow', '#d8394a', emit=1.6)
+    P = hparts(1.0)
+    b = P['Body']
+    b.ico((0, 0.02, 1.18), (0.34, 0.26, 0.3), iceD, jit=0.15, seed=940)
+    b.ico((0, 0.02, 0.94), (0.26, 0.2, 0.14), rockD, jit=0.15, seed=941)
+    # peito rachado com o coração rubro
+    for xs in (-1, 1):
+        b.ico((xs * 0.13, -0.2, 1.2), (0.12, 0.08, 0.2), ice, jit=0.25, seed=942 + xs)
+    b.gem((0, -0.22, 1.2), 0.08, 0.2, core)
+    for k in range(6):
+        a = math.radians(k * 60 + 10)
+        b.seg((math.cos(a) * 0.06, -0.24, 1.2 + math.sin(a) * 0.07), (math.cos(a) * 0.3, -0.18, 1.2 + math.sin(a) * 0.26), 0.022, vein, w2=0.006, d=0.018)
+    # ombros de geleira com neve
+    for xs, s2 in ((1, 1.0), (-1, 0.85)):
+        b.ico((xs * 0.36, 0.0, 1.4), (0.18 * s2, 0.18 * s2, 0.12 * s2), rock, jit=0.18, seed=945 + xs)
+        b.ico((xs * 0.36, 0.01, 1.49), (0.17 * s2, 0.16 * s2, 0.05), snow, jit=0.2, seed=947 + xs)
+    # o cristal rubro das costas, chama congelada, cercado de espinhos de gelo
+    b.tf(loc=(0.03, 0.24, 1.35), rot=(-18, 6, 0))
+    loft(b, [(0, 0, -0.1, 0.12, 0.1, 2), (0, 0, 0.4, 0.13, 0.11, 2), (0, 0.04, 0.7, 0.08, 0.07, 2), (0, 0.06, 0.95, 0.0, 0.0)], red, n=6)
+    for k, (ox, h2, tilt) in enumerate(((0.12, 0.5, 25), (-0.12, 0.6, -22), (0.2, 0.35, 40), (-0.18, 0.4, -38))):
+        b.tf(loc=(0.03 + ox, 0.26, 1.35), rot=(-18, 6 + tilt, 0))
+        loft(b, [(0, 0, -0.05, 0.06, 0.05, 2), (0, 0, h2 * 0.7, 0.05, 0.045, 2), (0, 0, h2, 0.0, 0.0)], red if k % 2 else ice, n=6)
+    b.reset()
+    blob(b, (0.03, 0.3, 1.45), 0.06, core, n=8, rings=4)
+    _crystal_cluster(b, (-0.2, 0.18, 1.48), 3, 0.3, ice, seed=950, up=(-0.5, 0.5, 0.8))
+    _crystal_cluster(b, (0.25, 0.16, 1.5), 3, 0.3, iceD, seed=951, up=(0.5, 0.5, 0.8))
+    # braços de gelo com punhos de rocha
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.36 * side
+        a.ico((x, 0.0, 1.2), (0.11, 0.11, 0.18), ice, jit=0.15, seed=955 + side)
+        a.ico((x * 1.03, -0.03, 0.92), (0.1, 0.1, 0.15), iceD, jit=0.15, seed=957 + side)
+        a.ico((x * 1.05, -0.05, 0.7), (0.13, 0.13, 0.11), rock, jit=0.18, seed=959 + side)
+        a.seg((x * 1.1, -0.1, 1.1), (x * 1.08, -0.12, 0.82), 0.014, vein, d=0.014)
+        _crystal_cluster(a, (x * 1.1, 0.03, 0.76), 3, 0.14, red if side > 0 else ice, seed=961 + side, up=(side * 0.6, 0.2, 0.4))
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.15 * side
+        l.ico((x, 0.0, 0.68), (0.1, 0.11, 0.2), iceD, jit=0.15, seed=965 + side)
+        l.ico((x, -0.02, 0.32), (0.11, 0.11, 0.2), rock, jit=0.15, seed=967 + side)
+        l.box((x, -0.05, 0.07), (0.17, 0.27, 0.14), rockD, top=(0.8, 0.7))
+        l.ico((x, -0.05, 0.15), (0.1, 0.14, 0.03), snow, jit=0.2, seed=969 + side)
+    # cabeça baixa de gelo, chifres de lasca, olhos rubros
+    h = P['Head']
+    h.ico((0, -0.06, 1.55), (0.12, 0.12, 0.11), ice, jit=0.15, seed=970)
+    h.box((0, -0.16, 1.6), (0.2, 0.06, 0.04), rock, top=(0.8, 1.0))
+    for xs in (-1, 1):
+        h.box((xs * 0.045, -0.175, 1.56), (0.04, 0.012, 0.018), core)
+        h.tf(loc=(xs * 0.09, -0.04, 1.62), rot=(-10, xs * 35, 0))
+        loft(h, [(0, 0, 0.0, 0.035, 0.03, 2), (0, 0.02, 0.12, 0.025, 0.02, 2), (0, 0.05, 0.22, 0.0, 0.0)], iceD, n=6)
+        h.reset()
+    return finish(name, cat, coll, P)
+
+
+def build_colosso_geada():
+    """Monta o Colosso da Geada Rubra na coleção Monsters (facetado: gelo e rocha) e devolve o nome."""
+    c = collection('Monsters')
+    r = colosso_geada_rubra(c)
+    r.location = (192, 10, 0)
+    midpoly(r, level=0, sharp_deg=35)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
