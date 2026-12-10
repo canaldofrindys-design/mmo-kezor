@@ -433,12 +433,18 @@ namespace Kezor.Core.Characters
             {
                 Experience -= ExpToNext(Level);
                 Level++; gained++;
-                FreePoints += Def.PointsPerLevel;
+                FreePoints += PointsPerLevelNow;
             }
             if (Level >= MaxLevel) { Experience = 0; if (!Ascension.Unlocked && Rebirths >= MaxRebirths) { Ascension.Unlocked = true; Ascension.Touch(); } }
             if (gained > 0) { Hp = MaxHp; Mp = MaxMp; }
             return gained;
         }
+
+        /// <summary>
+        /// Pontos de atributo por nível (Direção 2.0, progression.md): os da classe até o 1º ofício; depois dele, 3/5 disso
+        /// (5 → 3, 7 → 4), porque a profissão passa a dar o crescimento do papel.
+        /// </summary>
+        public int PointsPerLevelNow => ProfessionId == 0 ? Def.PointsPerLevel : Math.Max(1, Def.PointsPerLevel * 3 / 5);
 
         // ----- Morte custa experiência (Direção 2.0, progression.md "Direção 2.0") -----
         /// <summary>% da experiência do nível perdida ao morrer (o dobro para o caótico).</summary>

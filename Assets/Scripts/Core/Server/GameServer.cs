@@ -1061,7 +1061,8 @@ namespace Kezor.Core.Server
             }
             int sumLv = recipients.Sum(r => r.Level);
             bool setParty = recipients.Select(r => r.Class).Distinct().Count() == recipients.Count;
-            double pool = BaseExpFor(sumLv / recipients.Count, m.Def.Level) * Party.ExpPercent(recipients.Count, setParty) / 100.0;
+            int rolePct = Party.RoleBonusPercent(recipients.Select(r => r.Profession?.PartyRole ?? PartyRole.None), recipients.Count);
+            double pool = BaseExpFor(sumLv / recipients.Count, m.Def.Level) * (Party.ExpPercent(recipients.Count, setParty) + rolePct) / 100.0;
             pool *= 1.0 + _rng.Next(0, 501) / 1000.0;
             pool *= _opt.ExperienceRate;
             long ownerExp = 0;
@@ -1089,7 +1090,7 @@ namespace Kezor.Core.Server
                 {
                     RankUpdate(r);
                     BroadcastNear(r.MapId, r.X, r.Z, $"@EV LVL;{r.Id};{r.Level}");
-                    Sys(r, $"Subiu para o nível {r.Level}! +{lv * r.Def.PointsPerLevel} pontos de atributo (tecla C).");
+                    Sys(r, $"Subiu para o nível {r.Level}! +{lv * r.PointsPerLevelNow} pontos de atributo (tecla C).");
                 }
             }
 

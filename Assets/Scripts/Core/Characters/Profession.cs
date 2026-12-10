@@ -17,6 +17,9 @@ namespace Kezor.Core.Characters
     /// var next = ProfessionCatalog.Choices(heroi);            // o que o herói pode escolher agora
     /// var why = ProfessionCatalog.CanChange(heroi, next[0]);  // "" = pode
     /// </code></example>
+    /// <summary>Papel no grupo para o bônus de experiência (combate-de-grupo.md, "Bônus por papéis").</summary>
+    public enum PartyRole { None = 0, Front = 1, Healer = 2, Support = 3, Damage = 4 }
+
     public sealed class ProfessionDefinition
     {
         public int Id;
@@ -32,6 +35,18 @@ namespace Kezor.Core.Characters
         public string Role = "";
         public string Description = "";
         public ProfessionBonus Bonus;
+
+        /// <summary>
+        /// Papel que conta no bônus de grupo: os caminhos de linha de frente (Guardião 1, Punho 1), de cura (Invocadora 1) e de
+        /// suporte (Comandante 1) são papéis-chave; o resto é dano.
+        /// </summary>
+        public PartyRole PartyRole => (Class, Path) switch
+        {
+            (CharacterClass.Warden, 1) or (CharacterClass.EmberFist, 1) => PartyRole.Front,
+            (CharacterClass.Invoker, 1) => PartyRole.Healer,
+            (CharacterClass.Commander, 1) => PartyRole.Support,
+            _ => PartyRole.Damage,
+        };
 
         public int MinLevel => ProfessionCatalog.TierLevel(Tier);
         public long GoldCost => ProfessionCatalog.TierCost(Tier);

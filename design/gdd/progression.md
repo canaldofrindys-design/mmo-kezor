@@ -217,6 +217,9 @@ Parte da conversão descrita em `direcao-mundo-aberto.md` (área 3). Implementad
 - **Sem perda:** abaixo do nível 10, no nível máximo, na Arena, na guerra de guildas e na batalha do cerco.
 - **Ritmo do servidor:** o servidor dedicado e o servidor do editor sobem com taxa de experiência **0,5x** por padrão
   (`--exp`/`KEZOR_EXP` e `ServerBootstrap.experienceRate` mudam). Os testes seguem em 1x.
+- **Menos pontos depois do 1º ofício.** Até trocar de profissão o herói ganha os pontos da classe por nível (5 ou 7);
+  depois do 1º ofício ganha 3/5 disso (5 → 3, 7 → 4), porque a profissão passa a dar o crescimento do papel
+  (`Character.PointsPerLevelNow`; teste `GroupCombatTests.PointsPerLevelDropAfterTheFirstProfession`).
 - **Tuning:** `DeathExpLossPercent` (faixa segura 1–10), `DeathExpMinLevel` (5–20), taxa do servidor (0,25–1x).
 - **Próxima etapa (registrada em `direcao-mundo-aberto.md` §4):** teto de nível 85 sem renascimento, com rebalanceamento
   de monstros, mapas e itens.

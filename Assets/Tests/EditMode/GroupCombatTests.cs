@@ -98,5 +98,46 @@ namespace Kezor.Tests
             StringAssert.StartsWith("OK", gs.Handle(1, $"ATTACK {m.Id}"));
             Assert.AreEqual($"OK alvo {m.Id}", gs.Handle(2, "ASSIST Lider"));
         }
+
+        [Test]
+        public void KeyRolesComeFromTheFirstPathOfTheirClasses()
+        {
+            PartyRole RoleOf(CharacterClass c, int path) => ProfessionCatalog.All.First(p => p.Class == c && p.Path == path && p.Tier == 1).PartyRole;
+            Assert.AreEqual(PartyRole.Front, RoleOf(CharacterClass.Warden, 1));
+            Assert.AreEqual(PartyRole.Front, RoleOf(CharacterClass.EmberFist, 1));
+            Assert.AreEqual(PartyRole.Healer, RoleOf(CharacterClass.Invoker, 1));
+            Assert.AreEqual(PartyRole.Support, RoleOf(CharacterClass.Commander, 1));
+            Assert.AreEqual(PartyRole.Damage, RoleOf(CharacterClass.Arcanist, 1));
+            Assert.AreEqual(PartyRole.Damage, RoleOf(CharacterClass.Warden, 2));
+            foreach (var p in ProfessionCatalog.All)   // o papel é do caminho: segue igual nos três ofícios
+                Assert.AreEqual(RoleOf(p.Class, p.Path), p.PartyRole, p.Name);
+        }
+
+        [Test]
+        public void RoleBonusCountsDistinctKeyRolesWithThreeOrMoreMembers()
+        {
+            var full = new[] { PartyRole.Front, PartyRole.Healer, PartyRole.Support, PartyRole.Damage, PartyRole.Damage };
+            Assert.AreEqual(3 * Kezor.Core.Server.Party.RoleBonusPerKeyRole, Kezor.Core.Server.Party.RoleBonusPercent(full, 5));
+            Assert.AreEqual(Kezor.Core.Server.Party.RoleBonusPerKeyRole, Kezor.Core.Server.Party.RoleBonusPercent(new[] { PartyRole.Front, PartyRole.Front, PartyRole.Damage }, 3), "dois tanques contam um papel");
+            Assert.AreEqual(0, Kezor.Core.Server.Party.RoleBonusPercent(new[] { PartyRole.Damage, PartyRole.Damage, PartyRole.None }, 3), "sem papel-chave, sem bônus");
+            Assert.AreEqual(0, Kezor.Core.Server.Party.RoleBonusPercent(new[] { PartyRole.Front, PartyRole.Healer }, 2), "dupla não ganha bônus de papéis");
+        }
+
+        [Test]
+        public void PointsPerLevelDropAfterTheFirstProfession()
+        {
+            var c = new Character(1, "Muro", CharacterClass.Warden, Race.Human);
+            Assert.AreEqual(c.Def.PointsPerLevel, c.PointsPerLevelNow);
+            c.RestoreProgress(20, 0, 0, 0); c.Gold = 10_000_000;
+            Assert.AreEqual("", c.ChangeProfession(ProfessionCatalog.Choices(c).First().Id));
+            Assert.AreEqual(3, c.PointsPerLevelNow, "5 pontos viram 3 depois do 1º ofício");
+            int before = c.FreePoints;
+            c.GainExperience(Character.ExpToNext(c.Level));
+            Assert.AreEqual(before + 3, c.FreePoints);
+            var fist = new Character(2, "Punho", CharacterClass.EmberFist, Race.Cinzan);
+            fist.RestoreProgress(20, 0, 0, 0); fist.Gold = 10_000_000;
+            Assert.AreEqual("", fist.ChangeProfession(ProfessionCatalog.Choices(fist).First().Id));
+            Assert.AreEqual(4, fist.PointsPerLevelNow, "7 viram 4");
+        }
     }
 }

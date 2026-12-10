@@ -71,3 +71,13 @@ usa `SelectedTarget`).
 - [x] Coro cura todo o grupo ao alcance com o bônus da profissão e não cura quem está longe.
 - [x] Desafio Rúnico faz o monstro perto mudar o alvo para o herói e respeita a recarga.
 - [x] `ASSIST` recusa quem não é do grupo e devolve o alvo do membro.
+
+## Bônus por papéis (experiência)
+
+Implementado em `Party.RoleBonusPercent` e `ProfessionDefinition.PartyRole`; testes em `GroupCombatTests`.
+
+- Papéis-chave vêm do **caminho 1** de quatro classes: linha de frente (Guardião e Punho de Brasa), cura (Invocadora) e suporte
+  (Comandante). Os outros caminhos contam como dano. Herói sem profissão não tem papel.
+- Com **3 ou mais** membros no alcance, cada papel-chave diferente soma **+10 pontos** ao % de experiência do grupo
+  (máximo +30). Exemplo: grupo de 5 com classes diferentes = 300% + 30% = 330%.
+- **Tuning:** `RoleBonusPerKeyRole` (5–15), `RoleBonusMinMembers` (2–4).
