@@ -192,7 +192,8 @@ namespace Kezor.Client
             { 17, "Monsters/VigiaOssudo" }, { 18, "Monsters/MortalhaErrante" }, { 19, "Monsters/CarniceiroOssos" }, { 20, "Monsters/SacerdoteOssario" }, { 55, "Monsters/ArquicondeOssario" },
             { 27, "Monsters/NomadeRessequido" }, { 28, "Monsters/VidenteAreias" }, { 57, "Monsters/TiranoSalRubro" },
             { 29, "Monsters/SanguessugaLugubre" }, { 30, "Monsters/OgroLodo" }, { 31, "Monsters/Lamentadora" }, { 32, "Monsters/GuardiaoAfogado" }, { 58, "Monsters/AfogadorAncestral" },
-            { 33, "Monsters/SentinelaPartida" }, { 34, "Monsters/CaoBrasaNegra" }, { 35, "Monsters/ColossoRachado" }, { 36, "Monsters/JuizSemRosto" }, { 37, "Monsters/ArautoRuptura" }, { 59, "Monsters/ReiPartido" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
+            { 33, "Monsters/SentinelaPartida" }, { 34, "Monsters/CaoBrasaNegra" }, { 35, "Monsters/ColossoRachado" }, { 36, "Monsters/JuizSemRosto" }, { 37, "Monsters/ArautoRuptura" }, { 59, "Monsters/ReiPartido" },
+            { 38, "Monsters/FaiscaFaminta" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -204,7 +205,6 @@ namespace Kezor.Client
             { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
             { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
             // Vigília da Chama (design/gdd/event-vigil.md §3.6), até os modelos próprios
-            { 38, (9, new Color(1.45f, 0.95f, 0.55f)) },   // Faísca Faminta: mariposa cor de brasa
             { 39, (8, new Color(0.6f, 0.52f, 0.48f)) },    // Carvoeiro Oco: carniçal de carvão
             { 40, (7, new Color(1.25f, 0.7f, 0.5f)) },     // Atiçador de Cinzas: bruxa laranja-cinza
             { 41, (5, new Color(0.75f, 0.6f, 0.5f)) },     // Bruto de Escória: golem de escória

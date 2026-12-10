@@ -2812,6 +2812,107 @@ def build_rei_partido():
     return r.name
 
 
+# ================================================================ Vigília da Chama
+def faisca_faminta(coll, name='FaiscaFaminta', cat='Monsters'):
+    """Mariposa da Vigília da Chama que come brasa: corpo de penugem chamuscada, abdômen de carvão em anéis com brasa entre
+    eles, olhos compostos acesos, antenas de pena e uma tromba enrolada. Asas de papel queimado (duas por lado), escuras,
+    com a borda em brasa, nervuras de cinza, furos queimados e uma mancha de olho acesa. Patas finas penduradas. Três
+    faíscas orbitam (Orb0..2). Rig da mariposa (Body, WingL/WingR, Orb0..2)."""
+    fuzz = mat('EmberMothFuzz', '#3a302a', rough=0.95)
+    fuzzD = mat('EmberMothFuzzDark', '#221c18', rough=0.95)
+    coal = mat('EmberMothCoal', '#161312', rough=0.9)
+    wingM = mat('EmberMothWing', '#3e3530', rough=0.9)
+    wingD = mat('EmberMothWingDark', '#262020', rough=0.9)
+    ashV = mat('EmberMothAsh', '#6a625a', rough=0.95)
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    eye = mat('EmberMothEye', '#ffb040', emit=2.5)
+    b = B()
+    # tórax peludo e abdômen de carvão em anéis, com brasa entre eles
+    b.ico((0, -0.08, 1.52), (0.16, 0.2, 0.15), fuzz, jit=0.12, seed=600, sub=2, m2=fuzzD, share=0.3)
+    b.tf(loc=(0, 0.08, 1.5), rot=(-105, 0, 0))
+    rings = [(0, 0.0, 0.0, 0.1, 0.1, 2.0)]
+    for k in range(6):
+        z = 0.06 + k * 0.08
+        r = 0.13 - abs(k - 1.5) * 0.015 - k * 0.008
+        rings += [(0, 0.0, z, r, r * 0.95, 2.0), (0, 0.0, z + 0.06, r * 0.86, r * 0.82, 2.0)]
+    rings.append((0, 0.0, 0.58, 0.0, 0.0))
+    mats = []
+    for k in range(len(rings) - 1):
+        mats.append(core if k % 2 == 0 and 0 < k < len(rings) - 2 else coal)
+    loft(b, rings, mats, n=12)
+    b.reset()
+    # colar de penugem
+    for k in range(10):
+        t = 2 * math.pi * k / 10
+        b.seg((math.cos(t) * 0.12, -0.2 + math.sin(t) * 0.05, 1.55 + math.sin(t) * 0.06), (math.cos(t) * 0.18, -0.24 + math.sin(t) * 0.04, 1.46),
+              0.05, fuzzD if k % 2 else fuzz, w2=0.01, d=0.02)
+    # cabeça, olhos compostos, tromba enrolada e antenas de pena
+    b.ico((0, -0.3, 1.54), (0.1, 0.09, 0.09), fuzzD, jit=0.12, seed=601)
+    for xs in (-1, 1):
+        blob(b, (xs * 0.075, -0.34, 1.57), 0.05, eye, n=10, rings=6, sq=(0.8, 1.0, 1.1))
+        pts = [(xs * 0.04, -0.36, 1.62), (xs * 0.12, -0.46, 1.78), (xs * 0.22, -0.5, 1.92), (xs * 0.3, -0.48, 2.02)]
+        for k in range(3):
+            b.seg(pts[k], pts[k + 1], 0.012, fuzzD, w2=0.009)
+            for j in range(3):   # barbas da pena
+                t = (j + 0.5) / 3
+                c = tuple(pts[k][i] + (pts[k + 1][i] - pts[k][i]) * t for i in range(3))
+                b.seg(c, (c[0] + xs * 0.06, c[1] + 0.03, c[2] - 0.03), 0.008, fuzz, w2=0.002, d=0.004)
+    pts = [(0, -0.37, 1.48), (0, -0.42, 1.42), (0, -0.45, 1.36), (0, -0.42, 1.31), (0, -0.38, 1.32)]
+    for k in range(4):
+        b.seg(pts[k], pts[k + 1], 0.012, coal, w2=0.009)
+    b.ico((0, -0.38, 1.32), (0.015, 0.015, 0.015), core, seed=602)
+    # patas finas penduradas
+    for i, (x, y) in enumerate(((0.07, -0.16), (-0.07, -0.16), (0.08, -0.06), (-0.08, -0.06), (0.07, 0.04), (-0.07, 0.04))):
+        xs = 1 if x > 0 else -1
+        knee = (x + xs * 0.1, y - 0.03, 1.34)
+        b.seg((x, y, 1.42), knee, 0.016, coal, w2=0.012)
+        b.seg(knee, (x + xs * 0.12, y - 0.05 + 0.02 * (i // 2), 1.16), 0.012, coal, w2=0.004)
+    parts = []
+    # asas de papel queimado, duas por lado, borda em brasa
+    for side, pname in ((1, 'WingL'), (-1, 'WingR')):
+        w = B()
+        fore = [(0.12, -0.18, 1.58), (0.55, -0.42, 1.78), (0.98, -0.5, 1.92), (1.12, -0.3, 1.78), (1.02, -0.02, 1.62), (0.7, 0.06, 1.55),
+                (0.36, 0.02, 1.52), (0.12, -0.02, 1.52)]
+        hind = [(0.1, 0.0, 1.5), (0.4, 0.08, 1.48), (0.72, 0.2, 1.38), (0.78, 0.44, 1.28), (0.52, 0.56, 1.26), (0.28, 0.42, 1.36),
+                (0.1, 0.16, 1.46)]
+        for pts, m, off in ((fore, wingM, 0.0), (hind, wingD, -0.004)):
+            P2 = [(x * side, y, z + off) for x, y, z in pts]
+            c = tuple(sum(p[i] for p in P2) / len(P2) for i in range(3))
+            n = len(P2)
+            allp = P2 + [c]
+            w.poly(allp, [(k, (k + 1) % n, n) for k in range(n)], m)
+            w.poly(allp, [((k + 1) % n, k, n) for k in range(n)], m)
+            for k in range(1, n - 1):   # borda em brasa (pula a raiz)
+                p0, p1 = P2[k], P2[(k + 1) % n]
+                if k < n - 2:
+                    w.seg(p0, p1, 0.022, ember, w2=0.018, d=0.01)
+            for k in (1, 2, 3):   # nervuras de cinza da raiz até a borda
+                w.seg((P2[0][0], P2[0][1], P2[0][2] + 0.006), (P2[k][0] * 0.92, P2[k][1] * 0.92, P2[k][2] + 0.006), 0.012, ashV, w2=0.006, d=0.004)
+        # mancha de olho acesa e furos queimados
+        blob(w, (0.68 * side, -0.24, 1.72), 0.07, coal, n=10, rings=4, sq=(1.0, 1.0, 0.15))
+        blob(w, (0.68 * side, -0.24, 1.73), 0.035, core, n=8, rings=4, sq=(1.0, 1.0, 0.2))
+        for k, (x, y, z) in enumerate(((0.92, -0.2, 1.76), (0.5, 0.3, 1.36), (0.86, -0.38, 1.85))):
+            blob(w, (x * side, y, z + 0.008), 0.035 - 0.008 * k, ember, n=8, rings=3, sq=(1.0, 1.0, 0.12))
+            blob(w, (x * side, y, z + 0.012), 0.025 - 0.006 * k, coal, n=8, rings=3, sq=(1.0, 1.0, 0.12))
+        parts.append((pname, w, (0.12 * side, 0, 1.5)))
+    for i in range(3):   # faíscas que orbitam
+        o = B()
+        o.ico((0.9, 0, 1.4), (0.045, 0.045, 0.07), core, jit=0.3, seed=610 + i)
+        o.ico((0.9, 0.0, 1.47), (0.02, 0.02, 0.04), eye, jit=0.3, seed=613 + i)
+        parts.append(('Orb%d' % i, o, (0.9, 0, 1.4)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_faisca():
+    """Monta a Faísca Faminta na coleção Monsters, aplica o mid poly (sem subdividir as asas) e devolve o nome."""
+    c = collection('Monsters')
+    r = faisca_faminta(c)
+    r.location = (166, 10, 0)
+    midpoly(r, level=0, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
