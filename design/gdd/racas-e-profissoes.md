@@ -100,3 +100,19 @@ Cada raça tem `BodyHeight` e `BodyWidth` em `RaceDefinition` (o cliente escala 
 | Rochano | 0,86 | 1,12 |
 
 Teste: `RaceProfessionTests.BodyProportionsAreVisualOnlyAndReadable`.
+
+## Traço visual da raça
+
+Além da proporção, cada raça (menos o humano, que é a referência) tem uma peça na cabeça, presa ao osso `Head` como um elmo
+(`Models.RaceTraits`, `Assets/Resources/Models/Equip/Raca_<Raça>.fbx`, fonte `Art/scripts/kezor_racas.py`). Ela só aparece com
+a cabeça descoberta: com elmo equipado o traço não é montado, então nada atravessa o capacete. A amostra da tela de criação
+mostra a raça escolhida (proporção e traço).
+
+| Raça | Traço | Triângulos |
+|---|---|---|
+| Silvano | Orelhas longas de folha varridas para trás, diadema de ramo com três folhas | 2 774 |
+| Umbral | Chifres curvos para trás com anéis de crescimento, orelhas curtas e pontudas | 864 |
+| Cinzano | Crista de basalto com brasa, cristas de pedra sobre os olhos, linha de brasa na têmpora, argolas de pedra | 2 052 |
+| Rochano | Barba em tufos com três tranças e contas de pedra, bigode, quartzo atrás das orelhas | 1 964 |
+
+Puramente visual: não muda colisão, alcance nem atributos.

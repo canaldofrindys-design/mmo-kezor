@@ -225,8 +225,21 @@ namespace Kezor.Client
                 rig.Root.localScale = new Vector3(def.BodyWidth, def.BodyHeight, def.BodyWidth);
                 rig.Height *= def.BodyHeight;
             }
+            // traço da raça na cabeça (orelhas, chifres, crista, barba); o elmo cobre, então só aparece de cabeça descoberta
+            if (look[EquipSlot.Helm].Def == null && RaceTraits.TryGetValue(race, out var trait))
+                Gear.Attach(rig, trait, rig.Head, out _);
             return rig;
         }
+
+        /// <summary>
+        /// Peça da cabeça de cada raça (racas-e-profissoes.md, "Traço visual da raça"), presa ao osso Head como um elmo.
+        /// O humano não tem traço: é a raça de referência.
+        /// </summary>
+        public static readonly Dictionary<Race, string> RaceTraits = new Dictionary<Race, string>
+        {
+            { Race.Silvan, "Equip/Raca_Silvano" }, { Race.Umbral, "Equip/Raca_Umbral" },
+            { Race.Cinzan, "Equip/Raca_Cinzano" }, { Race.Rochan, "Equip/Raca_Rochano" },
+        };
 
         public static Rig Npc(string name, string role)
         {

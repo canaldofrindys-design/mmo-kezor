@@ -180,9 +180,9 @@ namespace Kezor.Client.UI
             if (on) PlaceCamera(true);
         }
 
-        private Hero MakeHero(string name, CharacterClass cls, Appearance look, Vector3 pos)
+        private Hero MakeHero(string name, CharacterClass cls, Appearance look, Vector3 pos, Race race = Race.None)
         {
-            var rig = Gear.Player(name, cls, look);
+            var rig = Models.Player(name, cls, look, race);
             rig.Root.SetParent(transform, true);
             rig.Root.SetPositionAndRotation(pos, Quaternion.identity);   // de frente para a câmera
             var view = EntityView.Create(rig, -1, EntityKind.Player, pos);
@@ -215,14 +215,14 @@ namespace Kezor.Client.UI
             }
         }
 
-        /// <summary>Herói de amostra da criação. Com <paramref name="showcase"/>, veste o conjunto e a arma épica da classe (+9).</summary>
-        public void ShowSample(CharacterClass cls, bool showcase)
+        /// <summary>Herói de amostra da criação. Com <paramref name="showcase"/>, veste o conjunto e a arma épica da classe (+9); <paramref name="race"/> dá a proporção e o traço da raça escolhida.</summary>
+        public void ShowSample(CharacterClass cls, bool showcase, Race race = Race.None)
         {
-            string key = cls + ":" + showcase;
+            string key = cls + ":" + showcase + ":" + race;
             if (key == _sampleKey && _sample != null) return;
             _sampleKey = key;
             if (_sample != null) Destroy(_sample.Rig.Root.gameObject);
-            _sample = MakeHero("amostra", cls, SampleLook(cls, showcase), CenterFront);
+            _sample = MakeHero("amostra", cls, SampleLook(cls, showcase), CenterFront, race);
             _sample.Rig.Root.gameObject.SetActive(_mode == Mode.Create);
             DragYaw = 0;
         }

@@ -67,6 +67,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Devorador de Brasas (Direção 2.0, `kezor_monsters2.py`, id 62, chefe; pivôs do golem) | Monsters/DevoradorBrasas.fbx | 8 568 |
 | Estilhaço da Fenda (Direção 2.0, `kezor_monsters2.py`, id 54; pivôs humanos) | Monsters/EstilhacoFenda.fbx | 1 668 |
 | Colosso da Geada Rubra (Direção 2.0, `kezor_monsters2.py`, id 53, chefe; pivôs humanos) | Monsters/ColossoGeadaRubra.fbx | 1 920 |
+| Traços de raça (Direção 2.0, `kezor_racas.py`; Piece no osso Head, só sem elmo) | Equip/Raca_Silvano, Raca_Umbral, Raca_Cinzano, Raca_Rochano.fbx | 2 774 / 864 / 2 052 / 1 964 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -654,3 +655,8 @@ na esquerda e lascas soltas pairando atrás. O Colosso tem o peito rachado com c
 rocha e, como peça marcante de chefe, um cristal rubro enorme brotando das costas como chama congelada. Prévias:
 `Art/previews/estilhaco_fenda.png` e `Art/previews/colosso_geada_rubra.png`. Com eles, `Models.MonsterSkins` ficou vazio: nenhum
 monstro usa mais o modelo de outro com outra cor.
+Traços de raça (`kezor_racas.py`: `build_racas()` + `export_v2(['Raca_Silvano', 'Raca_Umbral', 'Raca_Cinzano', 'Raca_Rochano'])`):
+uma peça por raça presa ao osso da cabeça, do mesmo jeito que um elmo, conferida contra uma cabeça de referência que não exporta
+(`__HeadProxy_*`). Silvano com orelhas de folha e diadema de ramo; Umbral com chifres curvos para trás; Cinzano com crista de
+basalto e brasa, cristas de pedra sobre os olhos e argolas; Rochano com barba em tufos, três tranças com contas e quartzo atrás
+das orelhas. O cliente só monta o traço com a cabeça descoberta (`Models.RaceTraits`). Prévias: `Art/previews/raca_*.png`.
