@@ -63,11 +63,20 @@ namespace Kezor.Client
             BuildTerrain(parent);
             var b = new MeshBuilder();
             var rnd = new System.Random(4040);
+            // modelos do Blender (kezor_pico.py) numa malha só: penhasco gelado do anel do cume e os cristais do trono e da Fenda
+            var cliffPf = Env("PenhascoGelado"); var crystPeak = Env("CristalPico"); var crystRift = Env("CristalFenda");
+            var peak = new StaticBatch();
             foreach (var o in _map.Obstacles)
             {
                 if (IsPeakRock(o))
                 {   // rocha do anel do cume: penhasco de pedra com capa de gelo
                     float ry0 = Height(o.X, o.Z) - 0.3f;
+                    if (cliffPf != null)
+                    {
+                        float k = o.R / MapDefinition.PeakRockRadius;
+                        peak.Add(cliffPf, Matrix4x4.TRS(new Vector3(o.X, ry0, o.Z), Quaternion.Euler(0, (o.X * 37f + o.Z * 11f) % 360f, 0), new Vector3(k, 1f, k)), Color.white);
+                        continue;
+                    }
                     var rockA = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Rocha[0]); var rockB = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Rocha[1]);
                     b.Ico(new Vector3(o.X, ry0 + 2.2f, o.Z), new Vector3(o.R * 0.95f, 3.2f, o.R * 0.95f), rockA, 0.22f, (int)(o.X * 7 + o.Z), rockB);
                     b.Ico(new Vector3(o.X, ry0 + 4.9f, o.Z), new Vector3(o.R * 0.6f, 1.1f, o.R * 0.6f), KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo), 0.15f, (int)(o.X + o.Z * 5));
@@ -95,7 +104,7 @@ namespace Kezor.Client
                 }
                 b.ResetMatrix();
             }
-            if (IsPeak) BuildPeakThrone(b, parent);
+            if (IsPeak) BuildPeakThrone(b, parent, crystPeak, peak);
             // marca da Fenda (só na Escarpa): anel de gelo rubro e cristais em volta do centro
             if (!IsPeak)
             {
@@ -106,9 +115,11 @@ namespace Kezor.Client
             {
                 float a = k * Mathf.PI * 2 / 7f;
                 float x = MapDefinition.RiftX + Mathf.Cos(a) * 9.5f, z = MapDefinition.RiftZ + Mathf.Sin(a) * 9.5f;
-                b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.45f, 1.8f, KezorLook.Glow(KezorLook.Hex("#e0505e"), 0.25f));
+                if (crystRift != null) peak.Add(crystRift, Matrix4x4.TRS(new Vector3(x, Height(x, z) - 0.05f, z), Quaternion.Euler(0, k * 53f, 0), Vector3.one * 1.1f), Color.white);
+                else b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.45f, 1.8f, KezorLook.Glow(KezorLook.Hex("#e0505e"), 0.25f));
             }
             }
+            if (peak.VertexCount > 0) peak.Build(IsPeak ? "Pico (Blender)" : "Escarpa (Blender)", parent, occluder: true);
             KezorLook.MakeObject(IsPeak ? "Pico (gelo)" : "Escarpa (gelo)", b.ToMesh("frost"), parent, occluder: true);
 
             // rochas e árvores mortas cobertas de geada (modelos do Blender com tom frio)
@@ -145,7 +156,7 @@ namespace Kezor.Client
         }
 
         /// <summary>Trono de gelo da Rainha no cume do Pico, com degraus e cristais de brilho azul-claro em volta.</summary>
-        private static void BuildPeakThrone(MeshBuilder b, Transform parent)
+        private static void BuildPeakThrone(MeshBuilder b, Transform parent, GameObject? crystal, StaticBatch batch)
         {
             float tx = MapDefinition.PeakX + 3.5f, tz = MapDefinition.PeakZ, y = Height(tx, tz);
             var ice = KezorLook.Hex(KezorPalette.PicoGeadaEterna.Gelo);
@@ -166,7 +177,8 @@ namespace Kezor.Client
             {
                 float a = k * Mathf.PI * 2 / 6f + 0.3f;
                 float x = MapDefinition.PeakX + Mathf.Cos(a) * 8.5f, z = MapDefinition.PeakZ + Mathf.Sin(a) * 8.5f;
-                b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.4f, 1.7f, glow);
+                if (crystal != null) batch.Add(crystal, Matrix4x4.TRS(new Vector3(x, Height(x, z) - 0.05f, z), Quaternion.Euler(0, k * 61f, 0), Vector3.one), Color.white);
+                else b.Gem(new Vector3(x, Height(x, z) + 0.9f, z), 0.4f, 1.7f, glow);
             }
         }
 

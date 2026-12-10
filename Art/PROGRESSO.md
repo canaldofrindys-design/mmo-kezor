@@ -97,6 +97,9 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Degrau da arquibancada (Direção 2.0, `kezor_muretas.py`) | Environment/DegrauArena.fbx | 980 |
 | Estandarte da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/EstandarteArena.fbx | 1 374 |
 | Bloco de muro baixo (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuroBaixo.fbx | 2 140 |
+| Penhasco gelado do cume (Direção 2.0, `kezor_pico.py`) | Environment/PenhascoGelado.fbx | 1 628 |
+| Cristais de gelo do trono (Direção 2.0, `kezor_pico.py`) | Environment/CristalPico.fbx | 248 |
+| Cristais rubros da Fenda (Direção 2.0, `kezor_pico.py`) | Environment/CristalFenda.fbx | 248 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -825,3 +828,9 @@ O bloco de muro baixo, de fiadas desencontradas e topo quebrado, monta a muralha
 santuário) e as ruínas de arenito do Templo de Sal; os braseiros da Vigília passam a usar o braseiro de tripé gótico. Tudo vai
 numa malha só por mapa e volta às caixas sem o FBX. Prévias: `Art/previews/bloco_mureta.png`, `bloco_mureta_rachado.png`,
 `degrau_arena.png`, `estandarte_arena.png` e `bloco_muro_baixo.png`.
+Cume do Pico e Fenda da Escarpa (`kezor_pico.py`: `build_pico()` + `export_v2(PICO)`): as oito rochas do anel do cume deixam
+de ser dois icosaedros e viram penhascos de blocos angulosos em camadas desencontradas, com agulhas de rocha furando a capa de
+gelo facetada, pingentes no beiral, veios de gelo aceso nas frestas e neve no pé; as gemas em volta do trono da Rainha e da Fenda
+viram grupos de cristais (gelo claro e gelo rubro) sobre pedra com neve, com núcleo aceso e lascas no chão. Tudo numa malha só
+por mapa, com a versão procedural de volta se faltar o FBX. Prévias: `Art/previews/penhasco_gelado.png`, `cristal_pico.png` e
+`cristal_fenda.png`.
