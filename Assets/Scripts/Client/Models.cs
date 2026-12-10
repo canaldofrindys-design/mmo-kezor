@@ -590,6 +590,46 @@ namespace Kezor.Client
         }
 
         // ------------------------------------------------------------------ itens no chão
+        /// <summary>
+        /// Item no chão com o modelo do equipamento (o mesmo do ícone, <see cref="Gear.ModelPathsFor"/>): armas deitadas com o
+        /// eixo mais longo na horizontal e um pouco inclinadas, peças de armadura de pé (uma do par), tudo reduzido ou ampliado
+        /// para ler bem na câmera isométrica e apoiado no chão. Devolve false se o item não tiver modelo (usa o procedural).
+        /// </summary>
+        private static bool DropModel(Rig rig, Transform body, ItemDefinition def)
+        {
+            var paths = Gear.ModelPathsFor(def);
+            if (paths.Count == 0) return false;
+            bool pair = def.Kind == ItemKind.Gauntlet || def.Slot == EquipSlot.Pants || def.Slot == EquipSlot.Gloves || def.Slot == EquipSlot.Boots;
+            string path = pair ? paths[paths.Count - 1] : paths[0];
+            var holder = new GameObject("Item").transform;
+            holder.SetParent(body, false);
+            var inner = new GameObject("Modelo").transform;
+            inner.SetParent(holder, false);
+            var go = ModelLibrary.Instantiate(path, def.Name, inner);
+            if (go == null) { Object.Destroy(holder.gameObject); return false; }
+            Gear.ApplyItemMaps(go, path);
+            var rs = inner.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) { Object.Destroy(holder.gameObject); return false; }
+            foreach (var ps in inner.GetComponentsInChildren<ParticleSystem>(true)) ps.gameObject.SetActive(false);
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            Bounds B() { var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); return bb; }
+            var sz = B().size;
+            if (def.IsWeapon)
+            {   // deitada: eixo mais longo em X e uma leve inclinação para a lâmina não sumir no chão
+                if (sz.y >= sz.x && sz.y >= sz.z) inner.localRotation = Quaternion.Euler(0, 0, 90);
+                else if (sz.z >= sz.x && sz.z >= sz.y) inner.localRotation = Quaternion.Euler(0, 90, 0);
+                holder.localRotation = Quaternion.Euler(0, 0, 10f);
+            }
+            sz = B().size;
+            float longest = Mathf.Max(sz.x, Mathf.Max(sz.y, sz.z));
+            float target = def.IsWeapon ? 1.1f : def.IsWings ? 0.9f : 0.6f;
+            if (longest > 0.01f) inner.localScale = Vector3.one * Mathf.Clamp(target / longest, 0.4f, 1.8f);
+            var b = B();
+            inner.position += new Vector3(body.position.x - b.center.x, body.position.y + 0.06f - b.min.y, body.position.z - b.center.z);
+            rig.Renderers.AddRange(rs);
+            return true;
+        }
         public static Color RuneColor(RuneType t) => t switch
         {
             RuneType.Dawn => KezorLook.Hex("#ffd36a"),
@@ -603,6 +643,16 @@ namespace Kezor.Client
         {
             var rig = NewRig("Drop " + def.Name, out var body);
             rig.Height = 0.8f;
+            if (DropModel(rig, body, def))
+            {   // equipamento com modelo do Blender: a própria peça deitada no chão; o feixe de ascensão continua
+                if (rarity == ItemRarity.Ascended)
+                    Part(rig, "Ascensão", body, Vector3.zero, b =>
+                    {
+                        b.Cylinder(Vector3.zero, 0.05f, 0.02f, 2.2f, 4, KezorLook.Glow(KezorLook.Hex("#6dff9e")));
+                        b.Ring(new Vector3(0, 0.03f, 0), 0.35f, 0.45f, 10, KezorLook.Glow(KezorLook.Hex("#6dff9e"), 0.8f));
+                    });
+                return rig;
+            }
             Part(rig, "Item", body, Vector3.zero, b =>
             {
                 if (def.IsRune) b.Gem(new Vector3(0, 0.45f, 0), 0.18f, 0.28f, KezorLook.Glow(RuneColor(def.Rune)));
