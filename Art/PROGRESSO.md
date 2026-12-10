@@ -108,6 +108,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Caixão (Direção 2.0, `kezor_gotico3.py`) | Environment/Caixao.fbx | 1 060 |
 | Pilha de crânios (Direção 2.0, `kezor_gotico3.py`) | Environment/PilhaCranios.fbx | 3 048 |
 | Velas no chão (Direção 2.0, `kezor_gotico3.py`) | Environment/VelasChao.fbx | 1 536 |
+| Pilar afogado (Direção 2.0, `kezor_afogador.py`, Pântano Lúgubre) | Environment/PilarAfogado.fbx | 1 952 |
+| Altar do Afogador (Direção 2.0, `kezor_afogador.py`) | Environment/AltarAfogador.fbx | 5 516 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Irmã Vesna (Direção 2.0, `kezor_moradores.py`, moradora da vila) | Npcs/IrmaVesna.fbx | 6 260 |
@@ -785,3 +787,8 @@ caídos, a inteira com capitel de volutas); e há caixão de seis lados com cruz
 a laje de velas com cera escorrida. O cliente estica arco e muro pela matriz (vão, altura, comprimento) e espelha as variações.
 Prévias: `Art/previews/arco_ogival.png`, `arco_ogival_quebrado.png`, `muro_ruina.png`, `coluna_ruina.png`, `coluna_inteira.png`,
 `caixao.png`, `pilha_cranios.png` e `velas_chao.png`.
+Ilha do Afogador (`kezor_afogador.py`: `build_afogador()` + `export_v2(['PilarAfogado', 'AltarAfogador'])`): o anel de pilares
+e o altar do chefe do Pântano Lúgubre deixam de ser cilindros e caixas. Os pilares têm tambores tortos, faixa de ondas entalhada,
+limo escorrendo, cracas na base e algas penduradas no topo partido (o cliente encurta cada um na altura sorteada); o altar tem
+duas lajes, relevo de mãos subindo da linha d'água, correntes enferrujadas nos cantos, poça rasa no tampo e o cristal fátuo
+flutuando com lascas em órbita. Prévias: `Art/previews/pilar_afogado.png` e `altar_afogador.png`.

@@ -150,7 +150,7 @@ namespace Kezor.Client
                 water.Ring(new Vector3(o.X, -0.48f, o.Z), o.R * 0.35f, o.R * 0.42f, 12, waterGlow);
             }
             var rnd = new System.Random(IsGloom ? 9090 : 7070);
-            if (IsGloom) BuildGloomIsle(water, rnd);
+            if (IsGloom) BuildGloomIsle(water, rnd, parent);
             KezorLook.MakeObject(IsGloom ? "Poças do Pântano Lúgubre" : "Poças de turfa", water.ToMesh("pools"), parent);
 
             var batch = new StaticBatch();
@@ -205,22 +205,32 @@ namespace Kezor.Client
         }
 
         /// <summary>Ilha do Afogador: anel de pilares quebrados dentro do anel de poças e o altar com brilho verde-frio no centro.</summary>
-        private static void BuildGloomIsle(MeshBuilder b, System.Random rnd)
+        private static void BuildGloomIsle(MeshBuilder b, System.Random rnd, Transform parent)
         {
             float cx = MapDefinition.IsleX, cz = MapDefinition.IsleZ;
             var stone = KezorPalette.PantanoLugubre.Pedra;
             var glow = KezorLook.Glow(KezorLook.Hex(KezorPalette.PantanoLugubre.Fatua), 0.35f);
+            // modelos do Blender (kezor_afogador.py): pilar afogado de 4,4 m (encurtado na altura sorteada) e o altar com o cristal
+            var pillar = Env("PilarAfogado"); var altar = Env("AltarAfogador");
+            var isle = new StaticBatch();
             for (int k = 0; k < 8; k++)
             {
                 float a = k * Mathf.PI / 4f + 0.2f, r = 7.5f;
                 float x = cx + Mathf.Cos(a) * r, z = cz + Mathf.Sin(a) * r;
                 float h = 1.2f + (float)rnd.NextDouble() * 3.2f;   // quebrados em alturas diferentes
-                b.Cylinder(new Vector3(x, Height(x, z) - 0.2f, z), 0.7f, 0.6f, h, 7, KezorLook.Hex(stone[k & 1]), KezorLook.Hex(stone[1]));
+                var at = new Vector3(x, Height(x, z) - 0.2f, z);
+                if (pillar != null) isle.Add(pillar, at, Quaternion.Euler(0, k * 47f, 0), new Vector3(1f, h / 4.4f, 1f), Color.white);
+                else b.Cylinder(at, 0.7f, 0.6f, h, 7, KezorLook.Hex(stone[k & 1]), KezorLook.Hex(stone[1]));
             }
             float y = Height(cx + 3f, cz);
-            b.Box(new Vector3(cx + 3f, y + 0.35f, cz), new Vector3(3.2f, 0.7f, 2.2f), KezorLook.Hex(stone[0]), KezorLook.Hex(stone[1]));   // altar
-            b.Box(new Vector3(cx + 3f, y + 0.95f, cz), new Vector3(2.2f, 0.5f, 1.4f), KezorLook.Hex(stone[1]));
-            b.Gem(new Vector3(cx + 3f, y + 1.7f, cz), 0.35f, 0.9f, glow);
+            if (altar != null) isle.Add(altar, new Vector3(cx + 3f, y, cz), Quaternion.LookRotation(Vector3.left), Vector3.one, Color.white);
+            else
+            {
+                b.Box(new Vector3(cx + 3f, y + 0.35f, cz), new Vector3(3.2f, 0.7f, 2.2f), KezorLook.Hex(stone[0]), KezorLook.Hex(stone[1]));   // altar
+                b.Box(new Vector3(cx + 3f, y + 0.95f, cz), new Vector3(2.2f, 0.5f, 1.4f), KezorLook.Hex(stone[1]));
+                b.Gem(new Vector3(cx + 3f, y + 1.7f, cz), 0.35f, 0.9f, glow);
+            }
+            isle.Build("Ilha do Afogador (Blender)", parent, occluder: true);
             b.Ring(new Vector3(cx, Height(cx, cz) + 0.04f, cz), 5.4f, 5.9f, 28, glow);
         }
 
