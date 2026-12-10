@@ -145,6 +145,10 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Catapulta quebrada (Direção 2.0, `kezor_restos_cerco.py`) | Environment/CatapultaQuebrada.fbx | 6 672 |
 | Suporte de armas (Direção 2.0, `kezor_armas.py`) | Environment/SuporteArmas.fbx | 3 268 |
 | Restos de luta (Direção 2.0, `kezor_armas.py`) | Environment/ArmasCaidas.fbx | 1 240 |
+| Samambaia (Direção 2.0, `kezor_bosque.py`) | Environment/Samambaia.fbx | 1 032 |
+| Flores do campo (Direção 2.0, `kezor_bosque.py`) | Environment/FloresCampo.fbx | 2 290 |
+| Toco com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TocoMusgo.fbx | 1 846 |
+| Tronco caído com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TroncoMusgo.fbx | 956 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -980,3 +984,10 @@ A Arena ganhou dois suportes nas pontas da arquibancada e quatro montes de resto
 fosso); o Santuário da Vigília, dois suportes dos lados da chegada e oito montes junto às muralhas, fora dos portões; a Fortaleza,
 dois suportes atrás do renascer do defensor e seis montes perto dos portões, fora do caminho reto. Prévia:
 `Art/previews/armas_batalha.png`. Na vila, um suporte fica encostado na fachada da Ferraria do Bram, de frente para a rua.
+
+Chão do Bosque Cinzento (`kezor_bosque.py`: `build_bosque()` + `export_v2(BOSQUE)`): samambaias com frondes em dente de serra,
+moitas de flores do campo (ocre, lilás apagado e branco-osso, na paleta dessaturada da Direção 2.0), tocos com raízes, musgo e
+cogumelos de orelha, e troncos caídos ocos com musgo e samambaia nova. `WorldBuilder.BuildValeForestFloor` espalha tudo fora da
+muralha: flores no cinturão de campo logo depois dela, samambaias, tocos e troncos cada vez mais densos no fundo do bosque; nada
+nas estradas, nos portais, nas clareiras góticas nem nos obstáculos do servidor. Lotes de 40 m para o recorte de câmera. Prévia:
+`Art/previews/bosque_chao.png`.

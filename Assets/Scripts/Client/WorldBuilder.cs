@@ -401,6 +401,54 @@ namespace Kezor.Client
                 }
             }
             batch.Build("Vale — marcos de estrada e acampamentos (Blender)", parent, occluder: true);
+            BuildValeForestFloor(parent);
+        }
+
+        /// <summary>
+        /// Chão do Bosque Cinzento (kezor_bosque.py): samambaias (mais densas no fundo do bosque), moitas de flores do campo (no cinturão
+        /// de campo logo depois da muralha), tocos e troncos caídos com musgo. Fora das estradas, dos portais, das clareiras góticas e dos
+        /// obstáculos do servidor; em lotes de 40 m para o recorte de câmera descartar o que não aparece. Só visual (sem colisão).
+        /// </summary>
+        private static void BuildValeForestFloor(Transform parent)
+        {
+            var fern = Env("Samambaia"); var flowers = Env("FloresCampo"); var stump = Env("TocoMusgo"); var log = Env("TroncoMusgo");
+            if (fern == null && flowers == null && stump == null && log == null) return;
+            int nc = Mathf.CeilToInt(_map.Size / 40f);
+            var cells = new StaticBatch[nc, nc];
+            for (int i = 0; i < nc; i++) for (int j = 0; j < nc; j++) cells[i, j] = new StaticBatch();
+            var rnd = new System.Random(5555);
+            float area = (_map.Size * _map.Size) / (340f * 340f);
+            // (modelo, quantas tentativas, raio livre, densidade (0 perto da vila .. 1 no fundo) -> chance, escala mín./máx., afundar)
+            var kinds = new (GameObject? pf, int tries, float clear, System.Func<float, float> chance, float sMin, float sMax, float sink)[]
+            {
+                (fern, 420, 0.8f, far => 0.15f + far * 0.85f, 0.8f, 1.35f, 0.03f),
+                (flowers, 300, 0.6f, far => far < 0.05f ? 0f : Mathf.Clamp01(1.2f - far * 1.4f), 0.85f, 1.3f, 0.02f),
+                (stump, 70, 1.0f, far => 0.3f + far * 0.7f, 0.85f, 1.25f, 0.05f),
+                (log, 40, 2.2f, far => 0.25f + far * 0.75f, 0.9f, 1.15f, 0.1f),
+            };
+            foreach (var (pf, tries, clear, chance, sMin, sMax, sink) in kinds)
+            {
+                if (pf == null) continue;
+                int want = Mathf.RoundToInt(tries * area);
+                for (int k = 0; k < want; k++)
+                {
+                    float x = (float)rnd.NextDouble() * _map.Size, z = (float)rnd.NextDouble() * _map.Size;
+                    float yaw = (float)rnd.NextDouble() * 360f, s = Mathf.Lerp(sMin, sMax, (float)rnd.NextDouble()), roll = (float)rnd.NextDouble();
+                    float far = Mathf.InverseLerp(TownWallRadius + 8f, TownWallRadius + 110f, TownDist(x, z));
+                    if (TownDist(x, z) < TownWallRadius + 8f || roll > chance(far)) continue;
+                    if (x < 8f || z < 8f || x > _map.Size - 8f || z > _map.Size - 8f) continue;
+                    if (IsRoad(x, z) || IsRoad(x + clear, z + clear) || IsRoad(x - clear, z - clear) || IsRoad(x + clear, z - clear) || IsRoad(x - clear, z + clear)) continue;
+                    if (NearPortal(x, z, 5f) || InGothicClearing(x, z) || NearObstacle(x, z, clear)) continue;
+                    int ci = Mathf.Clamp((int)(x / 40f), 0, nc - 1), cj = Mathf.Clamp((int)(z / 40f), 0, nc - 1);
+                    var tint = Color.Lerp(Color.white, new Color(0.82f, 0.9f, 0.8f), (float)rnd.NextDouble() * 0.6f + far * 0.4f);
+                    var q = Quaternion.Euler(0, yaw, 0);
+                    var along = q * Vector3.right * (1.8f * s);   // tronco: deitado no X do modelo, apoiado no ponto mais baixo
+                    float y = pf == log ? Mathf.Min(Height(x - along.x, z - along.z), Height(x + along.x, z + along.z), Height(x, z)) : Height(x, z);
+                    cells[ci, cj].Add(pf, new Vector3(x, y - sink, z), q, Vector3.one * s, tint);
+                }
+            }
+            for (int i = 0; i < nc; i++) for (int j = 0; j < nc; j++)
+                if (cells[i, j].VertexCount > 0) cells[i, j].Build($"Vale — chão do bosque (Blender) {i},{j}", parent);
         }
     }
 }
