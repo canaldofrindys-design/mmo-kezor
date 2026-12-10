@@ -43,6 +43,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Rainha da Geada Eterna (Direção 2.0, `kezor_monsters2.py`, id 56, chefe; rig do espectro: braços e Orb0..2) | Monsters/RainhaGeada.fbx | 7 558 |
 | Vigia Ossudo (Direção 2.0, `kezor_monsters2.py`, id 17; pivôs humanos) | Monsters/VigiaOssudo.fbx | 6 698 |
 | Mortalha Errante (Direção 2.0, `kezor_monsters2.py`, id 18; rig do espectro: braços e Orb0..2) | Monsters/MortalhaErrante.fbx | 3 246 |
+| Carniceiro de Ossos (Direção 2.0, `kezor_monsters2.py`, id 19; pivôs do golem) | Monsters/CarniceiroOssos.fbx | 20 612 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -535,3 +536,7 @@ escudo de omoplata gigante, maça de fêmur e uma vela acesa no ombro. Prévia: 
 Mortalha Errante (`build_mortalha()` + `export_v2(['MortalhaErrante'])`): lençol de enterro que flutua sozinho, capuz
 vazio com escuridão e olhos pálidos, tiras e bandagens arrastando, dedos de osso, rosário de contas e três velas que
 orbitam acesas. Prévia: `Art/previews/mortalha_errante.png`.
+Carniceiro de Ossos (`build_carniceiro()` + `export_v2(['CarniceiroOssos'])`): massa de carne costurada dentro de duas
+caixas torácicas fundidas, brasa âmbar no peito, avental de couro remendado, corcunda de vértebras pontudas, cabeça num
+saco de couro com um olho só, cutelo de mandíbula gigante na direita e gancho de osso na esquerda. No limite do orçamento
+(as costelas são correntes de segmentos). Prévia: `Art/previews/carniceiro_ossos.png`.

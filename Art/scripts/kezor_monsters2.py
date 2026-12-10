@@ -1220,6 +1220,109 @@ def build_mortalha():
     return r.name
 
 
+def carniceiro(coll, name='CarniceiroOssos', cat='Monsters'):
+    """Brutamontes de ossos costurados: tronco de barril feito de várias caixas torácicas fundidas com brasa âmbar dentro,
+    avental de couro grosso com correias, corcunda de vértebras pontudas, cabeça pequena num saco de couro com um olho só,
+    o braço direito termina num cutelo de mandíbula gigante e o esquerdo num gancho de osso. Pivôs do golem."""
+    bone = mat('OldBone', '#cdbf9c')
+    boneD = mat('OldBoneDark', '#9c8f72')
+    leather = mat('ButcherLeather', '#5a3f2e')
+    leatherD = mat('ButcherLeatherDark', '#3d2a1f')
+    flesh = mat('ButcherFlesh', '#6e5a4e')
+    stitch = mat('ButcherStitch', '#2a201a')
+    ember = mat('ButcherEmber', '#ffab4a', emit=3.5)
+    b = B()
+    # massa do tronco (carne escura costurada) e brasa por dentro
+    loft(b, [(0, 0.04, 0.78, 0.0, 0.0), (0, 0.04, 0.8, 0.42, 0.36, 2.0), (0, 0.0, 1.15, 0.6, 0.5, 2.0), (0, 0.02, 1.55, 0.66, 0.52, 2.0),
+             (0, 0.08, 1.9, 0.56, 0.46, 2.0), (0, 0.12, 2.12, 0.3, 0.3, 2.0), (0, 0.12, 2.18, 0.0, 0.0)], flesh, n=18)
+    blob(b, (0, -0.4, 1.45), 0.16, ember, n=10, rings=6, sq=(1.3, 0.5, 1.2))
+    # costelas fundidas: arcos que saem da coluna e descem até o esterno, duas caixas desencontradas
+    for k in range(9):
+        z0 = 1.12 + k * 0.095
+        for side in (-1, 1):
+            pts = []
+            for i in range(7):
+                t = i / 6.0
+                ang = math.radians(175 - 160 * t)                                    # 175° (costas) → 15° (frente)
+                rx, ry = 0.64 + 0.04 * math.sin(k / 8 * math.pi), 0.52
+                pts.append((side * math.sin(ang) * rx * (1.04 if k % 2 else 1.0), -math.cos(ang) * ry * 1.04, z0 - 0.16 * t * t))
+            for i in range(6):
+                b.seg(pts[i], pts[i + 1], 0.04 - 0.008 * (i / 5), bone if (k + side) % 3 else boneD, d=0.03)
+    b.seg((0, -0.5, 1.2), (0, -0.53, 1.9), 0.07, boneD, w2=0.05)                                 # esterno
+    # costuras
+    for k in range(6):
+        z = 0.95 + k * 0.05
+        b.seg((-0.08, -0.46 + 0.0 * k, z), (0.08, -0.46, z + 0.02), 0.012, stitch)
+    # avental de couro com correias
+    b.seg((0, -0.5, 1.3), (0, -0.56, 0.45), 0.62, leather, w2=0.7, d=0.03)
+    for k in range(3):
+        x = -0.22 + k * 0.22
+        b.seg((x, -0.585, 0.46), (x * 1.05, -0.585, 0.56), 0.18, leatherD, w2=0.18, d=0.01)        # remendos
+    loft(b, [(0, 0.0, 1.0, 0.56, 0.47, 2.0), (0, 0.0, 1.06, 0.56, 0.47, 2.0)], leatherD, n=18)
+    for xs in (-1, 1):
+        b.seg((xs * 0.28, -0.5, 1.3), (xs * 0.42, 0.0, 2.0), 0.06, leatherD, d=0.02)
+    # corcunda de vértebras pontudas
+    for k in range(6):
+        z = 1.35 + k * 0.14
+        y = 0.42 + 0.1 * math.sin(k / 5 * math.pi)
+        blob(b, (0, y, z), 0.08, boneD, n=8, rings=4, sq=(1.2, 0.8, 0.7))
+        b.seg((0, y + 0.02, z), (0, y + 0.34 - 0.02 * k, z + 0.16), 0.09, bone, w2=0.006, d=0.04)
+    for xs in (-1, 1):   # ombros de osso
+        b.ico((xs * 0.6, 0.02, 1.95), (0.24, 0.24, 0.16), boneD, jit=0.2, seed=190 + xs, m2=bone)
+        b.seg((xs * 0.66, 0.0, 2.08), (xs * 0.8, 0.05, 2.3), 0.07, bone, w2=0.008)
+    # cabeça pequena num saco de couro, um olho só
+    h = B()
+    loft(h, [(0, -0.3, 1.95, 0.0, 0.0), (0, -0.3, 1.97, 0.16, 0.15, 2.0), (0, -0.33, 2.12, 0.18, 0.17, 2.0), (0, -0.3, 2.3, 0.15, 0.14, 2.0),
+             (0, -0.27, 2.38, 0.07, 0.07, 2.0), (0, -0.24, 2.44, 0.03, 0.03, 2.0)], leather, n=14)
+    loft(h, [(0, -0.3, 2.36, 0.08, 0.08, 2.0), (0, -0.3, 2.39, 0.08, 0.08, 2.0)], stitch, n=10)           # amarra do saco
+    blob(h, (0.05, -0.48, 2.17), 0.04, ember, n=8, rings=5)
+    for k in range(4):
+        h.seg((-0.1 + k * 0.04, -0.49, 2.2 - 0.03 * (k % 2)), (-0.1 + k * 0.04, -0.49, 2.12), 0.008, stitch)
+    h.seg((-0.06, -0.48, 2.05), (0.08, -0.48, 2.04), 0.012, stitch)
+    parts = [('Head', h, (0, -0.12, 2.1))]
+    # braço direito: cutelo de mandíbula gigante
+    for side, pn in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = B(); x = 0.88 * side
+        loft(a, [(x, 0.0, 2.02, 0.0, 0.0), (x, 0.0, 1.98, 0.2, 0.2, 2.0), (x * 1.02, -0.02, 1.55, 0.2, 0.2, 2.0),
+                 (x * 1.03, -0.04, 1.3, 0.16, 0.16, 2.0), (x * 1.04, -0.08, 0.92, 0.2, 0.19, 2.0), (x * 1.04, -0.1, 0.78, 0.14, 0.14, 2.0)],
+             flesh, n=14)
+        for k in range(3):
+            a.seg((x * 1.03 - side * 0.12, -0.12, 1.5 - k * 0.12), (x * 1.03 + side * 0.04, -0.17, 1.48 - k * 0.12), 0.012, stitch)
+        b2 = (x * 1.04, -0.1, 0.8)
+        loft(a, [(b2[0], b2[1], 0.74, 0.17, 0.17, 2.0), (b2[0], b2[1], 0.86, 0.17, 0.17, 2.0)], leatherD, n=12)   # tira de couro no punho
+        if side < 0:
+            pts = [(b2[0], b2[1], 0.78), (b2[0] - 0.06, -0.26, 0.4), (b2[0] - 0.02, -0.5, 0.02)]
+            a.seg(pts[0], pts[1], 0.14, bone, w2=0.2, d=0.06)
+            a.seg(pts[1], pts[2], 0.2, bone, w2=0.36, d=0.05)
+            for k in range(5):   # dentes da mandíbula no fio
+                t = 0.2 + k * 0.17
+                c = (pts[0][0] + (pts[2][0] - pts[0][0]) * t - 0.02, pts[0][1] + (pts[2][1] - pts[0][1]) * t - 0.07, pts[0][2] + (pts[2][2] - pts[0][2]) * t)
+                a.seg(c, (c[0] - 0.01, c[1] - 0.14, c[2] - 0.05), 0.06, boneD, w2=0.008, d=0.035)
+        else:
+            a.seg((b2[0], b2[1], 0.78), (b2[0] + 0.02, -0.12, 0.5), 0.06, boneD, w2=0.05)
+            hk = [(b2[0] + 0.02, -0.12, 0.5), (b2[0] + 0.02, -0.26, 0.28), (b2[0] + 0.02, -0.46, 0.34), (b2[0] + 0.02, -0.44, 0.52)]
+            for i in range(3):
+                a.seg(hk[i], hk[i + 1], 0.07 - i * 0.018, bone, w2=0.055 - i * 0.018)
+        parts.append((pn, a, (x, 0, 1.9)))
+    for side, pn in ((1, 'LegL'), (-1, 'LegR')):
+        l = B(); x = 0.32 * side
+        loft(l, [(x, 0, 0.92, 0.0, 0.0), (x, 0, 0.88, 0.24, 0.24, 2.0), (x, -0.02, 0.5, 0.2, 0.2, 2.0), (x, -0.02, 0.28, 0.17, 0.17, 2.0)], flesh, n=14)
+        blob(l, (x, -0.1, 0.52), 0.1, boneD, n=8, rings=5, sq=(1.1, 0.8, 1.0))                     # joelheira de osso
+        loft(l, [(x, -0.06, 0.0, 0.2, 0.28, 2.3), (x, -0.06, 0.12, 0.2, 0.28, 2.3), (x, -0.02, 0.28, 0.17, 0.18, 2.1),
+                 (x, -0.02, 0.34, 0.0, 0.0)], leatherD, n=12)
+        parts.append((pn, l, (x, 0, 0.8)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_carniceiro():
+    """Monta o Carniceiro de Ossos na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = carniceiro(c)
+    r.location = (98, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
