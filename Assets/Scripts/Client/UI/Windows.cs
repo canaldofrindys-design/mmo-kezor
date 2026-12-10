@@ -833,7 +833,7 @@ namespace Kezor.Client.UI
     public sealed class OptionsWindow : GameWindow
     {
         public const string VolumePref = "kz.volume", QualityPref = "kz.quality", FpsPref = "kz.fps", VsyncPref = "kz.vsync";
-        private readonly Label _scaleLabel, _volLabel, _bloomLabel, _sfxLabel, _ambLabel, _uiLabel;
+        private readonly Label _scaleLabel, _volLabel, _bloomLabel, _sfxLabel, _ambLabel, _uiLabel, _sensLabel;
         private readonly Toggle _bloom;
         private readonly List<Button> _quality = new List<Button>(), _fps = new List<Button>();
         private readonly Toggle _minimap, _vsync, _full;
@@ -861,6 +861,17 @@ namespace Kezor.Client.UI
             var premium = new Toggle("Interface clássica (molduras de ouro)") { value = ui.Premium }; premium.AddToClassList("kz-toggle"); Body.Add(premium);
             premium.RegisterValueChangedCallback(e => ui.Premium = e.newValue);
             premium.tooltip = "Os ícones dos menus trocam ao entrar de novo no jogo.";
+            Kz.El("kz-divider", Body);
+
+            Kz.Text("Câmera", "kz-h2", Body);
+            Kz.Text("Arraste com o botão direito (ou o do meio) para girar e inclinar; clique direito sem arrastar usa a skill. Setas também giram. Roda: zoom. Home: atrás do herói.", "kz-text-2", Body);
+            var follow = new Toggle("Voltar sozinha para as costas do herói ao andar") { value = IsoCamera.AutoFollow }; follow.AddToClassList("kz-toggle"); Body.Add(follow);
+            follow.RegisterValueChangedCallback(e => { IsoCamera.AutoFollow = e.newValue; IsoCamera.SaveOptions(); });
+            var invert = new Toggle("Inverter o eixo vertical do mouse") { value = IsoCamera.InvertY }; invert.AddToClassList("kz-toggle"); Body.Add(invert);
+            invert.RegisterValueChangedCallback(e => { IsoCamera.InvertY = e.newValue; IsoCamera.SaveOptions(); });
+            _sensLabel = Kz.Text("", "kz-text", Body);
+            var sens = new Slider(0.3f, 2.5f) { value = IsoCamera.Sensitivity }; sens.AddToClassList("kz-slider"); Body.Add(sens);
+            sens.RegisterValueChangedCallback(e => { IsoCamera.Sensitivity = Mathf.Round(e.newValue * 20f) / 20f; IsoCamera.SaveOptions(); });
             Kz.El("kz-divider", Body);
 
             Kz.Text("Áudio", "kz-h2", Body);
@@ -897,7 +908,7 @@ namespace Kezor.Client.UI
             Kz.El("kz-divider", Body);
 
             Kz.Text("Teclas", "kz-h2", Body);
-            Kz.Text("Botão esquerdo anda e ataca, botão direito usa a skill, Ctrl + atalho põe a skill sob o mouse, Enter abre o chat e Esc fecha as janelas (esses ficam fixos). " +
+            Kz.Text("Botão esquerdo anda e ataca, botão direito usa a skill (arrastando, gira a câmera), Ctrl + atalho põe a skill sob o mouse, Enter abre o chat e Esc fecha as janelas (esses ficam fixos). " +
                     "Clique numa tecla abaixo e aperte a nova; se ela já era de outra ação, as duas trocam. Esc cancela.", "kz-text-2", Body);
             _keyMsg = Kz.Text("", "kz-text", Body);
             foreach (var a in KeyMap.Actions)
@@ -926,6 +937,7 @@ namespace Kezor.Client.UI
                 _connLabel.Set($"<b>{(G._serverLabel != "" ? G._serverLabel : "Servidor")}</b>  ·  conta {G._account}  ·  " +
                                (G.PingMs >= 0 ? $"{G.PingMs} ms" : "medindo...") + (G.Hosting ? $"  ·  você hospeda ({G.HostPlayers} online)" : ""));
             _scaleLabel.Set($"Escala da interface: <b>{Ui.UserScale * 100f:0}%</b>");
+            _sensLabel.Set($"Sensibilidade do giro: <b>{IsoCamera.Sensitivity * 100f:0}%</b>");
             _volLabel.Set($"Volume geral: <b>{AudioListener.volume * 100f:0}%</b>");
             _sfxLabel.Set($"Efeitos (combate, monstros, passos): <b>{KezorAudio.Sfx * 100f:0}%</b>");
             _ambLabel.Set($"Ambiente (vila e natureza): <b>{KezorAudio.Ambient * 100f:0}%</b>");
@@ -991,7 +1003,8 @@ namespace Kezor.Client.UI
                 "• {quick0} {quick1} {quick2} {quick3}: atalhos de poção (arraste da mochila; ou clique nas orbes). {pick} pega o item mais próximo.\n" +
                 "• {mount} monta e desmonta. Asas, montaria e mascote têm slot próprio no inventário.\n" +
                 "• As teclas mudam em Opções ({options}) ▸ Teclas; esta ajuda mostra as que estão valendo.\n" +
-                "• Roda do mouse: zoom. Botão do meio arrastando: girar a câmera.");
+                "• Câmera livre: arraste com o botão direito (ou o do meio) para girar e inclinar; {camLeft} {camRight} {camUp} {camDown} também. Roda do mouse: zoom de perto a bem longe. {camera} volta para as costas do herói.\n" +
+                "• Ao andar, a câmera volta devagar para trás do herói (dá para desligar em Opções ▸ Câmera).");
             Section("Raça, ofício, karma e crafting",
                 "• Na criação você escolhe a raça; ela define as classes possíveis e dá um traço permanente.\n" +
                 "• Níveis 20, 40 e 70: troque de profissão no Personagem ({char}) ▸ Ver ofícios, dentro da vila.\n" +

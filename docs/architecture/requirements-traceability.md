@@ -61,7 +61,7 @@ O ADR-0005 está Superseded e não cobre nada; os ADR-0003, 0004 e 0006 valem na
 | TR-maps-006 | maps-and-events | Mapas | Posição salva com LayoutVersion; posição dentro de parede vai para o ponto livre mais próximo | ADR-0011 | ✅ |
 | TR-maps-007 | maps-and-events | Mapas | Posição de login conforme o mapa salvo, a hora e o acesso (mapa 5 → Fonte de Brasas); a instância some se o servidor reiniciar | ADR-0015 | ✅ |
 | TR-maps-008 | maps-and-events | Eventos | Anúncio do servidor para todos os mapas e canais (evento, vitória, abate PvP) | ADR-0010 | ✅ |
-| TR-maps-009 | maps-and-events | Mapas | Velocidade a pé limitada a 2,2 m/s (TownWalkSpeed) na área segura, decidida pelo servidor | ADR-0002 | ✅ |
+| TR-maps-009 | maps-and-events | Mapas | Velocidade a pé limitada a 4,4 m/s (TownWalkSpeed; era 2,2 até 2026-12-10) na área segura, decidida pelo servidor | ADR-0002 | ✅ |
 | TR-inventory-001 | inventory-and-vault | Inventário | Grade 8 × 8 por herói, item pela casa do canto, retangular sem rotação, pilhas, mover e trocar entre itens do mesmo tamanho | ADR-0001, ADR-0002, ADR-0003 | ✅ |
 | TR-inventory-002 | inventory-and-vault | Baú | Baú 8 × 15 e até 2 000 000 000 de ouro por conta, compartilhado pelos personagens | ADR-0010 | ✅ |
 | TR-inventory-003 | inventory-and-vault | Baú | Uma sessão por conta em todo o servidor (todos os canais) | ADR-0010, ADR-0012 | ✅ |

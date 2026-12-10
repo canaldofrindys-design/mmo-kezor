@@ -41,7 +41,7 @@ Se a Unity pedir para mudar o *Active Input Handling*, deixe em **Input Manager 
 | Trocar teclas | **O** (Opções) ▸ Teclas: clique na tecla da ação e aperte a nova (as letras acima são as de fábrica). Mouse, Ctrl, Enter e Esc ficam fixos |
 | Chat | **Enter** (`/p texto` = grupo · `/g texto` = guilda · `/w Nome texto` = sussurro · `/online` = quem está jogando · `/eventos` = horários dos eventos · `/comando` envia um comando cru, ex.: `/gm level 50`) |
 | Trocar personagem / servidor | **O** (Opções) ▸ Conexão |
-| Câmera | roda = zoom · botão do meio arrastando = girar |
+| Câmera | livre: **botão direito** (ou do meio) arrastando gira e inclina · **setas** giram · roda = zoom (2,6 a 40 m) · **Home** = atrás do herói · ao andar ela volta devagar para as costas do herói (Opções ▸ Câmera) |
 
 NPCs da vila: **Mercadora Tália** (loja/venda), **Ferreiro Bram** (Forja Arcana e reparo), **Sentinela Orvo**.
 

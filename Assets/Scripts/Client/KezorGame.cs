@@ -46,6 +46,8 @@ namespace Kezor.Client
 
         private Camera _cam = null!;
         private IsoCamera _iso = null!;
+        /// <summary>A skill do botão direito já saiu no aperto (mouse sobre um alvo): soltar não usa de novo.</summary>
+        private bool _rightCastDone, _rightPressed;
         private Effects _fx = null!;
         private SkillVfx _vfx = null!;
         /// <summary>Golpes seguidos da mesma skill no mesmo quadro (skills de vários golpes): atacante → (quadro, nº).</summary>
@@ -91,7 +93,8 @@ namespace Kezor.Client
 
             _cam = Camera.main;
             if (_cam == null) { var cg = new GameObject("Main Camera") { tag = "MainCamera" }; _cam = cg.AddComponent<Camera>(); cg.AddComponent<AudioListener>(); }
-            _cam.fieldOfView = 35f; _cam.nearClipPlane = 0.3f; _cam.farClipPlane = 220f;
+            _cam.fieldOfView = 42f;   // câmera livre: campo de visão mais aberto para o mundo (era 35° na câmera alta fixa)
+            _cam.nearClipPlane = 0.25f; _cam.farClipPlane = 280f;   // olhando para o horizonte, enxerga mais longe
             _iso = _cam.gameObject.GetComponent<IsoCamera>();
             if (_iso == null) _iso = _cam.gameObject.AddComponent<IsoCamera>();
             KezorBloom.LoadPrefs();
@@ -686,9 +689,15 @@ namespace Kezor.Client
                     else if (_hoverId != 0) { _selectedTarget = _hoverId; Send($"ATTACK {_hoverId}"); }
                     else _holdMove = true;
                 }
-                if (InputK.MouseDown(1))
+                // botão direito: sobre um alvo usa a skill na hora; no vazio, só ao soltar sem arrastar (arrastar gira a câmera)
+                bool onTarget = _hoverId != 0 && _hoverKind != EntityKind.Drop;
+                if (InputK.MouseDown(1)) { _rightPressed = true; _rightCastDone = onTarget; }
+                bool rightClick = (InputK.MouseDown(1) && onTarget)
+                                  || (InputK.MouseUp(1) && _rightPressed && !_rightCastDone && !IsoCamera.RightWasDrag);
+                if (InputK.MouseUp(1)) { _rightCastDone = false; _rightPressed = false; }
+                if (rightClick)
                 {
-                    int target = _hoverId != 0 && _hoverKind != EntityKind.Drop ? _hoverId : _selectedTarget;
+                    int target = onTarget ? _hoverId : _selectedTarget;
                     var sk = BarSkill(_skillSlot);
                     if (sk != null)
                     {

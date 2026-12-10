@@ -68,7 +68,7 @@ nos portões e cinco moradores com falas próprias. Todos ficam dentro da área 
 - Dentro dela:
   - PvP é proibido ("PvP proibido na vila").
   - Monstros não entram. Um monstro que tentar entrar para e volta para casa, e um monstro não mira em quem está dentro.
-  - O herói a pé anda a no máximo 2,2 m/s (passo de vila). Montado, anda na velocidade normal.
+  - O herói a pé trota a no máximo 4,4 m/s (era 2,2 até 2026-12-10, ver `movimento-e-camera.md`). Montado, anda na velocidade normal.
 - Forja, loja pessoal, baú, mercadora e guilda só funcionam dentro dela (`RequireTown` e checagens de `InSafeZone`).
 - Os outros mapas não têm área segura nem serviços.
 
@@ -242,7 +242,7 @@ mapa 11, horas pares às :45) e a Arena do Crepúsculo também (`event-arena.md`
 | Ciclo da Fenda | `RiftInterval + duração real` | 2 400 s + até 600 s, ou seja 40 a 50 min |
 | Prêmio da Fenda por posição | 1º: 3 runas + 3 000 000 de ouro; 2º–3º: 2 runas + 1 500 000; 4º–5º: 1 runa + 700 000 | 5 premiados |
 | Ouro total da Fenda por vitória | `3 000 000 + 2 × 1 500 000 + 2 × 700 000` | 7 400 000 |
-| Velocidade na vila | `min(MoveSpeed, 2,2)` se a pé e dentro da área segura | 2,2 m/s |
+| Velocidade na vila | `min(MoveSpeed, 4,4)` se a pé e dentro da área segura | 4,4 m/s (era 2,2) |
 
 ## Edge Cases
 
@@ -292,7 +292,7 @@ mapa 11, horas pares às :45) e a Arena do Crepúsculo também (`event-arena.md`
 | `WarpCost` | 0 / 30 k / 120 k / 250 k | — | Kezor | custo de viagem |
 | `MinLevel` | 1 / 20 / 45 / 80 | — | Kezor | escada de mapas |
 | Espera de `/warp` após ataque | 5 s | — | Kezor | fuga de combate |
-| `TownWalkSpeed` | 2,2 m/s | — | Kezor | ritmo dentro da vila |
+| `TownWalkSpeed` | 4,4 m/s (era 2,2) | — | Kezor | ritmo dentro da vila (`movimento-e-camera.md`) |
 | `ViewRange` (AOI) | 60 m | — | Kezor | o que cada cliente recebe |
 
 ## Acceptance Criteria
@@ -319,7 +319,7 @@ mapa 11, horas pares às :45) e a Arena do Crepúsculo também (`event-arena.md`
 - [x] Fenda sem matar o Colosso em 600 s: os monstros somem e ninguém recebe prêmio. Teste: `RiftPrizeTests.ColossusAliveAfter600s_MonstersVanish_AndNobodyGetsAPrize`.
 - [x] Quem está na Escarpa vê a onda, o próprio lugar e o dano a cada segundo, e o placar fecha com a Fenda. Teste: `RiftPrizeTests.HeroAtTheEscarp_SeesHisPlaceAndDamageEverySecond_AndTheBoardClosesWithTheRift` (a faixa no HUD pede captura no Unity).
 - [x] Herói nível 19 no portal do Pântano (20): recusado com a mensagem; nível 20: atravessa e não volta antes de 2 s.
-- [x] Herói de pé dentro da área segura do Vale anda a no máximo 2,2 m/s; fora dela, na velocidade normal.
+- [x] Herói de pé dentro da área segura do Vale anda a no máximo 4,4 m/s (era 2,2); fora dela, na velocidade normal.
 
 **Unclear**:
 - ✅ O `docs/DESIGN.md` foi alinhado ao código em 2026-12-02: Vale de 340 m, muralha a 52 m (a área segura é o miolo dentro dela) e
