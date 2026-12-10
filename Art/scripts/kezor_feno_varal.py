@@ -113,11 +113,17 @@ def varal(coll, name='Varal'):
 
 def build_feno_varal():
     """Monta as duas peças na coleção Environment, enfileiradas, e devolve os nomes."""
-    c = collection('Environment')
-    out = []
-    for i, fn in enumerate((feno, varal)):
-        r = fn(c)
-        r.location = (480 + i * 6, 212, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        out = []
+        for i, fn in enumerate((feno, varal)):
+            r = fn(c)
+            r.location = (480 + i * 6, 212, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

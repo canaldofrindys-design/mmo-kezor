@@ -104,12 +104,18 @@ def raizes_brejo(coll, name='RaizesBrejo'):
 
 def build_brejo():
     """Monta as duas peças na coleção Environment, enfileiradas, e devolve os nomes."""
-    c = collection('Environment')
-    fns = (nenufares_brejo, raizes_brejo)
-    out = []
-    for i, fn in enumerate(fns):
-        r = fn(c)
-        r.location = (480 + i * 6, 176, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        fns = (nenufares_brejo, raizes_brejo)
+        out = []
+        for i, fn in enumerate(fns):
+            r = fn(c)
+            r.location = (480 + i * 6, 176, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

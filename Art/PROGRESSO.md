@@ -141,20 +141,22 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Acampamento abandonado (Direção 2.0, `kezor_vale.py`) | Environment/AcampamentoAbandonado.fbx | 3 636 |
 | Vigia de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstatuaVigia.fbx | ~1 950 |
 | Cacos de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstilhacosVidro.fbx | 174 |
-| Entulho do cerco (Direção 2.0, `kezor_restos_cerco.py`) | Environment/EntulhoCerco.fbx | 1 008 |
-| Catapulta quebrada (Direção 2.0, `kezor_restos_cerco.py`) | Environment/CatapultaQuebrada.fbx | 6 672 |
-| Suporte de armas (Direção 2.0, `kezor_armas.py`) | Environment/SuporteArmas.fbx | 3 268 |
-| Restos de luta (Direção 2.0, `kezor_armas.py`) | Environment/ArmasCaidas.fbx | 1 240 |
-| Samambaia (Direção 2.0, `kezor_bosque.py`) | Environment/Samambaia.fbx | 1 032 |
-| Flores do campo (Direção 2.0, `kezor_bosque.py`) | Environment/FloresCampo.fbx | 2 290 |
-| Toco com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TocoMusgo.fbx | 1 846 |
-| Tronco caído com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TroncoMusgo.fbx | 956 |
-| Nenúfares (Direção 2.0, `kezor_brejo.py`) | Environment/NenufaresBrejo.fbx | 1 852 |
-| Joelhos de raiz (Direção 2.0, `kezor_brejo.py`) | Environment/RaizesBrejo.fbx | 2 930 |
+| Entulho do cerco (Direção 2.0, `kezor_restos_cerco.py`) | Environment/EntulhoCerco.fbx | 628 |
+| Catapulta quebrada (Direção 2.0, `kezor_restos_cerco.py`) | Environment/CatapultaQuebrada.fbx | 1 708 |
+| Suporte de armas (Direção 2.0, `kezor_armas.py`) | Environment/SuporteArmas.fbx | 476 |
+| Restos de luta (Direção 2.0, `kezor_armas.py`) | Environment/ArmasCaidas.fbx | 376 |
+| Samambaia (Direção 2.0, `kezor_bosque.py`) | Environment/Samambaia.fbx | 888 |
+| Flores do campo (Direção 2.0, `kezor_bosque.py`) | Environment/FloresCampo.fbx | 874 |
+| Toco com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TocoMusgo.fbx | 450 |
+| Tronco caído com musgo (Direção 2.0, `kezor_bosque.py`) | Environment/TroncoMusgo.fbx | 596 |
+| Nenúfares (Direção 2.0, `kezor_brejo.py`) | Environment/NenufaresBrejo.fbx | 636 |
+| Joelhos de raiz (Direção 2.0, `kezor_brejo.py`) | Environment/RaizesBrejo.fbx | 1 038 |
 | Corvo (Direção 2.0, `kezor_corvo.py`, asas AsaE/AsaD separadas) | Environment/Corvo.fbx | 606 |
 | Capim com geada (Direção 2.0, `kezor_chao_aberto.py`) | Environment/CapimGelado.fbx | 308 |
 | Monte de neve (Direção 2.0, `kezor_chao_aberto.py`) | Environment/MonteNeve.fbx | 180 |
 | Capim de duna (Direção 2.0, `kezor_chao_aberto.py`) | Environment/CapimDuna.fbx | 644 |
+| Monte de feno (Direção 2.0, `kezor_feno_varal.py`, refeito) | Environment/Feno.fbx | 520 |
+| Varal de quintal (Direção 2.0, `kezor_feno_varal.py`, refeito) | Environment/Varal.fbx | 441 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -1029,3 +1031,5 @@ fora da grama da vila e tinham o chão liso. `WorldBuilder.ScatterCover` (lotes 
 de neve soprada na Escarpa e no Pico, longe das fendas, das agulhas, dos portais, dos paredões e do anel do cume, e touceiras de
 capim seco com hastes de semente nas Dunas, longe dos poços de sal, das colunas e das muralhas do templo. Prévia:
 `Art/previews/chao_planaltos.png`.
+
+**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho.
