@@ -161,6 +161,21 @@ namespace Kezor.Client
                                     : Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.RiftX, MapDefinition.RiftZ)) < 13f + c);
             batch.Build(IsPeak ? "Pico (Blender)" : "Escarpa (Blender)", parent, occluder: true);
             if (proc.VertexCount > 0) KezorLook.MakeObject(IsPeak ? "Pico (neve)" : "Escarpa (neve)", proc.ToMesh("snow"), parent, occluder: true);
+            // chão do planalto (kezor_chao_aberto.py): tufos de capim com geada e montes de neve soprada, longe das fendas, das
+            // agulhas, dos portais, dos paredões da borda e (no Pico) do anel do cume
+            ScatterCover(parent, IsPeak ? "Pico — chão (Blender)" : "Escarpa — chão (Blender)", IsPeak ? 7171 : 4141, new[]
+            {
+                (Env("CapimGelado"), 520, 0.6f, 0.8f, 1.4f, 0.04f, Color.white),
+                (Env("MonteNeve"), 110, 1.2f, 0.8f, 1.5f, 0.08f, Color.white),
+            }, (x, z, c) =>
+            {
+                float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
+                if (edge < 13f || NearPortal(x, z, 6f)) return true;
+                if (IsPeak && Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.PeakX, MapDefinition.PeakZ)) < MapDefinition.PeakRingRadius + 5f) return true;
+                foreach (var o in _map.Obstacles)
+                    if (Vector2.Distance(new Vector2(x, z), new Vector2(o.X, o.Z)) < o.R + (o.R >= 2f ? 3.5f : 0.8f) + c) return true;
+                return false;
+            });
         }
 
         /// <summary>Trono de gelo da Rainha no cume do Pico, com degraus e cristais de brilho azul-claro em volta.</summary>

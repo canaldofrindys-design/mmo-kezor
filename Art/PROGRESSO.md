@@ -152,6 +152,9 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Nenúfares (Direção 2.0, `kezor_brejo.py`) | Environment/NenufaresBrejo.fbx | 1 852 |
 | Joelhos de raiz (Direção 2.0, `kezor_brejo.py`) | Environment/RaizesBrejo.fbx | 2 930 |
 | Corvo (Direção 2.0, `kezor_corvo.py`, asas AsaE/AsaD separadas) | Environment/Corvo.fbx | 606 |
+| Capim com geada (Direção 2.0, `kezor_chao_aberto.py`) | Environment/CapimGelado.fbx | 308 |
+| Monte de neve (Direção 2.0, `kezor_chao_aberto.py`) | Environment/MonteNeve.fbx | 180 |
+| Capim de duna (Direção 2.0, `kezor_chao_aberto.py`) | Environment/CapimDuna.fbx | 644 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -1020,3 +1023,9 @@ pivô no ombro). `CrowFlock.cs` monta bandos de 3 a 6 corvos rodeando no alto do
 da Torre do Selo e do campo do cerco na Fortaleza, e de dois pontos das dunas, da Escarpa e do Pico. Cada corvo gira no seu
 círculo, alterna bater de asas e planeio, sobe e desce devagar e inclina na curva. Nada em masmorras nem nos mapas de evento.
 Prévia: `Art/previews/corvo.png`.
+
+Chão dos planaltos (`kezor_chao_aberto.py`: `build_chao_aberto()` + `export_v2(CHAO_ABERTO)`): a Escarpa, o Pico e as Dunas ficam
+fora da grama da vila e tinham o chão liso. `WorldBuilder.ScatterCover` (lotes de 40 m) espalha tufos de capim com geada e montes
+de neve soprada na Escarpa e no Pico, longe das fendas, das agulhas, dos portais, dos paredões e do anel do cume, e touceiras de
+capim seco com hastes de semente nas Dunas, longe dos poços de sal, das colunas e das muralhas do templo. Prévia:
+`Art/previews/chao_planaltos.png`.

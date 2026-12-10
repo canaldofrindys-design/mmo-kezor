@@ -406,6 +406,36 @@ namespace Kezor.Client
         }
 
         /// <summary>
+        /// Espalha miudezas de chão (modelos do Blender) pelo mapa em lotes de 40 m, para o recorte de câmera descartar o que não
+        /// aparece. tries é para um mapa de 150 × 150 m (escala com a área). blocked(x, z, folga) recusa um ponto. Só visual.
+        /// </summary>
+        private static void ScatterCover(Transform parent, string label, int seed,
+            (GameObject? pf, int tries, float clear, float sMin, float sMax, float sink, Color tint)[] kinds, System.Func<float, float, float, bool> blocked)
+        {
+            int nc = Mathf.CeilToInt(_map.Size / 40f);
+            var cells = new StaticBatch[nc, nc];
+            for (int i = 0; i < nc; i++) for (int j = 0; j < nc; j++) cells[i, j] = new StaticBatch();
+            var rnd = new System.Random(seed);
+            float area = (_map.Size * _map.Size) / (150f * 150f);
+            foreach (var (pf, tries, clear, sMin, sMax, sink, tint) in kinds)
+            {
+                if (pf == null) continue;
+                int want = Mathf.RoundToInt(tries * area);
+                for (int k = 0; k < want; k++)
+                {
+                    float x = (float)rnd.NextDouble() * _map.Size, z = (float)rnd.NextDouble() * _map.Size;
+                    float yaw = (float)rnd.NextDouble() * 360f, s = Mathf.Lerp(sMin, sMax, (float)rnd.NextDouble()), shade = (float)rnd.NextDouble();
+                    if (blocked(x, z, clear)) continue;
+                    int ci = Mathf.Clamp((int)(x / 40f), 0, nc - 1), cj = Mathf.Clamp((int)(z / 40f), 0, nc - 1);
+                    cells[ci, cj].Add(pf, new Vector3(x, Height(x, z) - sink, z), Quaternion.Euler(0, yaw, 0), Vector3.one * s,
+                                      Color.Lerp(tint, tint * 0.85f, shade));
+                }
+            }
+            for (int i = 0; i < nc; i++) for (int j = 0; j < nc; j++)
+                if (cells[i, j].VertexCount > 0) cells[i, j].Build($"{label} {i},{j}", parent);
+        }
+
+        /// <summary>
         /// Chão do Bosque Cinzento (kezor_bosque.py): samambaias (mais densas no fundo do bosque), moitas de flores do campo (no cinturão
         /// de campo logo depois da muralha), tocos e troncos caídos com musgo. Fora das estradas, dos portais, das clareiras góticas e dos
         /// obstáculos do servidor; em lotes de 40 m para o recorte de câmera descartar o que não aparece. Só visual (sem colisão).

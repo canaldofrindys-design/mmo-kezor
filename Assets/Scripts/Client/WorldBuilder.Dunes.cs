@@ -110,6 +110,16 @@ namespace Kezor.Client
             BuildDuneLandmarks(batch, rnd);
             batch.Build("Dunas (Blender)", parent, occluder: true);
             if (proc.VertexCount > 0) KezorLook.MakeObject("Dunas (montes de sal)", proc.ToMesh("salt"), parent, occluder: true);
+            // capim seco de duna (kezor_chao_aberto.py) em touceiras soltas, longe dos poços de sal, das colunas, das muralhas do
+            // templo, dos portais e da borda
+            ScatterCover(parent, "Dunas — capim (Blender)", 8181, new[] { (Env("CapimDuna"), 380, 0.6f, 0.8f, 1.35f, 0.05f, Color.white) },
+                (x, z, c) =>
+                {
+                    float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
+                    if (edge < 10f || NearPortal(x, z, 6f)) return true;
+                    if (_map.IsBlocked(x, z) || _map.IsBlocked(x + c + 0.8f, z) || _map.IsBlocked(x - c - 0.8f, z) || _map.IsBlocked(x, z + c + 0.8f) || _map.IsBlocked(x, z - c - 0.8f)) return true;
+                    return NearObstacle(x, z, c + 2f);
+                });
         }
 
         /// <summary>
