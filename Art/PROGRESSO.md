@@ -37,6 +37,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Gigante de Sal (Direção 2.0, `kezor_monsters2.py`, id 26; pivôs do golem) | Monsters/GiganteSal.fbx | 3 680 |
 | Serpe de Geada (Direção 2.0, `kezor_monsters2.py`, id 16; Body → Head, WingL, WingR) | Monsters/SerpeGeada.fbx | 9 225 |
 | Vigia de Gelo Rubro (Direção 2.0, `kezor_monsters2.py`, id 14; pivôs do golem) | Monsters/VigiaGeloRubro.fbx | 2 088 |
+| Ossada Congelada (Direção 2.0, `kezor_monsters2.py`, id 15; pivôs humanos) | Monsters/OssadaCongelada.fbx | 6 930 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -509,3 +510,6 @@ gelo na cauda. Prévia: `Art/previews/serpe_geada.png`.
 Vigia de Gelo Rubro (`build_vigia()` + `export_v2(['VigiaGeloRubro'])`): antes o golem recolorido. Gelo lascado de propósito
 (facetado), coração rubro aceso com veios, ombros de pedra com neve. Prévia: `Art/previews/vigia_gelo_rubro.png`. Dica: rode
 `preview()` numa chamada separada do `export_v2` (a assadura de AO troca o motor de render no meio).
+Ossada Congelada (`build_ossada_congelada()` + `export_v2(['OssadaCongelada'])`): antes a ossada recolorida de azul. Um
+explorador morto no gelo: costelas com couraça de gelo, ombreiras de cristal, manto de pele rasgado com pingentes, mandíbula
+caída, olhos de luz fria e picareta velha. Prévia: `Art/previews/ossada_congelada.png`.

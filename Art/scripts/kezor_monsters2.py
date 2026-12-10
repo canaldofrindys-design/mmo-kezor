@@ -610,6 +610,108 @@ def build_vigia():
     return r.name
 
 
+# ================================================================ Ossada Congelada (id 15)
+def ossada_congelada(coll, name='OssadaCongelada', cat='Monsters'):
+    """Esqueleto de um explorador que morreu no gelo: ossos amarelados com crosta de gelo, costelas presas numa couraça de
+    gelo, trapos de pele congelados, olhos de luz fria e uma picareta de gelo velha. Pivôs humanos (Head, braços, pernas)."""
+    bone = mat('FrozenBone', '#d6ccb4')
+    boneD = mat('FrozenBoneDark', '#a89c84')
+    ice = mat('FrozenCrust', '#bcd9e6', rough=0.3)
+    rag = mat('FrozenRag', '#5a5450')
+    fur = mat('FrozenFurCape', '#8a8079')
+    eye = mat('FrozenEyeGlow', '#9fe8ff', emit=4.0)
+    iron = mat('FrozenPickIron', '#5e646b', rough=0.5, metal=0.6)
+    wood = mat('Wood', '#6b4a2e')
+    P = hparts(1.0)
+    b = P['Body']
+    # coluna, pelve e costelas
+    for k in range(7):
+        z = 0.98 + k * 0.065
+        blob(b, (0, 0.06, z), 0.032, boneD if k % 2 else bone, n=8, rings=4, sq=(1.0, 0.9, 0.7))
+    loft(b, [(0, 0.0, 0.88, 0.0, 0.0), (0, 0.0, 0.9, 0.15, 0.1, 2.2), (0, 0.01, 0.98, 0.17, 0.1, 2.3), (0, 0.02, 1.02, 0.1, 0.07, 2.1)], bone, n=12)
+    for k in range(5):
+        z = 1.12 + k * 0.06
+        r = 0.15 + 0.03 * math.sin(k / 4 * math.pi)
+        loft(b, [(0, 0.0, z - 0.012, r, r * 0.68, 2.1), (0, 0.0, z + 0.012, r, r * 0.68, 2.1)], bone, n=14, arc=(-150, 150))
+    loft(b, [(0, -0.02, 1.38, 0.2, 0.1, 2.4), (0, -0.01, 1.41, 0.2, 0.1, 2.4)], boneD, n=12)              # clavículas
+    # couraça de gelo presa nas costelas
+    b.ico((0.05, -0.08, 1.22), (0.12, 0.06, 0.14), ice, jit=0.25, seed=151)
+    b.ico((-0.07, -0.07, 1.3), (0.08, 0.05, 0.08), ice, jit=0.25, seed=152)
+    # manto de pele rasgado nos ombros
+    loft(b, [(0, 0.1, 0.78, 0.3, 0.2, 2.2), (0, 0.07, 1.0, 0.25, 0.17, 2.3), (0, 0.04, 1.22, 0.22, 0.15, 2.4), (0, 0.02, 1.42, 0.2, 0.13, 2.5)], fur, arc=(130, 230))
+    for k in range(6):   # tiras rasgadas na barra do manto, com gelo na ponta
+        t = (k - 2.5) / 2.5
+        x, y = 0.26 * t, 0.1 + 0.2 * (1 - t * t) ** 0.5
+        z1 = 0.62 - 0.08 * ((k * 7) % 3) / 2
+        b.seg((x, y, 0.82), (x * 1.08, y + 0.03, z1), 0.05, fur, w2=0.015, d=0.02)
+        b.seg((x * 1.08, y + 0.03, z1 + 0.02), (x * 1.08, y + 0.035, z1 - 0.07), 0.012, ice, w2=0.002)
+    loft(b, [(0, 0.0, 1.38, 0.18, 0.12, 2.3), (0, 0.0, 1.44, 0.16, 0.11, 2.3), (0, 0.0, 1.48, 0.1, 0.08, 2.2)], fur, arc=(60, 300))
+    # trapo na cintura
+    loft(b, [(0, 0.0, 0.7, 0.2, 0.15, 2.4), (0, 0.0, 0.84, 0.18, 0.13, 2.4), (0, 0.0, 0.94, 0.16, 0.11, 2.4)], rag, arc=(-80, 80))
+    rnd = random.Random(15)
+    for k in range(5):   # pingentes de gelo nos trapos
+        x = -0.14 + k * 0.07
+        b.seg((x, -0.14, 0.72), (x, -0.145, 0.6 - rnd.random() * 0.06), 0.02, ice, w2=0.003)
+    # braços: osso, articulação e mão em garra
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.29 * side
+        blob(a, (x, 0, 1.38), 0.05, bone, n=10, rings=5)
+        a.seg((x, 0, 1.36), (x, 0.0, 1.07), 0.04, bone, w2=0.03)
+        blob(a, (x, 0, 1.06), 0.035, boneD, n=8, rings=4)
+        a.seg((x, 0, 1.05), (x, -0.02, 0.8), 0.032, bone, w2=0.025)
+        a.seg((x - side * 0.012, 0, 1.05), (x - side * 0.014, -0.02, 0.8), 0.02, boneD, w2=0.016)
+        blob(a, (x, -0.02, 0.78), 0.03, bone, n=8, rings=4)
+        for k in (-1, 0, 1):
+            a.seg((x + k * 0.016, -0.02, 0.77), (x + k * 0.02, -0.05, 0.68), 0.012, bone, w2=0.006)
+        a.ico((x + side * 0.03, 0.0, 1.22), (0.05, 0.05, 0.08), ice, jit=0.3, seed=153 + side)
+        a.ico((x + side * 0.02, 0.01, 1.43), (0.08, 0.07, 0.05), ice, jit=0.3, seed=161 + side)   # ombreira de gelo
+        for k in range(3):
+            a.seg((x + side * (0.01 + k * 0.03), 0.01 - k * 0.015, 1.45), (x + side * (0.05 + k * 0.06), 0.02, 1.56 - k * 0.025), 0.022, ice, w2=0.003)
+    # picareta de gelo na mão direita
+    a = P['ArmR']
+    a.seg((-0.29, -0.04, 0.9), (-0.29, -0.06, 0.4), 0.03, wood, d=0.03)
+    a.seg((-0.29, -0.06, 0.92), (-0.29, -0.3, 0.86), 0.04, iron, w2=0.008, d=0.03)
+    a.seg((-0.29, -0.06, 0.92), (-0.29, 0.14, 0.9), 0.035, iron, w2=0.02, d=0.03)
+    # pernas
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.11 * side
+        blob(l, (x, 0, 0.9), 0.05, bone, n=10, rings=5)
+        l.seg((x, 0, 0.88), (x, -0.01, 0.52), 0.045, bone, w2=0.035)
+        blob(l, (x, -0.03, 0.5), 0.04, boneD, n=8, rings=4)
+        l.seg((x, -0.01, 0.48), (x, 0.0, 0.1), 0.035, bone, w2=0.028)
+        l.seg((x - side * 0.015, 0.0, 0.48), (x - side * 0.015, 0.0, 0.1), 0.02, boneD, w2=0.016)
+        loft(l, [(x, 0.0, 0.02, 0.05, 0.06, 2.4), (x, 0.0, 0.2, 0.06, 0.07, 2.4), (x, 0.0, 0.26, 0.055, 0.065, 2.4)], fur, n=10)   # bota de pele
+        l.box((x, -0.06, 0.03), (0.1, 0.18, 0.06), fur)
+        l.ico((x, 0.0, 0.27), (0.06, 0.06, 0.03), ice, jit=0.3, seed=157 + side)
+    # crânio
+    h = P['Head']
+    h.seg((0, 0.02, 1.42), (0, 0.02, 1.5), 0.03, boneD)
+    loft(h, [(0, 0.0, 1.5, 0.0, 0.0), (0, -0.02, 1.51, 0.06, 0.06, 2.2), (0, -0.03, 1.56, 0.09, 0.1, 2.2),
+             (0, 0.0, 1.66, 0.11, 0.12, 2.2), (0, 0.01, 1.74, 0.09, 0.1, 2.2), (0, 0.01, 1.78, 0.0, 0.0)], bone, n=14)
+    for xs in (-1, 1):
+        blob(h, (xs * 0.045, -0.1, 1.635), 0.028, rag, n=8, rings=4, sq=(1.0, 0.5, 1.0))   # órbitas
+        blob(h, (xs * 0.045, -0.11, 1.635), 0.013, eye, n=8, rings=4)
+    for xs in (-1, 1):
+        blob(h, (xs * 0.075, -0.06, 1.6), 0.03, bone, n=8, rings=4, sq=(1.0, 1.2, 0.8))      # maçãs do rosto
+    loft(h, [(0, -0.04, 1.49, 0.06, 0.05, 2.2), (0, -0.05, 1.52, 0.075, 0.06, 2.3), (0, -0.04, 1.55, 0.08, 0.06, 2.3)], boneD, n=12, arc=(-110, 110))   # mandíbula caída
+    blob(h, (0, -0.105, 1.6), 0.016, rag, n=6, rings=3, sq=(1.0, 0.6, 1.3))              # nariz vazio
+    for k in range(5):
+        h.box((-0.04 + k * 0.02, -0.095, 1.545), (0.014, 0.012, 0.024), bone)              # dentes
+    h.ico((0.02, 0.02, 1.76), (0.09, 0.09, 0.04), ice, jit=0.3, seed=159)
+    for k in range(3):
+        h.seg((-0.05 + k * 0.05, 0.02, 1.77), (-0.06 + k * 0.06, 0.04, 1.86), 0.02, ice, w2=0.003)
+    return finish(name, cat, coll, P)
+
+
+def build_ossada_congelada():
+    """Monta a Ossada Congelada na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = ossada_congelada(c)
+    r.location = (75, 10, 0)
+    midpoly(r, level=0, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
