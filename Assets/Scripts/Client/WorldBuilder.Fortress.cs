@@ -54,10 +54,33 @@ namespace Kezor.Client
             MakeGround(ggo, gm);
 
             var walls = new MeshBuilder();
-            // muralhas: o corpo segue a caixa do servidor; em cima, ameias alternadas (só visual, acima da altura do herói)
+            // muralhas: com o segmento de muralha do Blender (o mesmo da vila, Muralha4: 8 × 2,6 × 7,2 m, lado de fora = frente),
+            // cada caixa do servidor vira segmentos esticados até a ponta, mais grossos (3 m) e mais baixos (6 m), puxados para
+            // o cinza-avermelhado de Cinzarrubra, com a face de fora virada para longe do centro. Sem o FBX: caixa e ameias.
+            var segPf = Env("Muralha4"); var segIvy = Env("Muralha4Hera") ?? segPf;
+            var wallTint = new Color(1.06f, 0.9f, 0.86f);
             int n = 0;
             foreach (var b in _map.Boxes)
             {
+                if (segPf != null)
+                {
+                    bool along = b.HX > b.HZ;
+                    float L = along ? b.HX * 2f : b.HZ * 2f, thick = along ? b.HZ * 2f : b.HX * 2f;
+                    var outward = along ? new Vector3(0f, 0f, Mathf.Sign(b.Z - c)) : new Vector3(Mathf.Sign(b.X - c), 0f, 0f);
+                    var rot = Quaternion.LookRotation(outward);
+                    var axis = along ? Vector3.right : Vector3.forward;
+                    int segs = Mathf.Max(1, Mathf.RoundToInt(L / 8f));
+                    float segLen = L / segs;
+                    var batch = new StaticBatch();
+                    for (int i = 0; i < segs; i++)
+                    {
+                        var p = new Vector3(b.X, 0f, b.Z) + axis * (-L / 2f + (i + 0.5f) * segLen);
+                        var pf = (i + n) % 4 == 2 ? segIvy! : segPf;
+                        batch.Add(pf, Matrix4x4.TRS(p, rot, new Vector3(segLen / 8f * 1.02f, FortressWallHeight / 7.2f, thick / 2.6f)), wallTint);
+                    }
+                    batch.Build($"Fortaleza — muralha {n++} (Blender)", parent, occluder: true);
+                    continue;
+                }
                 var body = (n++ & 1) == 0 ? wallA : wallB;
                 walls.Box(new Vector3(b.X, FortressWallHeight / 2f, b.Z), new Vector3(b.HX * 2f, FortressWallHeight, b.HZ * 2f), body, wallB);
                 bool alongX = b.HX > b.HZ;

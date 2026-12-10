@@ -798,3 +798,7 @@ três muralhas trocam o cilindro com cone por uma torre de 8 m em fiadas desenco
 talude com brasa nas juntas, cordão de pedra, seteiras (as de cima acesas), balcão de mata-cães com ameias, telhado cônico de
 ferro com nervuras e a flâmula carmim. O cliente junta os doze numa malha só, com as seteiras viradas para fora. Prévia:
 `Art/previews/torreao_fortaleza.png`.
+Muralhas da Fortaleza: as três muralhas deixam de ser caixas lisas com ameias e passam a usar o segmento de muralha da vila
+(`Muralha4` e `Muralha4Hera`, de `kezor_city4.py`), esticado em cada caixa do servidor até a ponta, engrossado para 3 m,
+baixado para 6 m e puxado para o cinza-avermelhado de Cinzarrubra, com talude, seteiras e ameias viradas para fora do centro.
+Cada muralha é uma malha própria (a câmera descarta as que não vê). Sem o FBX, o cliente volta para a caixa com ameias.
