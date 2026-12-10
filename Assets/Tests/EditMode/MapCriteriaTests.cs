@@ -80,7 +80,7 @@ namespace Kezor.Tests
             var gs = NewServer();
             var c = Hero(gs, 1);
             var map = gs.Map;
-            float inside = WalkOneSecond(gs, c, map.SafeX + MapDefinition.FountainRadius + 2, map.SafeZ);   // na clareira, logo a leste da Fonte
+            float inside = WalkOneSecond(gs, c, map.SafeX - 14f, map.SafeZ + 10f);   // na praça, ao norte da Fonte
             Assert.IsTrue(map.InSafeZone(c.X, c.Z));
             Assert.That(inside, Is.LessThanOrEqualTo(GameServer.TownWalkSpeed + 0.06f));
             Assert.AreEqual(GameServer.DistanceFromRest(GameServer.TownWalkSpeed, 1f), inside, 0.2f);   // 1 s saindo parado
@@ -101,7 +101,7 @@ namespace Kezor.Tests
             Assert.IsTrue(c.Inventory.TryAdd(wolf, out var slot));
             Assert.IsTrue(c.Equip(slot, out var err), err);
             StringAssert.StartsWith("OK", gs.Handle(1, "MOUNT"));
-            float d = WalkOneSecond(gs, c, gs.Map.SafeX + 4, gs.Map.SafeZ);
+            float d = WalkOneSecond(gs, c, gs.Map.SafeX - 14f, gs.Map.SafeZ - 9f);   // na praça, ao sul da Fonte
             Assert.That(d, Is.GreaterThan(GameServer.TownWalkSpeed * 1.5f), "montado na vila não fica no trote");
             Assert.AreEqual(GameServer.DistanceFromRest(c.MoveSpeed, 1f), d, 0.4f);
         }

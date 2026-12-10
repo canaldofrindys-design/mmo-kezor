@@ -64,13 +64,13 @@ namespace Kezor.Tests
             var gs = NewServer();
             gs.Handle(1, "CREATE Walker PAT");
             var c = gs.GetCharacter(1)!;
-            c.X = gs.Map.SafeX + MapDefinition.FountainRadius + 2; c.Z = gs.Map.SafeZ;   // na clareira, logo a leste da Fonte
+            c.X = gs.Map.SafeX - 14f; c.Z = gs.Map.SafeZ + 10f;   // na praça, ao norte da Fonte, rumo ao leste
             float x0 = c.X;
-            gs.Handle(1, $"MOVE {Protocol.F(x0 + 50)} {Protocol.F(c.Z)}");
+            gs.Handle(1, $"MOVE {Protocol.F(x0 + 28)} {Protocol.F(c.Z)}");
             Run(gs, 1f);
             Assert.AreEqual(x0 + GameServer.DistanceFromRest(GameServer.TownWalkSpeed, 1f), c.X, 0.4f);   // na vila trota, com arrancada: não teleporta
             Run(gs, 40f);
-            Assert.AreEqual(x0 + 50, c.X, 0.1f);
+            Assert.AreEqual(x0 + 28, c.X, 0.1f);
             StringAssert.StartsWith("ERR", gs.Handle(1, "MOVE abc 1"));
             StringAssert.StartsWith("ERR", gs.Handle(1, "MOVE NaN 1"));
         }
@@ -97,27 +97,23 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void EveryRoadHasAClearWayToTheFountain()
+        public void EveryGateLeadsToTheFountain()
         {
             var gs = NewServer();
             var map = gs.Map;
             gs.Handle(1, "CREATE Runner PAT");
             var c = gs.GetCharacter(1)!;
-            float far = map.SafeRadius + 30f;
-            for (int g = 0; g < 4; g++)
+            foreach (var (gx, gz, ox, oz) in CityLayout.Gates)
             {
-                double a = g * System.Math.PI / 2;
-                float ux = (float)System.Math.Cos(a), uz = (float)System.Math.Sin(a);
-                c.X = map.SafeX + ux * far; c.Z = map.SafeZ + uz * far;
-                float tx = map.SafeX + ux * (MapDefinition.FountainRadius + 1.5f), tz = map.SafeZ + uz * (MapDefinition.FountainRadius + 1.5f);
-                // Caminho reto da estrada até a borda da Fonte: nenhum obstáculo a menos de 1,2 m do eixo.
-                for (float r = MapDefinition.FountainRadius + 0.6f; r <= far; r += 0.25f)
-                    for (float side = -1.2f; side <= 1.2f; side += 0.6f)
-                        Assert.IsFalse(map.IsBlocked(map.SafeX + ux * r - uz * side, map.SafeZ + uz * r + ux * side), $"estrada {g}: bloqueada a {r} m");
-                // E o herói anda até a Fonte em linha reta, no tempo da distância.
-                gs.Handle(1, $"MOVE {Protocol.F(tx)} {Protocol.F(tz)}");
-                Run(gs, far / GameServer.TownWalkSpeed + 1f);   // na área segura trota (mais a arrancada e o freio)
-                Assert.AreEqual(0f, MathK.Dist(c.X, c.Z, tx, tz), 0.2f, $"estrada {g}");
+                // de fora do portão, no fim da rampa, até a Fonte: sobe a rua e a escadaria, sem atravessar nada
+                c.X = map.SafeX + gx + ox * (CityLayout.RampLength + 2f); c.Z = map.SafeZ + gz + oz * (CityLayout.RampLength + 2f);
+                gs.Handle(1, $"MOVE {Protocol.F(map.RespawnX)} {Protocol.F(map.RespawnZ)}");
+                for (int i = 0; i < 2400 && MathK.Dist(c.X, c.Z, map.RespawnX, map.RespawnZ) > 0.2f; i++)
+                {
+                    gs.Tick(0.05f);
+                    Assert.IsFalse(map.IsBlocked(c.X, c.Z), $"portão {gx};{gz}: atravessou algo em {c.X};{c.Z}");
+                }
+                Assert.AreEqual(0f, MathK.Dist(c.X, c.Z, map.RespawnX, map.RespawnZ), 0.2f, $"portão {gx};{gz}");
             }
         }
 

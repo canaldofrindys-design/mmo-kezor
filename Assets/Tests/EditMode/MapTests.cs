@@ -53,20 +53,75 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void ValeHasNoCityOnlyTheFountainClearing()
+        public void CapitalV6TerracesAreCoherent()
         {
-            // a capital v5 saiu inteira (2026-12-10): sem muralha, sem prédios, sem ruas; fica a clareira da Fonte
+            // Brasalume v6 (CityLayout): três terraços, muralha com três portões, prédios sem sobrepor muros, ruas nem uns aos outros
             var m = MapDefinition.Get(MapDefinition.ValeId);
-            Assert.IsFalse(m.HasWall, "sem muralha");
-            Assert.IsEmpty(m.Houses, "sem prédios");
-            Assert.IsEmpty(m.Towers, "sem torres");
-            Assert.IsEmpty(m.Props, "sem peças da cidade");
-            Assert.IsEmpty(m.Squares); Assert.IsEmpty(m.Paved);
-            Assert.IsTrue(m.IsBlocked(m.SafeX, m.SafeZ), "a Fonte continua no centro");
+            float C = m.SafeX, Z = m.SafeZ;
+            var problems = new List<string>();
+            Assert.IsFalse(m.HasWall, "a muralha da v6 é feita de trechos (CityLayout), não a muralha quadrada antiga");
+            Assert.GreaterOrEqual(m.Houses.Count, 15, "prédios dos terraços");
+            // alturas: praça no meio, escadarias contínuas, rampas dos portões do chão até o terraço de baixo
+            Assert.AreEqual(CityLayout.H2, CityLayout.GroundHeight(0f, -10f), 0.01f, "o herói desperta na praça");
+            float prev = CityLayout.H1;
+            for (float z = CityLayout.Stair1Z; z < CityLayout.Edge12; z += 0.5f) { float h = CityLayout.GroundHeight(0f, z); Assert.GreaterOrEqual(h, prev - 1e-3f); prev = h; }
+            Assert.AreEqual(CityLayout.H2, CityLayout.GroundHeight(0f, CityLayout.Edge12 + 0.1f), 0.01f);
+            Assert.AreEqual(CityLayout.H3, CityLayout.GroundHeight(0f, CityLayout.Edge23 + 0.1f), 0.01f);
+            foreach (var (gx, gz, ox, oz) in CityLayout.Gates)
+            {
+                Assert.AreEqual(CityLayout.H1, CityLayout.GroundHeight(gx - ox * 0.5f, gz - oz * 0.5f), 0.01f, "dentro do portão");
+                Assert.Less(CityLayout.GroundHeight(gx + ox * (CityLayout.RampLength - 0.2f), gz + oz * (CityLayout.RampLength - 0.2f)), 0.2f, "a rampa chega ao chão");
+                Assert.IsFalse(m.IsBlocked(C + gx, Z + gz), "vão do portão livre");
+                Assert.IsTrue(m.IsBlocked(C + gx - oz * (CityLayout.GateHalf + 2f), Z + gz + ox * (CityLayout.GateHalf + 2f)), "torre do portão");
+            }
+            Assert.IsTrue(m.IsBlocked(C + 30f, Z + CityLayout.Edge12), "muro de arrimo entre o terraço de baixo e a praça");
+            Assert.IsFalse(m.IsBlocked(C, Z + CityLayout.Edge12), "vão da escadaria da praça");
+            Assert.IsFalse(m.IsBlocked(C, Z + CityLayout.Edge23), "vão da escadaria do Farol");
+            Assert.IsTrue(m.IsBlocked(C, Z + CityLayout.BeaconZ), "Farol");
+            Assert.AreEqual(0f, CityLayout.OutsideDistance(0f, 0f));
+            Assert.Greater(CityLayout.OutsideDistance(0f, -120f), 40f);
+            // pontos (a cada 0,5 m) do corpo principal de cada prédio, já em mundo
+            List<(float x, float z)> Body(TownHouse h)
+            {
+                var pts = new List<(float, float)>();
+                var (bx, bz, hx, hz) = MapDefinition.HouseFootprint(h.Kind)[0];
+                for (float u = -hx + 0.3f; u <= hx - 0.3f; u += 0.5f)
+                    for (float v = -hz + 0.3f; v <= hz - 0.3f; v += 0.5f)
+                        pts.Add(MapDefinition.LocalToWorld(h.X, h.Z, h.Yaw, h.Scale, bx + u, bz + v));
+                return pts;
+            }
+            var boxes = m.Houses.Select(h => MapDefinition.HouseBoxes(h).ToList()).ToList();
+            var walls = CityLayout.WallBoxes(C, Z).ToList();
+            for (int i = 0; i < m.Houses.Count; i++)
+            {
+                var h = m.Houses[i];
+                foreach (var (x, z) in Body(h))
+                {
+                    float dx = x - C, dz = z - Z;
+                    if (!CityLayout.Inside(dx, dz)) { problems.Add($"{h.Kind} #{i} fora da cidade em {dx:0.0};{dz:0.0}"); break; }
+                    if (MathK.Dist(dx, dz, 0f, 0f) < CityLayout.PlazaRadius) { problems.Add($"{h.Kind} #{i} invade a praça"); break; }
+                    if (System.Math.Abs(dx) < CityLayout.GateHalf + 1f && dz < CityLayout.Stair1Z) { problems.Add($"{h.Kind} #{i} invade a rua do portão sul"); break; }
+                    if (System.Math.Abs(dz - CityLayout.SideGateZ) < CityLayout.GateHalf && dz < CityLayout.Edge12) { problems.Add($"{h.Kind} #{i} invade a rua dos portões"); break; }
+                    if (walls.Any(b => b.Contains(x, z, 0.1f))) { problems.Add($"{h.Kind} #{i} encosta num muro em {dx:0.0};{dz:0.0}"); break; }
+                }
+                for (int j = 0; j < m.Houses.Count; j++)
+                    if (j != i && Body(h).Any(p => boxes[j].Any(b => b.Contains(p.x, p.z, 0.1f))))
+                        problems.Add($"{h.Kind} #{i} sobreposto a {m.Houses[j].Kind} #{j}");
+                // o prédio fica num terraço só (sem pendurar na beira)
+                var hs = Body(h).Select(p => CityLayout.GroundHeight(p.x - C, p.z - Z)).Distinct().Count();
+                if (hs > 1) problems.Add($"{h.Kind} #{i} em cima de dois níveis");
+            }
+            foreach (var p in m.Props)
+            {
+                if (p.R <= 0) continue;
+                for (int j = 0; j < m.Houses.Count; j++)
+                    if (boxes[j].Any(b => b.Contains(p.X, p.Z, p.R))) { problems.Add($"{p.Kind} dentro do prédio #{j} ({m.Houses[j].Kind})"); break; }
+            }
             foreach (var n in m.Npcs)
-                Assert.IsFalse(m.IsBlocked(n.X, n.Z), $"NPC {n.Name} preso num obstáculo");
+                if (m.IsBlocked(n.X, n.Z)) problems.Add($"NPC {n.Name} preso num obstáculo");
             foreach (var role in new[] { "shop", "forge", "craft", "vault", "guild", "siege" })
-                Assert.IsTrue(m.Npcs.Exists(n => n.Role == role), $"falta o NPC de {role}");
+                if (!m.Npcs.Exists(n => n.Role == role)) problems.Add($"falta o NPC de {role}");
+            Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
         [Test]
@@ -192,13 +247,12 @@ namespace Kezor.Tests
         }
     
         [Test]
-        public void ValeClearingIsNavigableAndCoherent()
+        public void CapitalV6IsNavigable()
         {
             var m = MapDefinition.Get(MapDefinition.ValeId);
             Assert.GreaterOrEqual(m.Size, 700f, "mundo aberto: Vale de 720 m");
             Assert.IsTrue(m.InSafeZone(m.RespawnX, m.RespawnZ));
-            Assert.IsFalse(m.InSafeZone(m.SafeX + m.SafeRadius + 4, m.SafeZ), "fora da clareira não é área segura");
-            Assert.IsFalse(m.IsBlocked(m.RespawnX, m.RespawnZ), "renascer na clareira, fora da fonte");
+            Assert.IsFalse(m.IsBlocked(m.RespawnX, m.RespawnZ), "renascer na praça, fora da fonte");
             Assert.AreEqual(m.Npcs.Count, m.Npcs.Select(n => n.Id).Distinct().Count(), "ids de NPC repetidos");
             var pf = new Pathfinder(m);
             // cada NPC é alcançável a pé da Fonte (ponto de conversa do lado da Fonte, como o cliente faz)
@@ -213,9 +267,17 @@ namespace Kezor.Tests
             var ilsa = m.Npcs.Single(n => n.Role == "vault");
             Assert.LessOrEqual(MathK.Dist(ilsa.X, ilsa.Z, MapDefinition.VaultChestX, MapDefinition.VaultChestZ), GameServer.VaultRange, "baú perto da guardiã");
             Assert.IsTrue(m.IsBlocked(MapDefinition.VaultChestX, MapDefinition.VaultChestZ));
+            // de fora de cada portão até a Fonte existe caminho; o mirante também se alcança
+            foreach (var (gx, gz, ox, oz) in CityLayout.Gates)
+            {
+                float x = m.SafeX + gx + ox * (CityLayout.RampLength + 4f), z = m.SafeZ + gz + oz * (CityLayout.RampLength + 4f);
+                Assert.IsFalse(m.IsBlocked(x, z));
+                Assert.IsNotNull(pf.Find(x, z, m.RespawnX, m.RespawnZ), $"portão {gx};{gz}: sem caminho até a praça");
+            }
+            Assert.IsNotNull(pf.Find(m.RespawnX, m.RespawnZ, m.SafeX + CityLayout.LookoutX, m.SafeZ + CityLayout.LookoutZ - 2f), "sem caminho até o mirante");
             foreach (var p in m.Portals)
             {
-                Assert.Greater(MathK.Dist(p.X, p.Z, m.SafeX, m.SafeZ), m.SafeRadius + p.Radius + 4f, $"{p.Label}: dentro da clareira");
+                Assert.Greater(MathK.Dist(p.X, p.Z, m.SafeX, m.SafeZ), m.SafeRadius + p.Radius + 4f, $"{p.Label}: dentro da cidade");
                 Assert.IsFalse(m.IsBlocked(p.X, p.Z), $"{p.Label}: portal bloqueado");
                 var dest = MapDefinition.Get(p.TargetMap);
                 Assert.IsFalse(dest.IsBlocked(p.TargetX, p.TargetZ), $"{p.Label}: chegada bloqueada");
@@ -225,7 +287,7 @@ namespace Kezor.Tests
                     Assert.IsFalse(m.IsBlocked(p.TargetX, p.TargetZ), "chegada no Vale bloqueada");
             foreach (var g in m.Spawns)
             {
-                Assert.Greater(MathK.Dist(g.X, g.Z, m.SafeX, m.SafeZ) - g.Radius, m.SafeRadius + 30f, $"{g.Monster.Name} encostado na clareira");
+                Assert.Greater(MathK.Dist(g.X, g.Z, m.SafeX, m.SafeZ) - g.Radius, m.SafeRadius + 30f, $"{g.Monster.Name} encostado na cidade");
                 Assert.IsTrue(g.X - g.Radius > 10 && g.Z - g.Radius > 10 && g.X + g.Radius < m.Size - 10 && g.Z + g.Radius < m.Size - 10, $"{g.Monster.Name} na borda");
             }
         }
@@ -236,12 +298,12 @@ namespace Kezor.Tests
             var vale = MapDefinition.Get(MapDefinition.ValeId);
             System.Collections.Generic.IDictionary<string, object?> Save(Character ch) =>
                 (System.Collections.Generic.IDictionary<string, object?>)MiniJson.Read(MiniJson.Write(SaveData.CharacterToJson(ch, includeVault: false)))!;
-            // save de uma planta antiga do Vale (sem versão, ou v5 da capital de 200 m): a planta mudou toda, volta à Fonte
+            // save de uma planta antiga do Vale (sem versão, ou v6 da clareira): a planta mudou toda, volta à Fonte
             var c = new Character(1, "Andarilho", CharacterClass.Warden) { MapId = MapDefinition.ValeId, X = 91, Z = 67 };
             var j = Save(c); j.Remove("mapv");
             var back = SaveData.CharacterFromJson(j, 2);
             Assert.AreEqual(vale.RespawnX, back.X, 0.01f); Assert.AreEqual(vale.RespawnZ, back.Z, 0.01f);
-            j = Save(c); j["mapv"] = 5;
+            j = Save(c); j["mapv"] = 6;
             back = SaveData.CharacterFromJson(j, 2);
             Assert.AreEqual(vale.RespawnX, back.X, 0.01f); Assert.AreEqual(vale.RespawnZ, back.Z, 0.01f);
             // save da planta atual em lugar livre: fica exatamente onde saiu
