@@ -339,13 +339,13 @@ namespace Kezor.Client
         /// <summary>
         /// Marcos das estradas e da mata do Vale (kezor_vale.py): marcos de pedra a cada ~38 m dos dois lados das estradas, um
         /// altarzinho de beira de estrada no lugar de cada terceiro marco, uma placa de encruzilhada em cada saída da vila e
-        /// acampamentos abandonados no meio do mato. Só visuais (sem colisão no servidor). Sem os modelos, nada é desenhado.
+        /// acampamentos abandonados no meio do mato, mais arbustos de sub-bosque pelo campo. Só visuais (sem colisão no servidor). Sem os modelos, nada é desenhado.
         /// </summary>
         private static void BuildValeLandmarks(Transform parent)
         {
             if (_map.Id != MapDefinition.ValeId) return;
             var stone = Env("MarcoEstrada"); var shrine = Env("SantuarioBeira"); var sign = Env("PlacaEncruzilhada"); var camp = Env("AcampamentoAbandonado");
-            if (stone == null && shrine == null && sign == null && camp == null) return;
+            if (stone == null && shrine == null && sign == null && camp == null && Env("Arbusto") == null) return;
             var batch = new StaticBatch();
             var rnd = new System.Random(4343);
             float cx = _map.SafeX, cz = _map.SafeZ;
@@ -383,6 +383,23 @@ namespace Kezor.Client
             ScatterLandmarks(batch, rnd, new System.Collections.Generic.List<Vector3>(), camp, 4, 3f, 18f, 150f, 0.95f, 1.1f, 0.05f,
                 (x, z, c) => TownDist(x, z) < TownWallRadius + 30f || InGothicClearing(x, z)
                              || Mathf.Abs(x - cx - Mathf.Sin(z * 0.11f) * 1.5f) < c + 8f || Mathf.Abs(z - cz - Mathf.Sin(x * 0.09f) * 1.5f) < c + 8f);
+            // sub-bosque: arbustos (o mesmo modelo dos canteiros da vila) espalhados pelo campo, mais densos longe da vila
+            var bush = Env("Arbusto");
+            if (bush != null)
+            {
+                var brnd = new System.Random(4444);
+                int want = Mathf.RoundToInt(320f * (_map.Size * _map.Size) / (340f * 340f));
+                for (int k = 0; k < want; k++)
+                {
+                    float x = (float)brnd.NextDouble() * _map.Size, z = (float)brnd.NextDouble() * _map.Size;
+                    float far = Mathf.InverseLerp(TownWallRadius + 10f, TownWallRadius + 60f, TownDist(x, z));
+                    if (far <= 0f || brnd.NextDouble() > 0.35 + far * 0.65) continue;
+                    if (IsRoad(x, z) || IsRoad(x + 1.2f, z + 1.2f) || IsRoad(x - 1.2f, z - 1.2f) || NearPortal(x, z, 5f) || InGothicClearing(x, z)) continue;
+                    float sc = 0.8f + (float)brnd.NextDouble() * 0.7f;
+                    var tint = Color.Lerp(Color.white, new Color(0.8f, 0.9f, 0.75f), (float)brnd.NextDouble());
+                    batch.Add(bush, new Vector3(x, Height(x, z) - 0.08f, z), Quaternion.Euler(0, (float)brnd.NextDouble() * 360f, 0), Vector3.one * sc, tint);
+                }
+            }
             batch.Build("Vale — marcos de estrada e acampamentos (Blender)", parent, occluder: true);
         }
     }
