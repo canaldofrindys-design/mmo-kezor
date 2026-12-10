@@ -33,36 +33,36 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Lince da Geada (Direção 2.0, `kezor_monsters2.py`, id 13; Body → Head, Leg0..Leg3) | Monsters/LinceGeada.fbx | 3 200 |
 | Escorpião de Sal (Direção 2.0, `kezor_monsters2.py`, id 25; Body → Leg0..Leg7) | Monsters/EscorpiaoSal.fbx | 4 338 |
 | Harpia da Nevasca (Direção 2.0, `kezor_monsters2.py`, id 21; Body → Head, WingL, WingR) | Monsters/HarpiaNevasca.fbx | 5 334 |
-| Cavaleiro Hibernal (Direção 2.0, `kezor_monsters2.py`, id 24; humanoide) | Monsters/CavaleiroHibernal.fbx | 8 384 |
+| Cavaleiro Hibernal (Direção 2.0, `kezor_monsters2.py`, id 24; humanoide) | Monsters/CavaleiroHibernal.fbx | 7 828 |
 | Gigante de Sal (Direção 2.0, `kezor_monsters2.py`, id 26; pivôs do golem) | Monsters/GiganteSal.fbx | 3 680 |
 | Serpe de Geada (Direção 2.0, `kezor_monsters2.py`, id 16; Body → Head, WingL, WingR) | Monsters/SerpeGeada.fbx | 4 257 |
 | Vigia de Gelo Rubro (Direção 2.0, `kezor_monsters2.py`, id 14; pivôs do golem) | Monsters/VigiaGeloRubro.fbx | 2 088 |
-| Ossada Congelada (Direção 2.0, `kezor_monsters2.py`, id 15; pivôs humanos) | Monsters/OssadaCongelada.fbx | 6 930 |
-| Eremita da Geada (Direção 2.0, `kezor_monsters2.py`, id 23; pivôs humanos, corcunda) | Monsters/EremitaGeada.fbx | 6 996 |
-| Brutamontes do Pico (Direção 2.0, `kezor_monsters2.py`, id 22; pivôs do golem) | Monsters/BrutamontesPico.fbx | 16 230 |
+| Ossada Congelada (Direção 2.0, `kezor_monsters2.py`, id 15; pivôs humanos) | Monsters/OssadaCongelada.fbx | 5 904 |
+| Eremita da Geada (Direção 2.0, `kezor_monsters2.py`, id 23; pivôs humanos, corcunda) | Monsters/EremitaGeada.fbx | 5 564 |
+| Brutamontes do Pico (Direção 2.0, `kezor_monsters2.py`, id 22; pivôs do golem) | Monsters/BrutamontesPico.fbx | 8 850 |
 | Rainha da Geada Eterna (Direção 2.0, `kezor_monsters2.py`, id 56, chefe; rig do espectro: braços e Orb0..2) | Monsters/RainhaGeada.fbx | 7 558 |
-| Vigia Ossudo (Direção 2.0, `kezor_monsters2.py`, id 17; pivôs humanos) | Monsters/VigiaOssudo.fbx | 6 698 |
+| Vigia Ossudo (Direção 2.0, `kezor_monsters2.py`, id 17; pivôs humanos) | Monsters/VigiaOssudo.fbx | 5 442 |
 | Mortalha Errante (Direção 2.0, `kezor_monsters2.py`, id 18; rig do espectro: braços e Orb0..2) | Monsters/MortalhaErrante.fbx | 3 246 |
-| Carniceiro de Ossos (Direção 2.0, `kezor_monsters2.py`, id 19; pivôs do golem) | Monsters/CarniceiroOssos.fbx | 20 612 |
-| Sacerdote Ossário (Direção 2.0, `kezor_monsters2.py`, id 20; pivôs humanos) | Monsters/SacerdoteOssario.fbx | 5 988 |
+| Carniceiro de Ossos (Direção 2.0, `kezor_monsters2.py`, id 19; pivôs do golem) | Monsters/CarniceiroOssos.fbx | 10 568 |
+| Sacerdote Ossário (Direção 2.0, `kezor_monsters2.py`, id 20; pivôs humanos) | Monsters/SacerdoteOssario.fbx | 5 188 |
 | Arquiconde de Ossário (Direção 2.0, `kezor_monsters2.py`, id 55, chefe; pivôs humanos) | Monsters/ArquicondeOssario.fbx | 9 754 |
-| Nômade Ressequido (Direção 2.0, `kezor_monsters2.py`, id 27; pivôs humanos) | Monsters/NomadeRessequido.fbx | 4 512 |
+| Nômade Ressequido (Direção 2.0, `kezor_monsters2.py`, id 27; pivôs humanos) | Monsters/NomadeRessequido.fbx | 4 132 |
 | Vidente das Areias (Direção 2.0, `kezor_monsters2.py`, id 28; pivôs humanos) | Monsters/VidenteAreias.fbx | 3 892 |
 | Tirano de Sal Rubro (Direção 2.0, `kezor_monsters2.py`, id 57, chefe; pivôs humanos) | Monsters/TiranoSalRubro.fbx | 3 376 |
 | Sanguessuga Lúgubre (Direção 2.0, `kezor_monsters2.py`, id 29; Body → Head, Leg0..5) | Monsters/SanguessugaLugubre.fbx | 2 480 |
-| Ogro do Lodo (Direção 2.0, `kezor_monsters2.py`, id 30; pivôs humanos) | Monsters/OgroLodo.fbx | 5 710 |
+| Ogro do Lodo (Direção 2.0, `kezor_monsters2.py`, id 30; pivôs humanos) | Monsters/OgroLodo.fbx | 4 524 |
 | Lamentadora (Direção 2.0, `kezor_monsters2.py`, id 31; rig do espectro: braços e Orb0..2) | Monsters/Lamentadora.fbx | 2 414 |
 | Guardião Afogado (Direção 2.0, `kezor_monsters2.py`, id 32; pivôs da sentinela) | Monsters/GuardiaoAfogado.fbx | 3 850 |
 | Afogador Ancestral (Direção 2.0, `kezor_monsters2.py`, id 58, chefe; pivôs humanos) | Monsters/AfogadorAncestral.fbx | 5 436 |
-| Sentinela Partida (Direção 2.0, `kezor_monsters2.py`, id 33; pivôs da sentinela) | Monsters/SentinelaPartida.fbx | 4 940 |
+| Sentinela Partida (Direção 2.0, `kezor_monsters2.py`, id 33; pivôs da sentinela) | Monsters/SentinelaPartida.fbx | 4 380 |
 | Cão de Brasa Negra (Direção 2.0, `kezor_monsters2.py`, id 34; hierarquia do lobo) | Monsters/CaoBrasaNegra.fbx | 6 542 |
 | Colosso Rachado (Direção 2.0, `kezor_monsters2.py`, id 35; pivôs do golem) | Monsters/ColossoRachado.fbx | 3 896 |
-| Juiz Sem Rosto (Direção 2.0, `kezor_monsters2.py`, id 36; pivôs humanos) | Monsters/JuizSemRosto.fbx | 6 748 |
-| Arauto da Ruptura (Direção 2.0, `kezor_monsters2.py`, id 37; rig do espectro) | Monsters/ArautoRuptura.fbx | 4 754 |
+| Juiz Sem Rosto (Direção 2.0, `kezor_monsters2.py`, id 36; pivôs humanos) | Monsters/JuizSemRosto.fbx | 4 828 |
+| Arauto da Ruptura (Direção 2.0, `kezor_monsters2.py`, id 37; rig do espectro) | Monsters/ArautoRuptura.fbx | 4 114 |
 | Rei Partido (Direção 2.0, `kezor_monsters2.py`, id 59, chefe; pivôs humanos) | Monsters/ReiPartido.fbx | 9 616 |
 | Faísca Faminta (Direção 2.0, `kezor_monsters2.py`, id 38; rig da mariposa) | Monsters/FaiscaFaminta.fbx | 5 304 |
 | Carvoeiro Oco (Direção 2.0, `kezor_monsters2.py`, id 39; pivôs humanos) | Monsters/CarvoeiroOco.fbx | 3 966 |
-| Atiçador de Cinzas (Direção 2.0, `kezor_monsters2.py`, id 40; pivôs humanos) | Monsters/AticadorCinzas.fbx | 5 086 |
+| Atiçador de Cinzas (Direção 2.0, `kezor_monsters2.py`, id 40; pivôs humanos) | Monsters/AticadorCinzas.fbx | 4 212 |
 | Bruto de Escória (Direção 2.0, `kezor_monsters2.py`, id 41; pivôs do golem) | Monsters/BrutoEscoria.fbx | 3 600 |
 | Devorador de Brasas (Direção 2.0, `kezor_monsters2.py`, id 62, chefe; pivôs do golem) | Monsters/DevoradorBrasas.fbx | 8 568 |
 | Estilhaço da Fenda (Direção 2.0, `kezor_monsters2.py`, id 54; pivôs humanos) | Monsters/EstilhacoFenda.fbx | 1 668 |
@@ -1032,4 +1032,4 @@ de neve soprada na Escarpa e no Pico, longe das fendas, das agulhas, dos portais
 capim seco com hastes de semente nas Dunas, longe dos poços de sal, das colunas e das muralhas do templo. Prévia:
 `Art/previews/chao_planaltos.png`.
 
-**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho. A camada gótica (`kezor_gotico.py`, `kezor_gotico2.py`, `kezor_gotico3.py`, 23 peças) passou pelo mesmo corte: o mausoléu foi de 22 232 para 3 024 triângulos (dentro do limite de prédio) e o muro em ruína de 8 508 para 956. Prévia: `Art/previews/gotico_facetado.png`. Depois vieram os marcos e as estruturas dos mapas (bancada, Vigília, tronos, cerco, Arena, Fortaleza, estandartes, dunas, geada, pântano, Vale e Afogador, 40 modelos): o Torreão foi de 20 150 para 2 182, a torre do cerco de 18 462 para 1 950, a Pira de 14 022 para 3 278 e o pinheiro nevado, que se repete centenas de vezes na Geada, de 3 700 para 702. Prévia: `Art/previews/marcos_facetados.png`. Os monstros continuam arredondados (facetados ficavam com cara de bloquinho, contra a regra de monstro orgânico); só os seis que tinham uma subdivisão inteira (lince, escorpião, harpia, serpe, sanguessuga e cão de brasa) perderam a subdivisão e ganharam caixas de um segmento por canto. Na prévia a diferença não aparece e eles ficaram de 2 a 3 vezes mais leves (o lince de 9 856 para 3 200).
+**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho. A camada gótica (`kezor_gotico.py`, `kezor_gotico2.py`, `kezor_gotico3.py`, 23 peças) passou pelo mesmo corte: o mausoléu foi de 22 232 para 3 024 triângulos (dentro do limite de prédio) e o muro em ruína de 8 508 para 956. Prévia: `Art/previews/gotico_facetado.png`. Depois vieram os marcos e as estruturas dos mapas (bancada, Vigília, tronos, cerco, Arena, Fortaleza, estandartes, dunas, geada, pântano, Vale e Afogador, 40 modelos): o Torreão foi de 20 150 para 2 182, a torre do cerco de 18 462 para 1 950, a Pira de 14 022 para 3 278 e o pinheiro nevado, que se repete centenas de vezes na Geada, de 3 700 para 702. Prévia: `Art/previews/marcos_facetados.png`. Os monstros continuam arredondados (facetados ficavam com cara de bloquinho, contra a regra de monstro orgânico); só os seis que tinham uma subdivisão inteira (lince, escorpião, harpia, serpe, sanguessuga e cão de brasa) perderam a subdivisão e ganharam caixas de um segmento por canto. Na prévia a diferença não aparece e eles ficaram de 2 a 3 vezes mais leves (o lince de 9 856 para 3 200). Outros treze monstros comuns ganharam só as caixas de um segmento por canto, sem diferença visível: o Carniceiro de Ossos foi de 20 612 para 10 568 e o Brutamontes de 16 230 para 8 850. Esses dois e o Cavaleiro Hibernal ainda passam do teto de monstro comum; o resto do peso está nas peças orgânicas (ossos, pelos) e pede refazer o modelo.
