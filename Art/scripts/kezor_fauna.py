@@ -4,6 +4,7 @@
 #            quadril; 0 = dianteira esq., 1 = dianteira dir., 2 = traseira esq., 3 = traseira dir.) para andar e correr.
 #   Corca  — a fêmea: mais baixa, sem galhada, orelhas maiores. Mesma hierarquia.
 #   Coelho — coelho-bravo agachado (~0,35 m), peça única: o jogo faz o pulo mexendo o corpo inteiro.
+#   Sapo   — sapo do brejo (~0,22 m) sentado na margem das poças dos pântanos; peça única (o jogo faz o salto para a água).
 # Origem no chão, entre as patas; frente -Y (focinho). Pelagem em tons de terra dessaturados (paleta sóbria da Direção 2.0).
 # Requer o namespace do kezor_monsters2.py (B, mat, loft, env_single, midpoly, collection).
 #
@@ -14,7 +15,7 @@
 import math
 from mathutils import Matrix, Vector
 
-FAUNA = ['Cervo', 'Corca', 'Coelho']
+FAUNA = ['Cervo', 'Corca', 'Coelho', 'Sapo']
 
 
 def _fauna_mats():
@@ -31,6 +32,10 @@ def _fauna_mats():
         hareD=mat('HareFurDark', '#5a4c40', rough=0.9),
         hareL=mat('HareBelly', '#c4b8a4', rough=0.9),
         hareTip=mat('HareEarTip', '#2a2420', rough=0.9),
+        frog=mat('FrogSkin', '#4c5838', rough=0.5),
+        frogD=mat('FrogSkinDark', '#333c28', rough=0.5),
+        frogL=mat('FrogBelly', '#a09a6e', rough=0.6),
+        frogEye=mat('FrogEye', '#b8902e', rough=0.2),
     )
 
 
@@ -171,11 +176,33 @@ def coelho(coll, name='Coelho'):
     return env_single(name, coll, b)
 
 
+def sapo(coll, name='Sapo'):
+    M = _fauna_mats()
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        b = B()
+        b.ico((0, 0.02, 0.06), (0.07, 0.09, 0.045), M['frog'], jit=0.06, seed=31, sub=2, m2=M['frogD'], share=0.35)   # corpo
+        b.ico((0, 0.02, 0.035), (0.06, 0.075, 0.03), M['frogL'], jit=0.04, seed=32)                                    # barriga
+        b.ico((0, -0.07, 0.07), (0.06, 0.05, 0.032), M['frog'], jit=0.04, seed=33)                                      # cabeça larga
+        for s in (-1, 1):
+            b.ico((s * 0.035, -0.075, 0.1), (0.018, 0.018, 0.018), M['frogEye'], seed=34)                               # olho saltado
+            b.ico((s * 0.035, -0.08, 0.108), (0.008, 0.008, 0.008), M['frogD'], seed=35)                                # pupila
+            # coxa e pé traseiro dobrados ao lado do corpo
+            b.seg((s * 0.05, 0.06, 0.05), (s * 0.085, -0.0, 0.03), 0.035, M['frog'], w2=0.025, d=0.03)
+            b.seg((s * 0.085, 0.0, 0.025), (s * 0.075, 0.08, 0.008), 0.022, M['frogD'], w2=0.03, d=0.012)
+            # braço da frente
+            b.seg((s * 0.035, -0.06, 0.045), (s * 0.045, -0.09, 0.005), 0.018, M['frog'], w2=0.022, d=0.012)
+        return env_single(name, coll, b)
+    finally:
+        ROUND = old
+
+
 def build_fauna():
-    """Monta o cervo, a corça e o coelho na coleção Environment, enfileirados, e devolve os nomes."""
+    """Monta o cervo, a corça, o coelho e o sapo na coleção Environment, enfileirados, e devolve os nomes."""
     c = collection('Environment')
     out = []
-    for i, fn in enumerate((cervo, corca, coelho)):
+    for i, fn in enumerate((cervo, corca, coelho, sapo)):
         global BIG_SIZE
         old, BIG_SIZE = BIG_SIZE, 0.9             # caixas com 1 segmento por canto: fauna aparece em bando
         try:

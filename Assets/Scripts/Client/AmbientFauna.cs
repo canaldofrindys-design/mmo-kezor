@@ -10,7 +10,8 @@ namespace Kezor.Client
     /// corças) e coelhos soltos. Pastam de cabeça baixa, levantam a cabeça para olhar, andam um pouco em volta do lugar de
     /// costume e disparam para longe quando um jogador chega perto. Só enfeite do cliente: nada aqui conversa com o servidor
     /// e ninguém pode atacar os bichos. As posições iniciais saem de uma seed fixa (todo mundo vê as manadas no mesmo canto
-    /// do Vale); o resto segue o relógio e os jogadores de cada cliente.
+    /// do Vale); o resto segue o relógio e os jogadores de cada cliente. Nos pântanos, sapos sentados na margem das poças pulam
+    /// na água quando alguém chega perto e voltam a aparecer, em outro ponto da margem, um tempo depois.
     /// </summary>
     public sealed class AmbientFauna : MonoBehaviour
     {
@@ -35,12 +36,26 @@ namespace Kezor.Client
         private const float DeerAlert = 11f, HareAlert = 7f, CalmDistance = 22f, Roam = 9f;
         private const float AnimateRange = 95f;
 
+        private sealed class Frog
+        {
+            public Transform Root = null!;
+            public Vector2 Pool;
+            public float PoolR, Angle, Until, JumpT;
+            public Vector3 From, To;
+            public int State;   // 0 sentado, 1 pulando para a água, 2 escondido
+            public System.Random Rnd = null!;
+        }
+
+        private const float FrogAlert = 5f, FrogJump = 0.55f, WaterY = -0.5f;
+
         private readonly List<Animal> _animals = new List<Animal>();
+        private readonly List<Frog> _frogs = new List<Frog>();
         private readonly List<Vector2> _players = new List<Vector2>();
 
         /// <summary>Monta as manadas no Vale. Sem os FBX (Cervo, Corca, Coelho) ou em outro mapa, não faz nada.</summary>
         public static AmbientFauna? Build(Transform parent, MapDefinition map)
         {
+            if (map.Id == MapDefinition.SwampId || map.Id == MapDefinition.GloomMarshId) return BuildFrogs(parent, map);
             if (map.Id != MapDefinition.ValeId) return null;
             bool deer = ModelLibrary.Prefab("Environment/Cervo") != null && ModelLibrary.Prefab("Environment/Corca") != null;
             bool hare = ModelLibrary.Prefab("Environment/Coelho") != null;
@@ -73,6 +88,107 @@ namespace Kezor.Client
                     k++;
                 }
             return fauna;
+        }
+
+        /// <summary>Sapos na margem das poças dos pântanos (uma ou duas por poça grande; no Lúgubre, menos).</summary>
+        private static AmbientFauna? BuildFrogs(Transform parent, MapDefinition map)
+        {
+            if (ModelLibrary.Prefab("Environment/Sapo") == null || map.Obstacles.Count == 0) return null;
+            var go = new GameObject("Sapos do brejo");
+            go.transform.SetParent(parent, false);
+            var fauna = go.AddComponent<AmbientFauna>();
+            var rnd = new System.Random(map.Id * 613 + 29);
+            bool gloom = map.Id == MapDefinition.GloomMarshId;
+            int budget = gloom ? 12 : 32;
+            foreach (var o in map.Obstacles)
+            {
+                if (fauna._frogs.Count >= budget) break;
+                if (o.R < 1.2f) continue;
+                int n = gloom ? (rnd.NextDouble() < 0.4 ? 1 : 0) : 1 + (o.R > 2.2f && rnd.NextDouble() < 0.5 ? 1 : 0);
+                for (int i = 0; i < n; i++)
+                {
+                    var f = ModelLibrary.Instantiate("Environment/Sapo", "Sapo", go.transform);
+                    if (f == null) return fauna;
+                    var fr = new Frog { Root = f.transform, Pool = new Vector2(o.X, o.Z), PoolR = o.R, Rnd = new System.Random(rnd.Next()) };
+                    f.transform.localScale = Vector3.one * (0.9f + (float)fr.Rnd.NextDouble() * 0.5f);
+                    fauna.SitFrog(fr, (float)rnd.NextDouble() * Mathf.PI * 2f, Time.time);
+                    fauna._frogs.Add(fr);
+                }
+            }
+            return fauna;
+        }
+
+        /// <summary>Põe o sapo sentado na margem, virado meio de lado para a água.</summary>
+        private void SitFrog(Frog f, float angle, float t)
+        {
+            f.Angle = angle;
+            var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            var p = f.Pool + dir * (f.PoolR + 0.12f);
+            f.Root.localPosition = new Vector3(p.x, Mathf.Max(WorldBuilder.Height(p.x, p.y), WaterY + 0.02f), p.y);
+            var toWater = new Vector3(-dir.x, 0f, -dir.y);
+            f.Root.localRotation = Quaternion.LookRotation(toWater) * Quaternion.Euler(0f, (float)(f.Rnd.NextDouble() - 0.5) * 140f, 0f);
+            f.Root.gameObject.SetActive(true);
+            f.State = 0;
+            f.Until = t + 5f + (float)f.Rnd.NextDouble() * 10f;
+        }
+
+        private void UpdateFrogs(float t)
+        {
+            foreach (var f in _frogs)
+            {
+                switch (f.State)
+                {
+                    case 0:
+                    {
+                        var pos = f.Root.localPosition;
+                        bool near = false;
+                        foreach (var p in _players)
+                            if ((p - new Vector2(pos.x, pos.z)).sqrMagnitude < FrogAlert * FrogAlert) { near = true; break; }
+                        if (near)
+                        {   // pula para dentro da poça
+                            var c = new Vector3(f.Pool.x, WaterY - 0.05f, f.Pool.y);
+                            f.From = pos;
+                            f.To = Vector3.Lerp(c, new Vector3(pos.x, WaterY - 0.05f, pos.z), 0.55f);
+                            f.Root.localRotation = Quaternion.LookRotation(new Vector3(f.To.x - pos.x, 0f, f.To.z - pos.z));
+                            f.JumpT = 0f;
+                            f.State = 1;
+                        }
+                        else if (t > f.Until)
+                            SitFrog(f, f.Angle + ((float)f.Rnd.NextDouble() - 0.5f) * 0.5f, t);   // ajeita-se um pouco na margem
+                        break;
+                    }
+                    case 1:
+                    {
+                        f.JumpT += Time.deltaTime / FrogJump;
+                        float k = Mathf.Clamp01(f.JumpT);
+                        var p = Vector3.Lerp(f.From, f.To, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.45f;
+                        f.Root.localPosition = p;
+                        if (k >= 1f)
+                        {
+                            f.Root.gameObject.SetActive(false);
+                            f.State = 2;
+                            f.Until = t + 8f + (float)f.Rnd.NextDouble() * 10f;
+                        }
+                        break;
+                    }
+                    default:
+                        if (t > f.Until)
+                        {   // volta em outro ponto da margem, de preferência longe de quem passou
+                            float best = f.Angle + Mathf.PI, bestD = -1f;
+                            for (int i = 0; i < 4; i++)
+                            {
+                                float a = (float)f.Rnd.NextDouble() * Mathf.PI * 2f;
+                                var q = f.Pool + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * f.PoolR;
+                                float d = float.MaxValue;
+                                foreach (var p in _players) d = Mathf.Min(d, (p - q).sqrMagnitude);
+                                if (d > bestD) { bestD = d; best = a; }
+                            }
+                            if (bestD > FrogAlert * FrogAlert * 2f) SitFrog(f, best, t);
+                            else f.Until = t + 3f;
+                        }
+                        break;
+                }
+            }
         }
 
         private void Add(string model, Vector2 p, bool rabbit, int seed)
@@ -121,6 +237,7 @@ namespace Kezor.Client
             if (game != null)
                 foreach (var e in game.State.Entities.Values)
                     if (e.Kind == EntityKind.Player) _players.Add(new Vector2(e.X, e.Z));
+            if (_frogs.Count > 0) UpdateFrogs(t);
             var cam = Camera.main;
             Vector3 camPos = cam != null ? cam.transform.position : Vector3.zero;
 
