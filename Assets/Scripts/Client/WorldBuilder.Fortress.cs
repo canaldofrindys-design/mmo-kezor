@@ -189,6 +189,19 @@ namespace Kezor.Client
                     debris.Add(catapult, new Vector3(cx, 0f, cz), Quaternion.Euler(0, yaw, 0), Vector3.one * 1.1f, Color.white);
                     LocalLights.Add(new Vector3(cx, 1.2f, cz), ember, 4f);   // brasa ainda acesa no chassi
                 }
+            // suportes de armas no pátio do defensor (atrás do renascer, de frente para ele) e restos de luta perto dos portões
+            // (kezor_armas.py), longe do caminho reto dos portões
+            var rack = Env("SuporteArmas"); var fallen = Env("ArmasCaidas");
+            if (rack != null)
+            {
+                var (rx, rz) = FortressLayout.DefenderRespawn;
+                foreach (float side in new[] { -1f, 1f })
+                    debris.Add(rack, new Vector3(rx + side * 5f, 0f, rz + 3.5f), Quaternion.Euler(0, 180f + side * 12f, 0), Vector3.one, Color.white);
+            }
+            if (fallen != null)
+                foreach (var (fx, fz, yaw) in new[] { (c - 15f, c - 71f, 30f), (c + 14f, c - 72f, 200f), (c - 17f, c - 39f, 110f), (c + 18f, c - 37f, 290f),
+                                                       (c - 11f, c - 22f, 60f), (c + 12f, c - 21f, 160f) })
+                    debris.Add(fallen, new Vector3(fx, 0f, fz), Quaternion.Euler(0, yaw, 0), Vector3.one * 1.1f, Color.white);
             debris.Build("Fortaleza — restos do cerco (Blender)", parent);
             KezorLook.MakeObject("Fortaleza — muralhas", walls.ToMesh("fortress walls"), parent, occluder: true);
         }

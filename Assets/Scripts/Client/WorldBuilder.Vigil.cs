@@ -126,6 +126,17 @@ namespace Kezor.Client
                 b.Gem(basePos + Vector3.up * 6.6f, 0.45f, 1.1f, KezorLook.Glow(flame, 0.7f));
                 LocalLights.Add(basePos + Vector3.up * 5f, flame, 8f);
             }
+            // suportes de armas encostados na muralha do oeste, dos dois lados da chegada (de frente para o pátio), e restos de luta
+            // das ondas anteriores nos cantos e junto às muralhas, fora do caminho dos portões (kezor_armas.py)
+            var rack = Env("SuporteArmas"); var fallen = Env("ArmasCaidas");
+            var props = new StaticBatch();
+            if (rack != null)
+                foreach (float dz in new[] { -9f, 9f })
+                    props.Add(rack, new Vector3(cx - half + 3f, 0f, cz + dz), Quaternion.LookRotation(Vector3.right), Vector3.one, Color.white);
+            if (fallen != null)
+                foreach (var (fx, fz) in new[] { (-29f, -29f), (29f, -28f), (-28f, 29f), (29f, 29f), (-14f, -31f), (15f, 31f), (31f, -14f), (31f, 13f) })
+                    props.Add(fallen, new Vector3(cx + fx, 0f, cz + fz), Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0), Vector3.one * 1.1f, Color.white);
+            if (props.VertexCount > 0) props.Build("Santuário da Vigília — armas (Blender)", parent);
             if (batch.VertexCount > 0) batch.Build("Santuário da Vigília — muralha e braseiros (Blender)", parent, occluder: true);
             KezorLook.MakeObject("Santuário da Vigília", b.ToMesh("vigil"), parent, occluder: true);
         }

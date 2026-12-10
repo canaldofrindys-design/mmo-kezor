@@ -143,6 +143,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Cacos de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstilhacosVidro.fbx | 174 |
 | Entulho do cerco (Direção 2.0, `kezor_restos_cerco.py`) | Environment/EntulhoCerco.fbx | 1 008 |
 | Catapulta quebrada (Direção 2.0, `kezor_restos_cerco.py`) | Environment/CatapultaQuebrada.fbx | 6 672 |
+| Suporte de armas (Direção 2.0, `kezor_armas.py`) | Environment/SuporteArmas.fbx | 3 268 |
+| Restos de luta (Direção 2.0, `kezor_armas.py`) | Environment/ArmasCaidas.fbx | 1 240 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -971,3 +973,10 @@ externa deixou de ser icosaedros soltos e virou montes de alvenaria derrubada (a
 pedras de catapulta e brasa), 1 ou 2 por grupo, tingidos para o tom da muralha. Quatro catapultas dos atacantes caídas de lado,
 com o braço partido e a concha derramada, ficam no campo de fora: duas do lado dos portões, entre a muralha e os pontos de
 renascer, e uma em cada flanco, cada uma com uma luz de brasa. Prévia: `Art/previews/restos_cerco.png`.
+
+Miudezas de batalha (`kezor_armas.py`: `build_armas()` + `export_v2(ARMAS)`): suporte de armas de madeira com lanças, espadas,
+machado e escudo pendurado, e restos de luta (escudo partido, espada fincada, elmo caído, lanças quebradas e um pano rasgado).
+A Arena ganhou dois suportes nas pontas da arquibancada e quatro montes de restos entre a mureta e os paredões (nada dentro do
+fosso); o Santuário da Vigília, dois suportes dos lados da chegada e oito montes junto às muralhas, fora dos portões; a Fortaleza,
+dois suportes atrás do renascer do defensor e seis montes perto dos portões, fora do caminho reto. Prévia:
+`Art/previews/armas_batalha.png`.

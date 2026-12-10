@@ -139,6 +139,22 @@ namespace Kezor.Client
             }
             b.Ring(new Vector3(sx, 0.04f, sz), MapDefinition.StandsRadius - 0.25f, MapDefinition.StandsRadius, 32, KezorLook.Glow(torch, 0.25f));
             if (batch.VertexCount > 0) batch.Build("Arena — muretas e arquibancada (Blender)", parent, occluder: true);
+            // suportes de armas nas pontas da arquibancada, virados para ela, e restos de luta entre a mureta e os paredões
+            // (kezor_armas.py; nada dentro do fosso)
+            var rack = Env("SuporteArmas"); var fallen = Env("ArmasCaidas");
+            var props = new StaticBatch();
+            if (rack != null)
+                foreach (float deg in new[] { 72f, 288f })
+                {
+                    float ar = deg * Mathf.Deg2Rad, rr = MapDefinition.StandsRadius + 2.6f;
+                    var p = new Vector3(sx + Mathf.Cos(ar) * rr, 0f, sz + Mathf.Sin(ar) * rr);
+                    p.y = ArenaHeight(p.x, p.z);
+                    props.Add(rack, p, Quaternion.LookRotation(new Vector3(sx - p.x, 0f, sz - p.z).normalized), Vector3.one, Color.white);
+                }
+            if (fallen != null)
+                foreach (var (fx, fz) in new[] { (56f, 9f), (56f, 55f), (22f, 54f), (22f, 10f) })
+                    props.Add(fallen, new Vector3(fx, ArenaHeight(fx, fz), fz), Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0), Vector3.one * 1.1f, Color.white);
+            if (props.VertexCount > 0) props.Build("Arena — armas (Blender)", parent);
             KezorLook.MakeObject("Arena do Crepúsculo", b.ToMesh("arena"), parent, occluder: true);
 
             ArenaTwilight.Build(parent, KezorLook.Hex(KezorPalette.ArenaCrepusculo.Crepusculo));
