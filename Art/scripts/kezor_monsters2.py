@@ -1291,17 +1291,23 @@ def carniceiro(coll, name='CarniceiroOssos', cat='Monsters'):
              (0, 0.08, 1.9, 0.56, 0.46, 2.0), (0, 0.12, 2.12, 0.3, 0.3, 2.0), (0, 0.12, 2.18, 0.0, 0.0)], flesh, n=18)
     blob(b, (0, -0.4, 1.45), 0.16, ember, n=10, rings=6, sq=(1.3, 0.5, 1.2))
     # costelas fundidas: arcos que saem da coluna e descem até o esterno, duas caixas desencontradas
-    for k in range(9):
-        z0 = 1.12 + k * 0.095
-        for side in (-1, 1):
-            pts = []
-            for i in range(7):
-                t = i / 6.0
-                ang = math.radians(175 - 160 * t)                                    # 175° (costas) → 15° (frente)
-                rx, ry = 0.64 + 0.04 * math.sin(k / 8 * math.pi), 0.52
-                pts.append((side * math.sin(ang) * rx * (1.04 if k % 2 else 1.0), -math.cos(ang) * ry * 1.04, z0 - 0.16 * t * t))
-            for i in range(6):
-                b.seg(pts[i], pts[i + 1], 0.04 - 0.008 * (i / 5), bone if (k + side) % 3 else boneD, d=0.03)
+    # costelas finas facetadas: 108 segmentos arredondados eram 2/3 dos triângulos do monstro
+    global ROUND
+    old_round, ROUND = ROUND, False
+    try:
+        for k in range(9):
+            z0 = 1.12 + k * 0.095
+            for side in (-1, 1):
+                pts = []
+                for i in range(7):
+                    t = i / 6.0
+                    ang = math.radians(175 - 160 * t)                                    # 175° (costas) → 15° (frente)
+                    rx, ry = 0.64 + 0.04 * math.sin(k / 8 * math.pi), 0.52
+                    pts.append((side * math.sin(ang) * rx * (1.04 if k % 2 else 1.0), -math.cos(ang) * ry * 1.04, z0 - 0.16 * t * t))
+                for i in range(6):
+                    b.seg(pts[i], pts[i + 1], 0.04 - 0.008 * (i / 5), bone if (k + side) % 3 else boneD, d=0.03)
+    finally:
+        ROUND = old_round
     b.seg((0, -0.5, 1.2), (0, -0.53, 1.9), 0.07, boneD, w2=0.05)                                 # esterno
     # costuras
     for k in range(6):
