@@ -86,18 +86,18 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Coluna partida (Direção 2.0, `kezor_tronos2.py`, Cidadela; altura variada no cliente) | Environment/ColunaPartida.fbx | 276 |
 | Agulha de gelo (Direção 2.0, `kezor_cristais.py`, Escarpa e Pico) | Environment/AgulhaGelo.fbx | 284 |
 | Coluna de sal (Direção 2.0, `kezor_cristais.py`, Dunas) | Environment/ColunaSal.fbx | 240 |
-| Pilar do Templo de Sal (Direção 2.0, `kezor_cristais.py`) | Environment/PilarSal.fbx | 1 090 |
+| Pilar do Templo de Sal (Direção 2.0, `kezor_cristais.py`) | Environment/PilarSal.fbx | 412 |
 | Braseiro da muralha (Direção 2.0, `kezor_fortaleza.py`, Fortaleza) | Environment/BraseiroMuralha.fbx | 512 |
 | Estandarte da muralha (Direção 2.0, `kezor_fortaleza.py`, substituído pelo de `kezor_estandartes.py`) | Environment/EstandarteMuralha.fbx | — |
 | Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 540 |
 | Torreão da Fortaleza (Direção 2.0, `kezor_torreao.py`) | Environment/TorreaoFortaleza.fbx | 2 182 |
 | Itens de chão (Direção 2.0, `kezor_loot.py`) | Loot/ (19 FBX: poções, runas, orbe, pergaminho, 11 materiais) | 88 a 852 cada |
-| Bloco da mureta da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMureta.fbx | 876 |
-| Bloco da mureta rachado (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuretaRachado.fbx | 1 196 |
-| Degrau da arquibancada (Direção 2.0, `kezor_muretas.py`) | Environment/DegrauArena.fbx | 980 |
-| Estandarte da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/EstandarteArena.fbx | 1 374 |
-| Bloco de muro baixo (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuroBaixo.fbx | 2 140 |
-| Penhasco gelado do cume (Direção 2.0, `kezor_pico.py`) | Environment/PenhascoGelado.fbx | 1 628 |
+| Bloco da mureta da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMureta.fbx | 236 |
+| Bloco da mureta rachado (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuretaRachado.fbx | 332 |
+| Degrau da arquibancada (Direção 2.0, `kezor_muretas.py`) | Environment/DegrauArena.fbx | 148 |
+| Estandarte da Arena (Direção 2.0, `kezor_muretas.py`) | Environment/EstandarteArena.fbx | 718 |
+| Bloco de muro baixo (Direção 2.0, `kezor_muretas.py`) | Environment/BlocoMuroBaixo.fbx | 348 |
+| Penhasco gelado do cume (Direção 2.0, `kezor_pico.py`) | Environment/PenhascoGelado.fbx | 1 116 |
 | Cristais de gelo do trono (Direção 2.0, `kezor_pico.py`) | Environment/CristalPico.fbx | 248 |
 | Cristais rubros da Fenda (Direção 2.0, `kezor_pico.py`) | Environment/CristalFenda.fbx | 248 |
 | Sentinela Brena (Direção 2.0, `kezor_sentinelas.py`) | Npcs/SentinelaBrena.fbx | 6 382 |
@@ -139,7 +139,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Placa de encruzilhada (Direção 2.0, `kezor_vale.py`) | Environment/PlacaEncruzilhada.fbx | 514 |
 | Altar de beira de estrada (Direção 2.0, `kezor_vale.py`) | Environment/SantuarioBeira.fbx | 570 |
 | Acampamento abandonado (Direção 2.0, `kezor_vale.py`) | Environment/AcampamentoAbandonado.fbx | 1 012 |
-| Vigia de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstatuaVigia.fbx | ~1 950 |
+| Vigia de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstatuaVigia.fbx | 410 |
 | Cacos de vidro negro (Direção 2.0, `kezor_cripta.py`) | Environment/EstilhacosVidro.fbx | 174 |
 | Entulho do cerco (Direção 2.0, `kezor_restos_cerco.py`) | Environment/EntulhoCerco.fbx | 628 |
 | Catapulta quebrada (Direção 2.0, `kezor_restos_cerco.py`) | Environment/CatapultaQuebrada.fbx | 1 708 |
@@ -1032,4 +1032,4 @@ de neve soprada na Escarpa e no Pico, longe das fendas, das agulhas, dos portais
 capim seco com hastes de semente nas Dunas, longe dos poços de sal, das colunas e das muralhas do templo. Prévia:
 `Art/previews/chao_planaltos.png`.
 
-**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho. A camada gótica (`kezor_gotico.py`, `kezor_gotico2.py`, `kezor_gotico3.py`, 23 peças) passou pelo mesmo corte: o mausoléu foi de 22 232 para 3 024 triângulos (dentro do limite de prédio) e o muro em ruína de 8 508 para 956. Prévia: `Art/previews/gotico_facetado.png`. Depois vieram os marcos e as estruturas dos mapas (bancada, Vigília, tronos, cerco, Arena, Fortaleza, estandartes, dunas, geada, pântano, Vale e Afogador, 40 modelos): o Torreão foi de 20 150 para 2 182, a torre do cerco de 18 462 para 1 950, a Pira de 14 022 para 3 278 e o pinheiro nevado, que se repete centenas de vezes na Geada, de 3 700 para 702. Prévia: `Art/previews/marcos_facetados.png`. Os monstros continuam arredondados (facetados ficavam com cara de bloquinho, contra a regra de monstro orgânico); só os seis que tinham uma subdivisão inteira (lince, escorpião, harpia, serpe, sanguessuga e cão de brasa) perderam a subdivisão e ganharam caixas de um segmento por canto. Na prévia a diferença não aparece e eles ficaram de 2 a 3 vezes mais leves (o lince de 9 856 para 3 200). Outros treze monstros comuns ganharam só as caixas de um segmento por canto, sem diferença visível: o Carniceiro de Ossos foi de 20 612 para 10 568 e o Brutamontes de 16 230 para 8 850. Esses dois e o Cavaleiro Hibernal ainda passam do teto de monstro comum; o resto do peso está nas peças orgânicas (ossos, pelos) e pede refazer o modelo.
+**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho. A camada gótica (`kezor_gotico.py`, `kezor_gotico2.py`, `kezor_gotico3.py`, 23 peças) passou pelo mesmo corte: o mausoléu foi de 22 232 para 3 024 triângulos (dentro do limite de prédio) e o muro em ruína de 8 508 para 956. Prévia: `Art/previews/gotico_facetado.png`. Depois vieram os marcos e as estruturas dos mapas (bancada, Vigília, tronos, cerco, Arena, Fortaleza, estandartes, dunas, geada, pântano, Vale e Afogador, 40 modelos): o Torreão foi de 20 150 para 2 182, a torre do cerco de 18 462 para 1 950, a Pira de 14 022 para 3 278 e o pinheiro nevado, que se repete centenas de vezes na Geada, de 3 700 para 702. Os blocos das muretas da Arena, o penhasco do cume, o pilar de sal e a vigia de vidro negro também (o bloco de muro baixo, que se repete pela borda dos mapas, foi de 2 140 para 348). Prévia: `Art/previews/marcos_facetados.png`. Os monstros continuam arredondados (facetados ficavam com cara de bloquinho, contra a regra de monstro orgânico); só os seis que tinham uma subdivisão inteira (lince, escorpião, harpia, serpe, sanguessuga e cão de brasa) perderam a subdivisão e ganharam caixas de um segmento por canto. Na prévia a diferença não aparece e eles ficaram de 2 a 3 vezes mais leves (o lince de 9 856 para 3 200). Outros treze monstros comuns ganharam só as caixas de um segmento por canto, sem diferença visível: o Carniceiro de Ossos foi de 20 612 para 10 568 e o Brutamontes de 16 230 para 8 850. Esses dois e o Cavaleiro Hibernal ainda passam do teto de monstro comum; o resto do peso está nas peças orgânicas (ossos, pelos) e pede refazer o modelo.

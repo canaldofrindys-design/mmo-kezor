@@ -90,11 +90,17 @@ def pilar_sal(coll, name='PilarSal'):
 
 def build_cristais():
     """Monta as três peças na coleção Environment, longe do resto, e devolve os nomes."""
-    c = collection('Environment')
-    out = []
-    for i, fn in enumerate((agulha_gelo, coluna_sal, pilar_sal)):
-        r = fn(c)
-        r.location = (420 + i * 6, 0, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        out = []
+        for i, fn in enumerate((agulha_gelo, coluna_sal, pilar_sal)):
+            r = fn(c)
+            r.location = (420 + i * 6, 0, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

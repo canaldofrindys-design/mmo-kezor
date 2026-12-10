@@ -122,12 +122,18 @@ def cristal_fenda(coll):
 
 def build_pico():
     """Monta as três peças na coleção Environment, enfileiradas, e devolve os nomes."""
-    c = collection('Environment')
-    fns = (penhasco_gelado, cristal_pico, cristal_fenda)
-    out = []
-    for i, fn in enumerate(fns):
-        r = fn(c)
-        r.location = (480 + i * 8, 44, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        fns = (penhasco_gelado, cristal_pico, cristal_fenda)
+        out = []
+        for i, fn in enumerate(fns):
+            r = fn(c)
+            r.location = (480 + i * 8, 44, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old
