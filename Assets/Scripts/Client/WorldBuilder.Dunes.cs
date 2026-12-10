@@ -62,8 +62,13 @@ namespace Kezor.Client
                     b.Ring(new Vector3(o.X, -2.3f, o.Z), o.R * 0.3f, o.R * 0.55f, 14, glow);
                     continue;
                 }
-                // coluna de sal: cristais brancos-rosados inclinados
+                // coluna de sal: modelo do Blender (kezor_cristais.py) girado e com altura variada; sem ele, cristais inclinados
                 float y = Height(o.X, o.Z) - 0.1f;
+                if (PlacePillar("Environment/ColunaSal", "Coluna de sal", parent, o, 0.85f + (float)rnd.NextDouble() * 0.35f, (float)rnd.NextDouble() * 360f))
+                {
+                    _lastPlaced!.transform.localPosition = new Vector3(o.X, y, o.Z);
+                    continue;
+                }
                 for (int k = 0; k < 3; k++)
                 {
                     float a = k * 2.1f + (float)rnd.NextDouble();
@@ -129,7 +134,11 @@ namespace Kezor.Client
             float cx = MapDefinition.TempleX, cz = MapDefinition.TempleZ, half = MapDefinition.TempleHalf, g = MapDefinition.TempleGap / 2f + 0.6f;
             foreach (var (px, pz) in new[] { (cx - g, cz - half), (cx + g, cz - half), (cx - g, cz + half), (cx + g, cz + half),
                                              (cx - half, cz - g), (cx - half, cz + g), (cx + half, cz - g), (cx + half, cz + g) })
+            {
+                var pil = ModelLibrary.Instantiate("Environment/PilarSal", "Pilar do Templo", parent);   // kezor_cristais.py
+                if (pil != null) { pil.transform.localPosition = new Vector3(px, 0f, pz); pil.transform.localRotation = Quaternion.Euler(0, (px * 13f + pz * 7f) % 360f, 0); continue; }
                 b.Cylinder(new Vector3(px, 0f, pz), 0.75f, 0.6f, 5.2f, 8, stoneB, KezorLook.Hex(KezorPalette.DunasSalRubro.Sal));
+            }
             // trono do Tirano: degrau, assento e encosto de sal, virado para o oeste (a chegada)
             float tx = cx + 3.5f;
             var salt = KezorLook.Hex(KezorPalette.DunasSalRubro.Sal);

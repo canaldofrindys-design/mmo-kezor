@@ -84,6 +84,9 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Trono da Cidadela (Direção 2.0, `kezor_tronos2.py`, Cidadela Partida) | Environment/TronoCidadela.fbx | 2 070 |
 | Pilar de ossos (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/PilarOssos.fbx | 10 956 |
 | Coluna partida (Direção 2.0, `kezor_tronos2.py`, Cidadela; altura variada no cliente) | Environment/ColunaPartida.fbx | 692 |
+| Agulha de gelo (Direção 2.0, `kezor_cristais.py`, Escarpa e Pico) | Environment/AgulhaGelo.fbx | 284 |
+| Coluna de sal (Direção 2.0, `kezor_cristais.py`, Dunas) | Environment/ColunaSal.fbx | 240 |
+| Pilar do Templo de Sal (Direção 2.0, `kezor_cristais.py`) | Environment/PilarSal.fbx | 1 090 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -712,3 +715,8 @@ crânios, encosto de costelas com ossos atravessados e uma fileira de crânios, 
 ao meio com brasa viva na fenda, a metade direita do encosto tombando e um pináculo quebrado. Os obstáculos das Catacumbas viram
 pilares de ossos em feixes com faixas de crânios, e os da Cidadela, colunas partidas com racha de brasa (altura e giro variados por
 `WorldBuilder.PlacePillar`). Prévias: `Art/previews/trono_cripta.png`, `trono_ossario.png` e `trono_cidadela.png`.
+Obstáculos pequenos de gelo e sal (`kezor_cristais.py`: `build_cristais()` + `export_v2(['AgulhaGelo', 'ColunaSal', 'PilarSal'])`):
+as agulhas de gelo da Escarpa e do Pico viram feixes de cristais facetados de alturas diferentes sobre rocha com neve, as colunas de
+sal das Dunas viram feixes de cristais branco-rosados sobre crosta e areia, e os oito pilares das passagens do Templo de Sal viram
+tambores de arenito gastos com capitel de sal escorrendo. O cliente gira cada peça e varia a altura (`WorldBuilder.PlacePillar`).
+Prévias: `Art/previews/agulha_gelo.png` e `Art/previews/coluna_sal.png`.

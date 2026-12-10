@@ -79,8 +79,13 @@ namespace Kezor.Client
                     b.Ring(new Vector3(o.X, -2.9f, o.Z), o.R * 0.3f, o.R * 0.55f, 14, KezorLook.Glow(KezorLook.Hex("#3f8fd0"), 0.35f));
                     continue;
                 }
-                // agulha de gelo: três pontas de cristal inclinadas
+                // agulha de gelo: modelo do Blender (kezor_cristais.py) girado e com altura variada; sem ele, três pontas inclinadas
                 float y = Height(o.X, o.Z) - 0.1f;
+                if (PlacePillar("Environment/AgulhaGelo", "Agulha de gelo", parent, o, 0.85f + (float)rnd.NextDouble() * 0.35f, (float)rnd.NextDouble() * 360f))
+                {
+                    _lastPlaced!.transform.localPosition = new Vector3(o.X, y, o.Z);
+                    continue;
+                }
                 for (int k = 0; k < 3; k++)
                 {
                     float a = k * 2.1f + (float)rnd.NextDouble();
@@ -182,9 +187,13 @@ namespace Kezor.Client
         /// Pilar de masmorra feito no Blender (raio 1,2 m) no lugar de um obstáculo do servidor: escala o raio, estica a altura por
         /// <paramref name="heightScale"/> e gira em Y para os pilares não ficarem iguais. Devolve false se o FBX faltar.
         /// </summary>
+        /// <summary>Última peça posta por <see cref="PlacePillar"/> (para quem precisa acertar a altura no terreno).</summary>
+        private static GameObject? _lastPlaced;
+
         private static bool PlacePillar(string path, string label, Transform parent, Obstacle o, float heightScale, float yaw)
         {
             var go = ModelLibrary.Instantiate(path, label, parent);
+            _lastPlaced = go;
             if (go == null) return false;
             float k = o.R / 1.2f;
             go.transform.localPosition = new Vector3(o.X, 0f, o.Z);
