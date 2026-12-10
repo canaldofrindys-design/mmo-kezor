@@ -121,6 +121,7 @@ namespace Kezor.Client
             AmbientFx.Build(root.transform, map);                                            // vagalumes, poeira
             CrowFlock.Build(root.transform, map);                                            // corvos rodeando cemitérios, pântanos e a Fortaleza
             AmbientFauna.Build(root.transform, map);                                         // cervos e coelhos pastando no Bosque Cinzento
+            BatSwarm.Build(root.transform, map);                                             // morcegos nos salões da Cripta e das Catacumbas
             if (map.Id == MapDefinition.ValeId) TownAmbience.Build(root.transform, map);    // fonte, forja, mercado, grilos, coruja
             return root;
         }
