@@ -27,8 +27,9 @@ Se a Unity pedir para mudar o *Active Input Handling*, deixe em **Input Manager 
 | Atacar (contínuo) | clicar no monstro |
 | Skill | teclas **1-9 e 0** escolhem o atalho, **botão direito** usa no alvo (buffs, estandartes e ecos não precisam de alvo). Na janela **C**, mouse sobre a skill + **Ctrl + número** põe no atalho |
 | Aprender skill | use o **orbe/pergaminho** da skill na mochila (cai de monstros; os básicos a Mercadora Tália vende). Arma ou escudo com **Skill** dá a skill dele enquanto equipado |
-| Poções HP / MP | **Q** / **W** |
-| Montar / desmontar | **R** (com montaria equipada) |
+| Poções | **Q W E R** (atalhos; arraste a poção da mochila para o slot) |
+| Montar / desmontar | **X** (com montaria equipada) |
+| Alvo e grupo | **Tab** trava no monstro mais perto (de novo: o próximo) · **F** ataca o alvo travado · **Y** assiste o líder do grupo |
 | Viajar | portais fora do portão leste ou `/warp` (lista), `/warp PANTANO`, `/warp CRIPTA`, `/warp VALE` |
 | Baú | fale com **Ilsa, a Guardiã** na praça; arraste itens entre o baú e a mochila |
 | Troca | **T** com o mouse sobre outro jogador (ou `/trade Nome`); travar e depois confirmar |
@@ -36,7 +37,8 @@ Se a Unity pedir para mudar o *Active Input Handling*, deixe em **Input Manager 
 | Loja pessoal | **B** monta a barraca (só na vila); clique num vendedor para ver a vitrine |
 | Ranking | **K** (geral, por classe e de guildas) |
 | Pegar item | clicar no item ou **Espaço** |
-| Janelas | **C** personagem · **I** inventário · **P** grupo · **G** guilda · **K** ranking · **M** mapa e viagem · **O** opções · **H** ajuda · **Esc** fecha |
+| Janelas | **C** personagem · **I** inventário · **P** grupo · **G** guilda · **N** crafting · **A** Árvore da Ascensão · **K** ranking · **B** / **U** loja de venda / de compra · **M** mapa e viagem · **O** opções · **H** ajuda · **Esc** fecha |
+| Trocar teclas | **O** (Opções) ▸ Teclas: clique na tecla da ação e aperte a nova (as letras acima são as de fábrica). Mouse, Ctrl, Enter e Esc ficam fixos |
 | Chat | **Enter** (`/p texto` = grupo · `/g texto` = guilda · `/w Nome texto` = sussurro · `/online` = quem está jogando · `/eventos` = horários dos eventos · `/comando` envia um comando cru, ex.: `/gm level 50`) |
 | Trocar personagem / servidor | **O** (Opções) ▸ Conexão |
 | Câmera | roda = zoom · botão do meio arrastando = girar |
