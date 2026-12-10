@@ -60,6 +60,7 @@ namespace Kezor.Client
             if (map.Id == MapDefinition.SwampId || map.Id == MapDefinition.GloomMarshId) return BuildFrogs(parent, map);
             if (map.Id == MapDefinition.SaltDunesId) return BuildLizards(parent, map);
             if (map.Id == MapDefinition.FrostPeakId) return BuildSnowHares(parent, map);
+            if (map.Id == MapDefinition.EscarpId) return BuildGoats(parent, map);
             if (map.Id != MapDefinition.ValeId) return null;
             bool deer = ModelLibrary.Prefab("Environment/Cervo") != null && ModelLibrary.Prefab("Environment/Corca") != null;
             bool hare = ModelLibrary.Prefab("Environment/Coelho") != null;
@@ -108,6 +109,31 @@ namespace Kezor.Client
                 if (!WorldBuilder.IsWildGround(x, z, 1.5f)) continue;
                 fauna.Add("Environment/LebreNeve", new Vector2(x, z), true, rnd.Next());
                 k++;
+            }
+            return fauna;
+        }
+
+        /// <summary>Cabras-montesas na Escarpa: rebanhos pequenos que pastam, olham e disparam como os cervos do Vale.</summary>
+        private static AmbientFauna? BuildGoats(Transform parent, MapDefinition map)
+        {
+            if (ModelLibrary.Prefab("Environment/CabraMontes") == null) return null;
+            var go = new GameObject("Cabras da escarpa");
+            go.transform.SetParent(parent, false);
+            var fauna = go.AddComponent<AmbientFauna>();
+            var rnd = new System.Random(map.Id * 733 + 5);
+            for (int h = 0, tries = 0; h < 7 && tries < 400; tries++)
+            {
+                float x = (float)rnd.NextDouble() * map.Size, z = (float)rnd.NextDouble() * map.Size;
+                if (!WorldBuilder.IsWildGround(x, z, 3f)) continue;
+                int n = 2 + rnd.Next(3);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = (float)rnd.NextDouble() * Mathf.PI * 2f, r = 1.2f + (float)rnd.NextDouble() * 3f;
+                    var p = new Vector2(x + Mathf.Cos(a) * r, z + Mathf.Sin(a) * r);
+                    if (!WorldBuilder.IsWildGround(p.x, p.y, 1.2f)) p = new Vector2(x, z);
+                    fauna.Add("Environment/CabraMontes", p, false, rnd.Next());
+                }
+                h++;
             }
             return fauna;
         }
