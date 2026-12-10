@@ -2161,6 +2161,126 @@ def build_afogador():
     return r.name
 
 
+# ================================================================ Cidadela Partida
+def _ember_crack(b, p0, p1, m, w=0.025, seed=0, n=4):
+    """Rachadura de brasa em zigue-zague de p0 a p1 (segmentos finos e acesos)."""
+    rnd = random.Random(seed)
+    pts = [p0]
+    for i in range(1, n):
+        t = i / n
+        pts.append(tuple(p0[k] + (p1[k] - p0[k]) * t + (rnd.random() - 0.5) * 0.06 * (k != 1) for k in range(3)))
+    pts.append(p1)
+    for i in range(n):
+        b.seg(pts[i], pts[i + 1], w, m, w2=w * 0.7, d=0.02)
+
+
+def sentinela_partida(coll, name='SentinelaPartida', cat='Monsters'):
+    """Vigia de pedra da Cidadela, montado com os restos de uma coluna partida e mantido de pé pela brasa: o fuste canelado
+    racha em duas metades desencontradas (a esquerda mais alta e torta) com um núcleo de brasa entre elas e lascas soltas
+    flutuando na fenda; um lintel quebrado pesa sobre o ombro esquerdo; o capitel partido em diagonal serve de cabeça, com
+    uma fresta de brasa por olho e brasa vazando do topo quebrado. Juntas de brasa no pescoço, cotovelos e joelhos. Braço
+    esquerdo termina num punho de rocha rachada; o direito segura um estilhaço de obelisco com veio aceso. Pivôs da sentinela."""
+    stone = mat('CitadelStone', '#4a4a50', rough=0.95)
+    stoneD = mat('CitadelStoneDark', '#34343a', rough=0.95)
+    basalt = mat('CitadelBasalt', '#1f1f23', rough=0.95)
+    soot = mat('CitadelSoot', '#2a2624', rough=0.95)
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    P = hparts(1.0)
+    b = P['Body']
+    # quadril: plinto de basalto chanfrado
+    b.box((0, 0.0, 0.8), (0.4, 0.3, 0.14), basalt, top=(0.85, 0.82))
+    b.box((0.02, 0.0, 0.89), (0.36, 0.27, 0.05), stoneD, top=(0.95, 0.95))
+    # fuste em duas metades desencontradas (cada uma com caneluras), núcleo de brasa no meio
+    for xs, rot, dz, top in ((1, (0, -6, 4), -0.03, 1.4), (-1, (3, 7, -3), 0.04, 1.5)):
+        b.tf(loc=(xs * 0.035, 0.0, 0.9 + dz), rot=rot)
+        loft(b, [(0, 0.0, 0.0, 0.23, 0.19, 2.0), (0, 0.0, 0.25, 0.235, 0.195, 2.0), (0, 0.0, top - 1.0, 0.25, 0.2, 2.0),
+                 (0, 0.0, top - 0.93, 0.27, 0.22, 2.0)], [stone, stone, stoneD], n=20, arc=((0, 180) if xs > 0 else (180, 360)))
+        for k in range(6):   # caneluras em relevo
+            a = math.radians(15 + k * 27) if xs > 0 else math.radians(195 + k * 27)
+            a -= math.pi / 2
+            b.seg((math.cos(a) * 0.235, math.sin(a) * 0.195, 0.05), (math.cos(a) * 0.25, math.sin(a) * 0.205, top - 1.04), 0.024, stoneD, d=0.022)
+        # tampa quebrada da metade: lascas irregulares em cima
+        for k in range(3):
+            b.ico((xs * (0.07 + k * 0.06), -0.05 + k * 0.05, top - 0.92 + (k % 2) * 0.03), (0.08, 0.07, 0.04), stoneD, jit=0.35, seed=350 + k + xs * 7)
+        b.reset()
+    loft(b, [(0, 0.0, 0.9, 0.0, 0.0), (0, 0.0, 0.94, 0.05, 0.13, 2.0), (0, 0.0, 1.2, 0.07, 0.16, 2.0), (0, 0.0, 1.42, 0.05, 0.12, 2.0),
+             (0, 0.0, 1.46, 0.0, 0.0)], core, n=10)
+    _ember_crack(b, (0.14, -0.2, 1.36), (0.2, -0.17, 1.02), ember, seed=330, n=5)
+    _ember_crack(b, (-0.16, -0.19, 1.25), (-0.12, -0.2, 0.98), ember, w=0.018, seed=331, n=4)
+    # lascas soltas flutuando na fenda, com a face de baixo acesa
+    for k, (x, y, z) in enumerate(((0.0, -0.24, 1.3), (0.02, -0.27, 1.12), (-0.01, 0.22, 1.24))):
+        b.ico((x, y, z), (0.045, 0.035, 0.05), stone, jit=0.35, seed=360 + k, m2=ember, share=0.2)
+    # lintel quebrado sobre o ombro esquerdo (a peça pesada e torta)
+    b.tf(loc=(0.3, 0.02, 1.5), rot=(4, -14, 8))
+    b.box((0, 0, 0), (0.42, 0.3, 0.13), stoneD, top=(0.92, 0.9))
+    b.box((0.02, 0, 0.085), (0.36, 0.26, 0.04), stone, top=(0.9, 0.9))
+    b.seg((-0.18, -0.152, -0.02), (0.15, -0.152, 0.03), 0.012, ember, d=0.006)
+    b.reset()
+    b.ico((0.47, 0.03, 1.44), (0.08, 0.09, 0.07), stone, jit=0.3, seed=365)
+    # ombro direito: monte de entulho menor
+    b.ico((-0.33, 0.0, 1.44), (0.12, 0.12, 0.09), stoneD, jit=0.3, seed=366)
+    b.ico((-0.4, 0.05, 1.52), (0.06, 0.06, 0.05), stone, jit=0.35, seed=367)
+    b.ico((-0.27, -0.06, 1.5), (0.05, 0.05, 0.04), soot, jit=0.35, seed=368)
+    # fuligem escorrendo das rachaduras nas costas
+    for k in range(4):
+        b.seg((-0.12 + k * 0.08, 0.205, 1.38 - k * 0.04), (-0.13 + k * 0.08, 0.215, 1.0 + k * 0.03), 0.04, soot, w2=0.015, d=0.012)
+    # braço esquerdo: tambor, junta de brasa e punho de rocha rachada
+    a = P['ArmL']
+    a.ico((0.44, 0.0, 1.28), (0.09, 0.09, 0.15), stone, jit=0.18, seed=370)
+    blob(a, (0.46, -0.01, 1.08), 0.045, core, n=8, rings=4)
+    a.tf(loc=(0.47, -0.03, 0.93), rot=(8, -4, 0))
+    loft(a, [(0, 0, -0.1, 0.075, 0.075, 2.2), (0, 0, 0.1, 0.085, 0.085, 2.2)], stoneD, n=10)
+    a.reset()
+    a.ico((0.48, -0.06, 0.74), (0.13, 0.12, 0.12), stone, jit=0.22, seed=371)
+    _ember_crack(a, (0.4, -0.15, 0.8), (0.5, -0.17, 0.68), ember, w=0.016, seed=372, n=3)
+    a.ico((0.55, -0.1, 0.82), (0.05, 0.05, 0.05), stoneD, jit=0.3, seed=373)
+    # braço direito: mais fino, segura o estilhaço de obelisco
+    a = P['ArmR']
+    a.ico((-0.41, 0.0, 1.28), (0.075, 0.075, 0.14), stone, jit=0.18, seed=375)
+    blob(a, (-0.42, -0.01, 1.1), 0.038, core, n=8, rings=4)
+    a.ico((-0.43, -0.03, 0.95), (0.065, 0.065, 0.13), stoneD, jit=0.18, seed=376)
+    a.ico((-0.44, -0.06, 0.79), (0.075, 0.08, 0.06), basalt, jit=0.2, seed=377)
+    # estilhaço de obelisco: prisma afilado de quatro faces, ponta para baixo e para a frente, veio aceso numa face
+    a.tf(loc=(-0.45, -0.09, 0.8), rot=(150, 0, -4))
+    loft(a, [(0, 0, -0.12, 0.06, 0.045, 1.0), (0, 0, 0.05, 0.075, 0.05, 1.0), (0, 0, 0.55, 0.05, 0.035, 1.0), (0, 0, 0.72, 0.0, 0.0)],
+         [basalt, stoneD, stoneD], n=4)
+    a.seg((0, -0.04, 0.02), (0, -0.03, 0.58), 0.014, ember, w2=0.004, d=0.012)
+    a.reset()
+    # pernas: tambores de coluna lascados, joelho de brasa, pé de base de coluna quebrada
+    for side, part, sd in ((1, 'LegL', 0), (-1, 'LegR', 1)):
+        l = P[part]; x = 0.15 * side
+        loft(l, [(x, 0.0, 0.5, 0.105, 0.1, 2.2), (x, 0.0, 0.74, 0.11, 0.105, 2.2)], stoneD, n=14)
+        l.ico((x + side * 0.06, -0.06, 0.72), (0.05, 0.05, 0.035), stone, jit=0.3, seed=380 + sd)
+        blob(l, (x, -0.02, 0.47), 0.05, core, n=8, rings=4)
+        loft(l, [(x, 0.0, 0.17, 0.11, 0.105, 2.2), (x, 0.0, 0.44, 0.1, 0.1, 2.2)], stone, n=14)
+        l.box((x + side * 0.01, -0.04, 0.08), (0.24, 0.32, 0.16), basalt, top=(0.82, 0.78))
+        l.ico((x - side * 0.09, -0.16, 0.12), (0.05, 0.05, 0.05), stoneD, jit=0.3, seed=382 + sd)
+    # cabeça: pescoço de brasa e capitel partido em diagonal
+    h = P['Head']
+    blob(h, (0, 0.0, 1.5), 0.06, core, n=8, rings=4)
+    h.tf(loc=(0.0, -0.02, 1.54), rot=(-6, 9, 0))
+    loft(h, [(0, 0.0, 0.0, 0.1, 0.1, 2.2), (0, 0.0, 0.1, 0.12, 0.12, 2.2), (0, 0.0, 0.17, 0.17, 0.16, 2.8), (0, 0.0, 0.22, 0.18, 0.17, 2.8)],
+         [stoneD, stone, stone], n=16)
+    h.box((-0.06, 0.0, 0.25), (0.22, 0.3, 0.07), stone, top=(0.7, 0.85), shift=(-0.03, 0))           # metade que sobrou do ábaco
+    for k in range(3):
+        h.ico((0.07 + k * 0.03, -0.06 + k * 0.06, 0.23), (0.045, 0.045, 0.03), core if k == 1 else stoneD, jit=0.3, seed=385 + k)
+    h.box((0.0, -0.118, 0.08), (0.15, 0.02, 0.022), core)                                         # fresta dos olhos
+    h.box((0.0, -0.112, 0.105), (0.19, 0.03, 0.02), basalt)                                       # aba sobre a fresta
+    _ember_crack(h, (0.1, -0.13, 0.17), (0.05, -0.12, 0.0), ember, w=0.014, seed=388, n=3)
+    h.reset()
+    return finish(name, cat, coll, P, piv={'Head': (0, 0, 1.47), 'ArmL': (0.4, 0, 1.45), 'ArmR': (-0.4, 0, 1.45), 'LegL': (0.15, 0, 0.82), 'LegR': (-0.15, 0, 0.82)})
+
+
+def build_sentinela_partida():
+    """Monta a Sentinela Partida na coleção Monsters (facetada: pedra) e devolve o nome."""
+    c = collection('Monsters')
+    r = sentinela_partida(c)
+    r.location = (142, 10, 0)
+    midpoly(r, level=0, sharp_deg=40)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

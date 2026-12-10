@@ -54,6 +54,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Lamentadora (Direção 2.0, `kezor_monsters2.py`, id 31; rig do espectro: braços e Orb0..2) | Monsters/Lamentadora.fbx | 2 414 |
 | Guardião Afogado (Direção 2.0, `kezor_monsters2.py`, id 32; pivôs da sentinela) | Monsters/GuardiaoAfogado.fbx | 3 850 |
 | Afogador Ancestral (Direção 2.0, `kezor_monsters2.py`, id 58, chefe; pivôs humanos) | Monsters/AfogadorAncestral.fbx | 5 436 |
+| Sentinela Partida (Direção 2.0, `kezor_monsters2.py`, id 33; pivôs da sentinela) | Monsters/SentinelaPartida.fbx | 4 940 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -583,3 +584,9 @@ Afogador Ancestral (`build_afogador()` + `export_v2(['AfogadorAncestral'])`): co
 ventre pálido, manto de algas, barbatana dorsal, cabeça de peixe abissal com dentes-agulha e mãos de membrana. A peça marcante
 de chefe é a antena-isca que curva por cima da cabeça e pende acesa na frente do rosto.
 Prévia: `Art/previews/afogador_ancestral.png`. Com ele, o Pântano Lúgubre não usa mais nenhum recolor.
+Sentinela Partida (`build_sentinela_partida()` + `export_v2(['SentinelaPartida'])`): vigia da Cidadela montado com os restos
+de uma coluna partida e mantido de pé pela brasa. O fuste canelado racha em duas metades desencontradas com um núcleo de brasa
+entre elas e lascas soltas na fenda; um lintel quebrado pesa sobre o ombro esquerdo; o capitel partido em diagonal é a cabeça,
+com uma fresta de brasa por olho. Juntas de brasa no pescoço, cotovelos e joelhos, punho de rocha rachada na esquerda e um
+estilhaço de obelisco com veio aceso na direita. Pedra cinza-escura, basalto e fuligem; nada violeta.
+Prévia: `Art/previews/sentinela_partida.png`.
