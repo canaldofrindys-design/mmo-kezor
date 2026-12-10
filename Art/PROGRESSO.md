@@ -621,7 +621,7 @@ referência a arquivos de outros jogos).
 - O recorte da câmera às vezes pega a borda de uma casa ao lado do herói (ela fica pontilhada).
 - Peças de Rúnica para calças/luvas/botas existem como modelo, mas ainda não há itens com esses ids.
 - O cavaleiro montado não tem animação própria de ataque (desmonta ao atacar, como manda a regra).
-- As faíscas são quadradinhos (sem textura), no estilo low poly; dá para trocar por uma malha de losango se quiser.
+- ~~As faíscas são quadradinhos~~: desde 2026-12-10 as faíscas do refino e as brasas dos fogos são losangos 3D que giram no ar (`GearFx.DiamondMesh` e `GearFx.UseDiamond`). As faíscas das skills continuam esticadas pela velocidade.
 
 ## Direção 2.0: Mestra dos Ofícios (10/12/2026)
 `Art/scripts/kezor_oficios.py`: NPC de crafting do Vale, feito no Blender 5.2 pelo MCP. Avental de couro, cinto de ferramentas

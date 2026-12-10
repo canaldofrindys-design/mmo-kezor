@@ -119,6 +119,7 @@ namespace Kezor.Client
             shape.rotation = new Vector3(-90, 0, 0);
             var noise = ps.noise; noise.enabled = true; noise.strength = 0.35f; noise.frequency = 0.8f;
             var sol = ps.sizeOverLifetime; sol.enabled = true; sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 1, 1, 0));
+            GearFx.UseDiamond(ps, 3f);   // brasa em losango girando, como as faíscas do refino
             ps.Play();
             return ps;
         }
