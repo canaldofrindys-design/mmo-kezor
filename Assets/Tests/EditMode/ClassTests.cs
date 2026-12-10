@@ -199,7 +199,7 @@ namespace Kezor.Tests
             var gs = NewServer();
             var inv = Hero(gs, 1, CharacterClass.Invoker);
             inv.Stats.Energy = 200;                                      // Eco Sombrio pede energia 45
-            inv.X = MapDefinition.ValeCenter - 60; inv.Z = MapDefinition.ValeCenter - 6;                    // fora da vila, perto dos lodos do oeste
+            inv.X = MapDefinition.ValeCenter - 150; inv.Z = MapDefinition.ValeCenter - 6;                    // fora da vila, perto dos lodos do oeste
             StringAssert.StartsWith("OK", gs.Handle(1, "SKILL 23 0"));
             gs.Handle(1, "SKILL 23 0");
             for (int i = 0; i < 100; i++) gs.Tick(0.05f);
@@ -224,7 +224,7 @@ namespace Kezor.Tests
             Assert.IsTrue(echoHit, "o eco deveria atacar o alvo do dono");
 
             gs.Handle(1, "STOP"); for (int i = 0; i < 110; i++) { gs.Tick(0.05f); inv.Hp = inv.MaxHp; }
-            inv.Gold = 10_000_000; inv.X = MapDefinition.ValeCenter - 60; inv.Z = MapDefinition.ValeCenter - 6;
+            inv.Gold = 10_000_000; inv.X = MapDefinition.ValeCenter - 150; inv.Z = MapDefinition.ValeCenter - 6;
             StringAssert.StartsWith("OK", gs.Handle(1, "WARP PANTANO"));
             gs.Tick(0.05f);
             Assert.AreEqual(0, gs.Monsters.Values.Count(m => m.OwnerId == inv.Id), "ecos somem quando o dono muda de mapa");
@@ -236,7 +236,7 @@ namespace Kezor.Tests
             var gs = NewServer();
             var inv = Hero(gs, 1, CharacterClass.Invoker);
             inv.Stats.Energy = 200;                                      // as maldições pedem energia 120 e 150
-            inv.X = MapDefinition.ValeCenter - 6; inv.Z = MapDefinition.ValeCenter - 60;                      // lobos do portão sul
+            inv.X = MapDefinition.ValeCenter - 6; inv.Z = MapDefinition.ValeCenter - 150;                      // lobos do portão sul
             var wolf = gs.Monsters.Values.First(m => m.Def == MonsterCatalog.AshWolf && !m.IsDead);
             wolf.X = inv.X + 4; wolf.Z = inv.Z;
             gs.Handle(1, $"SKILL 24 {wolf.Id}");

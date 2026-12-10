@@ -119,6 +119,7 @@ namespace Kezor.Client
                     if (IsRoad(x + Mathf.Cos(a) * (r + 0.6f), z + Mathf.Sin(a) * (r + 0.6f))) return false;
                 }
                 if (IsRoad(x, z)) return false;
+                if (_map.InRiver(x, z, r + 4f) || _map.OnBridge(x, z)) return false;
             }
             else if (_map.SafeRadius > 0 && Vector2.Distance(new Vector2(x, z), new Vector2(_map.SafeX, _map.SafeZ)) < _map.SafeRadius + r + 2f) return false;
             if (walkableOnly)

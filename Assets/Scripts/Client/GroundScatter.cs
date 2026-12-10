@@ -227,6 +227,9 @@ namespace Kezor.Client
                 float x = (float)rnd.NextDouble() * size, z = (float)rnd.NextDouble() * size;
                 float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(size - x, size - z));
                 if (edge < 6f) continue;
+                // mundo aberto (Vale v5, 720 m): longe da cidade o capim fica mais ralo, para o mapa grande não pesar
+                if (size > 400f && WorldBuilder.TownDist(x, z) > WorldBuilder.TownWallRadius + 60f && rnd.NextDouble() > 0.42) continue;
+                if (map.InRiver(x, z, 1f)) continue;
                 float road = WorldBuilder.RoadAmount(x, z);
                 float dTown = WorldBuilder.TownDist(x, z);
                 bool town = map.Id == MapDefinition.ValeId && dTown < WorldBuilder.TownWallRadius + 1.5f;

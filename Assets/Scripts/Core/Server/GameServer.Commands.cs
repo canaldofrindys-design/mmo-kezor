@@ -760,7 +760,7 @@ namespace Kezor.Core.Server
         {
             _eventActive = true;
             _eventEnds = _time + _opt.EventDuration;
-            float cx = Map.SafeX, cz = Map.SafeZ - Map.SafeRadius - 10;
+            float cx = Map.SafeX, cz = Map.SafeZ - (Map.HasWall ? Map.WallRadius + 24f : Map.SafeRadius + 10f);   // fora do portão sul
             var boss = Spawn(MonsterCatalog.AshHerald, cx, cz);
             boss.WanderRadius = 3;
             _eventMonsters.Add(boss.Id);

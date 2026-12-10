@@ -29,6 +29,7 @@ namespace Kezor.Tests
                 if (Math.Abs(dx - m.WallRadius) < t && dz < m.WallRadius + t && dz > m.GateHalfWidth) return true;
                 if (Math.Abs(dz - m.WallRadius) < t && dx < m.WallRadius + t && dx > m.GateHalfWidth) return true;
             }
+            if (m.RiverX0 > 0 && m.InRiver(x, z, -0.6f) && !m.OnBridge(x, z)) return true;
             foreach (var o in m.Obstacles) if (MathK.Dist(x, z, o.X, o.Z) < o.R + MapDefinition.BodyRadius) return true;
             foreach (var b in m.Boxes) if (b.Contains(x, z, MapDefinition.BodyRadius)) return true;
             return false;
@@ -66,12 +67,12 @@ namespace Kezor.Tests
         {
             var m = MapDefinition.Brasalume();
             var p = new Pathfinder(m);
-            var a = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 60f);
-            var b = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 60f);
+            var a = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 50f);
+            var b = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 50f);
             Assert.IsNotNull(a);
             CollectionAssert.AreEqual(a, b);
             var last = a![a.Count - 1];
-            Assert.AreEqual(C + 26f, last.x, 0.001f); Assert.AreEqual(C - 60f, last.z, 0.001f);
+            Assert.AreEqual(C + 26f, last.x, 0.001f); Assert.AreEqual(C - 50f, last.z, 0.001f);   // no anel viário
         }
 
         [Test]

@@ -60,8 +60,8 @@ namespace Kezor.Client
                 }
                 return Mathf.Max(r, Soft(Vector2.Distance(new Vector2(x, z), new Vector2(_map.SafeX, _map.SafeZ)), MapDefinition.PlazaRadius, 0.6f));
             }
-            float wob = Mathf.Sin(z * 0.11f) * 1.5f, wob2 = Mathf.Sin(x * 0.09f) * 1.5f;
-            return Mathf.Max(Soft(Mathf.Abs(x - c - wob), 2.2f, 1.2f), Soft(Mathf.Abs(z - _map.SafeZ - wob2), 2.2f, 1.2f));
+            if (_map.OnBridge(x, z)) return 1f;
+            return Mathf.Max(Soft(Mathf.Abs(x - _map.RoadCenterX(z)), RoadHalf - 0.5f, 1.2f), Soft(Mathf.Abs(z - _map.RoadCenterZ(x)), RoadHalf - 0.5f, 1.2f));
         }
 
         /// <summary>Cor base e pesos (grama, terra, calçamento, cascalho) de um ponto do terreno.</summary>
@@ -83,7 +83,7 @@ namespace Kezor.Client
             float road = RoadAmount(x, z);
             var grassNear = Color.Lerp(KezorLook.Hex("#4f6b34"), KezorLook.Hex("#5e7a3a"), jit);
             var grassDeep = Color.Lerp(KezorLook.Hex("#2f4a35"), KezorLook.Hex("#3a5238"), jit);
-            float far = Mathf.InverseLerp(85f, 150f, dTown);
+            float far = Mathf.InverseLerp(TownWallRadius + 33f, TownWallRadius + 98f + (_map.Size > 400f ? 120f : 0f), dTown);
             var grass = Color.Lerp(grassNear, grassDeep, far);
             // manchas de musgo/grama alta mais escura e de terra seca
             float patch = Mathf.PerlinNoise(x * 0.07f + 13f, z * 0.07f + 4f);
@@ -100,11 +100,15 @@ namespace Kezor.Client
                 return Color.Lerp(yard, cobble, road);
             }
             // fora da vila: estradas de terra, encostas e montanhas de cascalho/rocha, cantos queimados dos golens
-            float C = MapDefinition.ValeCenter;
-            float ash = Mathf.Max(0, 1f - Mathf.Min(Vector2.Distance(new Vector2(x, z), new Vector2(C - 120, C + 120)), Vector2.Distance(new Vector2(x, z), new Vector2(C + 120, C - 120))) / 24f);
+            float ash = 0f;   // chão queimado em volta dos golens de basalto
+            foreach (var g in _map.Spawns)
+                if (g.Monster == Kezor.Core.World.MonsterCatalog.BasaltGolem)
+                    ash = Mathf.Max(ash, 1f - Vector2.Distance(new Vector2(x, z), new Vector2(g.X, g.Z)) / 24f);
             float rock = Mathf.Max(Mathf.InverseLerp(3.5f, 6f, h), Mathf.InverseLerp(0.45f, 0.75f, slope));
             float wDirt = Mathf.Max(road, Smooth(0.62f, 0.8f, patch) * 0.6f);
-            float wGravel = Mathf.Max(rock, ash * 0.8f);
+            // margens do rio: lama escura e cascalho de seixos
+            float bank = _map.RiverX0 > 0f ? 1f - Smooth(_map.RiverHalfWidth + 1f, _map.RiverHalfWidth + 6f, Mathf.Abs(x - _map.RiverCenterX(z))) : 0f;
+            float wGravel = Mathf.Max(Mathf.Max(rock, ash * 0.8f), bank * 0.7f);
             float wGrass = Mathf.Max(0f, 1f - wDirt - wGravel);
             w = new Vector4(wGrass, wDirt * (1f - wGravel), 0, wGravel);
             var rockC = Color.Lerp(gravel, KezorLook.Hex("#8c8a86"), Mathf.InverseLerp(4f, 12f, h));
@@ -112,6 +116,7 @@ namespace Kezor.Client
             float sum = w.x + w.y + w.w;
             col = sum > 0.001f ? col / sum : grass;
             col = Color.Lerp(col, KezorLook.Hex("#4a4038"), ash * 0.85f);
+            col = Color.Lerp(col, KezorLook.Hex("#3e3a33"), bank * 0.6f);
             col.a = 1f;
             return col;
         }

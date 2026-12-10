@@ -152,8 +152,8 @@ namespace Kezor.Tests
             Run(gs, clock, 0.5);                                                  // 14:00:00
             Assert.IsTrue(gs.EventActive);
             var herald = gs.Monsters.Values.Single(m => m.Def == MonsterCatalog.AshHerald);
-            Assert.AreEqual(170f, herald.SpawnX, 0.01f);
-            Assert.AreEqual(86.2f, herald.SpawnZ, 0.1f);
+            Assert.AreEqual(gs.Map.SafeX, herald.SpawnX, 0.01f);                         // fora do portão sul
+            Assert.AreEqual(gs.Map.SafeZ - gs.Map.WallRadius - 24f, herald.SpawnZ, 0.1f);
             Assert.AreEqual(8, gs.Monsters.Values.Count(m => m.Def == MonsterCatalog.Ashling));
         }
 

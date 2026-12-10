@@ -77,11 +77,11 @@ namespace Kezor.Core.Server
         {
             var map = Kezor.Core.World.MapDefinition.Get(c.MapId);
             if (map.Id != c.MapId) { c.MapId = map.Id; c.X = map.RespawnX; c.Z = map.RespawnZ; return; }   // mapa que não existe mais
-            // Vale v2 (mapa de 260 m) → v3 (340 m): o mesmo lugar em relação à vila fica deslocado pelo centro novo
-            if (map.Id == Kezor.Core.World.MapDefinition.ValeId && savedLayout > 0 && savedLayout < 3)
+            // Vale de antes da v5 (mapa de 340 m ou menor): a planta mudou por inteiro, então quem saiu no Vale volta à Fonte
+            if (map.Id == Kezor.Core.World.MapDefinition.ValeId && savedLayout < map.LayoutVersion)
             {
-                float shift = Kezor.Core.World.MapDefinition.ValeCenter - Kezor.Core.World.MapDefinition.ValeCenterV2;
-                c.X += shift; c.Z += shift;
+                c.X = map.RespawnX; c.Z = map.RespawnZ;
+                return;
             }
             c.X = map.ClampCoord(c.X); c.Z = map.ClampCoord(c.Z);
             if (!map.IsBlocked(c.X, c.Z)) return;

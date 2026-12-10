@@ -44,7 +44,7 @@ namespace Kezor.Core.World
         /// <summary>Chegada do portal do Vale e o portal de volta, no sul do mapa 5.</summary>
         public const float ArrivalX = Center, ArrivalZ = 14f, ExitPortalZ = 6f;
         /// <summary>Portal da Fortaleza no Vale (oeste, fora da muralha da vila).</summary>
-        public const float ValePortalX = MapDefinition.ValeCenter - 92f, ValePortalZ = MapDefinition.ValeCenter + 12f;
+        public const float ValePortalX = MapDefinition.ValeCenter - 150f, ValePortalZ = MapDefinition.ValeCenter + 14f;
 
         public static bool InShield(float x, float z) => MathK.Dist(x, z, Center, Center) <= ShieldRadius;
 
