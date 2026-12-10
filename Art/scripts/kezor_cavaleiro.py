@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Converte o "knight warrior" (modelo gerado no Tripo, esqueleto Mixamo) no herói base do Kezor (Guardião Rúnico).
+"""Converte um personagem do Tripo (esqueleto Mixamo) no formato do Kezor: o herói base (Guardião Rúnico) ou, com
+--monstro, um monstro humanoide.
 
-Fonte: Art/fontes/cavaleiro/knight_warrior.glb. Saída: Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx.
+Herói: Art/fontes/cavaleiro/knight_armor.glb (cavaleiro de armadura em T-pose) → Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx.
 Roda fora da Unity, com o Blender como módulo Python (pip install bpy):
-    python kezor_cavaleiro.py Art/fontes/cavaleiro/knight_warrior.glb Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx
+    python kezor_cavaleiro.py Art/fontes/cavaleiro/knight_armor.glb Assets/Resources/Models/Classes/GuardiaoRunicoBase.fbx
+    python kezor_cavaleiro.py --monstro Art/fontes/sacerdote/xama_cranio.glb Assets/Resources/Models/Monsters/SacerdoteOssario.fbx
 
   1. pose neutra: coxas, canelas, braços e antebraços apontados para baixo e a pose aplicada na malha;
   2. escala: coxa na altura 0,92 (a do esqueleto do jogo), pés no chão, quadril no centro;
@@ -21,6 +23,10 @@ SRC, OUT = sys.argv[-2], sys.argv[-1]
 # --monstro: mesmo caminho para um monstro humanoide (ex.: xamã → Monsters/SacerdoteOssario.fbx): sem corte e ossos
 # de capa e sem girar a cabeça (só o herói tem essas correções do modelo do cavaleiro)
 HERO = '--monstro' not in sys.argv
+# --corta-capa: corta o que voa para fora da caixa do corpo (capa esculpida ao vento); --capa-azul: dá 3 ossos de balanço
+# ao tecido azul atrás do tronco (CapeSway). Eram do primeiro cavaleiro; o herói atual (knight_armor) não usa nenhum dos dois.
+CUT_CAPE = '--corta-capa' in sys.argv
+CAPE = HERO and '--capa-azul' in sys.argv
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
 arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
@@ -100,10 +106,11 @@ if HERO:
     yaw = math.atan2(-1.0, 0.0) - math.atan2(fd[1], fd[0])
     yaw = (yaw + math.pi) % (2 * math.pi) - math.pi
     print('cabeça: rosto a %.1f°, gira %.1f° (pele %d vértices)' % (math.degrees(math.atan2(fd[1], fd[0])), math.degrees(yaw), int(skin.sum())))
+    if abs(yaw) < math.radians(25) or skin.sum() < 50: yaw = 0.0     # já olha para a frente: não mexe
     neck = J['Neck']
     R = Matrix.Rotation(yaw, 3, 'Z')
     for v, w in zip(mesh.data.vertices, hw):
-        if w <= 0: continue
+        if w <= 0 or yaw == 0.0: continue
         q = Vector((v.co.x - neck.x, v.co.y - neck.y, v.co.z))
         r = R @ q
         v.co = v.co.lerp(Vector((r.x + neck.x, r.y + neck.y, r.z)), float(w))
@@ -120,7 +127,7 @@ print('ESCALA', S, 'altura', max(v.co.z for v in mesh.data.vertices))
 for k in ['Hips','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','Spine2','Neck','Head','HeadTop_End','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand']:
     if k in J: print('J', k, tuple(round(x, 3) for x in J[k]))
 
-if HERO:
+if CUT_CAPE:
     # ---------------------------------------------------------------- 3. capa
     import bmesh
     XMIN, XMAX, YMIN = -0.33, 0.36, -0.32   # caixa do corpo (m): o que passa daqui é a capa voando
@@ -273,6 +280,34 @@ for v in me.vertices:
     lst = [(BONE_ORDER.index(b), x / tot) for b, x in lst] + [(0, 0.0)] * 4
     per_v.append(lst[:4])
 li = np.zeros(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', li)
+# pano entre as pernas (tabardo, saia): o auto-rig passa de uma coxa para a outra em poucos centímetros e o pano
+# rasgava ao abrir o passo. Suaviza os pesos ali (média com os vizinhos), espalhando a transição pelo pano todo
+NVs = len(me.vertices)
+VCs = np.array([v.co[:] for v in me.vertices])
+Wd = np.zeros((NVs, len(BONE_ORDER)))
+for i, lst in enumerate(per_v):
+    for b, x in lst: Wd[i, b] += x
+keys = {}
+welds = np.array([keys.setdefault(tuple(np.round(VCs[i] * 1000).astype(int)), i) for i in range(NVs)])
+ea = np.array([e.vertices[0] for e in me.edges]); eb = np.array([e.vertices[1] for e in me.edges])
+ea, eb = welds[ea], welds[eb]
+region = (np.abs(VCs[:, 0]) < 0.16) & (VCs[:, 2] > 0.30) & (VCs[:, 2] < 0.98)
+Wm = Wd.copy()
+for i in range(NVs): Wm[welds[i]] = Wd[i] if welds[i] == i else Wm[welds[i]]
+for it in range(25):
+    acc_ = np.zeros_like(Wm); cnt_ = np.zeros(NVs)
+    np.add.at(acc_, ea, Wm[eb]); np.add.at(acc_, eb, Wm[ea]); np.add.at(cnt_, ea, 1); np.add.at(cnt_, eb, 1)
+    avg = acc_ / np.maximum(cnt_, 1)[:, None]
+    m = region & (cnt_ > 0)
+    Wm[m] = 0.5 * Wm[m] + 0.5 * avg[m]
+Wm = Wm[welds]
+nsm = 0
+for i in np.nonzero(region)[0]:
+    order = np.argsort(-Wm[i])[:4]
+    tot = Wm[i, order].sum()
+    if tot <= 1e-6: continue
+    per_v[i] = [(int(b), float(Wm[i, b] / tot)) for b in order]; nsm += 1
+print('pesos suavizados entre as pernas', nsm)
 if not HERO:
     # monstro: penduricalhos soltos (crânios, bolsas, contas) são ilhas pequenas da malha com pesos misturados
     # (metade quadril, metade coxa) que esticavam ao andar e no golpe. Cada ilha pequena fica rígida no osso que
@@ -301,7 +336,7 @@ if not HERO:
         for i in vs: per_v[i] = [(best, 1.0)] + [(0, 0.0)] * 3
         nrig += 1
     print('ilhas rígidas', nrig)
-if HERO:
+if CAPE:
     # ---------------------------------------------------------------- capa: 3 ossos de balanço (Cape0..2, índices 15..17)
     # A capa é o tecido azul atrás do tronco. Os vértices dela passam do peito para uma corrente de 3 ossos que o jogo
     # balança por mola (CapeSway.cs): o topo continua preso aos ombros, a barra é quem mais balança.
@@ -397,7 +432,7 @@ empty('Chest', J['Spine1'], o)
 empty('ForeArmL', J['LeftForeArm'] - J['LeftArm'], E['ArmL']); empty('HandL', J['LeftHand'] - J['LeftArm'], E['ArmL'])
 empty('ForeArmR', J['RightForeArm'] - J['RightArm'], E['ArmR']); empty('HandR', J['RightHand'] - J['RightArm'], E['ArmR'])
 # joelho e tornozelo sem marcador: o SkinRig usa as alturas padrão, as mesmas dos pesos das pernas
-if HERO:
+if CAPE:
     for i, cp in enumerate(cape_pos): empty('Cape%d' % i, cp, o)   # o SkinRig monta a corrente Cape0 > Cape1 > Cape2
 bpy.context.view_layer.update()
 for x in bpy.data.objects: x.select_set(True)
