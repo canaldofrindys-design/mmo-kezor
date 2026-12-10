@@ -128,6 +128,10 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Marco de arenito (Direção 2.0, `kezor_dunas.py`) | Environment/MarcoArenito.fbx | 1 240 |
 | Arbusto seco (Direção 2.0, `kezor_dunas.py`) | Environment/ArbustoSeco.fbx | 1 172 |
 | Ossos espalhados (Direção 2.0, `kezor_dunas.py`) | Environment/OssosEspalhados.fbx | 1 778 |
+| Pinheiro nevado (Direção 2.0, `kezor_geada.py`) | Environment/PinheiroNevado.fbx | ~3 700 |
+| Tronco caído (Direção 2.0, `kezor_geada.py`) | Environment/TroncoCaido.fbx | 1 600 |
+| Pedra nevada (Direção 2.0, `kezor_geada.py`) | Environment/PedraNevada.fbx | 268 |
+| Cabeça de colosso (Direção 2.0, `kezor_geada.py`) | Environment/CabecaColosso.fbx | 840 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -920,3 +924,10 @@ costelas de ~9 m, deitadas de bruços e meio enterradas, com costelas partidas e
 inteiro e outro quebrado), nove marcos de arenito comidos pelo vento com uma runa de sal acesa, e o espalhamento troca o tronco e
 a árvore de pântano por arbustos secos de espinhos e ossos soltos. Os marcos evitam poços, templo, portais, a chegada e o centro
 dos grupos de monstros (`WorldBuilder.BuildDuneLandmarks`); sem os modelos, o mapa volta ao que era. Prévia: `Art/previews/dunas_marcos.png`.
+
+Escarpa da Geada Rubra e Pico da Geada Eterna (`kezor_geada.py`: `build_geada()` + `export_v2(GEADA)`): os dois mapas
+espalhavam a árvore morta e o toco do pântano pintados de azul. Agora o espalhamento usa pinheiros tortos com neve nas camadas
+de cima, troncos caídos e partidos com a raiz arrancada e pingentes, e rochedos com capa de neve (mais a pedra antiga tingida);
+nas encostas aparecem até três cabeças de pedra de um colosso antigo, afundadas na neve, com a coroa rachada, gelo saindo de um
+olho e uma brasa fria no outro. O espalhamento de marcos virou `WorldBuilder.ScatterLandmarks` (o mesmo das Dunas), que evita a
+Fenda e o anel do cume. Prévia: `Art/previews/geada_kit.png`.

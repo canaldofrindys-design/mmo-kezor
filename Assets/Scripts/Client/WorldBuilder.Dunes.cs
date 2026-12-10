@@ -114,43 +114,52 @@ namespace Kezor.Client
 
         /// <summary>
         /// Marcos das dunas (kezor_dunas.py): ossadas de feras colossais (costelas e crânios) e marcos de arenito comidos pelo vento.
-        /// Só visuais: ficam longe dos poços, do templo, dos portais e do centro dos grupos de monstros, e as ossadas vão para as
-        /// encostas perto da borda, onde não atrapalham a caça. Sem os modelos, nada é desenhado.
+        /// As ossadas vão para as encostas perto da borda, onde não atrapalham a caça. Sem os modelos, nada é desenhado.
         /// </summary>
         private static void BuildDuneLandmarks(StaticBatch batch, System.Random rnd)
         {
-            var ribs = Env("CostelasGigante"); var skull = Env("CranioGigante"); var marker = Env("MarcoArenito");
+            bool Temple(float x, float z, float clear) =>
+                Mathf.Max(Mathf.Abs(x - MapDefinition.TempleX), Mathf.Abs(z - MapDefinition.TempleZ)) < MapDefinition.TempleHalf + clear + 4f;
             var placed = new System.Collections.Generic.List<Vector3>();
-            bool Free(float x, float z, float clear, float edgeMin, float edgeMax)
+            ScatterLandmarks(batch, rnd, placed, Env("CostelasGigante"), 3, 6f, 13f, 34f, 0.95f, 1.2f, 0.25f, Temple);
+            ScatterLandmarks(batch, rnd, placed, Env("CranioGigante"), 3, 3f, 13f, 40f, 0.9f, 1.25f, 0.2f, Temple);
+            ScatterLandmarks(batch, rnd, placed, Env("MarcoArenito"), 9, 2f, 10f, 80f, 0.85f, 1.3f, 0.1f, Temple);
+        }
+
+        /// <summary>
+        /// Espalha até <paramref name="want"/> marcos grandes só visuais: longe dos obstáculos do servidor, dos portais, da chegada,
+        /// do centro dos grupos de monstros e uns dos outros, numa faixa de distância da borda do mapa (edgeMin–edgeMax), apoiados
+        /// no ponto mais baixo da pegada e afundados <paramref name="sink"/> × escala. <paramref name="blocked"/>(x, z, folga) tira
+        /// as áreas próprias do mapa (templo, fenda, cume...).
+        /// </summary>
+        private static void ScatterLandmarks(StaticBatch batch, System.Random rnd, System.Collections.Generic.List<Vector3> placed, GameObject? pf,
+                                             int want, float clear, float edgeMin, float edgeMax, float sMin, float sMax, float sink,
+                                             System.Func<float, float, float, bool>? blocked = null, Color? tint = null)
+        {
+            if (pf == null) return;
+            bool Free(float x, float z)
             {
                 float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
                 if (edge < edgeMin || edge > edgeMax) return false;
                 if (NearPortal(x, z, clear + 6f) || Vector2.Distance(new Vector2(x, z), new Vector2(_map.RespawnX, _map.RespawnZ)) < clear + 8f) return false;
-                if (Mathf.Max(Mathf.Abs(x - MapDefinition.TempleX), Mathf.Abs(z - MapDefinition.TempleZ)) < MapDefinition.TempleHalf + clear + 4f) return false;
+                if (blocked != null && blocked(x, z, clear)) return false;
                 foreach (var o in _map.Obstacles) if (Vector2.Distance(new Vector2(x, z), new Vector2(o.X, o.Z)) < o.R + clear + 2f) return false;
                 foreach (var g in _map.Spawns) if (Vector2.Distance(new Vector2(x, z), new Vector2(g.X, g.Z)) < g.Radius * 0.5f + clear) return false;
                 foreach (var q in placed) if (Vector2.Distance(new Vector2(x, z), new Vector2(q.x, q.z)) < q.y + clear + 6f) return false;
                 return true;
             }
-            void Scatter(GameObject? pf, int want, float clear, float edgeMin, float edgeMax, float sMin, float sMax, float sink)
+            for (int tries = 0, n = 0; tries < 400 && n < want; tries++)
             {
-                if (pf == null) return;
-                for (int tries = 0, n = 0; tries < 400 && n < want; tries++)
-                {
-                    float x = (float)rnd.NextDouble() * _map.Size, z = (float)rnd.NextDouble() * _map.Size;
-                    if (!Free(x, z, clear, edgeMin, edgeMax)) continue;
-                    float sc = sMin + (float)rnd.NextDouble() * (sMax - sMin);
-                    // apoia no ponto mais baixo da pegada, para não sobrar vão em encosta
-                    float y = Mathf.Min(Height(x, z), Mathf.Min(Height(x + clear * 0.5f, z), Height(x - clear * 0.5f, z)));
-                    batch.Add(pf, new Vector3(x, y - sink * sc, z), Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0), Vector3.one * sc,
-                              Color.Lerp(Color.white, new Color(1.05f, 0.95f, 0.9f), (float)rnd.NextDouble()));
-                    placed.Add(new Vector3(x, clear, z));
-                    n++;
-                }
+                float x = (float)rnd.NextDouble() * _map.Size, z = (float)rnd.NextDouble() * _map.Size;
+                if (!Free(x, z)) continue;
+                float sc = sMin + (float)rnd.NextDouble() * (sMax - sMin);
+                float y = Mathf.Min(Height(x, z), Mathf.Min(Height(x + clear * 0.5f, z), Height(x - clear * 0.5f, z)));
+                var c = tint ?? Color.white;
+                batch.Add(pf, new Vector3(x, y - sink * sc, z), Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0), Vector3.one * sc,
+                          Color.Lerp(c, c * new Color(1.05f, 0.95f, 0.9f), (float)rnd.NextDouble()));
+                placed.Add(new Vector3(x, clear, z));
+                n++;
             }
-            Scatter(ribs, 3, 6f, 13f, 34f, 0.95f, 1.2f, 0.25f);
-            Scatter(skull, 3, 3f, 13f, 40f, 0.9f, 1.25f, 0.2f);
-            Scatter(marker, 9, 2f, 10f, 80f, 0.85f, 1.3f, 0.1f);
         }
 
         /// <summary>Templo de Sal: muralhas de arenito com o topo quebrado (as caixas do servidor), pilares nas passagens e o trono do Tirano.</summary>

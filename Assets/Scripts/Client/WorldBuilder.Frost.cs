@@ -122,9 +122,11 @@ namespace Kezor.Client
             if (peak.VertexCount > 0) peak.Build(IsPeak ? "Pico (Blender)" : "Escarpa (Blender)", parent, occluder: true);
             KezorLook.MakeObject(IsPeak ? "Pico (gelo)" : "Escarpa (gelo)", b.ToMesh("frost"), parent, occluder: true);
 
-            // rochas e árvores mortas cobertas de geada (modelos do Blender com tom frio)
+            // pinheiros nevados, rochas, troncos caídos e montes de neve (kezor_geada.py; sem eles, árvore morta e toco com tom frio)
             var batch = new StaticBatch();
-            var dead = Env("ArvoreMorta"); var rockM = Env("Pedra"); var stump = Env("TocoPantano");
+            var pine = Env("PinheiroNevado"); bool frostKit = pine != null;
+            var dead = pine ?? Env("ArvoreMorta"); var rockM = Env("Pedra"); var stump = Env("TroncoCaido") ?? Env("TocoPantano");
+            var snowRock = Env("PedraNevada");
             var proc = new MeshBuilder();
             for (int k = 0; k < 520; k++)
             {
@@ -143,14 +145,20 @@ namespace Kezor.Client
                 float s = (0.7f + (float)rnd.NextDouble() * 0.8f) * 1.4f;
                 double kind = rnd.NextDouble();
                 var frost = Color.Lerp(new Color(0.78f, 0.86f, 0.95f), new Color(0.92f, 0.95f, 1f), (float)rnd.NextDouble());
-                if (kind < 0.45 && rockM != null) batch.Add(rockM, p, rot, Vector3.one * (s * 0.9f), frost);
-                else if (kind < 0.75 && dead != null) batch.Add(dead, p, rot, Vector3.one * (s * 1.1f), frost);
-                else if (kind < 0.85 && stump != null) batch.Add(stump, p, rot, Vector3.one * s, frost);
+                var kitTint = Color.Lerp(Color.white, new Color(0.9f, 0.95f, 1.02f), (float)rnd.NextDouble());   // os modelos novos já têm a cor
+                if (kind < 0.25 && snowRock != null) batch.Add(snowRock, p, rot, Vector3.one * (s * 0.9f), kitTint);
+                else if (kind < 0.45 && rockM != null) batch.Add(rockM, p, rot, Vector3.one * (s * 0.9f), frost);
+                else if (kind < 0.75 && dead != null) batch.Add(dead, p, rot, Vector3.one * (frostKit ? s * 0.7f : s * 1.1f), frostKit ? kitTint : frost);
+                else if (kind < 0.85 && stump != null) batch.Add(stump, p, rot, Vector3.one * (frostKit ? s * 0.65f : s), frostKit ? kitTint : frost);
                 else
                 {   // monte de neve
                     proc.Ico(p, new Vector3(1.1f, 0.45f, 1.1f) * s, KezorLook.Hex("#d5dee8"), 0.15f, k);
                 }
             }
+            // cabeças de colosso tombadas nas encostas (marcos; longe da fenda e do anel do cume)
+            ScatterLandmarks(batch, rnd, new System.Collections.Generic.List<Vector3>(), Env("CabecaColosso"), 3, 3.5f, 12f, 38f, 1.0f, 1.35f, 0.3f,
+                (x, z, c) => IsPeak ? Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.PeakX, MapDefinition.PeakZ)) < MapDefinition.PeakRingRadius + c + 6f
+                                    : Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.RiftX, MapDefinition.RiftZ)) < 13f + c);
             batch.Build(IsPeak ? "Pico (Blender)" : "Escarpa (Blender)", parent, occluder: true);
             if (proc.VertexCount > 0) KezorLook.MakeObject(IsPeak ? "Pico (neve)" : "Escarpa (neve)", proc.ToMesh("snow"), parent, occluder: true);
         }
