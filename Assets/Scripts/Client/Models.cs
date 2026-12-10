@@ -213,7 +213,7 @@ namespace Kezor.Client
             { 5, "Golem de Basalto" }, { 50, "Cria das Cinzas" }, { 51, "Arauto das Cinzas" },
         };
 
-        /// <summary>Jogador: corpo base da classe + equipamento visível (ver <see cref="Gear"/>); procedural se não houver FBX.</summary>
+        /// <summary>Jogador: visual fixo da classe (ver <see cref="Gear"/>); procedural se não houver FBX.</summary>
         public static Rig Player(string name, CharacterClass c, Appearance look) => Gear.Player(name, c, look);
 
         /// <summary>Herói com a proporção da raça (Direção 2.0): rochanos baixos e largos, cinzanos enormes, silvanos esguios.</summary>
@@ -226,8 +226,8 @@ namespace Kezor.Client
                 rig.Root.localScale = new Vector3(def.BodyWidth, def.BodyHeight, def.BodyWidth);
                 rig.Height *= def.BodyHeight;
             }
-            // traço da raça na cabeça (orelhas, chifres, crista, barba); o elmo cobre, então só aparece de cabeça descoberta
-            if (look[EquipSlot.Helm].Def == null && RaceTraits.TryGetValue(race, out var trait))
+            // traço da raça na cabeça (orelhas, chifres, crista, barba): o elmo não aparece no corpo, então o traço fica sempre
+            if (RaceTraits.TryGetValue(race, out var trait))
                 Gear.Attach(rig, trait, rig.Head, out _);
             return rig;
         }
@@ -639,7 +639,6 @@ namespace Kezor.Client
             inner.SetParent(holder, false);
             var go = ModelLibrary.Instantiate(path, def.Name, inner);
             if (go == null) { Object.Destroy(holder.gameObject); return false; }
-            Gear.ApplyItemMaps(go, path);
             var rs = inner.GetComponentsInChildren<Renderer>();
             if (rs.Length == 0) { Object.Destroy(holder.gameObject); return false; }
             foreach (var ps in inner.GetComponentsInChildren<ParticleSystem>(true)) ps.gameObject.SetActive(false);

@@ -33,28 +33,10 @@ namespace Kezor.EditorTools
             mi.meshCompression = ModelImporterMeshCompression.Off;
             // Environment (WorldBuilder combina) e personagens/equipamentos (o SkinRig cria a pele que dobra nas juntas)
             mi.isReadable = path.Contains("/Environment/") || path.Contains("/Classes/") || path.Contains("/Equip/") || path.Contains("/Npcs/");
-            // mid poly: heróis, equipamentos, asas e monstros ganham LODs automáticos (Mesh LOD do Unity 6: LOD0/1/2)
+            // mid poly: heróis, armas e monstros ganham LODs automáticos (Mesh LOD do Unity 6: LOD0/1/2)
             bool lods = !path.Contains("/Environment/");
             mi.generateMeshLods = lods;
             if (lods) mi.maximumMeshLod = 3;
-        }
-
-        /// <summary>Texturas assadas dos equipamentos: _Normal vira normal map; _Mask fica linear (metal/oclusão/lisura).</summary>
-        private void OnPreprocessTexture()
-        {
-            var path = assetPath.Replace('\\', '/');
-            if (!path.StartsWith("Assets/Resources/Textures/Equip/")) return;
-            if (!(assetImporter is TextureImporter ti)) return;
-            ti.mipmapEnabled = true;
-            ti.maxTextureSize = 2048;
-            ti.textureCompression = TextureImporterCompression.CompressedHQ;
-            ti.anisoLevel = 4;
-            if (path.EndsWith("_Normal.png")) ti.textureType = TextureImporterType.NormalMap;
-            else
-            {
-                ti.textureType = TextureImporterType.Default;
-                ti.sRGBTexture = !path.EndsWith("_Mask.png");
-            }
         }
     }
 }

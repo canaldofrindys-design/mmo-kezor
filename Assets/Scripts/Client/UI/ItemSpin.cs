@@ -71,8 +71,7 @@ namespace Kezor.Client.UI
             holder.transform.SetParent(s._turn, false);
             foreach (var p in pair ? new[] { path } : paths.ToArray())
             {
-                var go = ModelLibrary.Instantiate(p, p, holder.transform);
-                if (go != null) Gear.ApplyItemMaps(go, p);
+                ModelLibrary.Instantiate(p, p, holder.transform);
             }
             var rs = holder.GetComponentsInChildren<Renderer>();
             if (rs.Length == 0) { Destroy(holder); return; }
