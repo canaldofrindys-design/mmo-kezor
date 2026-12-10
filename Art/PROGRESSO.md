@@ -101,6 +101,13 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Candelabro (Direção 2.0, `kezor_gotico2.py`) | Environment/Candelabro.fbx | 2 252 |
 | Estandarte rasgado (Direção 2.0, `kezor_gotico2.py`) | Environment/EstandarteRasgado.fbx | 1 872 |
 | Braseiro gótico (Direção 2.0, `kezor_gotico2.py`) | Environment/BraseiroGotico.fbx | 854 |
+| Arco ogival (Direção 2.0, `kezor_gotico3.py`, ruínas) | Environment/ArcoOgival.fbx | 3 516 |
+| Arco ogival quebrado (Direção 2.0, `kezor_gotico3.py`) | Environment/ArcoOgivalQuebrado.fbx | 2 796 |
+| Muro em ruína com lanceta (Direção 2.0, `kezor_gotico3.py`) | Environment/MuroRuina.fbx | 6 596 |
+| Coluna partida / inteira (Direção 2.0, `kezor_gotico3.py`) | Environment/ColunaRuina.fbx, ColunaInteira.fbx | 1 252 / 3 028 |
+| Caixão (Direção 2.0, `kezor_gotico3.py`) | Environment/Caixao.fbx | 1 060 |
+| Pilha de crânios (Direção 2.0, `kezor_gotico3.py`) | Environment/PilhaCranios.fbx | 3 048 |
+| Velas no chão (Direção 2.0, `kezor_gotico3.py`) | Environment/VelasChao.fbx | 1 536 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Irmã Vesna (Direção 2.0, `kezor_moradores.py`, moradora da vila) | Npcs/IrmaVesna.fbx | 6 260 |
@@ -770,3 +777,11 @@ ossada encolhida; o candelabro de três pés com volutas e cera escorrida; o est
 brasa; e o braseiro de tripé com espinhos e carvão. O cliente sorteia a lápide e a inclinação, encurta o estandarte na altura
 pedida e mantém luzes e fagulhas. Prévias: `Art/previews/lapide1.png`, `lapide3.png`, `obelisco_runico.png`, `forca.png`,
 `candelabro.png`, `estandarte_rasgado.png` e `braseiro_gotico.png`.
+Camada gótica dos mapas, parte 3 (`kezor_gotico3.py`: `build_gotico3()` + `export_v2(GOTICO3)`): as ruínas e os adereços pequenos.
+O arco ogival tem pilares em blocos desencontrados, aduelas com moldura no intradorso e o fecho com runa de brasa; o quebrado perde
+o pilar direito, metade das aduelas e deixa entulho e um bloco caído; o muro em ruína tem fiadas com o topo quebrado, a lanceta com
+moldura, grade e brasa ao fundo, peitoril, musgo e entulho; as colunas têm plinto torneado e caneluras (a partida com tambores
+caídos, a inteira com capitel de volutas); e há caixão de seis lados com cruz de bronze e alças, pilha de crânios com ossos longos e
+a laje de velas com cera escorrida. O cliente estica arco e muro pela matriz (vão, altura, comprimento) e espelha as variações.
+Prévias: `Art/previews/arco_ogival.png`, `arco_ogival_quebrado.png`, `muro_ruina.png`, `coluna_ruina.png`, `coluna_inteira.png`,
+`caixao.png`, `pilha_cranios.png` e `velas_chao.png`.
