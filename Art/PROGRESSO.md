@@ -132,6 +132,9 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Tronco caído (Direção 2.0, `kezor_geada.py`) | Environment/TroncoCaido.fbx | 1 600 |
 | Pedra nevada (Direção 2.0, `kezor_geada.py`) | Environment/PedraNevada.fbx | 268 |
 | Cabeça de colosso (Direção 2.0, `kezor_geada.py`) | Environment/CabecaColosso.fbx | 840 |
+| Árvore do brejo (Direção 2.0, `kezor_pantano.py`) | Environment/ArvoreMangue.fbx | ~5 200 |
+| Barco afundado (Direção 2.0, `kezor_pantano.py`) | Environment/BarcoAfundado.fbx | 9 140 |
+| Palafita em ruína (Direção 2.0, `kezor_pantano.py`) | Environment/PalafitaRuina.fbx | ~5 600 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -931,3 +934,9 @@ de cima, troncos caídos e partidos com a raiz arrancada e pingentes, e rochedos
 nas encostas aparecem até três cabeças de pedra de um colosso antigo, afundadas na neve, com a coroa rachada, gelo saindo de um
 olho e uma brasa fria no outro. O espalhamento de marcos virou `WorldBuilder.ScatterLandmarks` (o mesmo das Dunas), que evita a
 Fenda e o anel do cume. Prévia: `Art/previews/geada_kit.png`.
+
+Pântanos (`kezor_pantano.py`: `build_pantano()` + `export_v2(PANTANO)`): metade das árvores mortas do Pântano de Turfa Negra e do
+Lúgubre vira a árvore do brejo, em pé sobre raízes em arco, com copa rala e barba de musgo. Na beira das poças grandes aparecem
+até três barcos de pesca meio afundados, com a proa para dentro da água, o remo caído e a rede podre; e longe das trilhas, duas
+cabanas de palafita desabando, com o telhado de junco cedendo e uma lanterna de fungo aceso. No Lúgubre tudo fica cinzento e
+longe da Ilha do Afogador (`WorldBuilder.BuildSwampLandmarks`). Prévia: `Art/previews/pantano_marcos.png`.

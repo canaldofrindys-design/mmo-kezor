@@ -155,6 +155,7 @@ namespace Kezor.Client
 
             var batch = new StaticBatch();
             var dead = Env("ArvoreMorta"); var stump = Env("TocoPantano"); var reed = Env("Junco"); var mush = Env("CogumeloFatuo"); var rock = Env("Pedra");
+            var mangrove = Env("ArvoreMangue");   // kezor_pantano.py: metade das árvores do brejo (as outras seguem mortas)
             var proc = new MeshBuilder();
             for (int k = 0; k < 700; k++)
             {
@@ -181,6 +182,7 @@ namespace Kezor.Client
                 {   // Lúgubre: juncos cinzentos, mais árvores mortas e nada de cogumelo-fátuo (as luzes são as fátuas flutuando)
                     tint = Color.Lerp(new Color(0.55f, 0.6f, 0.58f), new Color(0.7f, 0.75f, 0.72f), (float)rnd.NextDouble());
                     if (nearPool && reed != null) batch.Add(reed, p, rot, Vector3.one * s, tint);
+                    else if (kind < 0.2 && mangrove != null) batch.Add(mangrove, p, rot, Vector3.one * (s * 0.75f), new Color(0.62f, 0.68f, 0.64f));
                     else if (kind < 0.5 && dead != null) batch.Add(dead, p, rot, Vector3.one * (s * 1.3f), new Color(0.5f, 0.54f, 0.52f));
                     else if (kind < 0.68 && stump != null) batch.Add(stump, p, rot, Vector3.one * s, new Color(0.6f, 0.62f, 0.6f));
                     else if (kind < 0.78 && rock != null) batch.Add(rock, p, rot, Vector3.one * (s * 0.7f), new Color(0.5f, 0.55f, 0.52f));
@@ -189,6 +191,7 @@ namespace Kezor.Client
                     continue;
                 }
                 if (nearPool && reed != null) batch.Add(reed, p, rot, Vector3.one * s, tint);
+                else if (kind < 0.16 && mangrove != null) batch.Add(mangrove, p, rot, Vector3.one * (s * 0.75f), Color.white);
                 else if (kind < 0.32 && dead != null) batch.Add(dead, p, rot, Vector3.one * (s * 1.2f), new Color(0.7f, 0.72f, 0.66f));
                 else if (kind < 0.5 && stump != null) batch.Add(stump, p, rot, Vector3.one * s, Color.white);
                 else if (kind < 0.62 && mush != null) batch.Add(mush, p, rot, Vector3.one * s, Color.white);
@@ -200,8 +203,42 @@ namespace Kezor.Client
                     proc.Cylinder(Vector3.zero, 0.25f, 0.1f, 3f, 5, KezorLook.Hex("#3a312a"));
                 }
             }
+            BuildSwampLandmarks(batch, rnd);
             batch.Build(IsGloom ? "Pântano Lúgubre (Blender)" : "Pântano (Blender)", parent, occluder: true);
             if (proc.VertexCount > 0) KezorLook.MakeObject(IsGloom ? "Pântano Lúgubre" : "Pântano", proc.ToMesh("swamp"), parent, occluder: true);
+        }
+
+        /// <summary>
+        /// Marcos do brejo (kezor_pantano.py): barcos de pesca meio afundados na beira das poças grandes, com a proa para a água,
+        /// e cabanas de palafita desabando longe das trilhas. No Lúgubre ficam cinzentos e longe da Ilha do Afogador.
+        /// </summary>
+        private static void BuildSwampLandmarks(StaticBatch batch, System.Random rnd)
+        {
+            var tint = IsGloom ? new Color(0.62f, 0.68f, 0.64f) : Color.white;
+            bool Isle(float x, float z, float c) => IsGloom && Vector2.Distance(new Vector2(x, z), new Vector2(MapDefinition.IsleX, MapDefinition.IsleZ)) < MapDefinition.IsleRingRadius + c + 4f;
+            var placed = new System.Collections.Generic.List<Vector3>();
+            var boat = Env("BarcoAfundado");
+            if (boat != null)
+            {
+                int n = 0;
+                foreach (var o in _map.Obstacles)
+                {
+                    if (n >= 3 || o.R < 2.5f || rnd.NextDouble() < 0.4) continue;
+                    float a = (float)rnd.NextDouble() * Mathf.PI * 2f;
+                    var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    float x = o.X + dir.x * (o.R + 1.4f), z = o.Z + dir.y * (o.R + 1.4f);
+                    if (NearPortal(x, z, 8f) || Isle(x, z, 3f) || Vector2.Distance(new Vector2(x, z), new Vector2(_map.RespawnX, _map.RespawnZ)) < 10f) continue;
+                    bool bad = false;
+                    foreach (var q in _map.Obstacles) if ((q.X != o.X || q.Z != o.Z) && Vector2.Distance(new Vector2(x, z), new Vector2(q.X, q.Z)) < q.R + 2.5f) { bad = true; break; }
+                    if (bad) continue;
+                    // a proa (-Y no Blender, +Z no Unity) aponta para o centro da poça
+                    var rot = Quaternion.LookRotation(new Vector3(-dir.x, 0f, -dir.y)) * Quaternion.Euler(0, (float)rnd.NextDouble() * 30f - 15f, 0);
+                    batch.Add(boat, new Vector3(x, Height(x, z) - 0.15f, z), rot, Vector3.one, tint);
+                    placed.Add(new Vector3(x, 3f, z));
+                    n++;
+                }
+            }
+            ScatterLandmarks(batch, rnd, placed, Env("PalafitaRuina"), 2, 3.5f, 12f, 60f, 0.95f, 1.1f, 0.1f, Isle, tint);
         }
 
         /// <summary>Ilha do Afogador: anel de pilares quebrados dentro do anel de poças e o altar com brilho verde-frio no centro.</summary>
