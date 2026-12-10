@@ -177,6 +177,7 @@ namespace Kezor.Client
             "craft" => "Npcs/MestraOficios",
             "vault" => "Npcs/IlsaGuardia",
             "guild" => "Npcs/HadrikGuildas",
+            "siege" => "Npcs/CapitaoVarek",
             _ => "Npcs/SentinelaOrvo",
         };
 

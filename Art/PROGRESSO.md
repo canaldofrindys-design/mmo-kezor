@@ -70,6 +70,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Traços de raça (Direção 2.0, `kezor_racas.py`; Piece no osso Head, só sem elmo) | Equip/Raca_Silvano, Raca_Umbral, Raca_Cinzano, Raca_Rochano.fbx | 2 774 / 864 / 2 052 / 1 964 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
+| Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
 | Lobo Cinzento | Monsters/LoboCinzento.fbx | 384 |
 | Aranha Tecelã | Monsters/AranhaTecela.fbx | 556 |
@@ -660,3 +661,8 @@ uma peça por raça presa ao osso da cabeça, do mesmo jeito que um elmo, confer
 (`__HeadProxy_*`). Silvano com orelhas de folha e diadema de ramo; Umbral com chifres curvos para trás; Cinzano com crista de
 basalto e brasa, cristas de pedra sobre os olhos e argolas; Rochano com barba em tufos, três tranças com contas e quartzo atrás
 das orelhas. O cliente só monta o traço com a cabeça descoberta (`Models.RaceTraits`). Prévias: `Art/previews/raca_*.png`.
+Capitão Varek, da Fortaleza (`kezor_varek.py`: `build_varek()` + `export_v2(['CapitaoVarek'])`): o NPC do cerco, que antes
+usava o modelo da sentinela. Veterano de couraça de aço escurecido sobre gibão carmim, tabardo carmim com friso cor de brasa e a
+torre da Fortaleza no peito, ombreira pesada em lâminas só do lado do escudo e espaldar de couro do lado da espada, meia-capa no
+ombro direito, elmo pendurado no cinto (fala de rosto à mostra), cabelo grisalho, barba rente e cicatriz na face. Espada longa
+apontada para o chão e escudo de pipa com a mesma torre. Prévia: `Art/previews/npc_capitao_varek.png`.
