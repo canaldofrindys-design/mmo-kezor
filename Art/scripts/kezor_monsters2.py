@@ -3,6 +3,7 @@
 # → heroes3) no mesmo namespace. Anatomia por loft (formas orgânicas) e passe mid poly.
 # Hierarquia igual à do lobo: Body → Head, Leg0..Leg3 (0 = dianteira esq., 1 = dianteira dir., 2 = traseira esq., 3 = traseira dir.).
 import math, random
+import bpy
 from mathutils import Vector
 
 
@@ -388,3 +389,130 @@ def build_cavaleiro():
     shape_pass(r)
     midpoly(r, level=0, sharp_deg=70)
     return r.name
+
+
+# ================================================================ Gigante de Sal (id 26, Dunas de Sal Rubro)
+def _crystal_cluster(b, c, n, size, m, seed, up=(0, 0, 1)):
+    """Feixe de cristais de sal (prismas hexagonais pontudos) saindo de um ponto, abertos em leque."""
+    rnd = random.Random(seed)
+    for i in range(n):
+        tx = (rnd.random() - 0.5) * 50 + up[0] * 40
+        ty = (rnd.random() - 0.5) * 50 + up[1] * 40
+        h = size * (0.6 + rnd.random() * 0.8)
+        r = size * (0.16 + rnd.random() * 0.08)
+        b.tf(loc=(c[0] + (rnd.random() - 0.5) * size * 0.4, c[1] + (rnd.random() - 0.5) * size * 0.4, c[2]), rot=(ty, -tx, rnd.random() * 60))
+        loft(b, [(0, 0, -0.02, r, r, 2), (0, 0, h * 0.75, r, r, 2), (0, 0, h, 0.0, 0.0)], m, n=6)
+        b.reset()
+
+
+def gigante_sal(coll, name='GiganteSal', cat='Monsters'):
+    """Gigante curvado de arenito vermelho com crostas e feixes de cristal de sal nas costas e nos ombros; braços longos que
+    quase arrastam no chão, rosto de pedra entalhada com olhos de sal aceso. Pivôs do golem (Head, ArmL, ArmR, LegL, LegR)."""
+    stone = mat('SaltGiantStone', '#8a4c40', rough=0.95)
+    stoneD = mat('SaltGiantStoneDark', '#5e3129', rough=0.95)
+    stoneL = mat('SaltGiantStoneLight', '#a8685a', rough=0.95)
+    salt = mat('SaltCrystal', '#efe6df', rough=0.35)
+    saltP = mat('SaltCrystalPink', '#e9bfb4', rough=0.35)
+    glow = mat('SaltGlow', '#fff0e0', emit=3.0)
+    b = B()
+    # tronco corcunda: inclinado para a frente
+    loft(b, [(0, 0.05, 0.85, 0.34, 0.26, 2.2), (0, 0.04, 1.05, 0.42, 0.32, 2.2), (0, 0.0, 1.3, 0.55, 0.4, 2.3),
+             (0, -0.06, 1.6, 0.66, 0.45, 2.3), (0, -0.1, 1.85, 0.62, 0.42, 2.3), (0, -0.12, 2.02, 0.44, 0.34, 2.2),
+             (0, -0.12, 2.1, 0.0, 0.0)], [stoneD, stone, stone, stone, stoneL, stoneL], n=16)
+    blob(b, (0, -0.33, 1.55), 0.32, stone, n=12, rings=6, sq=(1.4, 0.45, 0.9))             # peitoral
+    blob(b, (0, 0.28, 1.75), 0.38, stone, n=12, rings=6, sq=(1.3, 0.7, 0.9))              # corcunda
+    for i, (x, y, z) in enumerate(((0.0, 0.42, 1.9), (-0.32, 0.3, 1.95), (0.3, 0.32, 2.0), (0.1, 0.38, 1.55), (-0.15, 0.4, 1.4))):
+        _crystal_cluster(b, (x, y, z), 5, 0.45 if i < 3 else 0.3, salt if i % 2 == 0 else saltP, seed=26 + i, up=(0, 0.6, 1))
+    for k in range(10):   # crostas de sal no tronco
+        rnd = random.Random(260 + k)
+        b.ico(((rnd.random() - 0.5) * 0.9, -0.3 + rnd.random() * 0.5, 1.0 + rnd.random() * 0.8), (0.09, 0.07, 0.06), salt, jit=0.3, seed=k)
+    loft(b, [(0, 0, 0.8, 0.38, 0.28, 2.2), (0, 0, 0.88, 0.4, 0.3, 2.2), (0, 0, 0.98, 0.38, 0.28, 2.2)], stoneD)   # cintura
+
+    h = B()
+    loft(h, [(0, -0.12, 1.98, 0.16, 0.16, 2.2), (0, -0.36, 2.12, 0.24, 0.22, 2.4), (0, -0.38, 2.26, 0.25, 0.22, 2.5),
+             (0, -0.36, 2.38, 0.2, 0.18, 2.4), (0, -0.34, 2.44, 0.0, 0.0)], [stone, stone, stoneL, stoneL], n=14)
+    cbox(h, (0, -0.58, 2.32), (0.42, 0.12, 0.08), stoneD, bev=0.03)                        # sobrancelha pesada
+    for xs in (-1, 1):
+        blob(h, (xs * 0.09, -0.58, 2.24), 0.035, glow, n=8, rings=4, sq=(1.3, 0.5, 0.8))
+    cbox(h, (0, -0.56, 2.1), (0.26, 0.1, 0.08), stoneD, bev=0.03)                         # mandíbula
+    for x in (-0.08, 0.0, 0.08):
+        h.gem((x, -0.61, 2.14), 0.02, 0.05, salt)                                           # dentes de sal
+    _crystal_cluster(h, (0, -0.31, 2.42), 4, 0.25, saltP, seed=40)
+
+    parts = [('Head', h, (0, -0.2, 2.1))]   # pescoço projetado para a frente (corcunda)
+    for side, pn in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = B(); x = 0.88 * side
+        loft(a, [(x + side * 0.04, -0.06, 0.32, 0.0, 0.0), (x + side * 0.04, -0.06, 0.36, 0.26, 0.26, 2.3),
+                 (x + side * 0.03, -0.05, 0.6, 0.3, 0.3, 2.3), (x + side * 0.02, -0.03, 0.8, 0.2, 0.2, 2.2),
+                 (x, -0.02, 1.1, 0.22, 0.22, 2.2), (x, 0.0, 1.35, 0.18, 0.18, 2.2), (x, 0.0, 1.6, 0.26, 0.26, 2.2),
+                 (x, 0.0, 1.85, 0.3, 0.3, 2.3), (x, 0.0, 2.0, 0.22, 0.22, 2.2), (x, 0.0, 2.06, 0.0, 0.0)],
+             [stoneD, stoneD, stone, stone, stone, stone, stoneL, stoneL, stoneL], n=14)
+        _crystal_cluster(a, (x + side * 0.05, 0.02, 2.0), 6, 0.4, salt, seed=50 + side, up=(side * 0.4, 0.2, 1))
+        for k in range(3):
+            blob(a, (x + side * 0.04 + (k - 1) * 0.12, -0.3, 0.42), 0.07, stoneL, n=8, rings=4)   # nós dos dedos
+        parts.append((pn, a, (x, 0, 1.9)))
+    for side, pn in ((1, 'LegL'), (-1, 'LegR')):
+        l = B(); x = 0.32 * side
+        loft(l, [(x, -0.04, 0.0, 0.22, 0.3, 2.4), (x, -0.04, 0.16, 0.22, 0.3, 2.4), (x, 0.0, 0.3, 0.2, 0.22, 2.2),
+                 (x, 0.0, 0.5, 0.26, 0.26, 2.2), (x, 0.02, 0.72, 0.3, 0.3, 2.2), (x, 0.03, 0.9, 0.28, 0.28, 2.2)],
+             [stoneD, stoneD, stone, stone, stone], n=12)
+        for k in range(3):
+            blob(l, (x + (k - 1) * 0.12, -0.3, 0.07), 0.06, stoneL, n=8, rings=4)
+        _crystal_cluster(l, (x + side * 0.15, 0.05, 0.6), 3, 0.18, saltP, seed=70 + side, up=(side * 0.6, 0, 0.6))
+        parts.append((pn, l, (x, 0, 0.8)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_gigante():
+    """Monta o Gigante de Sal na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = gigante_sal(c)
+    r.location = (63, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
+# ================================================================ prévia (render das capturas em Art/previews)
+def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=40, res=(1200, 1200), dist=1.0):
+    """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
+    sc = bpy.context.scene
+    r = bpy.data.objects[name]
+    keep = {r.name} | {c.name for c in r.children_recursive}
+    lo = [c.matrix_world.translation for c in r.children_recursive]
+    mn = Vector((min(v.x for v in lo), min(v.y for v in lo), 0))
+    cx, cy = r.location.x, r.location.y
+    hgt = max((c.matrix_world @ Vector(co)).z for c in r.children_recursive if c.type == 'MESH' for co in c.bound_box)
+    tgt = Vector((cx, cy, hgt * 0.5))
+    k = max(1.0, hgt / 1.8) * dist
+    hidden, made = [], []
+    for o in sc.objects:
+        if o.type in ('MESH', 'EMPTY', 'CURVE') and o.name not in keep and not o.hide_render:
+            o.hide_render = True; hidden.append(o.name)
+    bpy.ops.mesh.primitive_plane_add(size=14, location=(cx, cy, 0)); g = bpy.context.object; made.append(g)
+    g.data.materials.append(mat('TmpGround', ground))
+
+    def light(nm, off, energy, color):
+        L = bpy.data.lights.new(nm, 'AREA'); L.energy = energy * k * k; L.color = color; L.size = 3 * k
+        o = bpy.data.objects.new(nm, L); sc.collection.objects.link(o); o.location = tgt + Vector(off) * k
+        o.rotation_euler = (tgt - o.location).to_track_quat('-Z', 'Y').to_euler(); made.append(o)
+    key = (1, 0.88, 0.74) if warm else (0.88, 0.93, 1.0)
+    light('TKey', (-2.5, -3.0, 2.6), 650, key)
+    light('TFill', (3.0, -2.2, 1.0), 170, (0.7, 0.8, 1.0))
+    light('TRim', (0.4, 3.2, 2.2), 520, (1, 0.75, 0.55) if warm else (0.75, 0.88, 1.0))
+    cd = bpy.data.cameras.new('TCam'); cd.lens = lens
+    cam = bpy.data.objects.new('TCam', cd); sc.collection.objects.link(cam); made.append(cam)
+    cam.location = tgt + Vector((-2.4, -3.6, 0.9)) * k
+    cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    old = (sc.camera, sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath)
+    w = sc.world; bgn = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
+    oldbg = tuple(bgn.inputs[0].default_value); oldst = bgn.inputs[1].default_value
+    bgn.inputs[0].default_value = (*bg, 1); bgn.inputs[1].default_value = 1.0
+    sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = res; sc.render.filepath = path
+    try:
+        bpy.ops.render.render(write_still=True)
+    finally:
+        sc.camera, sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath = old
+        bgn.inputs[0].default_value = oldbg; bgn.inputs[1].default_value = oldst
+        for o in made: bpy.data.objects.remove(o, do_unlink=True)
+        for n in hidden: sc.objects[n].hide_render = False
+    return path
