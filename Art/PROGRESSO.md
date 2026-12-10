@@ -45,6 +45,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Mortalha Errante (Direção 2.0, `kezor_monsters2.py`, id 18; rig do espectro: braços e Orb0..2) | Monsters/MortalhaErrante.fbx | 3 246 |
 | Carniceiro de Ossos (Direção 2.0, `kezor_monsters2.py`, id 19; pivôs do golem) | Monsters/CarniceiroOssos.fbx | 20 612 |
 | Sacerdote Ossário (Direção 2.0, `kezor_monsters2.py`, id 20; pivôs humanos) | Monsters/SacerdoteOssario.fbx | 5 988 |
+| Arquiconde de Ossário (Direção 2.0, `kezor_monsters2.py`, id 55, chefe; pivôs humanos) | Monsters/ArquicondeOssario.fbx | 9 754 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -544,3 +545,7 @@ saco de couro com um olho só, cutelo de mandíbula gigante na direita e gancho 
 Sacerdote Ossário (`build_sacerdote()` + `export_v2(['SacerdoteOssario'])`): túnica cor de sangue seco com estola de placas
 de osso, coroa de velas acesas sobre o crânio, gola alta, cajado com relicário de crânio entre velas e incensário de crânio
 com brasa pendurado num cordão de contas. Prévia: `Art/previews/sacerdote_ossario.png`.
+Arquiconde de Ossário (`build_arquiconde()` + `export_v2(['ArquicondeOssario'])`): nobre morto de casaca de veludo
+roxo-negro aberta sobre as costelas, gola alta, ombreiras de crânios e espada larga de osso de gigante. A peça marcante de
+chefe é a roda de ossário nas costas: anel de crânios e velas acesas, como um lustre de capela.
+Prévia: `Art/previews/arquiconde_ossario.png`. Com ele, as Catacumbas de Ossário não usam mais nenhum recolor.

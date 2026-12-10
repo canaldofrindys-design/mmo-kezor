@@ -1417,6 +1417,106 @@ def build_sacerdote():
     return r.name
 
 
+def arquiconde(coll, name='ArquicondeOssario', cat='Monsters'):
+    """Chefe das Catacumbas: nobre morto alto, de casaca longa de veludo roxo-negro apodrecido com gola alta, ombreiras de
+    crânios, mãos de osso e uma espada larga feita de uma lâmina de osso de gigante com punho de vértebras. A peça marcante:
+    uma roda de ossário presa às costas, anel de crânios com velas acesas, como um lustre de capela. Pivôs humanos."""
+    bone = mat('OldBone', '#cdbf9c')
+    boneD = mat('OldBoneDark', '#9c8f72')
+    coat = mat('CountVelvet', '#3a2838')
+    coatD = mat('CountVelvetDark', '#241822')
+    trim = mat('CountTrim', '#8a7a5a')
+    wax = mat('CandleWax', '#e9dfc4')
+    flame = mat('CandleFlame', '#ffc46a', emit=4.5)
+    eye = mat('CountEyeGlow', '#ff8a3a', emit=5.0)
+    P = hparts(1.0)
+    _skeleton(P, bone, boneD, arms=False, w=1.3)
+    b = P['Body']
+    # casaca longa aberta na frente (mostra as costelas), abas até as canelas
+    loft(b, [(0, 0.02, 0.32, 0.3, 0.26, 2.1), (0, 0.01, 0.7, 0.25, 0.2, 2.1), (0, 0.0, 0.95, 0.21, 0.16, 2.1),
+             (0, 0.0, 1.2, 0.23, 0.17, 2.1), (0, 0.0, 1.38, 0.24, 0.16, 2.1), (0, 0.0, 1.44, 0.14, 0.1, 2.1)],
+         [coatD, coat, coat, coat, coat], n=18, arc=(32, 328))
+    for k in range(9):   # barra rasgada
+        a = -math.pi / 2 + math.radians(40 + k * 35)
+        b.seg((math.cos(a) * 0.3, 0.02 + math.sin(a) * 0.26, 0.36), (math.cos(a) * 0.32, 0.02 + math.sin(a) * 0.28, 0.2 - 0.04 * (k % 2)),
+              0.1, coatD, w2=0.03, d=0.012)
+    for xs in (-1, 1):   # debrum da abertura
+        b.seg((xs * 0.12, -0.15, 1.4), (xs * 0.15, -0.24, 0.34), 0.03, trim, d=0.015)
+    loft(b, [(0, 0.0, 0.9, 0.22, 0.17, 2.1), (0, 0.0, 0.95, 0.22, 0.17, 2.1)], trim, n=18, arc=(40, 320))     # faixa da cintura
+    # gola alta
+    loft(b, [(0, 0.02, 1.4, 0.22, 0.15, 2.1), (0, 0.05, 1.6, 0.24, 0.14, 2.1), (0, 0.1, 1.8, 0.22, 0.1, 2.1)], coatD, n=16, arc=(95, 265))
+    # ombreiras de crânios
+    for xs in (-1, 1):
+        b.ico((xs * 0.3, 0.0, 1.42), (0.13, 0.12, 0.07), boneD, jit=0.2, seed=550 + xs)
+        for k in range(2):
+            c = (xs * (0.27 + k * 0.08), -0.04 + k * 0.06, 1.5 - k * 0.04)
+            blob(b, c, 0.055, bone, n=8, rings=5, sq=(0.9, 1.0, 1.0))
+            blob(b, (c[0] - xs * 0.015, c[1] - 0.045, c[2]), 0.012, coatD, n=6, rings=3)
+            blob(b, (c[0] + xs * 0.015, c[1] - 0.045, c[2]), 0.012, coatD, n=6, rings=3)
+    # roda de ossário nas costas: anel de crânios e velas, raios de osso
+    hub = (0, 0.34, 1.7)
+    R = 0.46
+    b.seg((0, 0.2, 1.5), hub, 0.06, boneD)
+    blob(b, hub, 0.08, boneD, n=10, rings=5, sq=(1.0, 0.6, 1.0))
+    ring = []
+    for k in range(12):
+        t = 2 * math.pi * k / 12
+        ring.append((math.cos(t) * R, hub[1] + 0.02, hub[2] + math.sin(t) * R))
+    for k in range(12):
+        b.seg(ring[k], ring[(k + 1) % 12], 0.035, bone, d=0.04)
+        if k % 2 == 0:
+            b.seg(hub, ring[k], 0.022, boneD, d=0.02)
+    for k in range(12):
+        c = ring[k]
+        if k % 2 == 0:
+            blob(b, (c[0], c[1] - 0.02, c[2]), 0.06, bone, n=8, rings=5)
+            for xs in (-1, 1):
+                blob(b, (c[0] + xs * 0.02, c[1] - 0.075, c[2] + 0.005), 0.012, eye if k in (0, 6) else coatD, n=6, rings=3)
+        else:
+            b.seg((c[0], c[1], c[2]), (c[0], c[1], c[2] + 0.1), 0.024, wax)
+            b.gem((c[0], c[1], c[2] + 0.14), 0.014, 0.05, flame)
+    # braços: osso grosso com braçadeiras de casaca, mãos grandes
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.31 * side
+        loft(a, [(x, 0.0, 1.42, 0.08, 0.08, 2.0), (x * 1.02, 0.0, 1.12, 0.075, 0.075, 2.0), (x * 1.03, -0.02, 1.04, 0.1, 0.09, 2.0)], coat, n=12, caps=False)
+        blob(a, (x * 1.03, -0.02, 1.04), 0.045, boneD, n=8, rings=4)
+        a.seg((x * 1.03, -0.02, 1.02), (x * 1.04, -0.06, 0.78), 0.04, bone, w2=0.032)
+        a.seg((x * 1.03 - side * 0.015, -0.02, 1.02), (x * 1.04 - side * 0.015, -0.06, 0.78), 0.025, boneD, w2=0.02)
+        blob(a, (x * 1.04, -0.08, 0.74), 0.045, bone, n=8, rings=4)
+        for k in (-1, 0, 1):
+            a.seg((x * 1.04 + k * 0.022, -0.1, 0.72), (x * 1.04 + k * 0.026, -0.14, 0.62), 0.016, bone, w2=0.008)
+    # espada larga de osso na direita, ponta para o chão
+    a = P['ArmR']
+    gx = -0.32
+    for k in range(4):   # punho de vértebras
+        blob(a, (gx, -0.1, 0.8 - k * 0.055), 0.03, boneD if k % 2 else bone, n=8, rings=4, sq=(1.0, 1.0, 0.7))
+    a.seg((gx - 0.16, -0.1, 0.6), (gx + 0.16, -0.1, 0.6), 0.05, boneD, w2=0.03, d=0.06)                 # guarda
+    a.seg((gx, -0.12, 0.58), (gx, -0.95, 0.12), 0.14, bone, w2=0.04, d=0.035)                             # lâmina, ponta à frente
+    a.seg((gx, -0.16, 0.52), (gx, -0.6, 0.3), 0.03, boneD, w2=0.01, d=0.04)                               # sulco
+    # crânio alongado com barba de vértebras e olhos em brasa
+    h = P['Head']
+    h.seg((0, 0.02, 1.42), (0, 0.02, 1.5), 0.035, boneD)
+    loft(h, [(0, 0.0, 1.5, 0.0, 0.0), (0, -0.02, 1.51, 0.065, 0.06, 2.2), (0, -0.03, 1.57, 0.095, 0.105, 2.2),
+             (0, 0.0, 1.68, 0.115, 0.125, 2.2), (0, 0.02, 1.78, 0.095, 0.11, 2.2), (0, 0.04, 1.84, 0.0, 0.0)], bone, n=14)
+    for xs in (-1, 1):
+        blob(h, (xs * 0.047, -0.105, 1.64), 0.03, coatD, n=8, rings=4, sq=(1.0, 0.5, 1.0))
+        blob(h, (xs * 0.047, -0.115, 1.64), 0.015, eye, n=8, rings=4)
+    for k in range(5):
+        h.box((-0.04 + k * 0.02, -0.1, 1.535), (0.014, 0.012, 0.024), bone)
+    for k in range(4):
+        blob(h, (0, -0.08, 1.48 - k * 0.05), 0.022 - k * 0.003, boneD, n=6, rings=3)
+    return finish(name, cat, coll, P)
+
+
+def build_arquiconde():
+    """Monta o Arquiconde de Ossário na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = arquiconde(c)
+    r.location = (106, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
