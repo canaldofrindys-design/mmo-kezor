@@ -1323,6 +1323,100 @@ def build_carniceiro():
     return r.name
 
 
+def sacerdote(coll, name='SacerdoteOssario', cat='Monsters'):
+    """Sacerdote morto da capela das Catacumbas: túnica cor de sangue seco com estola de placas de osso, coroa de velas acesas
+    sobre o crânio, gola alta, cajado com relicário (crânio pequeno entre velas) e um incensário de crânio pendurado por um
+    cordão de contas, com brasa dentro. Mãos de osso. Pivôs humanos."""
+    robe = mat('PriestRobe', '#5a2e2a')
+    robeD = mat('PriestRobeDark', '#3d1f1c')
+    bone = mat('OldBone', '#cdbf9c')
+    boneD = mat('OldBoneDark', '#9c8f72')
+    wax = mat('CandleWax', '#e9dfc4')
+    flame = mat('CandleFlame', '#ffc46a', emit=4.5)
+    ember = mat('ButcherEmber', '#ffab4a', emit=3.5)
+    wood = mat('PriestStaff', '#3e2c22')
+    eye = mat('WardenEyeGlow', '#ffb85a', emit=4.0)
+    P = hparts(1.0)
+    b = P['Body']
+    # túnica até o chão, levemente aberta embaixo
+    loft(b, [(0, 0.02, 0.0, 0.34, 0.3, 2.2), (0, 0.01, 0.4, 0.29, 0.25, 2.2), (0, 0.0, 0.85, 0.22, 0.17, 2.2),
+             (0, 0.0, 1.15, 0.22, 0.16, 2.2), (0, 0.0, 1.36, 0.21, 0.14, 2.2), (0, 0.0, 1.42, 0.1, 0.08, 2.2)],
+         [robeD, robe, robe, robe, robe], n=16)
+    for k in range(8):   # barra puída
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 8
+        b.seg((math.cos(a) * 0.33, 0.02 + math.sin(a) * 0.29, 0.12), (math.cos(a) * 0.35, 0.02 + math.sin(a) * 0.31, 0.0), 0.12, robeD, w2=0.04, d=0.012)
+    # estola de placas de osso descendo na frente
+    for side in (-1, 1):
+        for k in range(7):
+            z = 1.32 - k * 0.12
+            b.box((side * 0.07, -0.17 - 0.012 * k, z), (0.07, 0.016, 0.09), bone if k % 2 else boneD, top=(0.85, 1.0))
+    b.gem((0, -0.18, 1.36), 0.035, 0.08, ember)
+    loft(b, [(0, 0.0, 0.84, 0.225, 0.175, 2.2), (0, 0.0, 0.88, 0.225, 0.175, 2.2)], boneD, n=16)             # cinto de vértebras
+    # gola alta atrás do crânio
+    loft(b, [(0, 0.02, 1.36, 0.2, 0.15, 2.1), (0, 0.06, 1.55, 0.21, 0.13, 2.1), (0, 0.1, 1.72, 0.18, 0.08, 2.1)], robeD, n=14, arc=(110, 250))
+    # braços em mangas, mãos de osso
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.27 * side
+        loft(a, [(x, 0.0, 1.38, 0.08, 0.08, 2.0), (x * 1.04, -0.03, 1.1, 0.09, 0.09, 2.0), (x * 1.06, -0.07, 0.9, 0.11, 0.1, 2.0),
+                 (x * 1.07, -0.08, 0.84, 0.12, 0.11, 2.0)], robe, n=14, caps=False)
+        a.seg((x * 1.07, -0.08, 0.88), (x * 1.07, -0.1, 0.74), 0.022, bone, w2=0.018)
+        blob(a, (x * 1.07, -0.11, 0.72), 0.03, bone, n=8, rings=4)
+        for f in (-1, 0, 1):
+            a.seg((x * 1.07 + f * 0.016, -0.12, 0.7), (x * 1.07 + f * 0.02, -0.15, 0.6), 0.011, bone, w2=0.005)
+    # cajado com relicário na direita
+    a = P['ArmR']
+    a.seg((-0.29, -0.14, 0.0), (-0.29, -0.14, 1.72), 0.035, wood)
+    loft(a, [(-0.29, -0.14, 1.7, 0.09, 0.09, 2.0), (-0.29, -0.14, 1.74, 0.09, 0.09, 2.0)], boneD, n=10)
+    blob(a, (-0.29, -0.14, 1.82), 0.07, bone, n=10, rings=6, sq=(0.9, 1.0, 1.1))
+    for xs in (-1, 1):
+        blob(a, (-0.29 + xs * 0.025, -0.2, 1.83), 0.014, eye, n=6, rings=3)
+    for k in range(3):
+        t = 2 * math.pi * k / 3 + 0.5
+        c = (-0.29 + math.cos(t) * 0.1, -0.14 + math.sin(t) * 0.1)
+        a.seg((c[0], c[1], 1.74), (c[0], c[1], 1.86), 0.025, wax)
+        a.gem((c[0], c[1], 1.9), 0.014, 0.05, flame)
+    # incensário de crânio pendurado na esquerda, por um cordão de contas
+    a = P['ArmL']
+    for k in range(6):
+        blob(a, (0.29, -0.15 - 0.01 * k, 0.66 - k * 0.04), 0.012, boneD, n=6, rings=3)
+    blob(a, (0.29, -0.2, 0.36), 0.07, bone, n=10, rings=6)
+    blob(a, (0.29, -0.26, 0.37), 0.022, ember, n=6, rings=3)
+    blob(a, (0.29, -0.2, 0.32), 0.05, ember, n=8, rings=4, sq=(1.0, 1.0, 0.5))
+    # pés de osso aparecendo sob a túnica
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.1 * side
+        l.seg((x, 0.0, 0.3), (x, -0.02, 0.06), 0.03, bone, w2=0.025)
+        loft(l, [(x, -0.1, 0.0, 0.045, 0.11, 2.3), (x, -0.1, 0.035, 0.045, 0.11, 2.3), (x, -0.04, 0.07, 0.03, 0.04, 2.3)], boneD, n=10)
+    # crânio com coroa de velas
+    h = P['Head']
+    h.seg((0, 0.02, 1.42), (0, 0.02, 1.5), 0.03, boneD)
+    loft(h, [(0, 0.0, 1.5, 0.0, 0.0), (0, -0.02, 1.51, 0.06, 0.06, 2.2), (0, -0.03, 1.56, 0.09, 0.1, 2.2),
+             (0, 0.0, 1.66, 0.11, 0.12, 2.2), (0, 0.01, 1.74, 0.09, 0.1, 2.2), (0, 0.01, 1.78, 0.0, 0.0)], bone, n=14)
+    for xs in (-1, 1):
+        blob(h, (xs * 0.045, -0.1, 1.635), 0.028, robeD, n=8, rings=4, sq=(1.0, 0.5, 1.0))
+        blob(h, (xs * 0.045, -0.11, 1.635), 0.013, eye, n=8, rings=4)
+    for k in range(5):
+        h.box((-0.04 + k * 0.02, -0.095, 1.53), (0.014, 0.012, 0.022), bone)
+    loft(h, [(0, 0.0, 1.7, 0.115, 0.125, 2.0), (0, 0.0, 1.74, 0.115, 0.125, 2.0)], boneD, n=14)             # aro
+    for k in range(7):
+        t = -math.pi / 2 + 2 * math.pi * k / 7
+        c = (math.cos(t) * 0.11, math.sin(t) * 0.12)
+        H = 0.1 + 0.05 * ((k * 3) % 4) / 3
+        h.seg((c[0], c[1], 1.72), (c[0], c[1], 1.72 + H), 0.026, wax)
+        h.seg((c[0] * 1.1, c[1] * 1.1, 1.72 + H - 0.01), (c[0] * 1.12, c[1] * 1.12, 1.72 + H - 0.07), 0.01, wax, w2=0.005)
+        h.gem((c[0], c[1], 1.72 + H + 0.035), 0.013, 0.05, flame)
+    return finish(name, cat, coll, P)
+
+
+def build_sacerdote():
+    """Monta o Sacerdote Ossário na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = sacerdote(c)
+    r.location = (102, 10, 0)
+    midpoly(r, level=0, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

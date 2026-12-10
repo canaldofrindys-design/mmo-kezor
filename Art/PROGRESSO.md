@@ -44,6 +44,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Vigia Ossudo (Direção 2.0, `kezor_monsters2.py`, id 17; pivôs humanos) | Monsters/VigiaOssudo.fbx | 6 698 |
 | Mortalha Errante (Direção 2.0, `kezor_monsters2.py`, id 18; rig do espectro: braços e Orb0..2) | Monsters/MortalhaErrante.fbx | 3 246 |
 | Carniceiro de Ossos (Direção 2.0, `kezor_monsters2.py`, id 19; pivôs do golem) | Monsters/CarniceiroOssos.fbx | 20 612 |
+| Sacerdote Ossário (Direção 2.0, `kezor_monsters2.py`, id 20; pivôs humanos) | Monsters/SacerdoteOssario.fbx | 5 988 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -540,3 +541,6 @@ Carniceiro de Ossos (`build_carniceiro()` + `export_v2(['CarniceiroOssos'])`): m
 caixas torácicas fundidas, brasa âmbar no peito, avental de couro remendado, corcunda de vértebras pontudas, cabeça num
 saco de couro com um olho só, cutelo de mandíbula gigante na direita e gancho de osso na esquerda. No limite do orçamento
 (as costelas são correntes de segmentos). Prévia: `Art/previews/carniceiro_ossos.png`.
+Sacerdote Ossário (`build_sacerdote()` + `export_v2(['SacerdoteOssario'])`): túnica cor de sangue seco com estola de placas
+de osso, coroa de velas acesas sobre o crânio, gola alta, cajado com relicário de crânio entre velas e incensário de crânio
+com brasa pendurado num cordão de contas. Prévia: `Art/previews/sacerdote_ossario.png`.
