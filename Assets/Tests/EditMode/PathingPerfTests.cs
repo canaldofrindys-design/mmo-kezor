@@ -67,12 +67,12 @@ namespace Kezor.Tests
         {
             var m = MapDefinition.Brasalume();
             var p = new Pathfinder(m);
-            var a = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 50f);
-            var b = p.Find(C - 4.85f, C - 6.47f, C + 26f, C - 50f);
+            var a = p.Find(C - 4.85f, C - 6.47f, C + 30f, C - 40f);
+            var b = p.Find(C - 4.85f, C - 6.47f, C + 30f, C - 40f);
             Assert.IsNotNull(a);
             CollectionAssert.AreEqual(a, b);
             var last = a![a.Count - 1];
-            Assert.AreEqual(C + 26f, last.x, 0.001f); Assert.AreEqual(C - 50f, last.z, 0.001f);   // no anel viário
+            Assert.AreEqual(C + 30f, last.x, 0.001f); Assert.AreEqual(C - 40f, last.z, 0.001f);   // na rua dos portões, no terraço de baixo
         }
 
         [Test]
