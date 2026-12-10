@@ -42,7 +42,7 @@ namespace Kezor.EditorTools
                 items.Add(new Icon { Name = "item_" + d.Id, Pix = px, W = w * Px, H = h * Px });
             }
             WriteAtlas("items", items);
-            var skills = SkillCatalog.All.Where(s => s.Id != 0).Select(s => new Icon { Name = "skill_" + s.Id, Pix = Flip(SkillIcon(s).Px, Cell, Cell), W = Cell, H = Cell }).ToList();
+            var skills = SkillCatalog.All.Where(s => s.Id != 0).Select(s => new Icon { Name = "skill_" + s.Id, Pix = PaintedSkill(s.Id) ?? Flip(SkillIcon(s).Px, Cell, Cell), W = Cell, H = Cell }).ToList();
             WriteAtlas("skills", skills);
             AssetDatabase.Refresh();
             foreach (var n in new[] { "items", "skills" })
@@ -115,9 +115,20 @@ namespace Kezor.EditorTools
         /// Ícone feito no Blender (Art/ui/blender/icons.py, mesmos FBX do jogo, render Cycles com a luz da interface):
         /// Art/icons/items/item_&lt;id&gt;.png. Se não existir, o ícone é renderizado aqui no Unity como antes.
         /// </summary>
-        private static Color[]? BlenderIcon(ItemDefinition d, int w, int h)
+        private static Color[]? BlenderIcon(ItemDefinition d, int w, int h) => LoadFit(Path.Combine(BlenderDir, "item_" + d.Id + ".png"), w, h);
+
+        // ------------------------------------------------------------------ ícones de skill pintados
+        private const string PaintedSkillDir = "Art/icons/skills";
+
+        /// <summary>
+        /// Ícone de skill pintado (arte gerada pelo dono do projeto, recortada com cantos arredondados): Art/icons/skills/skill_&lt;id&gt;.png.
+        /// Se não existir, a skill usa o emblema desenhado por código.
+        /// </summary>
+        private static Color[]? PaintedSkill(int id) => LoadFit(Path.Combine(PaintedSkillDir, "skill_" + id + ".png"), Cell, Cell);
+
+        /// <summary>Lê um PNG (linha 0 embaixo, como GetPixels) e encaixa em w×h sem distorcer; null se o arquivo faltar.</summary>
+        private static Color[]? LoadFit(string path, int w, int h)
         {
-            var path = Path.Combine(BlenderDir, "item_" + d.Id + ".png");
             if (!File.Exists(path)) return null;
             var src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             try
