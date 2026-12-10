@@ -92,6 +92,11 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 1 932 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
+| Irmã Vesna (Direção 2.0, `kezor_moradores.py`, moradora da vila) | Npcs/IrmaVesna.fbx | 6 260 |
+| Cavalariço Doran (Direção 2.0, `kezor_moradores.py`) | Npcs/CavalaricoDoran.fbx | 6 760 |
+| Velha Moira (Direção 2.0, `kezor_moradores.py`) | Npcs/VelhaMoira.fbx | 7 152 |
+| Mestre Talo, o Escriba (Direção 2.0, `kezor_moradores.py`) | Npcs/MestreTalo.fbx | 8 126 |
+| Pequeno Bento (Direção 2.0, `kezor_moradores.py`; o cliente reduz para 0,68) | Npcs/PequenoBento.fbx | 6 260 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
 | Lobo Cinzento | Monsters/LoboCinzento.fbx | 384 |
 | Aranha Tecelã | Monsters/AranhaTecela.fbx | 556 |
@@ -729,3 +734,12 @@ pendurados num varão com a torre do selo bordada e a ponta rasgada (frente vira
 um plinto de basalto com anel de brasa e quatro garras de ferro segurando o disco com a torre entalhada. Os pedestais laterais
 seguem procedurais (são pisados pelos defensores). Prévias: `Art/previews/braseiro_muralha.png`, `estandarte_muralha.png` e
 `pedestal_selo.png`.
+Moradores da vila (`kezor_moradores.py`: `build_moradores()` + `export_v2(MORADORES)`): os cinco NPCs "deco" do mapa 0
+usavam o corpo base de uma classe de herói escolhido pelo nome. Agora cada um tem modelo próprio na anatomia v3: a Irmã Vesna
+com hábito de lã, véu, escapulário e o lume da capela na mão; o Cavalariço Doran com colete de couro, chapéu de palha, corda no
+ombro, balde e escova de escamas; a Velha Moira com xale de tricô, avental, coque grisalho, bengala de raiz e cesto de ervas; o
+Mestre Talo com túnica longa, gorro vinho, óculos redondos, pena, livro aberto e porta-rolos nas costas; e o Pequeno Bento com
+túnica curta, sacola com maçã, espada de pau e joelho ralado (a cabeça sai maior e o cliente reduz o modelo para 0,68).
+`Models.DecoModels` liga o nome do NPC ao modelo; quem não tem modelo continua com o corpo base. Prévias:
+`Art/previews/npc_irma_vesna.png`, `npc_cavalarico_doran.png`, `npc_velha_moira.png`, `npc_mestre_talo.png` e
+`npc_pequeno_bento.png`.

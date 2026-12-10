@@ -242,10 +242,31 @@ namespace Kezor.Client
             { Race.Cinzan, "Equip/Raca_Cinzano" }, { Race.Rochan, "Equip/Raca_Rochano" },
         };
 
+        /// <summary>
+        /// Moradores da vila com modelo próprio (Art/scripts/kezor_moradores.py), pelo nome do NPC "deco" no MapDefinition.
+        /// A escala reduz o Pequeno Bento para tamanho de criança.
+        /// </summary>
+        public static readonly Dictionary<string, (string Path, float Scale)> DecoModels = new Dictionary<string, (string, float)>
+        {
+            { "Irmã Vesna", ("Npcs/IrmaVesna", 1f) }, { "Cavalariço Doran", ("Npcs/CavalaricoDoran", 1f) },
+            { "Velha Moira", ("Npcs/VelhaMoira", 0.96f) }, { "Mestre Talo, o Escriba", ("Npcs/MestreTalo", 1f) },
+            { "Pequeno Bento", ("Npcs/PequenoBento", 0.68f) },
+        };
+
         public static Rig Npc(string name, string role)
         {
+            if (role == "deco" && DecoModels.TryGetValue(name, out var deco))
+            {
+                var dr = ModelLibrary.Rig(deco.Path, name);
+                if (dr != null)
+                {
+                    dr.Root.localScale = Vector3.one * deco.Scale;
+                    dr.Height *= deco.Scale;
+                    return dr;
+                }
+            }
             if (role == "deco")
-            {   // moradores: corpo base polido de um herói (sem armadura), escolhido pelo nome
+            {   // moradores sem modelo próprio: corpo base polido de um herói (sem armadura), escolhido pelo nome
                 var classes = Kezor.Core.Characters.ClassDefinition.All;
                 int h = 0; foreach (var ch in name) h = h * 31 + ch;
                 var cls = classes[(h & 0x7fffffff) % classes.Length].Class;
