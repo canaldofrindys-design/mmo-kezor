@@ -383,78 +383,30 @@ namespace Kezor.Core.World
             => Npcs.Add(new NpcDefinition { Id = id, Name = name, Role = role, X = x, Z = z, Greeting = greeting });
 
         /// <summary>
-        /// Brasalume v6 (<see cref="CityLayout"/>): muralha de fora com os portões sul, leste e oeste, os muros de arrimo dos três
-        /// terraços, a Fonte no meio da praça, os prédios dos serviços de frente para ela, o Farol da Brasa e o Salão das Guildas
-        /// no alto. Os muros e os prédios viram colisão; as escadarias são os vãos dos muros de arrimo.
+        /// Clareira da Fonte (provisória, 2026-12-10): a capital v5 saiu inteira do mapa. Fica só a Fonte da Brasa, onde o herói
+        /// desperta, com o baú da Ilsa e a bancada da Mestra Oriel, e os NPCs de serviço em volta, até a nova cidade ser desenhada.
         /// </summary>
-        private void AddCity()
+        private void AddClearing()
         {
-            float C = SafeX, Z = SafeZ;
-            foreach (var b in CityLayout.WallBoxes(C, Z)) Boxes.Add(b);
-            Obstacles.Add(new Obstacle(C, Z, FountainRadius));   // Fonte da Brasa (ponto de renascer ao sul dela)
+            Obstacles.Add(new Obstacle(SafeX, SafeZ, FountainRadius));   // Fonte da Brasa (ponto de renascer ao sul dela)
             Obstacles.Add(new Obstacle(VaultChestX, VaultChestZ, 0.7f));   // baú da Ilsa (o cliente desenha em BuildVaultChest)
             Obstacles.Add(new Obstacle(CraftBenchX, CraftBenchZ, CraftBenchRadius));   // bancada da Mestra Oriel (BuildCraftBench)
-
-            // ---- terraço do meio: os serviços de frente para a Praça da Fonte
-            House("Loja4", C + 30f, Z, -1f, 0f, 1.4f, 1);                // loja da Tália (as barracas na frente são o sinal)
-            House("Ferraria4", C - 30f, Z + 4f, 1f, 0f, 1.4f);            // forja do Bram (chaminé acesa)
-            House("Casa4B", C + 30f, Z + 15f, -1f, 0f, 1.4f, 2);          // casa de câmbio, com a balança no telhado
-            House("Casa4C", C + 30f, Z - 15f, -1f, 0f, 1.3f);             // depósito do mercado
-            House("Taverna4", C - 44f, Z - 12f, 1f, 0f, 1.3f);            // Taverna do Lume Velho
-            House("Casa4A", C - 46f, Z + 13f, 1f, 0f, 1.2f, 1);
-            House("Casa4D", C + 48f, Z + 2f, -1f, 0f, 1.1f);
-            foreach (var t in new[] { -9f, 9f }) PropAt("Barraca4R", C + 21f, Z + t, -90f, 1.1f);
-            for (int k = 0; k < 4; k++)
-            {
-                double a = (45 + k * 90) * Math.PI / 180;
-                float ux = (float)Math.Cos(a), uz = (float)Math.Sin(a);
-                PropAt("Estandarte4", C + ux * (CityLayout.PlazaRadius + 1.5f), Z + uz * (CityLayout.PlazaRadius + 1.5f), YawTo(-ux, -uz), 1.2f, 0.4f);
-                PropAt("Banco4", C + ux * 11.5f, Z + uz * 11.5f, YawTo(-ux, -uz));
-            }
-
-            // ---- terraço do Farol: o Farol da Brasa, o Salão das Guildas, o santuário e o mirante
-            Boxes.Add(new ObstacleBox(C, Z + CityLayout.BeaconZ, CityLayout.BeaconHalf, CityLayout.BeaconHalf, 0f));
-            House("Guilda4", C - 20f, Z + 40f, 0f, -1f, 1.1f);
-            House("Capela4", C + 21f, Z + 44f, 0f, -1f, 0.9f);
-            PropAt("Braseiro4", C + CityLayout.LookoutX - 4f, Z + CityLayout.Edge23 + 2.2f, 0f, 1f, 0.6f);
-            PropAt("Braseiro4", C + CityLayout.LookoutX + 4f, Z + CityLayout.Edge23 + 2.2f, 0f, 1f, 0.6f);
-
-            // ---- terraço de baixo: a rua do portão sul até a escadaria, a rua dos portões leste e oeste, estábulo e oficinas
-            House("Estabulo4", C - 40f, Z - 50f, 0f, 1f, 1.3f);
-            House("Casa4A", C - 40f, Z - 30f, 0f, -1f, 1.3f, 2);
-            House("Casa4C", C + 40f, Z - 50f, 0f, 1f, 1.3f, 1);
-            House("Casa4D", C + 40f, Z - 30f, 0f, -1f, 1.2f);
-            House("Casa4B", C - 22f, Z - 50f, 0f, 1f, 1.2f);
-            House("Casa4B", C + 22f, Z - 50f, 0f, 1f, 1.2f, 1);
-            House("Casa4A", C - 22f, Z - 29f, 0f, -1f, 1.2f);
-            House("Casa4C", C + 22f, Z - 29f, 0f, -1f, 1.2f, 2);
-            foreach (var (tx, tz) in CityLayout.Towers)
-            {   // torres de canto (o cliente desenha o Torre4 de cada uma)
-                Towers.Add(new TownProp { Kind = "Torre4", X = C + tx, Z = Z + tz, Yaw = 0f, Scale = CityLayout.TowerScale, R = CityLayout.TowerRadius });
-                Obstacles.Add(new Obstacle(C + tx, Z + tz, CityLayout.TowerRadius));
-            }
-            foreach (var (gx, gz, ox, oz) in CityLayout.Gates)
-                foreach (var s in new[] { -1f, 1f })
-                {   // braseiros por dentro de cada portão, na beira da rua
-                    float tx = -oz, tz = ox;
-                    PropAt("Braseiro4", C + gx - ox * 4f + tx * s * 3.4f, Z + gz - oz * 4f + tz * s * 3.4f, 0f, 1f, 0.6f);
-                }
         }
 
         /// <summary>
-        /// Vale de Brasalume (mundo aberto, 720 m): Brasalume, a capital em terraços, no centro (área segura) e o Bosque Cinzento em volta, com
+        /// Vale de Brasalume (mundo aberto, 720 m): a clareira da Fonte no centro (área segura, provisória) e o Bosque Cinzento em volta, com
         /// monstros mais fortes quanto mais longe; a leste corre o Rio Cinzento, cruzado por três pontes, e do outro lado ficam os
         /// portais do Pântano e da Cripta. Layout original.
         /// </summary>
         public static MapDefinition Brasalume()
         {
             const float C = ValeCenter;
-            var m = new MapDefinition { Id = ValeId, Name = "Vale de Brasalume", Size = ValeSize, SafeX = C, SafeZ = C, SafeRadius = 84f, RespawnX = C, RespawnZ = C - 10f };
-            m.AddCity();
+            var m = new MapDefinition { Id = ValeId, Name = "Vale de Brasalume", Size = ValeSize, SafeX = C, SafeZ = C, SafeRadius = PlazaRadius + 4f, RespawnX = C, RespawnZ = C - 10f };
+            m.AddClearing();
             m.AddRiver();
             void G(MonsterDefinition d, float x, float z, float r, int n) => m.Spawns.Add(new SpawnGroup { Monster = d, X = C + x, Z = C + z, Radius = r, Count = n });
-            // Campo em volta da cidade. Fora do portão sul, o mais perto da Fonte, ficam os Lodos, que não atacam; os Lobos (nível 8;
-            // o grupo mata um herói de nível 1) ficam ao norte, atrás do morro do Farol (ValeFirstContactTests).
+            // Campo em volta da clareira. Ao sul da Fonte, onde o herói desperta, ficam os Lodos, que não atacam; os Lobos (nível 8;
+            // o grupo mata um herói de nível 1) ficam ao norte (ValeFirstContactTests).
             G(MonsterCatalog.MossSlime, 0, -150, 10, 8);
             G(MonsterCatalog.MossSlime, 62, -140, 9, 6);
             G(MonsterCatalog.MossSlime, -62, -138, 9, 6);
@@ -479,21 +431,15 @@ namespace Kezor.Core.World
             G(MonsterCatalog.BasaltGolem, -275, 275, 9, 4);
             G(MonsterCatalog.BasaltGolem, -275, -275, 9, 4);
 
-            // NPCs: os serviços em volta da Praça da Fonte, a Guilda e o cerco no terraço do Farol, sentinelas nos portões
-            m.Npc(1, "Mercadora Tália", "shop", C + 22.2f, C);                                                    // na frente da loja
-            m.Npc(2, "Ferreiro Bram", "forge", C - 23f, C + 4f);                                                 // na porta da forja
+            // NPCs de serviço em volta da Fonte (provisório, até a nova cidade); o Sentinela Orvo fica no caminho do sul, onde as cinzas chegam
+            m.Npc(1, "Mercadora Tália", "shop", C + 12.5f, C + 2f);
+            m.Npc(2, "Ferreiro Bram", "forge", C - 12.5f, C + 2f);
             m.Npc(15, "Mestra Oriel, dos Ofícios", "craft", C + CraftMasterDX, C + CraftMasterDZ,
                   "Materiais viram armas na minha bancada, e heróis viram mestres no meu livro de ofícios.");
             m.Npc(4, "Ilsa, a Guardiã", "vault", C + (float)Math.Cos(293 * Math.PI / 180) * 12.8f, C + (float)Math.Sin(293 * Math.PI / 180) * 12.8f);
-            m.Npc(5, "Hadrik, o Arauto das Guildas", "guild", C - 20f, C + 30.5f);                               // na escada do Salão das Guildas
-            m.Npc(14, "Capitão Varek, da Fortaleza", "siege", C + 9f, C + 30f);                                   // ao pé do Farol (castle-siege.md §3.1)
-            m.Npc(3, "Sentinela Orvo", "guard", C + 6f, C + CityLayout.SouthZ + 5f, "Lá fora ficam os lodos, bons para começar. E as cinzas rondam este portão: fique atento aos avisos de invasão!");
-            m.Npc(7, "Sentinela Caio", "guard", C + CityLayout.HalfX - 6f, C + CityLayout.SideGateZ + 6f, "Siga a estrada do leste até a grande ponte: do outro lado do rio ficam os portais do pântano e da cripta.");
-            m.Npc(8, "Sentinela Mírian", "guard", C - CityLayout.HalfX + 6f, C + CityLayout.SideGateZ + 6f, "Pela estrada do oeste se chega à Fortaleza. Vá em grupo.");
-            m.Npc(9, "Irmã Vesna", "deco", C + 21f, C + 34.5f, "A brasa do Farol nunca se apaga. De qualquer canto do Vale, ela mostra o caminho de casa.");
-            m.Npc(10, "Cavalariço Doran", "deco", C - 40f, C - 43.5f, "Lagartos de basalto aguentam qualquer estrada. A Tália vende os filhotes.");
-            m.Npc(25, "Taberneira Rosa", "deco", C - 33.5f, C - 12f, "Cerveja de cevada escura e ensopado de cervo. Quem volta do bosque sempre tem fome.");
-            m.Npc(34, "Cartógrafo Belmiro", "deco", C + CityLayout.LookoutX, C + CityLayout.LookoutZ + 1f, "Daqui do mirante se vê o portão por onde você entrou. E, se olhar bem, a fumaça das tecelãs.");
+            m.Npc(5, "Hadrik, o Arauto das Guildas", "guild", C - 5f, C + 12.5f);
+            m.Npc(14, "Capitão Varek, da Fortaleza", "siege", C + 5f, C + 12.5f);                               // cerco, castle-siege.md §3.1
+            m.Npc(3, "Sentinela Orvo", "guard", C + 3f, C - 22f, "Lá fora ficam os lodos, bons para começar. E as cinzas rondam este caminho: fique atento aos avisos de invasão!");
 
             // Portais: Pântano e Cripta do outro lado do rio, no fim da estrada do leste; a Fortaleza na estrada do oeste
             m.Portals.Add(new Portal { X = ValeEastPortalX, Z = C - 14, TargetMap = SwampId, TargetX = 20, TargetZ = 70, Label = "Pântano de Turfa Negra (nível 20+)" });
@@ -501,19 +447,14 @@ namespace Kezor.Core.World
             m.Portals.Add(new Portal { X = FortressLayout.ValePortalX, Z = FortressLayout.ValePortalZ, TargetMap = FortressId,
                                        TargetX = FortressLayout.ArrivalX, TargetZ = FortressLayout.ArrivalZ, Label = "Fortaleza de Cinzarrubra" });
             m.WarpCode = "VALE";
-            m.LayoutVersion = 7;   // v7: Brasalume em terraços; quem saiu no Vale numa planta antiga volta à Fonte
+            m.LayoutVersion = 6;   // v6: a capital saiu, fica a clareira da Fonte; quem saiu no Vale numa planta antiga volta à Fonte
             return m;
         }
 
         /// <summary>Centro x da estrada norte-sul fora da cidade em cada z (a mesma ondulação que o cliente desenha).</summary>
         public float RoadCenterX(float z) => SafeX + (float)Math.Sin(z * 0.11f) * 1.5f;
-        /// <summary>Centro z da estrada leste-oeste fora da cidade em cada x (no Vale ela dobra para os portões leste e oeste).</summary>
-        public float RoadCenterZ(float x) => SafeZ + (float)Math.Sin(x * 0.09f) * 1.5f + (Id == ValeId ? CityLayout.SideGateZ * (1f - Smooth01(80f, 150f, Math.Abs(x - SafeX))) : 0f);
-
-        /// <summary>True se a estrada norte-sul passa em z: no Vale ela vem do sul até o portão e recomeça atrás do morro do Farol.</summary>
-        public bool NorthSouthRoadAt(float z) => Id != ValeId || z - SafeZ < CityLayout.SouthZ || z - SafeZ > CityLayout.NorthZ + 62f;
-
-        private static float Smooth01(float e0, float e1, float x) { float t = Math.Max(0f, Math.Min(1f, (x - e0) / (e1 - e0))); return t * t * (3f - 2f * t); }
+        /// <summary>Centro z da estrada leste-oeste fora da cidade em cada x.</summary>
+        public float RoadCenterZ(float x) => SafeZ + (float)Math.Sin(x * 0.09f) * 1.5f;
 
         /// <summary>Rio do mapa (0 = sem rio): eixo médio em x; o eixo serpenteia com z.</summary>
         public float RiverX0, RiverHalfWidth;
@@ -556,9 +497,9 @@ namespace Kezor.Core.World
         /// <summary>Fortaleza de Cinzarrubra: a comum (5, uma por canal) e a de batalha (105, só no World 0 do cerco; ADR-0015).</summary>
         public const int FortressId = 5, FortressBattleId = 105;
         /// <summary>Posição da Mestra Oriel, dos Ofícios, no Vale (deslocamento a partir do centro da vila): no largo dos ofícios.</summary>
-        public const float CraftMasterDX = -16f, CraftMasterDZ = -12f;
+        public const float CraftMasterDX = -8.5f, CraftMasterDZ = -10f;
         /// <summary>Bancada de ofícios: 1,9 m atrás da Mestra, no sentido de fora da vila, para ela ficar entre a bancada e a rua.</summary>
-        public static readonly float CraftBenchX = ValeCenter + CraftMasterDX * (1f + 1.9f / 20f), CraftBenchZ = ValeCenter + CraftMasterDZ * (1f + 1.9f / 20f);
+        public static readonly float CraftBenchX = ValeCenter + CraftMasterDX * (1f + 1.9f / 13.124f), CraftBenchZ = ValeCenter + CraftMasterDZ * (1f + 1.9f / 13.124f);
         /// <summary>Raio de colisão da bancada (ela tem ~1,9 x 0,9 m).</summary>
         public const float CraftBenchRadius = 0.95f;
         /// <summary>Baú visível na praça do Vale, ao lado da Ilsa (polar 300°, 12,5 m do centro).</summary>

@@ -10,9 +10,7 @@ namespace Kezor.Client
     /// </summary>
     public static partial class WorldBuilder
     {
-        public static float TownWallRadius => _map.HasWall ? _map.WallRadius : IsValeCity ? CityLayout.HalfX : 45f;
-        /// <summary>True no Vale com a capital em terraços (<see cref="CityLayout"/>).</summary>
-        private static bool IsValeCity => _map.Id == MapDefinition.ValeId && !_map.HasWall;
+        public static float TownWallRadius => _map.HasWall ? _map.WallRadius : 45f;
         /// <summary>Árvores e pedras do bosque (modelos v2 já em tamanho real): 3–5× a altura do herói.</summary>
         public const float TreeScale = 1.25f;
         private static MapDefinition _map = MapDefinition.Get(MapDefinition.ValeId);
@@ -28,18 +26,8 @@ namespace Kezor.Client
             if (_map.Id == MapDefinition.ArenaId) return ArenaHeight(x, z);
             float h = (Mathf.PerlinNoise(x * 0.045f + 11.3f, z * 0.045f + 7.1f) - 0.5f) * 3.2f
                     + (Mathf.PerlinNoise(x * 0.16f + 3.7f, z * 0.16f + 1.9f) - 0.5f) * 0.7f;
-            if (IsValeCity)
-            {   // Brasalume: os terraços e as rampas vêm da planta; fora dela, o morro do Farol e o relevo do bosque
-                float dx = x - _map.SafeX, dz = z - _map.SafeZ;
-                if (CityLayout.Inside(dx, dz)) return CityLayout.GroundHeight(dx, dz);
-                h *= Smooth(3f, 16f, CityLayout.OutsideDistance(dx, dz));
-                h += CityHill(dx, dz);
-            }
-            else
-            {
-                float dTown = TownDist(x, z);
-                h *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(TownWallRadius + 4f, TownWallRadius + 14f, dTown));
-            }
+            float dTown = TownDist(x, z);
+            h *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(TownWallRadius + 4f, TownWallRadius + 14f, dTown));
             if (IsRoad(x, z)) h *= 0.35f;
             float edge = Mathf.Min(Mathf.Min(x, z), Mathf.Min(_map.Size - x, _map.Size - z));
             if (edge < 10f) h += Mathf.Pow((10f - edge) / 10f, 1.6f) * (9f + Mathf.PerlinNoise(x * 0.2f, z * 0.2f) * 6f);
@@ -48,24 +36,15 @@ namespace Kezor.Client
         }
 
         /// <summary>Distância "quadrada" ao centro da cidade (a muralha v4 é quadrada); nos mapas sem muralha, a distância comum.</summary>
-        public static float TownDist(float x, float z)
-        {
-            if (_map.HasWall) return _map.TownDistance(x, z);
-            if (IsValeCity)
-            {   // Brasalume: a "muralha" é o contorno dos terraços (TownWallRadius + distância até ele; dentro, sempre menor)
-                float dx = x - _map.SafeX, dz = z - _map.SafeZ, out0 = CityLayout.OutsideDistance(dx, dz);
-                return out0 > 0f ? TownWallRadius + out0 : Mathf.Min(TownWallRadius - 1f, Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dz)));
-            }
-            return Vector2.Distance(new Vector2(x, z), new Vector2(_map.SafeX, _map.SafeZ));
-        }
+        public static float TownDist(float x, float z) =>
+            _map.HasWall ? _map.TownDistance(x, z) : Vector2.Distance(new Vector2(x, z), new Vector2(_map.SafeX, _map.SafeZ));
 
         public static bool IsRoad(float x, float z)
         {
             if (_map.Id != MapDefinition.ValeId) return false;
             if (_map.HasWall && TownDist(x, z) < TownWallRadius + 1f) return _map.IsTownStreet(x, z) || Mathf.Abs(TownDist(x, z) - TownWallRadius) < 1.5f;
-            if (IsValeCity && CityLayout.Inside(x - _map.SafeX, z - _map.SafeZ)) return CityStreet(x - _map.SafeX, z - _map.SafeZ) > 0.5f;
             if (_map.OnBridge(x, z)) return true;
-            return (_map.NorthSouthRoadAt(z) && Mathf.Abs(x - _map.RoadCenterX(z)) < RoadHalf) || Mathf.Abs(z - _map.RoadCenterZ(x)) < RoadHalf;
+            return Mathf.Abs(x - _map.RoadCenterX(z)) < RoadHalf || Mathf.Abs(z - _map.RoadCenterZ(x)) < RoadHalf;
         }
 
         /// <summary>
@@ -235,7 +214,7 @@ namespace Kezor.Client
             if (towerPf != null)
                 foreach (var tw in _map.Towers)
                 {
-                    var p = new Vector3(tw.X, IsValeCity ? -0.5f : 0f, tw.Z);
+                    var p = new Vector3(tw.X, 0, tw.Z);
                     Slice(p).Add(towerPf, Matrix4x4.TRS(p, Quaternion.Euler(0, tw.Yaw, 0), Vector3.one * tw.Scale), Color.white);
                 }
 
@@ -244,7 +223,7 @@ namespace Kezor.Client
             {
                 var pf = Env(h.Kind);
                 if (pf == null) continue;
-                var hp = new Vector3(h.X, Height(h.X, h.Z), h.Z); var hr = Quaternion.Euler(0, h.Yaw, 0);
+                var hp = new Vector3(h.X, 0, h.Z); var hr = Quaternion.Euler(0, h.Yaw, 0);
                 Slice(hp).Add(pf, Matrix4x4.TRS(hp, hr, Vector3.one * h.Scale), Color.white, RoofRemap(h.Tint));
                 float hz = MapDefinition.HouseFootprint(h.Kind)[0].HZ;
                 float dx = DoorX(h.Kind);
@@ -285,21 +264,21 @@ namespace Kezor.Client
             if (pisoPf != null)
             {
                 var piso = new StaticBatch();
-                float ps = (IsValeCity ? CityLayout.PlazaRadius : MapDefinition.PlazaRadius) / 15f;   // o piso Praca4 tem 15 m de raio
-                piso.Add(pisoPf, Matrix4x4.TRS(new Vector3(cx, Height(cx, cz) + 0.01f, cz), Quaternion.identity, new Vector3(ps, 1f, ps)), Color.white);
+                float ps = MapDefinition.PlazaRadius / 15f;   // o piso Praca4 tem 15 m de raio
+                piso.Add(pisoPf, Matrix4x4.TRS(new Vector3(cx, 0.01f, cz), Quaternion.identity, new Vector3(ps, 1f, ps)), Color.white);
                 piso.Build("Praça da Fonte (piso)", parent, occluder: false);
             }
             var fonte = ModelLibrary.Instantiate("Environment/Fonte4", "Fonte da Brasa", parent);
             if (fonte != null)
             {
-                fonte.transform.localPosition = new Vector3(cx, Height(cx, cz), cz);
+                fonte.transform.localPosition = new Vector3(cx, 0, cz);
                 fonte.transform.localScale = Vector3.one * MapDefinition.FountainScale;
                 var gem = FindDeep(fonte.transform, "Gem");
                 if (gem != null) gem.gameObject.AddComponent<Spinner>();
             }
-            float fs = MapDefinition.FountainScale, fy = Height(cx, cz);
-            LocalLights.Add(new Vector3(cx, fy + 6.8f * fs, cz), new Color(1f, 0.6f, 0.25f), 13f * fs);
-            AmbientFx.Embers(parent, new Vector3(cx, fy + 6.2f * fs, cz), 0.3f * fs, 7f * fs);
+            float fs = MapDefinition.FountainScale;
+            LocalLights.Add(new Vector3(cx, 6.8f * fs, cz), new Color(1f, 0.6f, 0.25f), 13f * fs);
+            AmbientFx.Embers(parent, new Vector3(cx, 6.2f * fs, cz), 0.3f * fs, 7f * fs);
 
             // ---- peças: barracas, postes, braseiros, estandartes, poço, obelisco, árvores, caixotes
             foreach (var pr in _map.Props)
@@ -307,7 +286,7 @@ namespace Kezor.Client
                 var pf = Env(pr.Kind);
                 if (pf == null) continue;
                 var rot = Quaternion.Euler(0, pr.Yaw, 0);
-                var pos = new Vector3(pr.X, Height(pr.X, pr.Z), pr.Z);
+                var pos = new Vector3(pr.X, 0, pr.Z);
                 var sb = Slice(pos);
                 // modelos v4 já têm blocos e tábuas modelados: sem a textura extra de alvenaria/tábua (Building)
                 sb.Building = !(pr.Kind.EndsWith("4") || pr.Kind.StartsWith("Arvore") || pr.Kind.StartsWith("Pinheiro") || pr.Kind == "Arbusto" || pr.Kind is "SuporteArmas" or "Feno" or "Varal" or "Muralha4Hera" or "EstatuaVigia" or "EstatuaCarpideira" or "BraseiroMuralha" or "EstandarteMuralha" or "EstandarteFuria");
@@ -322,7 +301,6 @@ namespace Kezor.Client
                 }
             }
             for (int q = 0; q < 8; q++) slices[q].Build($"Cidade de Brasalume {q}", parent, occluder: true);
-            if (IsValeCity) BuildCity(parent);
         }
 
         private static void BuildNature(Transform parent)
