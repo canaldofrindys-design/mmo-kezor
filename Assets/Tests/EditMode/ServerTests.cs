@@ -64,7 +64,7 @@ namespace Kezor.Tests
             var gs = NewServer();
             gs.Handle(1, "CREATE Walker PAT");
             var c = gs.GetCharacter(1)!;
-            c.X = gs.Map.SafeX + MapDefinition.FountainRadius + 2; c.Z = gs.Map.SafeZ;   // avenida leste, logo depois da fonte (a muralha bloqueia o resto)
+            c.X = gs.Map.SafeX + MapDefinition.FountainRadius + 2; c.Z = gs.Map.SafeZ;   // na clareira, logo a leste da Fonte
             float x0 = c.X;
             gs.Handle(1, $"MOVE {Protocol.F(x0 + 50)} {Protocol.F(c.Z)}");
             Run(gs, 1f);
@@ -76,22 +76,17 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void WallBlocksAndGatesRoute()
+        public void FountainBlocksAndTheHeroWalksAroundIt()
         {
             var gs = NewServer();
             var map = gs.Map;
-            // Muralha quadrada: bloqueia fora dos portões, livre no vão entre as torres; casas e fonte bloqueiam.
-            Assert.IsTrue(map.IsBlocked(map.SafeX + map.WallRadius, map.SafeZ + 20));   // muralha leste
-            Assert.IsTrue(map.IsBlocked(map.SafeX - 20, map.SafeZ - map.WallRadius));   // muralha sul
-            Assert.IsFalse(map.IsBlocked(map.SafeX + map.WallRadius, map.SafeZ));       // portão leste
-            Assert.IsTrue(map.IsBlocked(map.SafeX + map.WallRadius, map.SafeZ + MapDefinition.GateTowerOffset));   // torre do portão
             Assert.IsTrue(map.IsBlocked(map.SafeX, map.SafeZ));                         // fonte
-            foreach (var h in map.Houses) Assert.IsTrue(map.IsBlocked(h.X, h.Z));
-            // De dentro para fora, rumo a um ponto atrás da muralha: chega dando a volta pelo portão, sem cruzar nada.
+            Assert.IsFalse(map.IsBlocked(map.SafeX + MapDefinition.FountainRadius + 1, map.SafeZ));
+            // De um lado da Fonte ao outro: contorna a borda, sem cruzar nada.
             gs.Handle(1, "CREATE Mason GUA");
             var c = gs.GetCharacter(1)!;
-            c.X = map.SafeX + MapDefinition.FountainRadius + 2; c.Z = map.SafeZ + 2;   // fora da fonte
-            float tx = map.SafeX + map.WallRadius + 6, tz = map.SafeZ + 20;
+            c.X = map.SafeX + MapDefinition.FountainRadius + 2; c.Z = map.SafeZ + 2;
+            float tx = map.SafeX - MapDefinition.FountainRadius - 2, tz = map.SafeZ + 2;
             gs.Handle(1, $"MOVE {Protocol.F(tx)} {Protocol.F(tz)}");
             for (int i = 0; i < 1200 && MathK.Dist(c.X, c.Z, tx, tz) > 0.2f; i++)
             {
@@ -102,35 +97,27 @@ namespace Kezor.Tests
         }
 
         [Test]
-        public void EveryGateHasAClearRoadToTheSquare()
+        public void EveryRoadHasAClearWayToTheFountain()
         {
             var gs = NewServer();
             var map = gs.Map;
             gs.Handle(1, "CREATE Runner PAT");
             var c = gs.GetCharacter(1)!;
-            var pf = new Pathfinder(map);
+            float far = map.SafeRadius + 30f;
             for (int g = 0; g < 4; g++)
             {
                 double a = g * System.Math.PI / 2;
                 float ux = (float)System.Math.Cos(a), uz = (float)System.Math.Sin(a);
-                c.X = map.SafeX + ux * (map.WallRadius + 6f); c.Z = map.SafeZ + uz * (map.WallRadius + 6f);
+                c.X = map.SafeX + ux * far; c.Z = map.SafeZ + uz * far;
                 float tx = map.SafeX + ux * (MapDefinition.FountainRadius + 1.5f), tz = map.SafeZ + uz * (MapDefinition.FountainRadius + 1.5f);
-                if (g == 1)
-                {   // portão norte: o Castelo de Brasalume fecha a avenida; entra-se pela rua da muralha e contorna o castelo
-                    Assert.IsNotNull(pf.Find(c.X, c.Z, tx, tz), "portão norte: sem caminho até a praça");
-                    gs.Handle(1, $"MOVE {Protocol.F(tx)} {Protocol.F(tz)}");
-                    Run(gs, 2.2f * (map.WallRadius + 2f) / GameServer.TownWalkSpeed + 2f);
-                    Assert.AreEqual(0f, MathK.Dist(c.X, c.Z, tx, tz), 0.2f, "portão norte");
-                    continue;
-                }
-                // Estrada reta do lado de fora do portão até a borda da praça: nenhum obstáculo a menos de 1,2 m do eixo.
-                for (float r = MapDefinition.FountainRadius + 0.6f; r <= map.WallRadius + 6f; r += 0.25f)
+                // Caminho reto da estrada até a borda da Fonte: nenhum obstáculo a menos de 1,2 m do eixo.
+                for (float r = MapDefinition.FountainRadius + 0.6f; r <= far; r += 0.25f)
                     for (float side = -1.2f; side <= 1.2f; side += 0.6f)
-                        Assert.IsFalse(map.IsBlocked(map.SafeX + ux * r - uz * side, map.SafeZ + uz * r + ux * side), $"portão {g}: bloqueado a {r} m");
-                // E o herói anda de fora do portão até a praça em linha reta, no tempo da distância.
+                        Assert.IsFalse(map.IsBlocked(map.SafeX + ux * r - uz * side, map.SafeZ + uz * r + ux * side), $"estrada {g}: bloqueada a {r} m");
+                // E o herói anda até a Fonte em linha reta, no tempo da distância.
                 gs.Handle(1, $"MOVE {Protocol.F(tx)} {Protocol.F(tz)}");
-                Run(gs, (map.WallRadius + 2f) / GameServer.TownWalkSpeed + 1f);   // dentro da vila trota (mais a arrancada e o freio)
-                Assert.AreEqual(0f, MathK.Dist(c.X, c.Z, tx, tz), 0.2f, $"portão {g}");
+                Run(gs, far / GameServer.TownWalkSpeed + 1f);   // na área segura trota (mais a arrancada e o freio)
+                Assert.AreEqual(0f, MathK.Dist(c.X, c.Z, tx, tz), 0.2f, $"estrada {g}");
             }
         }
 

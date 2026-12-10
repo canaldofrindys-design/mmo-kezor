@@ -78,15 +78,15 @@ namespace Kezor.Tests
         [Test]
         public void MoveToAPlaceWithoutPath_RunsTheSearchOnceNotEveryTick()
         {
-            // Arrange: herói na praça; o destino cai num ponto da vila sem caminho (achado no soak)
+            // Arrange: herói na clareira; o destino cai dentro da Fonte, sem caminho (achado no soak)
             var gs = new GameServer(new SystemRandom(1), options: new ServerOptions { EventFirstDelay = 99999 });
             StringAssert.StartsWith("OK", gs.Handle(1, "CREATE Andarilho GUA"));
             var c = gs.GetCharacter(1)!;
             c.X = C - 4.85f; c.Z = C - 6.47f;
-            Assert.IsTrue(MapDefinition.Brasalume().IsBlocked(C - 14.33f, C - 36.47f), "o destino do teste é bloqueado (desde o cerco 011 a busca para ao lado dele)");
+            Assert.IsTrue(MapDefinition.Brasalume().IsBlocked(C + 0.5f, C + 0.5f), "o destino do teste é bloqueado (desde o cerco 011 a busca para ao lado dele)");
 
             // Act
-            gs.Handle(1, $"MOVE {Protocol.F(C - 14.33f)} {Protocol.F(C - 36.47f)}");
+            gs.Handle(1, $"MOVE {Protocol.F(C + 0.5f)} {Protocol.F(C + 0.5f)}");
             for (int i = 0; i < 60; i++) gs.Tick(0.033f);
 
             // Assert: uma busca (antes: uma por tick)
