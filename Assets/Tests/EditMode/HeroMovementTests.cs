@@ -61,7 +61,7 @@ namespace Kezor.Tests
             gs.Handle(1, $"MOVE {Protocol.F(c.X - 40)} {Protocol.F(c.Z)}");   // meia-volta
             float back = -Ticks(gs, c, 1);
             Assert.That(back, Is.LessThan((c.MoveSpeed * GameServer.HeroTurnKeep + GameServer.HeroAccel * Dt) * Dt + 0.005f));   // freou na virada
-            Assert.That(back, Is.LessThan(c.MoveSpeed * Dt * 0.75f));
+            Assert.That(back, Is.LessThan(c.MoveSpeed * Dt * 0.8f));   // 55% + um tick de arrancada (a 5 m/s, ~77%)
 
             var (gs2, c2) = OutsideTown();
             gs2.Handle(1, $"MOVE {Protocol.F(c2.X + 40)} {Protocol.F(c2.Z)}");

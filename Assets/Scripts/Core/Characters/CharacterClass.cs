@@ -90,8 +90,9 @@ namespace Kezor.Core.Characters
         public float SkillMultiplier = 1f, SkillMultiplierPerEnergy;
         public float BasicRange;                       // alcance do ataque básico (unidades do mundo)
         /// <summary>Corrida a pé de todas as classes (m/s). Era 5,5; subiu para 6,8 no remodelamento de movimento e câmera
-        /// (movimento-e-camera.md), pedido de Alex Lima em 2026-12-10 para a exploração de mundo aberto.</summary>
-        public const float BaseRunSpeed = 6.8f;
+        /// e voltou para 5,0 no mesmo dia (Alex Lima, 2026-12-10: no mapa aberto o herói parecia acelerado; o trote da
+        /// vila, 4,4, estava certo). Ver movimento-e-camera.md.</summary>
+        public const float BaseRunSpeed = 5.0f;
 
         /// <summary>Velocidade de movimento: igual para todas as classes (decidido por Alex Lima em 2026-11-29).</summary>
         public float MoveSpeed = BaseRunSpeed;

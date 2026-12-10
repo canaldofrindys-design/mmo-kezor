@@ -17,12 +17,12 @@ lentidão, e sentir o corpo do herói (não um cursor deslizando).
 
 ## 3. Detailed Rules
 ### 3.1 Velocidade (servidor)
-- Corrida a pé de todas as classes: **6,8 m/s** (era 5,5). `ClassDefinition.BaseRunSpeed`.
+- Corrida a pé de todas as classes: **5,0 m/s** (era 5,5; foi a 6,8 e voltou para 5,0 em 2026-12-10: no mapa aberto parecia acelerado, perto do trote da vila fica natural). `ClassDefinition.BaseRunSpeed`.
 - Na área segura, a pé: **trote de 4,4 m/s** (era caminhada de 2,2). `GameServer.TownWalkSpeed`. Montado, sem teto.
 - Montaria, buffs, auras, Ascensão, raça e profissão multiplicam como antes (`Character.MoveSpeed`).
 
 ### 3.2 Peso do passo (servidor, `GameServer.HeroSpeed`)
-- Arrancada: a velocidade sobe **22 m/s²** até o máximo (≈0,31 s para 6,8 m/s).
+- Arrancada: a velocidade sobe **22 m/s²** até o máximo (≈0,23 s para 5,0 m/s).
 - Chegada: a velocidade fica abaixo de `√(2 × 26 × metros que faltam)`, nunca abaixo de 1,2 m/s.
 - Virada de mais de 90° com o herói correndo: a velocidade cai para **55%** e volta a acelerar.
 - Ficou um tick sem andar, ou foi levado para longe (portal, `/warp`, renascer): a próxima arrancada começa do zero.
@@ -33,7 +33,7 @@ lentidão, e sentir o corpo do herói (não um cursor deslizando).
 - Na vila o herói passa a trotar com o clipe de corrida (a mistura andar ↔ correr segue só a velocidade).
 - Passada da corrida: o clipe `Run` tem velocidade natural de ~3,9 m/s (passada 2,90 m em 0,74 s). Acima disso a
   passada cresce (pernas e braços ampliam o giro) em vez de só acelerar o ciclo: fator = √(velocidade ÷ natural), no
-  máximo 1,3. A 6,8 m/s a cadência sobe ~1,34× (antes 1,74×), e o passo cobre ~3,8 m.
+  máximo 1,3. A 5,0 m/s a cadência sobe ~1,13× e o passo cobre ~3,3 m.
 - Posição entre pacotes do servidor: interpolação em velocidade constante entre o último ponto e o novo, na duração
   medida entre pacotes (0,05–0,25 s); salto acima de 8 m teleporta. Sem o pulsar da aproximação exponencial.
 
@@ -54,7 +54,7 @@ lentidão, e sentir o corpo do herói (não um cursor deslizando).
 ## 4. Formulas
 - `v(t+dt) = min(vMax, v(t) + 22·dt)`; na chegada `v ≤ max(1,2, √(52·d))`; virada > 90°: `v ← 0,55·v`.
 - Distância saindo parado em `t` segundos (sem freio): `t ≤ vMax/22 → 11·t²`; senão `vMax·t − vMax²/44`
-  (`GameServer.DistanceFromRest`). Com 6,8 m/s: 5,75 m em 1 s.
+  (`GameServer.DistanceFromRest`). Com 5,0 m/s: 4,43 m em 1 s.
 
 ## 5. Edge Cases
 - Clique de mover a cada 0,1 s segurando o botão: a velocidade continua (mesmo tick seguido); só a virada brusca freia.
@@ -64,13 +64,13 @@ lentidão, e sentir o corpo do herói (não um cursor deslizando).
 - Câmera numa encosta íngreme: a distância encolhe até 1,56 m do foco no mínimo; nunca fica abaixo do chão + 0,45 m.
 
 ## 6. Dependencies
-`maps-and-events.md` (o teto da vila mudou de 2,2 para 4,4 m/s), `sets-and-accessories.md` (base 6,8 m/s), `KeyMap`
+`maps-and-events.md` (o teto da vila mudou de 2,2 para 4,4 m/s), `sets-and-accessories.md` (base 5,0 m/s), `KeyMap`
 (4 ações novas de câmera), shader `KezorLowPoly` (furo de visão continua valendo).
 
 ## 7. Tuning Knobs
 | Valor | Onde | Padrão |
 |---|---|---|
-| Corrida a pé | `ClassDefinition.BaseRunSpeed` | 6,8 m/s |
+| Corrida a pé | `ClassDefinition.BaseRunSpeed` | 5,0 m/s |
 | Trote na vila | `GameServer.TownWalkSpeed` | 4,4 m/s |
 | Arrancada / freio | `GameServer.HeroAccel` / `HeroBrake` | 22 / 26 m/s² |
 | Velocidade que sobra na virada | `GameServer.HeroTurnKeep` | 0,55 |
@@ -84,6 +84,6 @@ lentidão, e sentir o corpo do herói (não um cursor deslizando).
 - [x] Freia perto do destino e para nele (`HeroMovementTests`).
 - [x] Meia-volta perde velocidade; curva leve não (`HeroMovementTests`).
 - [x] Parado um tick, arranca do zero (`HeroMovementTests`).
-- [x] Todas as classes correm a 6,8 m/s; na vila, no máximo 4,4 m/s a pé (`ClassCriteriaTests`, `MapCriteriaTests`).
+- [x] Todas as classes correm a 5,0 m/s; na vila, no máximo 4,4 m/s a pé (`ClassCriteriaTests`, `MapCriteriaTests`).
 - [ ] No Unity: arrastar o botão direito gira e inclina a câmera, e o clique direito sem arrastar usa a skill (captura em `production/qa/evidence/`).
 - [ ] No Unity: a câmera não atravessa o chão numa encosta e volta para as costas do herói ao correr (captura).

@@ -65,6 +65,7 @@ namespace Kezor.Client
             _walk = old._walk; _speed = old._speed; _phase = old._phase; _face = old._face;
             _attackT = old._attackT; _hitT = old._hitT;
             _gait = old._gait; _idleT = old._idleT; _flyT = old._flyT; _fly = old._fly; _move = old._move; _atkClip = old._atkClip;
+            System.Array.Copy(old._qs, _qs, _qs.Length); _hs = old._hs; _poseInit = old._poseInit;
         }
 
         public void PlayAttack(Vector3 towards)
@@ -161,7 +162,7 @@ namespace Kezor.Client
             }
             bool moving = _speed > 0.4f;
             float run = Mathf.Clamp01((_speed - 0.4f) / 4.5f);                 // 0 parado .. 1 correndo
-            _move = Mathf.Lerp(_move, moving ? 1f : 0f, 1f - Mathf.Exp(-8f * dt));
+            _move = Mathf.Lerp(_move, moving ? 1f : 0f, 1f - Mathf.Exp(-6f * dt));   // parado ↔ andando em ~0,3 s
             // Asas só levantam voo fora da vila/zonas seguras; dentro delas o herói pousa e anda no chão.
             var here = transform.position; var map = WorldBuilder.Current;
             bool safe = map != null && map.InSafeZone(here.x, here.z);
@@ -334,6 +335,11 @@ namespace Kezor.Client
         private string _atkClip = "Slash1";
         private Vector3 _hip;
         private readonly Quaternion[] _qa = new Quaternion[KezorAnim.Count], _qb = new Quaternion[KezorAnim.Count], _qc = new Quaternion[KezorAnim.Count];
+        /// <summary>Pose mostrada no quadro anterior (suavização final) e o quanto ela segue a pose nova por segundo.</summary>
+        private readonly Quaternion[] _qs = new Quaternion[KezorAnim.Count];
+        private Vector3 _hs;
+        private bool _poseInit;
+        private const float PoseFollow = 18f;
         private readonly float[] _mask = new float[KezorAnim.Count];
         private const float AttackTime = 0.55f;
 
@@ -383,7 +389,7 @@ namespace Kezor.Client
             if (_attackT < AttackTime && A.Clips.TryGetValue(_atkClip, out var atk))
             {
                 float u = _attackT / AttackTime;
-                float w = Smooth01(0f, 0.06f, _attackT) * (1f - Smooth01(0.78f, 1f, u));
+                float w = Smooth01(0f, 0.1f, _attackT) * (1f - Smooth01(0.72f, 1f, u));   // entra e sai do golpe sem estalo
                 KezorAnim.Sample(atk, u, sx, _qb, out hB);
                 float lower = (1f - mv) * (1f - fl) * (Rig.Seated ? 0f : 1f);   // correndo/voando, as pernas seguem o movimento
                 for (int i = 0; i < KezorAnim.Count; i++) _mask[i] = i >= KezorAnim.Chest && i <= KezorAnim.HandR ? 1f : lower;
@@ -405,6 +411,12 @@ namespace Kezor.Client
                     leg.localRotation = Quaternion.Euler(s, e.y, e.z);
                 }
             }
+            // suavização final da pose: toda troca de estado (parar, arrancar, golpear, virar no meio do golpe) chega
+            // ao osso em ~55 ms em vez de no mesmo quadro; tira o "seco" das transições sem atrasar o comando
+            float ks = 1f - Mathf.Exp(-PoseFollow * dt);
+            for (int i = 0; i < KezorAnim.Count; i++) _qa[i] = _qs[i] = _poseInit ? Quaternion.Slerp(_qs[i], _qa[i], ks) : _qa[i];
+            hA = _hs = _poseInit ? Vector3.Lerp(_hs, hA, ks) : hA;
+            _poseInit = true;
             _hip = hA;
             ApplyPose(hA);
 
