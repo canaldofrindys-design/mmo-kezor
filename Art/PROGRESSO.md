@@ -36,6 +36,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Cavaleiro Hibernal (Direção 2.0, `kezor_monsters2.py`, id 24; humanoide) | Monsters/CavaleiroHibernal.fbx | 8 384 |
 | Gigante de Sal (Direção 2.0, `kezor_monsters2.py`, id 26; pivôs do golem) | Monsters/GiganteSal.fbx | 3 680 |
 | Serpe de Geada (Direção 2.0, `kezor_monsters2.py`, id 16; Body → Head, WingL, WingR) | Monsters/SerpeGeada.fbx | 9 225 |
+| Vigia de Gelo Rubro (Direção 2.0, `kezor_monsters2.py`, id 14; pivôs do golem) | Monsters/VigiaGeloRubro.fbx | 2 088 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -505,3 +506,6 @@ feixes de cristal de sal nas costas e nos ombros, braços longos, rosto de pedra
 Serpe de Geada (`build_serpe()` + `export_v2(['SerpeGeada'])`): antes o espectro recolorido. Corpo longo em S com ventre
 claro e espinhos de geada, cabeça de dragão com chifres de gelo, asas curtas de membrana (batem no cliente) e barbatana de
 gelo na cauda. Prévia: `Art/previews/serpe_geada.png`.
+Vigia de Gelo Rubro (`build_vigia()` + `export_v2(['VigiaGeloRubro'])`): antes o golem recolorido. Gelo lascado de propósito
+(facetado), coração rubro aceso com veios, ombros de pedra com neve. Prévia: `Art/previews/vigia_gelo_rubro.png`. Dica: rode
+`preview()` numa chamada separada do `export_v2` (a assadura de AO troca o motor de render no meio).

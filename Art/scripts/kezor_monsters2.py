@@ -553,6 +553,63 @@ def build_serpe():
     return r.name
 
 
+# ================================================================ Vigia de Gelo Rubro (id 14, Pico da Geada Eterna)
+def vigia_gelo(coll, name='VigiaGeloRubro', cat='Monsters'):
+    """Sentinela de gelo antigo com um coração rubro preso no peito: blocos facetados de gelo azul-branco, veios vermelhos
+    por dentro, ombros de pedra com neve e punhos como marretas. Pivôs do golem (Head, ArmL, ArmR, LegL, LegR)."""
+    ice = mat('RimeIce', '#a9c7d6', rough=0.3)
+    iceD = mat('RimeIceDeep', '#6f93a8', rough=0.3)
+    snow = mat('RimeSnow', '#eef2f4')
+    rock = mat('RimeRock', '#4c4f57', rough=0.95)
+    core = mat('RimeCoreGlow', '#ff4a4a', emit=4.0)
+    vein = mat('RimeVeinGlow', '#d8394a', emit=1.6)
+    b = B()
+    b.ico((0, 0.0, 1.55), (0.7, 0.5, 0.6), ice, jit=0.14, seed=141, m2=iceD, share=0.35)       # peito
+    b.ico((0, 0.05, 1.0), (0.48, 0.38, 0.36), iceD, jit=0.14, seed=142)                        # ventre
+    b.gem((0, -0.42, 1.6), 0.16, 0.34, core)                                                   # coração rubro
+    for k in range(7):   # veios saindo do coração
+        a = math.radians(k * 51)
+        b.seg((math.cos(a) * 0.12, -0.4, 1.6 + math.sin(a) * 0.12),
+              (math.cos(a) * 0.42, -0.3, 1.6 + math.sin(a) * 0.38), 0.025, vein, w2=0.008, d=0.02)
+    for xs in (-1, 1):   # ombros de pedra com neve
+        b.ico((xs * 0.62, 0.0, 2.0), (0.32, 0.32, 0.2), rock, jit=0.15, seed=143 + xs)
+        b.ico((xs * 0.62, 0.02, 2.14), (0.3, 0.28, 0.08), snow, jit=0.2, seed=145 + xs)
+    _crystal_cluster(b, (0, 0.35, 1.9), 6, 0.5, ice, seed=146, up=(0, 0.5, 1))
+    _crystal_cluster(b, (0.3, 0.3, 1.6), 3, 0.3, iceD, seed=147, up=(0.4, 0.5, 0.8))
+    _crystal_cluster(b, (-0.3, 0.3, 1.6), 3, 0.3, iceD, seed=148, up=(-0.4, 0.5, 0.8))
+    h = B()
+    h.ico((0, -0.16, 2.22), (0.26, 0.24, 0.22), ice, jit=0.12, seed=149, m2=iceD)
+    h.box((0, -0.36, 2.28), (0.34, 0.1, 0.07), rock, top=(0.9, 1))
+    for x in (-0.09, 0.09):
+        h.box((x, -0.39, 2.2), (0.08, 0.03, 0.04), core)
+    _crystal_cluster(h, (0, -0.1, 2.36), 5, 0.3, ice, seed=150, up=(0, 0.3, 1))
+    parts = [('Head', h, (0, -0.12, 2.1))]
+    for side, pn in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = B(); x = 0.88 * side
+        a.ico((x, 0, 1.6), (0.28, 0.28, 0.4), ice, jit=0.15, seed=151 + side, m2=iceD)
+        a.ico((x + side * 0.03, -0.03, 1.02), (0.3, 0.3, 0.34), iceD, jit=0.15, seed=153 + side)
+        a.ico((x + side * 0.04, -0.06, 0.55), (0.38, 0.38, 0.32), ice, jit=0.18, seed=155 + side, m2=snow)   # punho
+        a.seg((x + side * 0.2, -0.2, 1.3), (x + side * 0.1, -0.25, 0.9), 0.03, vein, d=0.03)
+        _crystal_cluster(a, (x + side * 0.15, 0.05, 0.75), 3, 0.25, ice, seed=157 + side, up=(side * 0.6, 0.2, 0.4))
+        parts.append((pn, a, (x, 0, 1.9)))
+    for side, pn in ((1, 'LegL'), (-1, 'LegR')):
+        l = B(); x = 0.32 * side
+        l.ico((x, 0, 0.55), (0.25, 0.27, 0.32), iceD, jit=0.15, seed=160 + side)
+        l.box((x, -0.06, 0.13), (0.4, 0.5, 0.26), rock, top=(0.8, 0.75))
+        l.ico((x, -0.06, 0.28), (0.24, 0.28, 0.06), snow, jit=0.2, seed=162 + side)
+        parts.append((pn, l, (x, 0, 0.8)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_vigia():
+    """Monta o Vigia de Gelo Rubro (facetado de propósito: gelo lascado) e devolve o nome."""
+    c = collection('Monsters')
+    r = vigia_gelo(c)
+    r.location = (71, 10, 0)
+    midpoly(r, level=0, sharp_deg=35)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
