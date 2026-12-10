@@ -63,6 +63,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Faísca Faminta (Direção 2.0, `kezor_monsters2.py`, id 38; rig da mariposa) | Monsters/FaiscaFaminta.fbx | 5 304 |
 | Carvoeiro Oco (Direção 2.0, `kezor_monsters2.py`, id 39; pivôs humanos) | Monsters/CarvoeiroOco.fbx | 3 966 |
 | Atiçador de Cinzas (Direção 2.0, `kezor_monsters2.py`, id 40; pivôs humanos) | Monsters/AticadorCinzas.fbx | 5 086 |
+| Bruto de Escória (Direção 2.0, `kezor_monsters2.py`, id 41; pivôs do golem) | Monsters/BrutoEscoria.fbx | 3 600 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -633,3 +634,7 @@ Atiçador de Cinzas (`build_aticador()` + `export_v2(['AticadorCinzas'])`): a qu
 casaco longo cinza com a barra em tiras chamuscadas e acesas, avental de couro queimado com um fole pendurado, rosto de cinza
 clara de faces fundas e nariz comprido, olhos de brasa e cabelo de fios que sobem como fumaça com pontas acesas. Na direita, o
 atiçador de madeira carbonizada com a ponta curva em brasa. Prévia: `Art/previews/aticador_cinzas.png`.
+Bruto de Escória (`build_bruto_escoria()` + `export_v2(['BrutoEscoria'])`): corcunda de caroços de escória que esfriaram
+(pardo-escuro, crosta e preto vítreo), escorridos pingando dos ombros e do queixo, uma cratera de escória ainda líquida nas costas e
+a cabeça baixa com a boca acesa. O braço direito arrasta uma massa incandescente como clava; o esquerdo é curto e grosso. Uma cor
+por caroço, sem mistura por face (evita o xadrez de triângulos). Prévia: `Art/previews/bruto_escoria.png`.

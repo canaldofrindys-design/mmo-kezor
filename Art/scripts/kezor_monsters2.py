@@ -3095,6 +3095,85 @@ def build_aticador():
     return r.name
 
 
+def bruto_escoria(coll, name='BrutoEscoria', cat='Monsters'):
+    """Bruto da Vigília da Chama feito da escória que sobra das fogueiras: corpo corcunda de caroços derretidos que esfriaram
+    (pardo-escuro e preto vítreo), escorridos de escória pingando dos ombros e do queixo, uma cratera de escória ainda líquida
+    nas costas, cabeça pequena e baixa com a boca acesa. O braço direito arrasta uma massa de escória incandescente como
+    clava; o esquerdo é curto e grosso. Pivôs do golem."""
+    slag = mat('SlagBrown', '#3a2c26', rough=0.9)
+    slagD = mat('SlagDark', '#221a18', rough=0.9)
+    glass = mat('SlagGlass', '#141012', rough=0.3)
+    crust = mat('SlagCrust', '#5a4436', rough=0.95)
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    b = B()
+    rnd = random.Random(700)
+    b.ico((0, 0.08, 1.45), (0.62, 0.5, 0.55), slag, jit=0.2, seed=701, sub=2)   # corcova
+    b.ico((0, -0.06, 1.0), (0.46, 0.38, 0.36), slagD, jit=0.2, seed=702, sub=2)            # ventre
+    for k in range(14):   # caroços derretidos espalhados
+        t = rnd.random() * 2 * math.pi
+        z = 1.0 + rnd.random() * 0.85
+        r = 0.1 + rnd.random() * 0.1
+        rad = 0.5 if z > 1.25 else 0.4
+        b.ico((math.cos(t) * rad, 0.06 + math.sin(t) * rad * 0.75, z), (r, r, r * 0.85), glass if k % 3 == 0 else crust, jit=0.2, seed=703 + k)
+    # cratera de escória líquida nas costas
+    b.tf(loc=(0.05, 0.42, 1.75), rot=(-35, 0, 0))
+    loft(b, [(0, 0, -0.05, 0.22, 0.18, 2.0), (0, 0, 0.06, 0.25, 0.21, 2.0), (0, 0, 0.1, 0.2, 0.16, 2.0)], crust, n=14, caps=False)
+    loft(b, [(0, 0, 0.04, 0.0, 0.0), (0, 0, 0.05, 0.19, 0.15, 2.0)], core, n=14)
+    b.reset()
+    # escorridos pingando dos ombros, da cratera e do peito
+    for k, (p0, p1) in enumerate((((0.45, -0.1, 1.75), (0.55, -0.2, 1.25)), ((-0.4, -0.2, 1.7), (-0.48, -0.3, 1.3)),
+                                   ((0.12, 0.55, 1.7), (0.18, 0.6, 1.2)), ((-0.1, 0.52, 1.65), (-0.12, 0.55, 1.35)),
+                                   ((0.0, -0.45, 1.55), (0.04, -0.45, 1.15)))):
+        for t, r in ((0.0, 0.06), (0.45, 0.045), (0.85, 0.032)):
+            c = tuple(p0[q] + (p1[q] - p0[q]) * t for q in range(3))
+            blob(b, c, r, glass if k % 2 else slagD, n=8, rings=4, sq=(0.9, 0.7, 1.6))
+        blob(b, p1, 0.03, ember if k % 2 == 0 else glass, n=8, rings=4, sq=(1.0, 1.0, 1.3))
+    _ember_crack(b, (0.3, -0.42, 1.7), (0.2, -0.38, 1.1), ember, w=0.03, seed=715, n=5)
+    _ember_crack(b, (-0.25, -0.4, 1.55), (-0.35, -0.3, 1.1), ember, w=0.024, seed=716, n=4)
+    # cabeça pequena e baixa, boca acesa, escória pingando do queixo
+    h = B()
+    h.ico((0, -0.38, 1.9), (0.18, 0.16, 0.14), slagD, jit=0.15, seed=720, sub=2)
+    h.box((0, -0.53, 1.84), (0.16, 0.03, 0.04), core, top=(0.7, 1.0))
+    for xs in (-1, 1):
+        blob(h, (xs * 0.06, -0.52, 1.95), 0.02, ember, n=6, rings=3)
+    h.seg((0.02, -0.5, 1.8), (0.03, -0.52, 1.64), 0.04, glass, w2=0.015, d=0.03)
+    blob(h, (0.03, -0.52, 1.63), 0.02, ember, n=6, rings=3)
+    parts = [('Head', h, (0, -0.12, 2.1))]
+    # braço direito arrasta a massa incandescente
+    a = B(); x = -0.88
+    a.ico((x, 0, 1.6), (0.27, 0.27, 0.38), slag, jit=0.12, seed=730, sub=2)
+    a.ico((x - 0.04, -0.04, 1.05), (0.24, 0.24, 0.32), slagD, jit=0.15, seed=731)
+    a.ico((x - 0.06, -0.12, 0.42), (0.36, 0.34, 0.32), crust, jit=0.18, seed=732, sub=2)
+    blob(a, (x - 0.06, -0.38, 0.42), 0.17, core, n=10, rings=5, sq=(1.1, 0.5, 0.9))
+    _ember_crack(a, (x - 0.36, -0.2, 0.6), (x - 0.3, -0.25, 0.2), ember, w=0.03, seed=733, n=4)
+    _ember_crack(a, (x + 0.22, -0.2, 0.55), (x + 0.2, -0.28, 0.25), ember, w=0.03, seed=734, n=3)
+    parts.append(('ArmR', a, (x, 0, 1.9)))
+    # braço esquerdo curto e grosso
+    a = B(); x = 0.86
+    a.ico((x, 0, 1.58), (0.28, 0.28, 0.34), slag, jit=0.12, seed=740, sub=2)
+    a.ico((x + 0.03, -0.06, 1.08), (0.27, 0.26, 0.28), slagD, jit=0.15, seed=741, sub=2)
+    blob(a, (x + 0.04, -0.3, 1.0), 0.06, ember, n=8, rings=4)
+    a.ico((x + 0.03, -0.1, 0.78), (0.24, 0.23, 0.2), glass, jit=0.2, seed=742)
+    parts.append(('ArmL', a, (x, 0, 1.9)))
+    for side, pn in ((1, 'LegL'), (-1, 'LegR')):
+        l = B(); x = 0.32 * side
+        l.ico((x, 0, 0.55), (0.26, 0.28, 0.32), slagD, jit=0.12, seed=750 + side, sub=2)
+        l.ico((x, -0.06, 0.14), (0.28, 0.32, 0.15), crust, jit=0.15, seed=752 + side, zmin=0.0)
+        blob(l, (x + side * 0.1, -0.24, 0.5), 0.04, ember, n=6, rings=3)
+        parts.append((pn, l, (x, 0, 0.8)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_bruto_escoria():
+    """Monta o Bruto de Escória na coleção Monsters, aplica o mid poly (facetado: escória empedrada) e devolve o nome."""
+    c = collection('Monsters')
+    r = bruto_escoria(c)
+    r.location = (178, 10, 0)
+    midpoly(r, level=0, sharp_deg=40)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
