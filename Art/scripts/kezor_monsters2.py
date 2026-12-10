@@ -2281,6 +2281,117 @@ def build_sentinela_partida():
     return r.name
 
 
+def cao_brasa(coll, name='CaoBrasaNegra', cat='Monsters'):
+    """Cão de caça da Cidadela feito de lava que esfriou por fora: couro preto de crosta de basalto rachada com brasa viva
+    vazando pelas rachaduras, peito fundo e cintura recolhida de galgo, crina de espinhos de obsidiana no pescoço, cabeça
+    comprida de crânio com a boca entreaberta acesa por dentro. Assimetria: o flanco direito perdeu a crosta e mostra as
+    costelas contra a brasa, e a orelha direita quebrou. Cauda de pedaços de crosta terminando em brasa. Hierarquia do lobo."""
+    hide = mat('EmberHoundHide', '#1c1a1a', rough=0.9)
+    hideD = mat('EmberHoundHideDark', '#121010', rough=0.9)
+    crust = mat('EmberHoundCrust', '#2e2a28', rough=0.95)
+    obs = mat('EmberHoundObsidian', '#141414', rough=0.4)
+    bone = mat('Fang', '#e8e2d0')
+    ember = mat('CitadelEmber', '#ff5a14', emit=1.4)
+    core = mat('CitadelEmberCore', '#ff8a2a', emit=2.0)
+    b = B()
+    # tronco de galgo: local z = do quadril ao peito
+    b.tf(loc=(0, 0.55, 0.62), rot=(90, 0, 0))
+    loft(b, [(0, 0.0, 0.0, 0.0, 0.0), (0, 0.0, 0.04, 0.11, 0.12, 2.0), (0, 0.01, 0.15, 0.145, 0.15, 2.0), (0, 0.04, 0.38, 0.11, 0.1, 2.0),
+             (0, -0.02, 0.62, 0.165, 0.2, 2.0), (0, 0.0, 0.84, 0.16, 0.19, 2.0), (0, 0.05, 0.97, 0.11, 0.12, 2.0), (0, 0.07, 1.03, 0.0, 0.0)],
+         [hideD, hide, hide, hide, hide, hide, hideD], n=16)
+    b.reset()
+    # rachaduras de brasa nos flancos (mais no esquerdo, que ainda tem crosta)
+    _ember_crack(b, (0.15, -0.2, 0.72), (0.16, -0.02, 0.5), ember, w=0.026, seed=340, n=4)
+    _ember_crack(b, (0.13, 0.12, 0.7), (0.145, 0.3, 0.55), ember, w=0.024, seed=341, n=4)
+    _ember_crack(b, (0.06, 0.38, 0.76), (0.12, 0.5, 0.62), ember, w=0.014, seed=342, n=3)
+    _ember_crack(b, (0.15, -0.34, 0.78), (0.1, -0.42, 0.58), ember, w=0.02, seed=345, n=4)
+    _ember_crack(b, (-0.1, -0.38, 0.82), (-0.13, -0.3, 0.6), ember, w=0.018, seed=346, n=4)
+    _ember_crack(b, (0.03, -0.36, 0.42), (-0.03, -0.05, 0.4), ember, w=0.022, seed=347, n=5)
+    _ember_crack(b, (-0.12, 0.3, 0.72), (-0.135, 0.45, 0.55), ember, w=0.016, seed=348, n=3)
+    # flanco direito sem crosta: brasa por baixo e costelas escuras por cima, lascas de crosta soltas na borda
+    blob(b, (-0.14, -0.08, 0.6), 0.13, core, n=10, rings=5, sq=(0.35, 1.1, 0.75))
+    for k in range(4):
+        y = -0.18 + k * 0.065
+        b.seg((-0.13, y, 0.73), (-0.175, y + 0.015, 0.58), 0.022, hideD, w2=0.016, d=0.022)
+        b.seg((-0.175, y + 0.015, 0.58), (-0.14, y + 0.02, 0.48), 0.018, hideD, w2=0.012, d=0.02)
+    for k, (y, z) in enumerate(((-0.22, 0.7), (-0.2, 0.5), (0.05, 0.72), (0.07, 0.5))):
+        b.ico((-0.165, y, z), (0.025, 0.05, 0.04), crust, jit=0.3, seed=343 + k)
+    # placas de crosta ao longo da espinha
+    for k in range(6):
+        y = 0.45 - k * 0.15
+        b.ico((0.02 * ((k % 2) * 2 - 1), y, 0.79 - 0.02 * math.sin(k)), (0.06, 0.07, 0.025), crust, jit=0.3, seed=350 + k)
+    # crina de espinhos de obsidiana no pescoço e nos ombros (desencontrada)
+    rnd = random.Random(355)
+    for k, (x, y, z) in enumerate(((0.0, -0.36, 0.86), (0.07, -0.3, 0.83), (-0.06, -0.28, 0.84), (0.11, -0.22, 0.8), (-0.1, -0.18, 0.81),
+                                   (0.03, -0.24, 0.87), (0.14, -0.12, 0.77))):
+        L = 0.16 + rnd.random() * 0.1
+        tip = (x * 1.5, y + 0.12 + rnd.random() * 0.05, z + L)
+        b.seg((x, y, z - 0.02), tip, 0.05, obs, w2=0.004, d=0.035, d2=0.003)
+        if k % 3 == 0:
+            b.seg((x, y - 0.012, z), (tip[0], tip[1] - 0.01, tip[2] - 0.03), 0.01, ember, w2=0.002, d=0.038)
+    # cauda: pedaços de crosta caindo, ponta de brasa
+    pts = [(0, 0.58, 0.72), (0.02, 0.72, 0.7), (0.05, 0.86, 0.62), (0.06, 0.96, 0.5)]
+    for k in range(3):
+        b.seg(pts[k], pts[k + 1], 0.075 - k * 0.018, hide if k < 2 else hideD, w2=0.06 - k * 0.018)
+        b.ico(pts[k + 1], (0.04 - k * 0.006, 0.04, 0.035), crust, jit=0.3, seed=360 + k)
+    b.ico((0.065, 1.0, 0.44), (0.035, 0.04, 0.05), core, jit=0.3, seed=364)
+
+    # cabeça (pivô no pescoço): crânio comprido, boca entreaberta acesa
+    h = B()
+    h.tf(loc=(0, -0.44, 0.84), rot=(80, 0, 0))
+    loft(h, [(0, 0.0, 0.0, 0.0, 0.0), (0, 0.0, 0.03, 0.075, 0.08, 2.1), (0, 0.015, 0.1, 0.085, 0.085, 2.1), (0, 0.0, 0.18, 0.06, 0.06, 2.1),
+             (0, -0.01, 0.3, 0.042, 0.045, 2.1), (0, -0.015, 0.4, 0.03, 0.032, 2.1), (0, -0.02, 0.43, 0.0, 0.0)],
+         [hide, hide, hide, hideD, hideD, hideD], n=14)
+    h.reset()
+    h.seg((0, -0.5, 0.765), (0, -0.82, 0.7), 0.06, hideD, w2=0.03, d=0.04, d2=0.022)          # mandíbula caída
+    h.seg((0, -0.52, 0.79), (0, -0.8, 0.745), 0.04, core, w2=0.02, d=0.02)            # brasa dentro da boca
+    for xs in (-1, 1):
+        for y, ln in ((-0.78, 0.05), (-0.7, 0.035), (-0.62, 0.03)):
+            h.seg((xs * 0.022, y, 0.785), (xs * 0.02, y - 0.005, 0.785 - ln), 0.011, bone, w2=0.002)
+            h.seg((xs * 0.018, y + 0.02, 0.735), (xs * 0.016, y + 0.02, 0.735 + ln * 0.7), 0.009, bone, w2=0.002)
+        blob(h, (xs * 0.06, -0.58, 0.875), 0.018, core, n=8, rings=4, sq=(1.5, 0.6, 0.7))      # olhos
+        h.seg((xs * 0.03, -0.54, 0.91), (xs * 0.085, -0.61, 0.89), 0.03, crust, w2=0.02, d=0.02)   # arcada
+    # orelhas: a esquerda inteira, a direita quebrada com brasa na ponta
+    h.seg((0.055, -0.47, 0.91), (0.09, -0.38, 1.06), 0.055, hide, w2=0.006, d=0.02, d2=0.006)
+    h.seg((-0.055, -0.47, 0.91), (-0.075, -0.44, 0.97), 0.055, hide, w2=0.035, d=0.02)
+    h.ico((-0.077, -0.44, 0.975), (0.022, 0.015, 0.012), core, jit=0.3, seed=366)
+    # placas no alto do crânio
+    for k in range(3):
+        h.ico((0.015 * (k - 1), -0.5 - k * 0.07, 0.925 - k * 0.025), (0.045, 0.04, 0.018), crust, jit=0.3, seed=367 + k)
+
+    # pernas: galgo, juntas acesas, patas pretas com garras de osso
+    legs = []
+    for i, (x, y) in enumerate(((0.12, -0.3), (-0.12, -0.3), (0.12, 0.4), (-0.12, 0.4))):
+        l = B()
+        front = y < 0
+        if front:
+            rings = [(x, y - 0.03, 0.05, 0.03, 0.036, 2.0), (x, y - 0.03, 0.14, 0.025, 0.03, 2.0), (x, y - 0.02, 0.3, 0.03, 0.036, 2.0),
+                     (x, y - 0.01, 0.42, 0.048, 0.06, 2.0), (x, y, 0.56, 0.07, 0.095, 2.0), (x, y + 0.01, 0.66, 0.075, 0.105, 2.0)]
+        else:
+            rings = [(x, y + 0.02, 0.05, 0.03, 0.036, 2.0), (x, y + 0.05, 0.16, 0.025, 0.03, 2.0), (x, y + 0.11, 0.3, 0.032, 0.04, 2.0),
+                     (x, y + 0.08, 0.42, 0.065, 0.095, 2.0), (x, y + 0.02, 0.56, 0.09, 0.13, 2.0), (x, y, 0.66, 0.09, 0.13, 2.0)]
+        loft(l, rings, [hideD, hideD, hide, hide, hide], n=10)
+        jz = 0.3 if front else 0.3
+        jy = (y - 0.02) if front else (y + 0.11)
+        blob(l, (x + (0.03 if x > 0 else -0.03), jy, jz), 0.022, core, n=8, rings=4, sq=(0.6, 1.0, 1.0))
+        _ember_crack(l, (x * 1.5, y - 0.02, 0.6), (x * 1.45, y + 0.03, 0.44), ember, w=0.012, seed=370 + i, n=3)
+        blob(l, (x, y - 0.03 if front else y + 0.01, 0.03), 0.042, hideD, n=10, rings=5, sq=(1.0, 1.35, 0.6))
+        py = (y - 0.03 if front else y + 0.01) - 0.07
+        for k in (-1, 0, 1):
+            l.seg((x + k * 0.022, py, 0.03), (x + k * 0.025, py - 0.03, 0.006), 0.009, bone, w2=0.002)
+        legs.append(('Leg%d' % i, l, (x, y, 0.62)))
+    return finish_custom(name, cat, coll, b, [('Head', h, (0, -0.44, 0.84))] + legs)
+
+
+def build_cao_brasa():
+    """Monta o Cão de Brasa Negra na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = cao_brasa(c)
+    r.location = (146, 10, 0)
+    midpoly(r, level=1, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

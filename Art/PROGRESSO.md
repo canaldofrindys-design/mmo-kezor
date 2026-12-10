@@ -55,6 +55,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Guardião Afogado (Direção 2.0, `kezor_monsters2.py`, id 32; pivôs da sentinela) | Monsters/GuardiaoAfogado.fbx | 3 850 |
 | Afogador Ancestral (Direção 2.0, `kezor_monsters2.py`, id 58, chefe; pivôs humanos) | Monsters/AfogadorAncestral.fbx | 5 436 |
 | Sentinela Partida (Direção 2.0, `kezor_monsters2.py`, id 33; pivôs da sentinela) | Monsters/SentinelaPartida.fbx | 4 940 |
+| Cão de Brasa Negra (Direção 2.0, `kezor_monsters2.py`, id 34; hierarquia do lobo) | Monsters/CaoBrasaNegra.fbx | 15 712 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -590,3 +591,7 @@ entre elas e lascas soltas na fenda; um lintel quebrado pesa sobre o ombro esque
 com uma fresta de brasa por olho. Juntas de brasa no pescoço, cotovelos e joelhos, punho de rocha rachada na esquerda e um
 estilhaço de obelisco com veio aceso na direita. Pedra cinza-escura, basalto e fuligem; nada violeta.
 Prévia: `Art/previews/sentinela_partida.png`.
+Cão de Brasa Negra (`build_cao_brasa()` + `export_v2(['CaoBrasaNegra'])`): cão de caça de lava que esfriou por fora, couro
+de crosta de basalto com brasa vazando pelas rachaduras, peito fundo e cintura de galgo, crina de espinhos de obsidiana e crânio
+comprido com a boca entreaberta acesa. O flanco direito perdeu a crosta e mostra as costelas contra a brasa; a orelha direita
+quebrou. Prévia: `Art/previews/cao_brasa_negra.png`.
