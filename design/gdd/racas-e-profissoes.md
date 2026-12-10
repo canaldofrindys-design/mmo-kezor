@@ -86,3 +86,17 @@ Rochano), Interface (criação com raça, janela do personagem com ofícios).
 - [x] 42 profissões, 2 escolhas no 1º ofício, 1 nos seguintes; nível, ouro, caminho e classe conferidos.
 - [x] `PROF CHANGE` fora da vila é recusado; dentro, cobra e muda.
 - [x] Raça e profissão sobrevivem ao save; save antigo recebe a raça padrão.
+
+## Proporção do corpo (visual)
+
+Cada raça tem `BodyHeight` e `BodyWidth` em `RaceDefinition` (o cliente escala o modelo do herói; colisão e alcance não mudam):
+
+| Raça | Altura | Largura |
+|---|---|---|
+| Humano | 1,00 | 1,00 |
+| Silvano | 1,04 | 0,94 |
+| Umbral | 1,00 | 0,96 |
+| Cinzano | 1,08 | 1,10 |
+| Rochano | 0,86 | 1,12 |
+
+Teste: `RaceProfessionTests.BodyProportionsAreVisualOnlyAndReadable`.

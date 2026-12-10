@@ -374,7 +374,7 @@ namespace Kezor.Client
                 if (_diedAt.TryGetValue(e.Id, out var t) && Time.time - t < 1.3f) continue;
                 Rig rig = e.Kind switch
                 {
-                    EntityKind.Player => Models.Player(e.Name, (CharacterClass)e.TypeId, e.Appearance),
+                    EntityKind.Player => Models.Player(e.Name, (CharacterClass)e.TypeId, e.Appearance, e.Race),
                     EntityKind.Monster => Models.Monster(e.TypeId, MonsterCatalog.Get(e.TypeId)?.Scale ?? 1f),
                     EntityKind.Banner => Models.Banner(e.TypeId, e.Radius),
                     EntityKind.Structure => Models.Structure(e.TypeId),

@@ -31,6 +31,11 @@ namespace Kezor.Core.Characters
         public ClassMask Classes;
         /// <summary>Traço racial em uma linha (tela de criação).</summary>
         public string Trait = "";
+        /// <summary>
+        /// Proporção do corpo (só visual, o cliente escala o modelo): altura e largura relativas ao humano. A colisão e o
+        /// alcance não mudam, para nenhuma raça ganhar vantagem por tamanho.
+        /// </summary>
+        public float BodyHeight = 1f, BodyWidth = 1f;
 
         public bool Allows(CharacterClass c) => (Classes & ClassDefinition.MaskOf(c)) != 0;
 
@@ -54,6 +59,7 @@ namespace Kezor.Core.Characters
             Lore = "Guardiões do Bosque Cinzento, de vida longa e passos leves. Ouvem o Véu como quem ouve o vento.",
             StatBonus = new Attributes(0, 4, 0, 4), MpPercent = 5, MoveSpeedPercent = 5,
             Classes = ClassMask.Ranger | ClassMask.Arcanist | ClassMask.Invoker,
+            BodyHeight = 1.04f, BodyWidth = 0.94f,
             Trait = "Ágil: +5% de velocidade de movimento e +5% de mana"
         };
 
@@ -63,6 +69,7 @@ namespace Kezor.Core.Characters
             Lore = "Nascidos à sombra do Véu, de pele cinza-azulada. Golpeiam primeiro e perguntam depois.",
             StatBonus = new Attributes(3, 3, -2, 4), HpPercent = -5, CritPercent = 5,
             Classes = ClassMask.Bladeweaver | ClassMask.Invoker | ClassMask.Arcanist | ClassMask.Ranger,
+            BodyHeight = 1.0f, BodyWidth = 0.96f,
             Trait = "Letal: +5% de chance de crítico, −5% de vida"
         };
 
@@ -72,6 +79,7 @@ namespace Kezor.Core.Characters
             Lore = "Tribos das planícies queimadas que sobreviveram às Cinzas. Corpos enormes, vozes de trovão.",
             StatBonus = new Attributes(4, -2, 6, 0), HpPercent = 10, MoveSpeedPercent = -3,
             Classes = ClassMask.Warden | ClassMask.EmberFist | ClassMask.Commander | ClassMask.Invoker,
+            BodyHeight = 1.08f, BodyWidth = 1.1f,
             Trait = "Robusto: +10% de vida, −3% de velocidade de movimento"
         };
 
@@ -81,6 +89,7 @@ namespace Kezor.Core.Characters
             Lore = "Mineiros e ferreiros das encostas de pedra. Baixos, teimosos e os melhores artesãos de Kezor.",
             StatBonus = new Attributes(3, 0, 5, 0), HpPercent = 5, CraftBonusPercent = 10,
             Classes = ClassMask.Warden | ClassMask.EmberFist | ClassMask.Commander,
+            BodyHeight = 0.86f, BodyWidth = 1.12f,
             Trait = "Artesão: +10% de sucesso no crafting e +5% de vida"
         };
 

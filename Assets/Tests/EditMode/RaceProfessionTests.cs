@@ -157,6 +157,19 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void BodyProportionsAreVisualOnlyAndReadable()
+        {
+            Assert.AreEqual(1f, RaceDefinition.Human.BodyHeight); Assert.AreEqual(1f, RaceDefinition.Unbound.BodyHeight);
+            foreach (var r in RaceDefinition.Playable)
+            {
+                Assert.That(r.BodyHeight, Is.InRange(0.8f, 1.15f), r.DisplayName);
+                Assert.That(r.BodyWidth, Is.InRange(0.85f, 1.15f), r.DisplayName);
+            }
+            Assert.AreEqual(RaceDefinition.Rochan, RaceDefinition.Playable.OrderBy(r => r.BodyHeight).First(), "rochanos são os mais baixos");
+            Assert.AreEqual(RaceDefinition.Cinzan, RaceDefinition.Playable.OrderBy(r => r.BodyHeight).Last(), "cinzanos são os maiores");
+        }
+
+        [Test]
         public void OtherHeroesSeeRaceAndProfessionInTheSnapshot()
         {
             var gs = new GameServer(new SystemRandom(1), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999, AutosaveSeconds = 0 });

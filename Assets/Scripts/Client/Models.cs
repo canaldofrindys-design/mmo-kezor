@@ -250,6 +250,19 @@ namespace Kezor.Client
         /// <summary>Jogador: corpo base da classe + equipamento visível (ver <see cref="Gear"/>); procedural se não houver FBX.</summary>
         public static Rig Player(string name, CharacterClass c, Appearance look) => Gear.Player(name, c, look);
 
+        /// <summary>Herói com a proporção da raça (Direção 2.0): rochanos baixos e largos, cinzanos enormes, silvanos esguios.</summary>
+        public static Rig Player(string name, CharacterClass c, Appearance look, Race race)
+        {
+            var rig = Gear.Player(name, c, look);
+            var def = RaceDefinition.Get(race);
+            if (def.BodyHeight != 1f || def.BodyWidth != 1f)
+            {
+                rig.Root.localScale = new Vector3(def.BodyWidth, def.BodyHeight, def.BodyWidth);
+                rig.Height *= def.BodyHeight;
+            }
+            return rig;
+        }
+
         public static Rig Npc(string name, string role)
         {
             if (role == "deco")
