@@ -177,5 +177,20 @@ namespace Kezor.Client
             go.transform.localRotation = Quaternion.LookRotation(Vector3.left);
             return true;
         }
+
+        /// <summary>
+        /// Pilar de masmorra feito no Blender (raio 1,2 m) no lugar de um obstáculo do servidor: escala o raio, estica a altura por
+        /// <paramref name="heightScale"/> e gira em Y para os pilares não ficarem iguais. Devolve false se o FBX faltar.
+        /// </summary>
+        private static bool PlacePillar(string path, string label, Transform parent, Obstacle o, float heightScale, float yaw)
+        {
+            var go = ModelLibrary.Instantiate(path, label, parent);
+            if (go == null) return false;
+            float k = o.R / 1.2f;
+            go.transform.localPosition = new Vector3(o.X, 0f, o.Z);
+            go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            go.transform.localScale = new Vector3(k, heightScale, k);
+            return true;
+        }
     }
 }

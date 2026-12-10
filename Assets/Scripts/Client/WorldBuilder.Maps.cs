@@ -375,9 +375,14 @@ namespace Kezor.Client
             // trono do soberano
             var throne = new MeshBuilder();
             float tx = look.ThroneX, tz = look.CarpetZ;
-            throne.Box(new Vector3(tx, 0.3f, tz), new Vector3(2.6f, 0.6f, 4f), KezorLook.Hex(look.Throne[1]));
-            throne.Box(new Vector3(tx + 1.1f, 2.0f, tz), new Vector3(0.6f, 3.4f, 2.6f), KezorLook.Hex(look.Throne[0]));
-            throne.Gem(new Vector3(tx + 0.8f, 3.9f, tz), 0.4f, 0.9f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+            // modelo do Blender por masmorra (kezor_tronos2.py), de frente para o oeste; sem ele, as caixas e a gema de antes
+            string throneModel = look.Ruins ? "Environment/TronoCidadela" : look.Crystals ? "Environment/TronoCripta" : "Environment/TronoOssario";
+            if (!PlaceThrone(throneModel, "Trono do soberano", parent, new Vector3(tx, 0f, tz)))
+            {
+                throne.Box(new Vector3(tx, 0.3f, tz), new Vector3(2.6f, 0.6f, 4f), KezorLook.Hex(look.Throne[1]));
+                throne.Box(new Vector3(tx + 1.1f, 2.0f, tz), new Vector3(0.6f, 3.4f, 2.6f), KezorLook.Hex(look.Throne[0]));
+                throne.Gem(new Vector3(tx + 0.8f, 3.9f, tz), 0.4f, 0.9f, KezorLook.Glow(KezorLook.Hex(look.Glow)));
+            }
             if (look.Ruins)
             {   // Cidadela: colunas partidas em alturas diferentes (os obstáculos do servidor), com uma racha de brasa, e entulho nas paredes
                 var stoneA = KezorLook.Hex(look.SlabA); var stoneB = KezorLook.Hex(look.SlabB);
@@ -386,6 +391,7 @@ namespace Kezor.Client
                 foreach (var o in _map.Obstacles)
                 {
                     float h = 1.6f + (float)rrnd.NextDouble() * 3.4f;
+                    if (PlacePillar("Environment/ColunaPartida", "Coluna partida", parent, o, h / 3.5f, (float)rrnd.NextDouble() * 360f)) continue;
                     throne.Cylinder(new Vector3(o.X, 0, o.Z), o.R * 0.95f, o.R * 0.85f, h, 8, stoneA, stoneB);
                     throne.Box(new Vector3(o.X + o.R * 0.8f, h * 0.5f, o.Z), new Vector3(0.08f, h * 0.7f, 0.25f), ember);   // racha de brasa
                 }
@@ -407,6 +413,7 @@ namespace Kezor.Client
                 var bone = KezorLook.Hex(KezorPalette.Mundo.Osso[1]); var boneDark = KezorLook.Hex(KezorPalette.Mundo.Osso[0]);
                 foreach (var o in _map.Obstacles)
                 {
+                    if (PlacePillar("Environment/PilarOssos", "Pilar de ossos", parent, o, 1f, (o.X * 37f + o.Z * 11f) % 360f)) continue;
                     throne.Cylinder(new Vector3(o.X, 0, o.Z), o.R * 0.95f, o.R * 0.8f, 3.4f, 7, boneDark);
                     for (int k = 0; k < 4; k++) throne.Box(new Vector3(o.X, 0.6f + k * 0.8f, o.Z), new Vector3(o.R * 1.9f, 0.18f, o.R * 1.9f), bone);
                 }

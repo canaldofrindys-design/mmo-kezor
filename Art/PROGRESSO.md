@@ -79,6 +79,11 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Pedra da Vida (Direção 2.0, `kezor_cerco.py`, estrutura 3) | Environment/CercoPedraVida.fbx | 950 |
 | Coluna da Arena (Direção 2.0, `kezor_arena.py`, mapa 12) | Environment/ColunaArena.fbx | 11 098 |
 | Tocha da Arena (Direção 2.0, `kezor_arena.py`, mureta do fosso) | Environment/TochaArena.fbx | 1 314 |
+| Trono da Cripta (Direção 2.0, `kezor_tronos2.py`, Cripta de Vidro Negro) | Environment/TronoCripta.fbx | 2 754 |
+| Trono do Ossário (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/TronoOssario.fbx | 6 608 |
+| Trono da Cidadela (Direção 2.0, `kezor_tronos2.py`, Cidadela Partida) | Environment/TronoCidadela.fbx | 2 070 |
+| Pilar de ossos (Direção 2.0, `kezor_tronos2.py`, Catacumbas) | Environment/PilarOssos.fbx | 10 956 |
+| Coluna partida (Direção 2.0, `kezor_tronos2.py`, Cidadela; altura variada no cliente) | Environment/ColunaPartida.fbx | 692 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -700,3 +705,10 @@ Arena do Crepúsculo (`kezor_arena.py`: `build_arena()` + `export_v2(['ColunaAre
 viram tambores lascados com caneluras e talhos de golpes, corrente enrolada com grilhão pendurado, faixa de estandarte rasgada,
 capitel de canto partido e um suporte de tocha aceso que o cliente vira para o centro do fosso; as tochas da mureta ganham haste
 de ferro torcida e cesto com chama. As peças procedurais ficam de reserva. Prévia: `Art/previews/coluna_arena.png`.
+Masmorras (`kezor_tronos2.py`: `build_tronos2()` + `export_v2(['TronoCripta', 'TronoOssario', 'TronoCidadela', 'PilarOssos',
+'ColunaPartida'])`): cada masmorra ganha o seu trono no fim do tapete, no lugar das duas caixas e da gema. Cripta: lâminas de vidro
+negro em leque com veios azul-frios e a gema flutuando no alto. Catacumbas: assento de ossos amarrados, braços de fêmures cruzados com
+crânios, encosto de costelas com ossos atravessados e uma fileira de crânios, velas derretidas no degrau. Cidadela: basalto rachado
+ao meio com brasa viva na fenda, a metade direita do encosto tombando e um pináculo quebrado. Os obstáculos das Catacumbas viram
+pilares de ossos em feixes com faixas de crânios, e os da Cidadela, colunas partidas com racha de brasa (altura e giro variados por
+`WorldBuilder.PlacePillar`). Prévias: `Art/previews/trono_cripta.png`, `trono_ossario.png` e `trono_cidadela.png`.
