@@ -77,6 +77,8 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Estátua guardiã (Direção 2.0, `kezor_cerco.py`, estrutura 1) | Environment/CercoEstatua.fbx | 3 592 |
 | Torre de guarda (Direção 2.0, `kezor_cerco.py`, estrutura 2) | Environment/CercoTorre.fbx | 18 462 |
 | Pedra da Vida (Direção 2.0, `kezor_cerco.py`, estrutura 3) | Environment/CercoPedraVida.fbx | 950 |
+| Coluna da Arena (Direção 2.0, `kezor_arena.py`, mapa 12) | Environment/ColunaArena.fbx | 11 098 |
+| Tocha da Arena (Direção 2.0, `kezor_arena.py`, mureta do fosso) | Environment/TochaArena.fbx | 1 314 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -694,3 +696,7 @@ verga de pedra; a estátua é um guerreiro de pedra de capa e elmo fechado com o
 rachaduras acesas; a torre tem fiadas de blocos desencontrados, cinta, mísulas, ameias, seteiras acesas, porta reforçada e braseiro;
 a Pedra da Vida é um menir com veios de brasa, anéis entalhados e uma brasa viva no topo. A frente fica em -Z no Unity, como nas
 caixas. Prévias: `Art/previews/cerco_*.png`.
+Arena do Crepúsculo (`kezor_arena.py`: `build_arena()` + `export_v2(['ColunaArena', 'TochaArena'])`): as cinco colunas do fosso
+viram tambores lascados com caneluras e talhos de golpes, corrente enrolada com grilhão pendurado, faixa de estandarte rasgada,
+capitel de canto partido e um suporte de tocha aceso que o cliente vira para o centro do fosso; as tochas da mureta ganham haste
+de ferro torcida e cesto com chama. As peças procedurais ficam de reserva. Prévia: `Art/previews/coluna_arena.png`.

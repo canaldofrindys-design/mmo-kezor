@@ -59,17 +59,33 @@ namespace Kezor.Client
                 b.Box(new Vector3(0, h / 2f - 0.3f, 0), new Vector3(0.9f, h, 3.3f), (i & 1) == 0 ? stoneA : stoneB, stoneB);
                 b.ResetMatrix();
                 if (i % 6 == 3)
-                {   // tocha na mureta
-                    b.Cylinder(p + Vector3.up * 0.8f, 0.12f, 0.1f, 1.6f, 6, KezorLook.Hex(KezorPalette.SantuarioVigilia.Ferro));
-                    b.Cone(p + Vector3.up * 2.4f, 0.25f, 0.6f, 5, KezorLook.Glow(torch, 0.8f));
+                {   // tocha na mureta: modelo do Blender (kezor_arena.py) ou haste e cone procedurais
+                    var tg = ModelLibrary.Instantiate("Environment/TochaArena", "Tocha da Arena", parent);
+                    if (tg != null) tg.transform.localPosition = p + Vector3.up * 0.8f;
+                    else
+                    {
+                        b.Cylinder(p + Vector3.up * 0.8f, 0.12f, 0.1f, 1.6f, 6, KezorLook.Hex(KezorPalette.SantuarioVigilia.Ferro));
+                        b.Cone(p + Vector3.up * 2.4f, 0.25f, 0.6f, 5, KezorLook.Glow(torch, 0.8f));
+                    }
                     LocalLights.Add(p + Vector3.up * 2.6f, torch, 7f);
                 }
             }
 
-            // colunas do fosso (obstáculos do servidor): fuste em tambores e capitel
+            // colunas do fosso (obstáculos do servidor): modelo do Blender (raio 1,3 m, tocha na frente virada para o centro);
+            // sem ele, fuste em tambores e capitel
             foreach (var o in _map.Obstacles)
             {
                 float y = Height(o.X, o.Z) - 0.1f;
+                var col = ModelLibrary.Instantiate("Environment/ColunaArena", "Coluna da Arena", parent);
+                if (col != null)
+                {
+                    col.transform.localPosition = new Vector3(o.X, y, o.Z);
+                    col.transform.localScale = Vector3.one * (o.R / 1.3f);
+                    var toCenter = new Vector3(cx - o.X, 0, cz - o.Z);
+                    if (toCenter.sqrMagnitude > 0.01f) col.transform.localRotation = Quaternion.LookRotation(toCenter.normalized);
+                    LocalLights.Add(new Vector3(o.X, y + 3.2f, o.Z) + toCenter.normalized * 1.8f, torch, 6f);
+                    continue;
+                }
                 for (int k = 0; k < 4; k++)
                     b.Cylinder(new Vector3(o.X, y + k * 1.1f, o.Z), o.R * (1f - k * 0.04f), o.R * (0.96f - k * 0.04f), 1.08f, 8, (k & 1) == 0 ? stoneA : stoneB);
                 b.Box(new Vector3(o.X, y + 4.6f, o.Z), new Vector3(o.R * 2.4f, 0.4f, o.R * 2.4f), stoneB, stoneA);
