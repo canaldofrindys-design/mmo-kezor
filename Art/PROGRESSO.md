@@ -864,4 +864,9 @@ Tom do mapa nas peças góticas: as peças do Blender da camada gótica (feitas 
 mapa ao entrar na malha do chunk: pedra quente nas Catacumbas, Vigília, Arena, Fortaleza e Cidadela, arenito nas Dunas e um
 branco-azulado de geada na Escarpa e no Pico (`GothicTheme.ModelTint`). As partes acesas (velas, brasas, runas) ficam como estão.
 Isso devolve o efeito de geada e sal que se perdeu quando o kit procedural deu lugar aos modelos.
+Ícones de poções, runas e materiais (`kezor_icones_loot.py` no Blender + `kezor_icones_loot_fix.py` fora dele): os ícones da
+mochila desses itens passam a ser renderizados dos próprios modelos de chão, em 3/4 com contorno escuro, como os do equipamento
+(`Art/icons/items/item_<id>.png`). As poções e runas trocam o desenho 2D pelo modelo, e os dez materiais que ainda não tinham
+ícone (apareciam só com o nome na casa) ganham o seu. O atlas `Resources/UI/Icons/items.png` foi atualizado no lugar, sem mexer
+nos outros ícones, e o "Kezor ▸ Gerar ícones" usa os mesmos PNGs quando for rodado de novo.
 
