@@ -14,7 +14,7 @@ namespace Kezor.Core.World
     {
         public int Id;
         public string Name = "";
-        public string Role = "";   // "shop" | "forge" | "guard" | "vault" | "guild" | "siege" | "deco" (morador)
+        public string Role = "";   // "shop" | "forge" | "craft" (ofícios e crafting) | "guard" | "vault" | "guild" | "siege" | "deco" (morador)
         public float X, Z;
         /// <summary>Fala ao clicar (moradores e guardas).</summary>
         public string Greeting = "";
@@ -580,6 +580,8 @@ namespace Kezor.Core.World
             float GD = TownWallRadius - 7f;   // guardas por dentro de cada portão, ao lado da avenida
             m.Npc(1, "Mercadora Tália", "shop", C + 15f, C + 20.6f);                                          // no largo do mercado
             m.Npc(2, "Ferreiro Bram", "forge", C - 31.6f, C - 16.8f);                                          // na frente do galpão da forja
+            m.Npc(15, "Mestra Oriel, dos Ofícios", "craft", C - 27.6f, C - 19.4f,                             // bancada ao lado da forja (Direção 2.0)
+                  "Materiais viram armas na minha bancada, e heróis viram mestres no meu livro de ofícios.");
             m.Npc(3, "Sentinela Orvo", "guard", C + 2.2f, C - GD, "Lá fora ficam os lodos, bons para começar. E as cinzas rondam este portão: fique atento aos avisos de invasão!");
             m.Npc(4, "Ilsa, a Guardiã", "vault", C + (float)Math.Cos(293 * Math.PI / 180) * 12.8f, C + (float)Math.Sin(293 * Math.PI / 180) * 12.8f);
             m.Npc(5, "Hadrik, o Arauto das Guildas", "guild", C + 17.5f, C - 8.2f);                           // na escadaria do Salão das Guildas

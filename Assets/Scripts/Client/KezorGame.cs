@@ -797,6 +797,10 @@ namespace Kezor.Client
                 case "shop": _showShop = true; _showInv = true; break;
                 case "forge": _showForge = true; _showInv = true; _forgeSel.Clear(); _forgePreview = "Selecione os itens no inventário."; break;
                 case "vault": _showInv = true; Send("VAULT"); break;
+                case "craft":   // Mestra dos Ofícios: crafting e troca de profissão (Direção 2.0)
+                    State.AddLog("say", $"{n.Name}: {n.Greeting}");
+                    _showCraft = true; _showChar = true;
+                    break;
                 case "guild": _showGuild = true; Send("GUILD INFO"); break;
                 case "siege":   // Capitão da Fortaleza: fala do cerco e abre a janela (castle-siege.md §3.1)
                     State.AddLog("say", $"{n.Name}: A Fortaleza de Cinzarrubra cai para quem tiver coragem. Líderes de aliança se inscrevem comigo; na terça, tragam as Insígnias.");

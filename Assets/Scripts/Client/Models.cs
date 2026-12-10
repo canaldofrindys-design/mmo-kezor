@@ -174,6 +174,7 @@ namespace Kezor.Client
         {
             "shop" => "Npcs/MercadoraTalia",
             "forge" => "Npcs/FerreiroBram",
+            "craft" => "Npcs/MestraOficios",
             "vault" => "Npcs/IlsaGuardia",
             "guild" => "Npcs/HadrikGuildas",
             _ => "Npcs/SentinelaOrvo",
@@ -264,6 +265,8 @@ namespace Kezor.Client
             {
                 "shop" => new Outfit { Main = KezorLook.Hex("#8c5a2b"), Accent = KezorLook.Hex("#e0c070"), Pants = KezorLook.Hex("#4a3424"), Head = KezorLook.Hex("#6b3a5a"), Hood = true, Weapon = ItemKind.Potion },
                 "forge" => new Outfit { Main = KezorLook.Hex("#5a4a3a"), Accent = KezorLook.Hex("#2a2a2a"), Pants = KezorLook.Hex("#3a3028"), Head = Skin, Weapon = ItemKind.Axe },
+                // Mestra Oriel, dos Ofícios: avental de couro sobre lã cinza, friso de cobre (Direção 2.0: paleta sóbria)
+                "craft" => new Outfit { Main = KezorLook.Hex("#4a4640"), Accent = KezorLook.Hex("#9a6a3a"), Pants = KezorLook.Hex("#3a332c"), Head = Skin, Hood = true, Weapon = ItemKind.Axe },
                 // Capitão Varek, da Fortaleza: aço escurecido, tabardo carmim de Cinzarrubra e friso de brasa (castle-siege.md §3.1)
                 "siege" => new Outfit { Main = KezorLook.Hex("#6e2a26"), Accent = KezorLook.Hex("#e08a3a"), Pants = KezorLook.Hex("#2a2628"), Head = Steel, Helmet = true, Shield = true, Weapon = ItemKind.Sword },
                 _ => new Outfit { Main = KezorLook.Hex("#6b6b70"), Accent = KezorLook.Hex("#ffae42"), Pants = KezorLook.Hex("#2b2f3a"), Head = Steel, Helmet = true, Shield = true, Weapon = ItemKind.Sword },

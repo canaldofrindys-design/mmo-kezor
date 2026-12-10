@@ -97,6 +97,16 @@ namespace Kezor.Tests
         }
 
         [Test]
+        public void CraftMasterStandsOnFreeGroundInsideTown()
+        {
+            var vale = MapDefinition.Get(MapDefinition.ValeId);
+            var npc = vale.Npcs.Single(n => n.Role == "craft");
+            Assert.IsFalse(vale.IsBlocked(npc.X, npc.Z), "a Mestra não pode ficar dentro de um prédio");
+            Assert.IsTrue(vale.InSafeZone(npc.X, npc.Z), "a bancada fica na vila (CRAFT MAKE pede a vila)");
+            Assert.AreEqual(vale.Npcs.Count, vale.Npcs.Select(n => n.Id).Distinct().Count());
+        }
+
+        [Test]
         public void CraftCommandNeedsTownAndReportsFailure()
         {
             var gs = new GameServer(new SystemRandom(2), options: new ServerOptions { AllowGm = true, EventFirstDelay = 99999 });
