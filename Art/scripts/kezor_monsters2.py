@@ -1769,6 +1769,77 @@ def build_tirano():
     return r.name
 
 
+# ================================================================ Pântano Lúgubre
+def sanguessuga(coll, name='SanguessugaLugubre', cat='Monsters'):
+    """Sanguessuga do tamanho de um homem: corpo gordo em anéis, verde-oliva escuro por cima e ventre claro, pintas pálidas
+    acesas ao longo das costas, bolhas de lodo, seis abas carnudas nas laterais (Leg0..5, ondulam) e a cabeça é uma ventosa
+    redonda com anel de dentes. Corpo ao longo de -Y (frente)."""
+    skin = mat('LeechSkin', '#3c4a32')
+    skinD = mat('LeechSkinDark', '#2a3424')
+    belly = mat('LeechBelly', '#8a8a62')
+    spot = mat('LeechSpotGlow', '#d8f08a', emit=2.5)
+    mouth = mat('LeechMouth', '#5a2a2a')
+    fang = mat('Fang', '#e8e2d0')
+    mud = mat('PeatMud', '#3e3326')
+    b = B()
+    # corpo em anéis, deitado ao longo de -Y (tf: z local → -Y)
+    b.tf(loc=(0, 0.95, 0.3), rot=(90, 0, 0))
+    rings = []
+    N = 9
+    for k in range(N + 1):
+        t = k / N
+        r = 0.08 + 0.3 * math.sin(math.pi * (0.12 + 0.8 * t)) ** 0.8
+        rings.append((0, 0.03 * math.sin(t * 7), t * 1.75, r * 1.05, r * 0.82, 2.0))
+    rings = [(0, 0, -0.04, 0.0, 0.0)] + rings
+    loft(b, rings, skin, n=16)
+    for k in range(1, N):   # sulcos entre os anéis
+        t = k / N
+        r = 0.08 + 0.3 * math.sin(math.pi * (0.12 + 0.8 * t)) ** 0.8
+        loft(b, [(0, 0.03 * math.sin(t * 7), t * 1.75 - 0.012, r * 1.07, r * 0.84, 2.0), (0, 0.03 * math.sin(t * 7), t * 1.75 + 0.012, r * 1.07, r * 0.84, 2.0)],
+             skinD, n=16)
+    b.reset()
+    # ventre claro achatado
+    loft(b, [(0, 0.9, 0.04, 0.12, 0.05, 2.0), (0, 0.4, 0.03, 0.28, 0.06, 2.0), (0, -0.3, 0.03, 0.3, 0.06, 2.0), (0, -0.75, 0.06, 0.16, 0.05, 2.0)],
+         belly, n=12)
+    # pintas acesas e bolhas de lodo nas costas
+    rnd = random.Random(29)
+    for k in range(7):
+        y = 0.7 - k * 0.22
+        for xs in (-1, 1):
+            blob(b, (xs * 0.1, y, 0.56 + 0.06 * math.sin(k)), 0.025, spot, n=6, rings=3, sq=(1.0, 1.4, 0.5))
+    for k in range(5):
+        blob(b, (0.15 * (rnd.random() - 0.5), 0.6 - k * 0.3, 0.6), 0.04 + 0.03 * rnd.random(), mud, n=8, rings=4)
+    # cabeça: ventosa redonda com anel de dentes
+    h = B()
+    h.tf(loc=(0, -0.72, 0.3), rot=(90, 0, 0))                                             # z local → -Y (frente)
+    loft(h, [(0, 0.0, 0.0, 0.0, 0.0), (0, 0.0, 0.02, 0.16, 0.15, 2.0), (0, 0.01, 0.16, 0.21, 0.19, 2.0), (0, 0.02, 0.27, 0.25, 0.22, 2.0),
+             (0, 0.02, 0.31, 0.21, 0.18, 2.0)], skin, n=16, caps=False)
+    loft(h, [(0, 0.02, 0.31, 0.21, 0.18, 2.0), (0, 0.02, 0.29, 0.11, 0.09, 2.0), (0, 0.02, 0.22, 0.0, 0.0)], mouth, n=16, caps=False)
+    for k in range(12):
+        t = 2 * math.pi * k / 12
+        c = (math.cos(t) * 0.16, 0.02 + math.sin(t) * 0.14, 0.3)
+        h.seg(c, (c[0] * 0.5, 0.02 + (c[1] - 0.02) * 0.5, 0.25), 0.03, fang, w2=0.004)
+    h.reset()
+    parts = [('Head', h, (0, -0.75, 0.3))]
+    # abas carnudas laterais
+    for i in range(6):
+        side = 1 if i < 3 else -1
+        y = -0.45 + (i % 3) * 0.45
+        l = B()
+        l.seg((side * 0.25, y, 0.22), (side * 0.48, y + 0.06, 0.06), 0.2, skinD, w2=0.08, d=0.03)
+        parts.append(('Leg%d' % i, l, (side * 0.25, y, 0.22)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_sanguessuga():
+    """Monta a Sanguessuga Lúgubre na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = sanguessuga(c)
+    r.location = (122, 10, 0)
+    midpoly(r, level=1, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

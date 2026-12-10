@@ -190,7 +190,8 @@ namespace Kezor.Client
             { 60, "Monsters/EcoSombrio" }, { 61, "Monsters/EcoLuminoso" },
             { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" }, { 21, "Monsters/HarpiaNevasca" }, { 24, "Monsters/CavaleiroHibernal" }, { 26, "Monsters/GiganteSal" }, { 16, "Monsters/SerpeGeada" }, { 14, "Monsters/VigiaGeloRubro" }, { 15, "Monsters/OssadaCongelada" }, { 23, "Monsters/EremitaGeada" }, { 22, "Monsters/BrutamontesPico" }, { 56, "Monsters/RainhaGeada" },
             { 17, "Monsters/VigiaOssudo" }, { 18, "Monsters/MortalhaErrante" }, { 19, "Monsters/CarniceiroOssos" }, { 20, "Monsters/SacerdoteOssario" }, { 55, "Monsters/ArquicondeOssario" },
-            { 27, "Monsters/NomadeRessequido" }, { 28, "Monsters/VidenteAreias" }, { 57, "Monsters/TiranoSalRubro" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
+            { 27, "Monsters/NomadeRessequido" }, { 28, "Monsters/VidenteAreias" }, { 57, "Monsters/TiranoSalRubro" },
+            { 29, "Monsters/SanguessugaLugubre" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -202,7 +203,6 @@ namespace Kezor.Client
             { 54, (50, new Color(1.25f, 0.65f, 0.75f)) },  // Estilhaço da Fenda: cria rubra
             { 53, (52, new Color(1.3f, 0.6f, 0.65f)) },    // Colosso da Geada Rubra: soberano rubro
             // Pântano Lúgubre (design/gdd/map-gloom-marsh.md §3.3), até os modelos próprios
-            { 29, (6, new Color(0.7f, 0.85f, 0.78f)) },    // Sanguessuga Lúgubre: rastejante cinza-esverdeado
             { 30, (8, new Color(0.8f, 0.78f, 0.62f)) },    // Ogro do Lodo: carniçal cor de lodo
             { 31, (12, new Color(0.8f, 1.2f, 1.0f)) },     // Lamentadora: espectro verde-pálido
             { 32, (10, new Color(0.95f, 0.85f, 0.7f)) },   // Guardião Afogado: sentinela de ferrugem e musgo

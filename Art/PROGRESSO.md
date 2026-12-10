@@ -49,6 +49,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Nômade Ressequido (Direção 2.0, `kezor_monsters2.py`, id 27; pivôs humanos) | Monsters/NomadeRessequido.fbx | 4 512 |
 | Vidente das Areias (Direção 2.0, `kezor_monsters2.py`, id 28; pivôs humanos) | Monsters/VidenteAreias.fbx | 3 892 |
 | Tirano de Sal Rubro (Direção 2.0, `kezor_monsters2.py`, id 57, chefe; pivôs humanos) | Monsters/TiranoSalRubro.fbx | 3 376 |
+| Sanguessuga Lúgubre (Direção 2.0, `kezor_monsters2.py`, id 29; Body → Head, Leg0..5) | Monsters/SanguessugaLugubre.fbx | 6 958 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -562,3 +563,6 @@ Tirano de Sal Rubro (`build_tirano()` + `export_v2(['TiranoSalRubro'])`): rei de
 propósito (pedra e cristal), com rachaduras acesas no peito, manto rasgado, máscara de sal com olhos acesos e marreta de
 pedra com cristais. A peça marcante de chefe é a coroa-espinha de cristal rubro que brota das costas e sobe acima da cabeça.
 Prévia: `Art/previews/tirano_sal_rubro.png`. Com ele, as Dunas de Sal Rubro não usam mais nenhum recolor.
+Sanguessuga Lúgubre (`build_sanguessuga()` + `export_v2(['SanguessugaLugubre'])`): primeira do Pântano Lúgubre.
+Sanguessuga do tamanho de um homem, corpo em anéis, ventre claro, pintas pálidas acesas e bolhas de lodo nas costas, seis
+abas carnudas que ondulam (Leg0..5) e cabeça em ventosa com anel de dentes. Prévia: `Art/previews/sanguessuga_lugubre.png`.
