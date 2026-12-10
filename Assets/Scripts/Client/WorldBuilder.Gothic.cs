@@ -20,12 +20,22 @@ namespace Kezor.Client
             private readonly int _n;
             private readonly MeshBuilder[,] _tall, _low;
             public readonly StaticBatch Trees = new StaticBatch();
+            private readonly StaticBatch[,] _models;
 
             public GothicChunks(float size)
             {
                 _n = Mathf.Max(1, Mathf.CeilToInt(size / Cell));
                 _tall = new MeshBuilder[_n, _n]; _low = new MeshBuilder[_n, _n];
-                for (int i = 0; i < _n; i++) for (int j = 0; j < _n; j++) { _tall[i, j] = new MeshBuilder(); _low[i, j] = new MeshBuilder(); }
+                _models = new StaticBatch[_n, _n];
+                for (int i = 0; i < _n; i++) for (int j = 0; j < _n; j++) { _tall[i, j] = new MeshBuilder(); _low[i, j] = new MeshBuilder(); _models[i, j] = new StaticBatch(); }
+            }
+
+            /// <summary>Peça do Blender (prefab legível) no chunk da posição da matriz; junta numa malha só por chunk.</summary>
+            public void AddModel(GameObject prefab, Matrix4x4 m)
+            {
+                var p = (Vector3)m.GetColumn(3);
+                int i = Mathf.Clamp((int)(p.x / Cell), 0, _n - 1), j = Mathf.Clamp((int)(p.z / Cell), 0, _n - 1);
+                _models[i, j].Add(prefab, m, Color.white);
             }
 
             public MeshBuilder Get(Vector3 p, bool tall)
@@ -41,6 +51,7 @@ namespace Kezor.Client
                     {
                         if (_tall[i, j].VertexCount > 0) KezorLook.MakeObject($"Gótico {i},{j}", _tall[i, j].ToMesh("gothic"), parent, occluder: true);
                         if (_low[i, j].VertexCount > 0) KezorLook.MakeObject($"Gótico (chão) {i},{j}", _low[i, j].ToMesh("gothic low"), parent);
+                        _models[i, j].Build($"Gótico (modelos) {i},{j}", parent, occluder: true);
                     }
                 Trees.Build("Gótico (árvores mortas)", parent, occluder: true);
             }

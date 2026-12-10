@@ -90,6 +90,11 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Braseiro da muralha (Direção 2.0, `kezor_fortaleza.py`, Fortaleza) | Environment/BraseiroMuralha.fbx | 2 604 |
 | Estandarte da muralha (Direção 2.0, `kezor_fortaleza.py`) | Environment/EstandarteMuralha.fbx | 621 |
 | Pedestal do Selo (Direção 2.0, `kezor_fortaleza.py`) | Environment/PedestalSelo.fbx | 1 932 |
+| Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
+| Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
+| Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
+| Lampião de ferro (Direção 2.0, `kezor_gotico.py`) | Environment/LampiaoFerro.fbx | 3 068 |
+| Sarcófago (Direção 2.0, `kezor_gotico.py`, masmorras) | Environment/Sarcofago.fbx | 4 336 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Irmã Vesna (Direção 2.0, `kezor_moradores.py`, moradora da vila) | Npcs/IrmaVesna.fbx | 6 260 |
@@ -743,3 +748,12 @@ túnica curta, sacola com maçã, espada de pau e joelho ralado (a cabeça sai m
 `Models.DecoModels` liga o nome do NPC ao modelo; quem não tem modelo continua com o corpo base. Prévias:
 `Art/previews/npc_irma_vesna.png`, `npc_cavalarico_doran.png`, `npc_velha_moira.png`, `npc_mestre_talo.png` e
 `npc_pequeno_bento.png`.
+Camada gótica dos mapas, parte 1 (`kezor_gotico.py`: `build_gotico()` + `export_v2(GOTICO)`): as peças mais vistas do kit
+procedural (`WorldBuilder.GothicKit.cs`) ganham modelo nas mesmas medidas. O mausoléu dos cemitérios tem cantaria em fiadas
+desencontradas, contrafortes com pináculos e crochês, telhado de ardósia com crista de ferro, frontão com cruz, rosácea acesa e
+porta ogival com grade, brasa e cadeado; a estátua carpideira tem o capuz vazio em sombra e as mãos no pomo da espada; o anjo
+tem asas de pedra recolhidas em três camadas com as pontas das penas recortadas; o lampião tem poste torneado, braço com voluta
+e lanterna de seis lados; e o sarcófago das masmorras tem pés em garra, arcadas entalhadas e a efígie com a espada de bronze.
+O cliente junta os modelos por chunk numa malha só (`GothicChunks.AddModel`) e mantém as luzes nos mesmos pontos
+(`WorldBuilder.KitModel`; sem o FBX, desenha o kit). Prévias: `Art/previews/mausoleu.png`, `estatua_carpideira.png`,
+`anjo_cemiterio.png`, `lampiao_ferro.png` e `sarcofago.png`.
