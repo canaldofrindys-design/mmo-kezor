@@ -712,6 +712,125 @@ def build_ossada_congelada():
     return r.name
 
 
+# ================================================================ Eremita da Geada (id 23, Pico da Geada Eterna)
+def eremita_geada(coll, name='EremitaGeada', cat='Monsters'):
+    """Velho que se recolheu no pico e foi tomado pela geada: corcunda num manto de lã grossa com pele branca nos ombros,
+    capuz fundo com franja de pingentes, barba longa que virou gelo, pele azul-pálida, olhos de luz fria, um orbe de geada
+    na mão esquerda e um cajado torto com cristal preso por raízes na direita. Pivôs humanos (corcunda: cabeça baixa)."""
+    robe = mat('HermitRobe', '#3f4a5a')
+    robeD = mat('HermitRobeDark', '#2c3441')
+    pelt = mat('HermitPelt', '#d9dcd6')
+    peltD = mat('HermitPeltShade', '#aeb2ad')
+    skin = mat('HermitSkin', '#9fb4c4')
+    hair = mat('HermitBeard', '#e6eef2')
+    ice = mat('HermitIce', '#bfe0ee', rough=0.3)
+    rope = mat('HermitRope', '#8a7457')
+    wood = mat('HermitStaff', '#4e3a2a')
+    eye = mat('HermitEyeGlow', '#a6f0ff', emit=4.0)
+    orb = mat('HermitOrbGlow', '#7fdcff', emit=5.0)
+    P = hparts(1.0)
+    b = P['Body']
+    # manto até o chão, com corcunda (o peito avança, as costas sobem)
+    loft(b, [(0, 0.02, 0.0, 0.36, 0.32, 2.3), (0, 0.02, 0.3, 0.32, 0.28, 2.3), (0, 0.01, 0.62, 0.26, 0.22, 2.3),
+             (0, 0.0, 0.86, 0.22, 0.19, 2.3), (0, 0.02, 1.08, 0.24, 0.21, 2.3), (0, 0.06, 1.24, 0.24, 0.22, 2.3),
+             (0, 0.04, 1.34, 0.19, 0.17, 2.3), (0, 0.0, 1.38, 0.08, 0.07, 2.2)],
+         [robeD, robe, robe, robe, robe, robe, robe], n=16)
+    rnd = random.Random(23)
+    for k in range(9):   # barra rasgada e congelada, com pingentes
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 9
+        x, y = math.cos(a) * 0.36, 0.02 + math.sin(a) * 0.32
+        b.ico((x, y, 0.06), (0.07, 0.07, 0.05), ice, jit=0.35, seed=230 + k)
+        b.seg((x * 1.02, y * 1.02, 0.1), (x * 1.04, y * 1.04, 0.0), 0.02, ice, w2=0.004)
+        b.seg((x * 0.96, y * 0.96, 0.32), (x * 1.0, y * 1.0, 0.12 + rnd.random() * 0.06), 0.03, robeD, w2=0.012, d=0.012)
+    # pele branca sobre os ombros, com a corcunda marcada e a barra caindo mais nas costas
+    loft(b, [(0, 0.08, 1.0, 0.27, 0.27, 2.0), (0, 0.07, 1.12, 0.3, 0.28, 2.0), (0, 0.07, 1.25, 0.3, 0.27, 2.0),
+             (0, 0.05, 1.34, 0.25, 0.21, 2.0), (0, 0.02, 1.4, 0.15, 0.12, 2.0), (0, 0.01, 1.42, 0.0, 0.0)],
+         [peltD, pelt, pelt, pelt, pelt], n=18)
+    for k in range(14):  # mechas da pele, mais longas atrás
+        a = -math.pi / 2 + 2 * math.pi * (k + 0.5) / 14
+        ca, sa = math.cos(a), math.sin(a)
+        z0 = 1.08 - 0.08 * max(0.0, sa)
+        r0x, r0y = 0.28, 0.27
+        b.seg((ca * r0x, 0.08 + sa * r0y, z0 + 0.04), (ca * (r0x + 0.03), 0.08 + sa * (r0y + 0.03), z0 - 0.1 - 0.04 * (k % 3)),
+              0.07, pelt if k % 2 else peltD, w2=0.012, d=0.03)
+    # corda na cintura com amuletos e bolsa
+    loft(b, [(0, 0.0, 0.83, 0.225, 0.195, 2.3), (0, 0.0, 0.87, 0.225, 0.195, 2.3)], rope, n=16)
+    b.seg((0.05, -0.19, 0.84), (0.07, -0.2, 0.62), 0.012, rope)
+    b.gem((0.07, -0.21, 0.6), 0.03, 0.05, ice)
+    b.seg((-0.06, -0.19, 0.84), (-0.08, -0.2, 0.7), 0.012, rope)
+    blob(b, (-0.08, -0.2, 0.68), 0.025, peltD, n=8, rings=4, sq=(1.0, 0.7, 1.2))
+    loft(b, [(0.2, -0.04, 0.62, 0.0, 0.0), (0.2, -0.04, 0.64, 0.07, 0.05, 2.6), (0.21, -0.04, 0.78, 0.08, 0.055, 2.6),
+             (0.2, -0.04, 0.82, 0.05, 0.035, 2.6)], rope, n=10)                                     # bolsa
+    # braços em mangas largas, mãos azuladas de dedos longos
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.27 * side
+        loft(a, [(x, 0.0, 1.38, 0.08, 0.08, 2.0), (x * 1.04, -0.03, 1.12, 0.09, 0.09, 2.0), (x * 1.06, -0.07, 0.9, 0.12, 0.11, 2.0),
+                 (x * 1.07, -0.09, 0.82, 0.13, 0.12, 2.0)], robe, n=14, caps=False)
+        loft(a, [(x * 1.07, -0.09, 0.82, 0.13, 0.12, 2.2), (x * 1.07, -0.09, 0.81, 0.11, 0.1, 2.2),
+                 (x * 1.07, -0.09, 0.86, 0.05, 0.05, 2.2)], robeD, n=12, caps=False)                   # forro da manga
+        a.seg((x * 1.07, -0.09, 0.86), (x * 1.07, -0.11, 0.74), 0.035, skin, w2=0.03)
+        blob(a, (x * 1.07, -0.12, 0.72), 0.035, skin, n=8, rings=4, sq=(0.8, 1.0, 1.1))
+        for f in (-1, 0, 1):
+            a.seg((x * 1.07 + f * 0.017, -0.13, 0.7), (x * 1.07 + f * 0.022, -0.16, 0.6), 0.011, skin, w2=0.005)
+        a.ico((x * 1.0, 0.02, 1.38), (0.08, 0.07, 0.04), ice, jit=0.3, seed=240 + side)      # geada nos ombros
+    # orbe de geada na mão esquerda, com lascas em volta
+    a = P['ArmL']
+    blob(a, (0.29, -0.2, 0.66), 0.065, orb, n=10, rings=6)
+    for k in range(5):
+        t = 2 * math.pi * k / 5
+        a.gem((0.29 + math.cos(t) * 0.1, -0.2 + math.sin(t) * 0.1, 0.66 + 0.03 * math.sin(3 * t)), 0.018, 0.04, ice)
+    # cajado torto com cristal preso por raízes
+    a = P['ArmR']
+    pts = [(-0.3, -0.16, 0.0), (-0.29, -0.15, 0.5), (-0.3, -0.13, 0.98), (-0.27, -0.14, 1.42), (-0.31, -0.15, 1.78)]
+    for k in range(len(pts) - 1):
+        a.seg(pts[k], pts[k + 1], 0.04 - k * 0.004, wood)
+    for k in range(4):
+        t = 2 * math.pi * k / 4 + 0.4
+        a.seg((-0.31, -0.15, 1.76), (-0.31 + math.cos(t) * 0.09, -0.15 + math.sin(t) * 0.09, 1.92), 0.018, wood, w2=0.006)
+    a.gem((-0.31, -0.15, 1.92), 0.075, 0.16, orb)
+    for k in range(4):
+        a.seg((-0.31 + 0.03 * (k - 1.5), -0.15, 1.72), (-0.31 + 0.035 * (k - 1.5), -0.15, 1.6 - 0.03 * (k % 2)), 0.014, ice, w2=0.003)
+    # pés: botas de pele aparecendo sob o manto
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.11 * side
+        loft(l, [(x, -0.06, 0.0, 0.07, 0.11, 2.4), (x, -0.06, 0.06, 0.07, 0.11, 2.4), (x, -0.03, 0.14, 0.06, 0.08, 2.4),
+                 (x, 0.0, 0.3, 0.06, 0.07, 2.4)], peltD, n=10)
+    # cabeça baixa e projetada: rosto azulado, nariz longo, barba de gelo
+    h = P['Head']
+    blob(h, (0, -0.1, 1.42), 0.1, skin, n=12, rings=7, sq=(0.9, 1.0, 1.15))
+    h.seg((0, -0.19, 1.45), (0, -0.25, 1.38), 0.03, skin, w2=0.012)                         # nariz
+    for xs in (-1, 1):
+        blob(h, (xs * 0.04, -0.185, 1.465), 0.014, eye, n=8, rings=4)
+        h.seg((xs * 0.02, -0.19, 1.49), (xs * 0.075, -0.18, 1.5), 0.016, hair, w2=0.008)     # sobrancelhas
+    loft(h, [(0, -0.16, 1.4, 0.08, 0.05, 2.2), (0, -0.2, 1.3, 0.09, 0.05, 2.2), (0, -0.22, 1.12, 0.06, 0.04, 2.2),
+             (0, -0.23, 0.98, 0.0, 0.0)], hair, n=12)                                         # barba
+    for k in range(5):
+        x = -0.06 + k * 0.03
+        h.seg((x, -0.22, 1.2), (x * 1.2, -0.25, 0.92 - 0.06 * (k % 2)), 0.016, ice, w2=0.003)
+    # capuz fundo, aberto na frente, com pingentes na borda e geada no topo
+    loft(h, [(0, -0.02, 1.26, 0.17, 0.17, 2.3), (0, -0.07, 1.42, 0.16, 0.17, 2.3), (0, -0.06, 1.56, 0.14, 0.15, 2.2),
+             (0, 0.0, 1.64, 0.08, 0.1, 2.2), (0, 0.06, 1.66, 0.0, 0.0)], robe, n=16, arc=(38, 322))
+    loft(h, [(0, -0.03, 1.26, 0.155, 0.155, 2.3), (0, -0.08, 1.42, 0.145, 0.155, 2.3), (0, -0.07, 1.55, 0.125, 0.135, 2.2)],
+         robeD, n=16, arc=(40, 320))
+    for k in range(7):
+        t = (k - 3) / 3
+        x = 0.15 * math.sin(t * 1.1)
+        z = 1.58 - 0.28 * abs(t) ** 1.4
+        h.seg((x, -0.2 + 0.05 * abs(t), z), (x * 1.05, -0.21 + 0.05 * abs(t), z - 0.07 - 0.03 * (k % 2)), 0.014, ice, w2=0.003)
+    h.ico((0, -0.02, 1.62), (0.11, 0.12, 0.05), ice, jit=0.3, seed=250)
+    return finish(name, cat, coll, P, piv={'Head': (0, -0.06, 1.38), 'ArmL': (0.27, 0, 1.36), 'ArmR': (-0.27, 0, 1.36),
+                                         'LegL': (0.11, 0, 0.3), 'LegR': (-0.11, 0, 0.3)})
+
+
+def build_eremita():
+    """Monta o Eremita da Geada na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = eremita_geada(c)
+    r.location = (78, 10, 0)
+    midpoly(r, level=0, sharp_deg=60)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""

@@ -38,6 +38,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Serpe de Geada (Direção 2.0, `kezor_monsters2.py`, id 16; Body → Head, WingL, WingR) | Monsters/SerpeGeada.fbx | 9 225 |
 | Vigia de Gelo Rubro (Direção 2.0, `kezor_monsters2.py`, id 14; pivôs do golem) | Monsters/VigiaGeloRubro.fbx | 2 088 |
 | Ossada Congelada (Direção 2.0, `kezor_monsters2.py`, id 15; pivôs humanos) | Monsters/OssadaCongelada.fbx | 6 930 |
+| Eremita da Geada (Direção 2.0, `kezor_monsters2.py`, id 23; pivôs humanos, corcunda) | Monsters/EremitaGeada.fbx | 6 996 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -513,3 +514,6 @@ Vigia de Gelo Rubro (`build_vigia()` + `export_v2(['VigiaGeloRubro'])`): antes o
 Ossada Congelada (`build_ossada_congelada()` + `export_v2(['OssadaCongelada'])`): antes a ossada recolorida de azul. Um
 explorador morto no gelo: costelas com couraça de gelo, ombreiras de cristal, manto de pele rasgado com pingentes, mandíbula
 caída, olhos de luz fria e picareta velha. Prévia: `Art/previews/ossada_congelada.png`.
+Eremita da Geada (`build_eremita()` + `export_v2(['EremitaGeada'])`): antes a bruxa do pântano pintada de azul. Velho
+corcunda em manto de lã com pele branca nos ombros, capuz fundo com pingentes, barba que virou gelo, orbe de geada na mão
+esquerda e cajado torto com cristal. Prévia: `Art/previews/eremita_geada.png`. No Pico faltam o Brutamontes (22) e a Rainha (56).
