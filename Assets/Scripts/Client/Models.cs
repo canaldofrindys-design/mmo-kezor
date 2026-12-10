@@ -188,7 +188,7 @@ namespace Kezor.Client
             { 6, "Monsters/RastejanteTurfa" }, { 7, "Monsters/BruxaJunco" }, { 8, "Monsters/CarnicalAfogado" }, { 9, "Monsters/MariposaFatua" },
             { 10, "Monsters/SentinelaVidro" }, { 11, "Monsters/AranhaObsidiana" }, { 12, "Monsters/EspectroVitreo" }, { 52, "Monsters/SoberanoVidroNegro" },
             { 60, "Monsters/EcoSombrio" }, { 61, "Monsters/EcoLuminoso" },
-            { 13, "Monsters/LinceGeada" },   // Direção 2.0: modelo próprio (Art/scripts/kezor_monsters2.py)
+            { 13, "Monsters/LinceGeada" }, { 25, "Monsters/EscorpiaoSal" },   // Direção 2.0: modelos próprios (Art/scripts/kezor_monsters2.py)
         };
 
         /// <summary>
@@ -215,7 +215,6 @@ namespace Kezor.Client
             { 24, (10, new Color(0.8f, 0.92f, 1.15f)) },   // Cavaleiro Hibernal: sentinela de aço frio
             { 56, (12, new Color(1.15f, 1.25f, 1.4f)) },   // Rainha da Geada Eterna: espectro branco e azul
             // Dunas de Sal Rubro (design/gdd/map-salt-dunes.md §3.3), até os modelos próprios
-            { 25, (11, new Color(1.35f, 0.8f, 0.7f)) },    // Escorpião de Sal: aranha vermelho-sal
             { 26, (5, new Color(1.3f, 1.0f, 0.95f)) },     // Gigante de Sal: golem rosa-sal
             { 27, (8, new Color(1.25f, 1.0f, 0.75f)) },    // Nômade Ressequido: carniçal cor de areia
             { 28, (7, new Color(1.3f, 0.8f, 0.65f)) },     // Vidente das Areias: bruxa vermelho-areia

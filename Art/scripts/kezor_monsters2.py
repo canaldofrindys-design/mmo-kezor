@@ -3,6 +3,7 @@
 # → heroes3) no mesmo namespace. Anatomia por loft (formas orgânicas) e passe mid poly.
 # Hierarquia igual à do lobo: Body → Head, Leg0..Leg3 (0 = dianteira esq., 1 = dianteira dir., 2 = traseira esq., 3 = traseira dir.).
 import math, random
+from mathutils import Vector
 
 
 # ================================================================ Lince da Geada (id 13, Pico da Geada Eterna)
@@ -99,4 +100,101 @@ def build_lince():
     r = lince(c)
     r.location = (50, 10, 0)
     midpoly(r, level=1, sharp_deg=70)   # uma subdivisão: pelagem arredondada (~10 mil tris)
+    return r.name
+
+
+# ================================================================ Escorpião de Sal (id 25, Dunas de Sal Rubro)
+def escorpiao(coll, name='EscorpiaoSal', cat='Monsters'):
+    """Escorpião do tamanho de um cavalo, carapaça vermelho-sal com crostas de sal branco, pinças pesadas e a cauda em arco
+    com o ferrão aceso. Hierarquia da aranha: Body → Leg0..Leg7 (0–3 lado esquerdo +X, 4–7 direito, da frente para trás)."""
+    shell = mat('ScorpShell', '#9a5246')
+    shellD = mat('ScorpShellDark', '#6a3630')
+    shellL = mat('ScorpShellLight', '#b8705f')
+    salt = mat('ScorpSaltCrust', '#e4dacd')
+    eye = mat('ScorpEyeGlow', '#ffcf8a', emit=3.0)
+    sting = mat('ScorpStingGlow', '#ffb070', emit=3.5)
+    claw = mat('ScorpClawTip', '#2e2220')
+
+    b = B()
+    # cefalotórax + abdômen em placas (loft deitado: z local = de trás para a frente)
+    b.tf(loc=(0, 0.5, 0.42), rot=(90, 0, 0))
+    plates = [(0, 0.0, 0.0, 0.0, 0.0), (0, 0.0, 0.03, 0.16, 0.1, 2.2)]
+    for k in range(6):   # seis anéis do abdômen, cada um com uma "aba"
+        z = 0.08 + k * 0.12
+        r = 0.2 + k * 0.025
+        plates += [(0, 0.0, z, r, 0.12 + k * 0.006, 2.4), (0, 0.01, z + 0.07, r + 0.02, 0.13 + k * 0.006, 2.4)]
+    plates += [(0, 0.01, 0.86, 0.33, 0.15, 2.5), (0, 0.0, 1.0, 0.3, 0.14, 2.5), (0, -0.01, 1.08, 0.22, 0.1, 2.3), (0, -0.02, 1.12, 0.0, 0.0)]
+    mats = []
+    for k in range(len(plates) - 1):
+        mats.append(shellD if k in (1, 3, 5, 7, 9, 11) else shell)
+    loft(b, plates, mats, n=14)
+    b.reset()
+    # crostas de sal sobre as placas e o escudo da cabeça
+    rnd = random.Random(25)
+    for i in range(16):
+        x = (rnd.random() - 0.5) * 0.36
+        y = -0.55 + rnd.random() * 0.95
+        b.ico((x, y, 0.54 + rnd.random() * 0.03), (0.04 + rnd.random() * 0.03, 0.04 + rnd.random() * 0.03, 0.025), salt, jit=0.3, seed=i)
+    # olhos (dois no alto, quatro nos lados)
+    for x in (-0.04, 0.04):
+        blob(b, (x, -0.5, 0.56), 0.02, eye, n=8, rings=4)
+    for x in (-0.16, -0.13, 0.13, 0.16):
+        blob(b, (x, -0.58, 0.5), 0.012, eye, n=6, rings=3)
+    # quelíceras
+    for xs in (-1, 1):
+        b.seg((xs * 0.05, -0.62, 0.42), (xs * 0.04, -0.7, 0.38), 0.04, shellD, w2=0.02)
+    # pinças: braço em três partes e garra dupla
+    for xs in (-1, 1):
+        p0 = (xs * 0.22, -0.48, 0.42)
+        p1 = (xs * 0.48, -0.66, 0.46)
+        p2 = (xs * 0.4, -0.98, 0.42)
+        b.seg(p0, p1, 0.09, shell, w2=0.07)
+        b.seg(p1, p2, 0.08, shell, w2=0.07)
+        loft(b, [(p2[0], p2[1], p2[2] - 0.08, 0.0, 0.0), (p2[0], p2[1] - 0.02, p2[2] - 0.06, 0.1, 0.075, 2.2),
+                 (p2[0], p2[1] - 0.06, p2[2], 0.16, 0.1, 2.2), (p2[0], p2[1] - 0.1, p2[2] + 0.05, 0.1, 0.07, 2.2),
+                 (p2[0], p2[1] - 0.12, p2[2] + 0.08, 0.0, 0.0)], [shellL, shell, shell, shellD], n=12)
+        tip = (p2[0] + xs * 0.04, p2[1] - 0.32, p2[2] + 0.02)
+        b.seg((p2[0] + xs * 0.05, p2[1] - 0.12, p2[2]), tip, 0.06, shell, w2=0.01, d=0.05, d2=0.01)
+        b.seg((p2[0] - xs * 0.05, p2[1] - 0.12, p2[2]), (tip[0] - xs * 0.07, tip[1] + 0.03, tip[2]), 0.045, shellD, w2=0.01, d=0.04, d2=0.01)
+        b.seg((tip[0], tip[1] + 0.02, tip[2]), (tip[0], tip[1] - 0.02, tip[2]), 0.012, claw)
+    # cauda em arco: cinco segmentos subindo e curvando para a frente, ferrão aceso
+    pts = []
+    for i in range(7):
+        t = i / 6
+        a = math.radians(-10 + t * 200)
+        pts.append((0, 0.58 + math.sin(a) * 0.22 - t * 0.38, 0.5 + (1 - math.cos(a)) * 0.42))
+    for i in range(6):
+        w = 0.13 - i * 0.012
+        b.seg(pts[i], pts[i + 1], w, shell if i % 2 == 0 else shellD, w2=w * 0.85, d=w * 0.9)
+        blob(b, pts[i + 1], w * 0.55, shellD, n=8, rings=4)
+    tail = pts[-1]
+    blob(b, tail, 0.09, shellL, n=10, rings=5, sq=(0.8, 1.0, 1.2))
+    b.seg(tail, (0, tail[1] - 0.16, tail[2] - 0.12), 0.05, sting, w2=0.004)
+    # pernas: quatro de cada lado, finas e articuladas
+    parts = []
+    yaw = [-40, -10, 18, 45]
+    for i in range(8):
+        side = 1 if i < 4 else -1
+        k = i % 4
+        a = math.radians(yaw[k])
+        p = Vector((side * 0.2, -0.3 + 0.15 * k, 0.4))
+        o = Vector((side * math.cos(a), math.sin(a), 0))
+        knee = p + o * 0.26 + Vector((0, 0, 0.16))
+        ankle = p + o * 0.48 + Vector((0, 0, -0.1))
+        foot = p + o * 0.56 + Vector((0, 0, -0.38))
+        l = B()
+        l.seg(p, knee, 0.06, shell, w2=0.05)
+        blob(l, tuple(knee), 0.035, shellD, n=8, rings=4)
+        l.seg(knee, ankle, 0.05, shellL, w2=0.04)
+        l.seg(ankle, foot, 0.04, shellD, w2=0.008)
+        parts.append(('Leg%d' % i, l, tuple(p)))
+    return finish_custom(name, cat, coll, b, parts)
+
+
+def build_escorpiao():
+    """Monta o Escorpião de Sal na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = escorpiao(c)
+    r.location = (53, 10, 0)
+    midpoly(r, level=1, sharp_deg=70, skip=tuple('Leg%d' % i for i in range(8)))   # pernas finas sem subdivisão
     return r.name

@@ -31,6 +31,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Ferreiro Bram | Npcs/FerreiroBram.fbx | 512 |
 | Sentinela Orvo | Npcs/SentinelaOrvo.fbx | 636 |
 | Lince da Geada (Direção 2.0, `kezor_monsters2.py`, id 13; Body → Head, Leg0..Leg3) | Monsters/LinceGeada.fbx | 9 856 |
+| Escorpião de Sal (Direção 2.0, `kezor_monsters2.py`, id 25; Body → Leg0..Leg7) | Monsters/EscorpiaoSal.fbx | 8 890 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -485,3 +486,6 @@ obstáculo no servidor, `WorldBuilder.BuildCraftBench` no cliente). Prévia com 
 pintado de azul. Tronco, cabeça e pernas por loft, colar de pelos no rosto, orelhas com tufo, patas de neve, rosetas e
 cristais de geada na espinha; uma subdivisão no passe mid poly. Saiu de `MonsterSkins` e entrou em `MonsterModels`.
 Prévia: `Art/previews/lince_geada.png`.
+Escorpião de Sal (`build_escorpiao()` + `export_v2(['EscorpiaoSal'])`): antes uma aranha recolorida. Carapaça em placas com
+crostas de sal, pinças pesadas, cauda em arco com ferrão aceso; mesma hierarquia da aranha (Leg0..Leg7), pernas sem
+subdivisão. Prévia: `Art/previews/escorpiao_sal.png`.
