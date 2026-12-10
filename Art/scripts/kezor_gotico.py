@@ -346,11 +346,17 @@ def sarcofago(coll, name='Sarcofago'):
 
 def build_gotico():
     """Monta as cinco peças na coleção Environment, enfileiradas, e devolve os nomes."""
-    c = collection('Environment')
-    out = []
-    for i, fn in enumerate((mausoleu, estatua_carpideira, anjo_cemiterio, lampiao_ferro, sarcofago)):
-        r = fn(c)
-        r.location = (480 + i * 8, 0, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        out = []
+        for i, fn in enumerate((mausoleu, estatua_carpideira, anjo_cemiterio, lampiao_ferro, sarcofago)):
+            r = fn(c)
+            r.location = (480 + i * 8, 0, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

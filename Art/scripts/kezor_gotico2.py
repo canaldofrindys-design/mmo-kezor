@@ -268,12 +268,18 @@ def braseiro_gotico(coll, name='BraseiroGotico'):
 
 def build_gotico2():
     """Monta as dez peças na coleção Environment, enfileiradas, e devolve os nomes."""
-    c = collection('Environment')
-    out = []
-    fns = (lapide1, lapide2, lapide3, lapide4, lapide5, obelisco_runico, forca, candelabro, estandarte_rasgado, braseiro_gotico)
-    for i, fn in enumerate(fns):
-        r = fn(c)
-        r.location = (480 + i * 4, 12, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        out = []
+        fns = (lapide1, lapide2, lapide3, lapide4, lapide5, obelisco_runico, forca, candelabro, estandarte_rasgado, braseiro_gotico)
+        for i, fn in enumerate(fns):
+            r = fn(c)
+            r.location = (480 + i * 4, 12, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

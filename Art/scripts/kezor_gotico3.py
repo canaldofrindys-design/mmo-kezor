@@ -253,12 +253,18 @@ def velas_chao(coll, name='VelasChao'):
 
 def build_gotico3():
     """Monta as oito peças na coleção Environment, enfileiradas, e devolve os nomes."""
-    c = collection('Environment')
-    out = []
-    fns = (arco_ogival, arco_ogival_quebrado, muro_ruina, coluna_ruina, coluna_inteira, caixao, pilha_cranios, velas_chao)
-    for i, fn in enumerate(fns):
-        r = fn(c)
-        r.location = (480 + i * 7, 24, 0)
-        midpoly(r, level=0, sharp_deg=35)
-        out.append(r.name)
-    return out
+    # Facetado (sem arredondar): mantém o prop dentro do orçamento de triângulos.
+    global ROUND
+    old, ROUND = ROUND, False
+    try:
+        c = collection('Environment')
+        out = []
+        fns = (arco_ogival, arco_ogival_quebrado, muro_ruina, coluna_ruina, coluna_inteira, caixao, pilha_cranios, velas_chao)
+        for i, fn in enumerate(fns):
+            r = fn(c)
+            r.location = (480 + i * 7, 24, 0)
+            midpoly(r, level=0, sharp_deg=35)
+            out.append(r.name)
+        return out
+    finally:
+        ROUND = old

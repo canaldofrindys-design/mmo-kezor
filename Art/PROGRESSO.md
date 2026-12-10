@@ -157,24 +157,24 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Capim de duna (Direção 2.0, `kezor_chao_aberto.py`) | Environment/CapimDuna.fbx | 644 |
 | Monte de feno (Direção 2.0, `kezor_feno_varal.py`, refeito) | Environment/Feno.fbx | 520 |
 | Varal de quintal (Direção 2.0, `kezor_feno_varal.py`, refeito) | Environment/Varal.fbx | 441 |
-| Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
-| Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
-| Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
-| Lampião de ferro (Direção 2.0, `kezor_gotico.py`) | Environment/LampiaoFerro.fbx | 3 068 |
-| Sarcófago (Direção 2.0, `kezor_gotico.py`, masmorras) | Environment/Sarcofago.fbx | 4 336 |
-| Lápides 1–5 (Direção 2.0, `kezor_gotico2.py`, cemitérios) | Environment/Lapide1..5.fbx | 324–2 288 |
-| Obelisco rúnico (Direção 2.0, `kezor_gotico2.py`) | Environment/ObeliscoRunico.fbx | 3 392 |
-| Forca com gaiola (Direção 2.0, `kezor_gotico2.py`) | Environment/Forca.fbx | 3 130 |
-| Candelabro (Direção 2.0, `kezor_gotico2.py`) | Environment/Candelabro.fbx | 2 252 |
-| Estandarte rasgado (Direção 2.0, `kezor_gotico2.py`) | Environment/EstandarteRasgado.fbx | 1 872 |
-| Braseiro gótico (Direção 2.0, `kezor_gotico2.py`) | Environment/BraseiroGotico.fbx | 854 |
-| Arco ogival (Direção 2.0, `kezor_gotico3.py`, ruínas) | Environment/ArcoOgival.fbx | 3 516 |
-| Arco ogival quebrado (Direção 2.0, `kezor_gotico3.py`) | Environment/ArcoOgivalQuebrado.fbx | 2 796 |
-| Muro em ruína com lanceta (Direção 2.0, `kezor_gotico3.py`) | Environment/MuroRuina.fbx | 6 596 |
-| Coluna partida / inteira (Direção 2.0, `kezor_gotico3.py`) | Environment/ColunaRuina.fbx, ColunaInteira.fbx | 1 252 / 3 028 |
-| Caixão (Direção 2.0, `kezor_gotico3.py`) | Environment/Caixao.fbx | 1 060 |
-| Pilha de crânios (Direção 2.0, `kezor_gotico3.py`) | Environment/PilhaCranios.fbx | 3 048 |
-| Velas no chão (Direção 2.0, `kezor_gotico3.py`) | Environment/VelasChao.fbx | 1 536 |
+| Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 3 024 |
+| Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 1 186 |
+| Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 1 666 |
+| Lampião de ferro (Direção 2.0, `kezor_gotico.py`) | Environment/LampiaoFerro.fbx | 748 |
+| Sarcófago (Direção 2.0, `kezor_gotico.py`, masmorras) | Environment/Sarcofago.fbx | 1 424 |
+| Lápides 1–5 (Direção 2.0, `kezor_gotico2.py`, cemitérios) | Environment/Lapide1..5.fbx | 74–272 |
+| Obelisco rúnico (Direção 2.0, `kezor_gotico2.py`) | Environment/ObeliscoRunico.fbx | 720 |
+| Forca com gaiola (Direção 2.0, `kezor_gotico2.py`) | Environment/Forca.fbx | 682 |
+| Candelabro (Direção 2.0, `kezor_gotico2.py`) | Environment/Candelabro.fbx | 652 |
+| Estandarte rasgado (Direção 2.0, `kezor_gotico2.py`) | Environment/EstandarteRasgado.fbx | 416 |
+| Braseiro gótico (Direção 2.0, `kezor_gotico2.py`) | Environment/BraseiroGotico.fbx | 326 |
+| Arco ogival (Direção 2.0, `kezor_gotico3.py`, ruínas) | Environment/ArcoOgival.fbx | 684 |
+| Arco ogival quebrado (Direção 2.0, `kezor_gotico3.py`) | Environment/ArcoOgivalQuebrado.fbx | 492 |
+| Muro em ruína com lanceta (Direção 2.0, `kezor_gotico3.py`) | Environment/MuroRuina.fbx | 956 |
+| Coluna partida / inteira (Direção 2.0, `kezor_gotico3.py`) | Environment/ColunaRuina.fbx, ColunaInteira.fbx | 548 / 1 044 |
+| Caixão (Direção 2.0, `kezor_gotico3.py`) | Environment/Caixao.fbx | 148 |
+| Pilha de crânios (Direção 2.0, `kezor_gotico3.py`) | Environment/PilhaCranios.fbx | 1 976 |
+| Velas no chão (Direção 2.0, `kezor_gotico3.py`) | Environment/VelasChao.fbx | 640 |
 | Pilar afogado (Direção 2.0, `kezor_afogador.py`, Pântano Lúgubre) | Environment/PilarAfogado.fbx | 1 952 |
 | Altar do Afogador (Direção 2.0, `kezor_afogador.py`) | Environment/AltarAfogador.fbx | 5 516 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
@@ -1032,4 +1032,4 @@ de neve soprada na Escarpa e no Pico, longe das fendas, das agulhas, dos portais
 capim seco com hastes de semente nas Dunas, longe dos poços de sal, das colunas e das muralhas do templo. Prévia:
 `Art/previews/chao_planaltos.png`.
 
-**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho.
+**Orçamento de triângulos (Direção 2.0).** Os doze props novos de cenário passaram do limite da bíblia de arte para objetos pequenos (50–800). Agora são montados facetados, sem o arredondamento das peças, o que combina com o estilo mid poly e corta de 1,5× a 6× os triângulos (a catapulta caiu de 6 672 para 1 708, o suporte de armas de 3 268 para 476). Como espalhamos centenas de samambaias e flores pelo Vale, isso pesa direto no desempenho. A camada gótica (`kezor_gotico.py`, `kezor_gotico2.py`, `kezor_gotico3.py`, 23 peças) passou pelo mesmo corte: o mausoléu foi de 22 232 para 3 024 triângulos (dentro do limite de prédio) e o muro em ruína de 8 508 para 956. Prévia: `Art/previews/gotico_facetado.png`.
