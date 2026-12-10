@@ -901,3 +901,10 @@ na argola do pingente: a lanterninha do lume acesa, a pedra de cinza com a runa 
 de ferro e o sol de sal com raios de cristal. No chão saem por `Models.LootModelPath` (escala 2,2 para ler na câmera), e os ícones
 vêm do mesmo render (`Art/icons/items/item_600` a `610`; 600–607 trocam os desenhos 2D no atlas, 608–610 ganham casas livres).
 Prévia: `Art/previews/joias_folha.png`.
+
+Ícones de skills (`IconBaker`, desenho 2D): o atlas `UI/Icons/skills.png` tinha só 30 das 53 skills (as da Direção 2.0 e as
+de arma mostravam só o nome). O gerador ganhou desenhos de cura (cruz; o sino com as ondas da badalada para a Invocadora, três
+ondas quando cura o grupo), de provocação (escudo com o grito) e uma tabela por id para as skills que repetiriam o símbolo da
+classe: chama, onda, raio, queda de astro, redemoinho e espíritos para a Arcanista; golpe descendente, machado, lança, escudo e
+redemoinho para as skills de arma (fundo bronze quando servem a várias classes). O atlas foi refeito com as 53, no mesmo
+empacotamento do "Gerar ícones" (o mesmo código, rodado fora do Unity). Prévia: `Art/previews/icones_skills.png`.
