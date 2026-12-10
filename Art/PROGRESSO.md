@@ -123,6 +123,11 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Anel do Ossário (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AnelOssario.fbx | 308 |
 | Amuleto da Miragem de Sal (Direção 2.0, `kezor_joias.py`) | Loot/Joia_AmuletoMiragemSal.fbx | 1 824 |
 | Selo do Rei Partido (Direção 2.0, `kezor_joias.py`) | Loot/Joia_SeloReiPartido.fbx | 268 |
+| Costelas de fera colossal (Direção 2.0, `kezor_dunas.py`) | Environment/CostelasGigante.fbx | 16 238 |
+| Crânio de fera colossal (Direção 2.0, `kezor_dunas.py`) | Environment/CranioGigante.fbx | 2 750 |
+| Marco de arenito (Direção 2.0, `kezor_dunas.py`) | Environment/MarcoArenito.fbx | 1 240 |
+| Arbusto seco (Direção 2.0, `kezor_dunas.py`) | Environment/ArbustoSeco.fbx | 1 172 |
+| Ossos espalhados (Direção 2.0, `kezor_dunas.py`) | Environment/OssosEspalhados.fbx | 1 778 |
 | Mausoléu (Direção 2.0, `kezor_gotico.py`, camada gótica dos mapas) | Environment/Mausoleu.fbx | 22 232 |
 | Estátua carpideira (Direção 2.0, `kezor_gotico.py`) | Environment/EstatuaCarpideira.fbx | 3 508 |
 | Anjo do cemitério (Direção 2.0, `kezor_gotico.py`) | Environment/AnjoCemiterio.fbx | 4 564 |
@@ -908,3 +913,10 @@ ondas quando cura o grupo), de provocação (escudo com o grito) e uma tabela po
 classe: chama, onda, raio, queda de astro, redemoinho e espíritos para a Arcanista; golpe descendente, machado, lança, escudo e
 redemoinho para as skills de arma (fundo bronze quando servem a várias classes). O atlas foi refeito com as 53, no mesmo
 empacotamento do "Gerar ícones" (o mesmo código, rodado fora do Unity). Prévia: `Art/previews/icones_skills.png`.
+
+Dunas de Sal Rubro (`kezor_dunas.py`: `build_dunas()` + `export_v2(DUNAS)`): o mapa só tinha poços, colunas de sal e o templo, e
+o resto era pedra e tronco de pântano tingidos de areia. Agora há ossadas de feras colossais nas encostas perto da borda (três
+costelas de ~9 m, deitadas de bruços e meio enterradas, com costelas partidas e dunas no pé; três crânios afundados com um chifre
+inteiro e outro quebrado), nove marcos de arenito comidos pelo vento com uma runa de sal acesa, e o espalhamento troca o tronco e
+a árvore de pântano por arbustos secos de espinhos e ossos soltos. Os marcos evitam poços, templo, portais, a chegada e o centro
+dos grupos de monstros (`WorldBuilder.BuildDuneLandmarks`); sem os modelos, o mapa volta ao que era. Prévia: `Art/previews/dunas_marcos.png`.
