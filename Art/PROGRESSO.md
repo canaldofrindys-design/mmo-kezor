@@ -193,7 +193,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Árvore de copa | Environment/ArvoreCopa.fbx | 116 |
 | Árvore morta (refeita na Direção 2.0, `kezor_mortas.py`) | Environment/ArvoreMorta.fbx | 1 667 |
 | Toco do pântano (refeito na Direção 2.0, `kezor_mortas.py`) | Environment/TocoPantano.fbx | 616 |
-| Pedra | Environment/Pedra.fbx | 40 |
+| Pedra (refeita na Direção 2.0, `kezor_pedra.py`) | Environment/Pedra.fbx | 320 |
 
 Pré-visualizações: `Art/previews/Classes.png`, `Npcs.png`, `Monsters.png` e `Environment.png`.
 
@@ -1004,3 +1004,8 @@ aparecem em quase todo mapa (pântanos, Vale, Escarpa, Pico, dunas) eram um tron
 agora tem tronco torto contínuo (tubo sem emendas), raízes abertas, galhos que se ramificam duas vezes e quebram em ponta e um
 galho caído no pé; o toco tem topo lascado com miolo podre, raízes em contraforte, musgo de turfa e orelhas-de-pau. Mesmo nome,
 tamanho e pivô dos antigos, então entram no lugar sem mudar código. Prévia: `Art/previews/arvore_toco_mortos.png`.
+
+Pedra genérica refeita (`kezor_pedra.py`: `build_pedra()` + `export_v2(PEDRA)`): a pedra tingida das dunas, da Escarpa, do Pico,
+dos pântanos e do entulho da Cidadela era um bloco de 40 triângulos; agora é um rochedo facetado partido por uma rachadura funda,
+com a lasca solta encostada, uma pedra média e seixos no pé, em cinzas neutros para o tingimento de cada mapa. Mesmo tamanho e
+pivô. Prévia: `Art/previews/pedra_refeita.png`.
