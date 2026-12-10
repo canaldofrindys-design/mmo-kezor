@@ -21,6 +21,12 @@ Online clássico (`docs/MECANICAS_MU.md`; as seções das outras classes ficaram
 **Modelo do herói** (2026-12-10): cavaleiro sombrio de capa rasgada (gerado no Tripo, esqueleto Mixamo), convertido por
 `Art/scripts/kezor_cavaleiro.py`: pose neutra, capa que voava cortada, cores da textura passadas para a cor de vértice,
 pesos dos ossos Mixamo somados nos 15 ossos do jogo e as juntas do modelo marcadas (o SkinRig e a arma na mão usam elas).
+Correção de 2026-12-10 (o herói estava escuro, borrado e andava torto): o jogo usa as texturas do próprio modelo
+(`Resources/Models/Textures/<nome>_Base/_Normal/_Mask`, caminho `_UseMaps` do Kezor/LowPoly, `ModelLibrary.MappedMaterial`);
+o script endireita quadril, coluna e ombros, gira a cabeça para a frente (vinha virada 90°), deixa pernas e pés retos e
+calcula os pesos das pernas pela altura com as juntas padrão do jogo (o esqueleto do Tripo tinha a perna esquerda 10% mais curta).
+Pedaços da capa presos aos braços e às pernas passam para o peito e o quadril. Não é T-pose: o esqueleto do jogo
+(`Anim/Heroi.txt`) tem os braços para baixo no repouso, e o modelo segue esse repouso.
 A capa tem 3 ossos próprios (Cape0..2) e balança por mola no cliente (`CapeSway.cs`, só visual): andar e correr
 levantam a capa para trás (até 55°), andar de lado e virar jogam a barra para o lado (até 28°), parado ela ondula de leve;
 para a frente ela não passa de 4°, então não atravessa as pernas. Sem física da Unity: algumas contas por herói por quadro.
