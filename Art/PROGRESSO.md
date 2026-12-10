@@ -73,6 +73,10 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Arco da Vigília (Direção 2.0, `kezor_vigilia.py`, portões das ondas) | Environment/ArcoVigilia.fbx | 7 130 |
 | Trono da Rainha (Direção 2.0, `kezor_tronos.py`, cume do Pico, mapa 7) | Environment/TronoGelo.fbx | 2 548 |
 | Trono do Tirano (Direção 2.0, `kezor_tronos.py`, Templo de Sal, mapa 8) | Environment/TronoSal.fbx | 6 080 |
+| Portão do cerco (Direção 2.0, `kezor_cerco.py`, estrutura 0) | Environment/CercoPortao.fbx | 10 824 |
+| Estátua guardiã (Direção 2.0, `kezor_cerco.py`, estrutura 1) | Environment/CercoEstatua.fbx | 3 592 |
+| Torre de guarda (Direção 2.0, `kezor_cerco.py`, estrutura 2) | Environment/CercoTorre.fbx | 18 462 |
+| Pedra da Vida (Direção 2.0, `kezor_cerco.py`, estrutura 3) | Environment/CercoPedraVida.fbx | 950 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Capitão Varek, da Fortaleza (Direção 2.0, `kezor_varek.py`, NPC do cerco; anatomia v3 + mid poly) | Npcs/CapitaoVarek.fbx | 10 928 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -683,3 +687,10 @@ brotando do estrado de rocha, mais do lado do vento. O do Tirano de Sal Rubro é
 assento de sal com manta desbotada, braços de arenito com crânios de chacal, encosto de laje de topo quebrado rasgado por colunas
 de sal, um sol rachado em baixo-relevo aceso no meio e um estandarte rasgado. Os dois olham para o oeste, de onde se chega
 (`WorldBuilder.PlaceThrone`). Prévias: `Art/previews/trono_gelo.png` e `Art/previews/trono_sal.png`.
+Estruturas do cerco (`kezor_cerco.py`: `build_cerco()` + `export_v2(['CercoPortao', 'CercoEstatua', 'CercoTorre', 'CercoPedraVida'])`):
+as quatro entidades da Fortaleza que podem ser derrubadas deixam de ser caixas (`Models.Structure` fica com elas de reserva). O
+portão tem duas folhas de tábuas com cintas, cravos, escoras e argolas de ferro, dentes embaixo, a torre da Fortaleza em brasa e a
+verga de pedra; a estátua é um guerreiro de pedra de capa e elmo fechado com olhos de brasa, mãos no pomo da espada cravada e
+rachaduras acesas; a torre tem fiadas de blocos desencontrados, cinta, mísulas, ameias, seteiras acesas, porta reforçada e braseiro;
+a Pedra da Vida é um menir com veios de brasa, anéis entalhados e uma brasa viva no topo. A frente fica em -Z no Unity, como nas
+caixas. Prévias: `Art/previews/cerco_*.png`.

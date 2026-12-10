@@ -298,6 +298,12 @@ namespace Kezor.Client
             return rig;
         }
 
+        /// <summary>Estrutura do cerco → FBX em Resources/Models (índice = tipo: portão, estátua, torre, Pedra da Vida).</summary>
+        private static readonly string[] StructureModels =
+        {
+            "Environment/CercoPortao", "Environment/CercoEstatua", "Environment/CercoTorre", "Environment/CercoPedraVida",
+        };
+
         /// <summary>
         /// Estrutura do cerco (castle-siege.md §3.3) na paleta da Fortaleza (<c>fortaleza_cinzarrubra</c>, art bible §6): portão (0) de
         /// ferro com batente de pedra que fecha o vão de 8 m da muralha, estátua guardiã (1) de pedra com olhos de brasa num pedestal,
@@ -307,6 +313,14 @@ namespace Kezor.Client
         public static Rig Structure(int kind)
         {
             var rig = NewRig(kind == 0 ? "Portão" : kind == 1 ? "Estátua" : kind == 3 ? "Pedra da Vida" : "Torre", out var body);
+            // modelo do Blender (kezor_cerco.py; frente em -Z como as caixas abaixo, que ficam de reserva sem o FBX)
+            var fbx = ModelLibrary.Instantiate(StructureModels[kind == 0 || kind == 1 || kind == 3 ? kind : 2], rig.Root.name, body);
+            if (fbx != null)
+            {
+                foreach (var r in fbx.GetComponentsInChildren<Renderer>()) rig.Renderers.Add(r);
+                rig.Height = kind == 0 ? 5.5f : kind == 1 ? 4.2f : kind == 3 ? 2.2f : 7f;
+                return rig;
+            }
             var stone = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[2]);
             var mid = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[1]);
             var dark = KezorLook.Hex(KezorPalette.FortalezaCinzarrubra.Muralha[0]);
