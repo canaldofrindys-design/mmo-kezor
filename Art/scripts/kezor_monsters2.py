@@ -2077,6 +2077,90 @@ def build_guardiao():
     return r.name
 
 
+def afogador(coll, name='AfogadorAncestral', cat='Monsters'):
+    """Chefe do Pântano: coisa antiga que mora no fundo, corpo largo de carne preto-esverdeada lisa e brilhante, ventre pálido,
+    manto de algas pendurado dos ombros, cabeça de peixe abissal com boca larga de dentes-agulha e olhos leitosos, mãos de
+    membrana com garras. A peça marcante: uma antena-isca que sai da testa, faz uma curva por cima da cabeça e termina numa luz
+    verde-água que pende na frente do rosto. Pivôs humanos."""
+    skin = mat('DrownerSkin', '#26352e')
+    skinD = mat('DrownerSkinDark', '#18221d')
+    belly = mat('DrownerBelly', '#8a9a88')
+    fin = mat('DrownerFin', '#3a5a4e')
+    algae = mat('Seaweed', '#2f5a3a')
+    fang = mat('Fang', '#e8e2d0')
+    eye = mat('DrownerEye', '#d8e8e0', emit=1.2)
+    lure = mat('DrownerLure', '#7affd8', emit=5.0)
+    P = hparts(1.0)
+    b = P['Body']
+    loft(b, [(0, 0.04, 0.78, 0.0, 0.0), (0, 0.04, 0.8, 0.26, 0.22, 2.0), (0, 0.0, 1.0, 0.34, 0.3, 2.0), (0, 0.0, 1.22, 0.36, 0.28, 2.0),
+             (0, 0.04, 1.42, 0.34, 0.24, 2.0), (0, 0.06, 1.5, 0.16, 0.12, 2.0)], skin, n=18)
+    loft(b, [(0, -0.2, 0.86, 0.0, 0.0), (0, -0.22, 0.9, 0.18, 0.05, 2.0), (0, -0.28, 1.1, 0.24, 0.06, 2.0), (0, -0.25, 1.32, 0.2, 0.05, 2.0),
+             (0, -0.22, 1.4, 0.0, 0.0)], belly, n=14)
+    for k in range(5):   # pregas do ventre
+        z = 0.96 + k * 0.08
+        b.seg((-0.18 + 0.02 * k, -0.29, z), (0.18 - 0.02 * k, -0.29, z), 0.012, skinD, d=0.01)
+    # barbatana dorsal ao longo das costas
+    for k in range(6):
+        z = 0.95 + k * 0.1
+        b.seg((0, 0.26 + 0.02 * math.sin(k), z), (0, 0.44 - 0.02 * k, z + 0.12), 0.1, fin, w2=0.02, d=0.012)
+    # manto de algas nos ombros
+    rnd = random.Random(58)
+    for k in range(16):
+        a = -math.pi / 2 + math.radians(40 + k * 18)
+        ca, sa = math.cos(a), math.sin(a)
+        b.seg((ca * 0.34, 0.04 + sa * 0.24, 1.45), (ca * 0.4, 0.06 + sa * 0.3, 0.75 + 0.25 * rnd.random()), 0.06, algae, w2=0.012, d=0.008)
+    loft(b, [(0, 0.04, 1.38, 0.38, 0.27, 2.0), (0, 0.04, 1.46, 0.36, 0.25, 2.0)], algae, n=18)
+    # braços longos, mãos de membrana
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]; x = 0.36 * side
+        blob(a, (x, 0.02, 1.4), 0.1, skin, n=10, rings=6)
+        loft(a, [(x, 0.02, 1.38, 0.085, 0.085, 2.0), (x * 1.04, 0.0, 1.08, 0.075, 0.075, 2.0), (x * 1.06, -0.04, 0.82, 0.07, 0.07, 2.0),
+                 (x * 1.07, -0.06, 0.7, 0.055, 0.055, 2.0)], skin, n=12)
+        a.seg((x * 1.04 + side * 0.06, 0.02, 1.2), (x * 1.06 + side * 0.12, 0.04, 0.95), 0.12, fin, w2=0.02, d=0.01)   # barbatana do antebraço
+        for f in range(4):
+            t = (f - 1.5) / 1.5
+            p0 = (x * 1.07 + t * 0.04, -0.07, 0.68)
+            p1 = (x * 1.07 + t * 0.1, -0.12, 0.5)
+            a.seg(p0, p1, 0.018, skinD, w2=0.01)
+            a.seg((p1[0], p1[1], p1[2] + 0.01), (p1[0] + t * 0.01, p1[1] - 0.04, p1[2] - 0.06), 0.012, fang, w2=0.003)
+        a.seg((x * 1.07 - 0.06, -0.1, 0.6), (x * 1.07 + 0.06, -0.1, 0.6), 0.1, fin, w2=0.14, d=0.008)                  # membrana
+    # pernas grossas e curtas, pés de nadadeira
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]; x = 0.15 * side
+        loft(l, [(x, 0.0, 0.88, 0.13, 0.13, 2.0), (x, -0.01, 0.5, 0.11, 0.11, 2.0), (x, 0.0, 0.14, 0.09, 0.09, 2.0)], skin, n=12)
+        l.seg((x, -0.02, 0.05), (x * 1.1, -0.28, 0.02), 0.2, fin, w2=0.24, d=0.035)
+    # cabeça de peixe abissal
+    h = P['Head']
+    loft(h, [(0, 0.04, 1.44, 0.16, 0.14, 2.0), (0, -0.06, 1.52, 0.2, 0.2, 2.0), (0, -0.12, 1.64, 0.18, 0.2, 2.0), (0, -0.08, 1.76, 0.12, 0.14, 2.0),
+             (0, -0.02, 1.8, 0.0, 0.0)], skin, n=16)
+    loft(h, [(0, -0.12, 1.44, 0.15, 0.1, 2.0), (0, -0.24, 1.5, 0.17, 0.1, 2.0), (0, -0.28, 1.56, 0.15, 0.06, 2.0)], skinD, n=14)   # mandíbula
+    for k in range(9):   # dentes-agulha
+        t = (k - 4) / 4.0
+        x = t * 0.14
+        y = -0.28 + 0.06 * t * t
+        h.seg((x, y, 1.56), (x * 1.05, y - 0.03, 1.66 - 0.03 * abs(t)), 0.02, fang, w2=0.003)
+        h.seg((x, y + 0.02, 1.6), (x * 1.05, y - 0.02, 1.52), 0.014, fang, w2=0.003)
+    for xs in (-1, 1):
+        blob(h, (xs * 0.15, -0.16, 1.68), 0.045, eye, n=10, rings=5)
+        h.seg((xs * 0.12, -0.04, 1.62), (xs * 0.24, 0.06, 1.66), 0.08, fin, w2=0.015, d=0.01)                 # guelras
+    # antena-isca: sai da testa, curva por cima e pende na frente
+    pts = [(0, -0.12, 1.76), (0, -0.08, 1.95), (0, -0.2, 2.12), (0, -0.4, 2.14), (0, -0.55, 2.02), (0, -0.6, 1.86)]
+    for i in range(len(pts) - 1):
+        h.seg(pts[i], pts[i + 1], 0.04 - i * 0.005, skinD)
+    blob(h, (0, -0.6, 1.8), 0.07, lure, n=12, rings=7, sq=(1.0, 1.0, 1.2))
+    blob(h, (0, -0.6, 1.8), 0.1, fin, n=10, rings=6, sq=(1.0, 1.0, 0.25))
+    return finish(name, cat, coll, P)
+
+
+def build_afogador():
+    """Monta o Afogador Ancestral na coleção Monsters, aplica o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = afogador(c)
+    r.location = (138, 10, 0)
+    midpoly(r, level=0, sharp_deg=55)
+    return r.name
+
+
 # ================================================================ prévia (render das capturas em Art/previews)
 def preview(name, path, ground='#8a6a58', bg=(0.06, 0.045, 0.04), warm=True, lens=60, res=(1200, 1200), dist=1.0):
     """Renderiza só o modelo, com chão, três luzes de área e câmera em 3/4 pela frente; restaura a cena depois."""
