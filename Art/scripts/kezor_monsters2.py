@@ -303,3 +303,88 @@ def build_harpia():
     r.location = (56, 10, 0)
     midpoly(r, level=1, sharp_deg=70, skip=('WingL', 'WingR'))
     return r.name
+
+
+# ================================================================ Cavaleiro Hibernal (id 24, Pico da Geada Eterna)
+def cavaleiro_hibernal(coll, name='CavaleiroHibernal', cat='Monsters'):
+    """Cavaleiro morto que o gelo conservou: armadura de placas azul-aço com geada nas juntas, elmo fechado com a fresta acesa,
+    manto rasgado congelado e montante de lâmina de gelo. Corpo humano do v3 por baixo (mesmos pivôs dos NPCs)."""
+    plate = mat('HibernalPlate', '#6f8394', rough=0.35, metal=0.7)
+    plateD = mat('HibernalPlateDark', '#46535f', rough=0.4, metal=0.65)
+    trim = mat('HibernalTrim', '#a8b4bd', rough=0.3, metal=0.8)
+    cloth = mat('HibernalCape', '#2e3a46')
+    under = mat('HibernalUnder', '#2a2f35')
+    rime = mat('HibernalRime', '#dbe7ee')
+    glow = mat('HibernalEyeGlow', '#8fe2ff', emit=3.5)
+    blade = mat('HibernalIceBlade', '#bfe6f5', emit=1.2)
+    leather = mat('Leather', '#5a3d2a')
+    P = hparts(1.06)
+    W = 1.1
+    b = P['Body']
+    body3(b, under, leather, under, trim, w=W)
+    # couraça: casca sobre o tronco
+    loft(b, [(0, 0.0, 0.98, 0.2 * W, 0.135, 2.6), (0, 0.0, 1.06, 0.2 * W, 0.135, 2.6), (0, -0.006, 1.18, 0.205 * W, 0.14, 2.6),
+             (0, -0.014, 1.27, 0.228 * W, 0.15, 2.7), (0, -0.01, 1.34, 0.232 * W, 0.145, 2.8), (0, 0.0, 1.39, 0.2 * W, 0.12, 3.0),
+             (0, 0.006, 1.43, 0.1, 0.085, 2.4)], [plateD, plate, plate, plate, plate, plateD])
+    cbox(b, (0, -0.16, 1.27), (0.03, 0.02, 0.18), trim, bev=0.008)                         # quilha do peito
+    # saia de placas (tassets)
+    for i, xs in enumerate((-1, -0.35, 0.35, 1)):
+        cbox(b, (xs * 0.14, -0.1 if abs(xs) < 1 else -0.04, 0.86), (0.13, 0.04, 0.2), plate if i % 2 else plateD, bev=0.01, top=(1.05, 1))
+    # gola alta e manto rasgado
+    loft(b, [(0, 0.0, 1.38, 0.16, 0.12, 2.4), (0, 0.01, 1.46, 0.15, 0.12, 2.4), (0, 0.02, 1.52, 0.13, 0.11, 2.3)], plateD, arc=(70, 290))
+    loft(b, [(0, 0.08, 0.5, 0.28, 0.16, 2.4), (0, 0.07, 0.8, 0.27, 0.16, 2.4), (0, 0.06, 1.1, 0.25, 0.15, 2.4),
+             (0, 0.05, 1.38, 0.22, 0.13, 2.5)], cloth, arc=(115, 245))
+    rnd = random.Random(24)
+    for i in range(6):   # pingentes de gelo na barra do manto
+        x = -0.2 + i * 0.08
+        b.seg((x, 0.2, 0.52), (x + (rnd.random() - 0.5) * 0.02, 0.21, 0.4 - rnd.random() * 0.08), 0.03, rime, w2=0.003, d=0.02)
+    # braços com ombreiras grandes e manoplas
+    for side, part in ((1, 'ArmL'), (-1, 'ArmR')):
+        a = P[part]
+        x = 0.33 * side
+        arm3(a, x, under, under, plateD, w=W, bracer=plate)
+        loft(a, [(x + side * 0.01, 0, 1.29, 0.1, 0.11, 2.4), (x + side * 0.02, 0, 1.36, 0.13, 0.14, 2.5),
+                 (x + side * 0.01, 0, 1.43, 0.12, 0.13, 2.6), (x, 0, 1.47, 0.07, 0.08, 2.4), (x, 0, 1.48, 0.0, 0.0)],
+             [plateD, plate, plate, trim])
+        for k in range(3):   # crosta de geada nas ombreiras
+            a.ico((x + side * (0.04 + k * 0.03), -0.04 + k * 0.04, 1.47 - k * 0.01), (0.035, 0.035, 0.02), rime, jit=0.3, seed=k + (5 if side > 0 else 0))
+        loft(a, [(x, 0, 1.0, 0.06, 0.065, 2.4), (x, -0.004, 0.92, 0.065, 0.07, 2.6), (x, -0.004, 0.84, 0.058, 0.062, 2.6)], plate)
+        loft(a, [(x - side * 0.01, 0, 1.08, 0.062, 0.066, 2.5), (x - side * 0.012, 0, 1.18, 0.07, 0.074, 2.5),
+                 (x - side * 0.016, 0, 1.28, 0.074, 0.078, 2.5)], plateD)                                     # braçal superior
+    # montante de gelo na mão direita, ponta para baixo
+    a = P['ArmR']
+    xr = -0.33
+    a.seg((xr, -0.04, 0.84), (xr, -0.04, 0.6), 0.04, leather)
+    cbox(a, (xr, -0.04, 0.88), (0.05, 0.05, 0.05), trim, bev=0.01)
+    cbox(a, (xr, -0.04, 0.58), (0.3, 0.06, 0.04), trim, bev=0.01)
+    a.seg((xr, -0.04, 0.56), (xr, -0.05, 0.06), 0.09, blade, w2=0.02, d=0.025, d2=0.008)   # ponta logo acima do chão
+    for side, part in ((1, 'LegL'), (-1, 'LegR')):
+        l = P[part]
+        x = 0.12 * side
+        leg3(l, x, under, plateD, plateD, plate)
+        loft(l, [(x, -0.01, 0.62, 0.075, 0.085, 2.6), (x, -0.012, 0.75, 0.09, 0.1, 2.6), (x, -0.008, 0.9, 0.095, 0.105, 2.6)], plate)   # coxote
+        blob(l, (x, -0.07, 0.55), 0.05, trim, n=10, rings=5, sq=(1.0, 0.7, 1.0))                                                       # joelheira
+        loft(l, [(x, 0.0, 0.18, 0.065, 0.07, 2.6), (x, -0.006, 0.32, 0.068, 0.075, 2.6), (x, -0.01, 0.46, 0.066, 0.075, 2.6)], plate)  # grevas
+    # elmo fechado: casca sobre a cabeça, fresta acesa e crista de gelo
+    h = P['Head']
+    head3(h, under, hair=None)
+    loft(h, [(0, 0.0, 1.44, 0.1, 0.1, 2.4), (0, -0.01, 1.5, 0.13, 0.135, 2.6), (0, -0.01, 1.6, 0.14, 0.15, 2.7),
+             (0, 0.0, 1.7, 0.135, 0.145, 2.6), (0, 0.005, 1.77, 0.1, 0.11, 2.4), (0, 0.01, 1.81, 0.0, 0.0)],
+         [plateD, plate, plate, plate, plate], n=16)
+    cbox(h, (0, -0.152, 1.62), (0.16, 0.012, 0.022), glow, bev=0.004)                    # fresta da viseira
+    cbox(h, (0, -0.15, 1.56), (0.025, 0.02, 0.1), trim, bev=0.006)                       # nasal
+    for i in range(5):
+        h.gem((0, -0.06 + i * 0.05, 1.8 - abs(i - 1.5) * 0.008), 0.025, 0.08 + (0.04 if i in (1, 2) else 0), rime)
+    piv = dict(PIV)
+    piv['ArmL'] = (0.33, 0, 1.40); piv['ArmR'] = (-0.33, 0, 1.40)
+    return finish(name, cat, coll, P, piv=piv)
+
+
+def build_cavaleiro():
+    """Monta o Cavaleiro Hibernal na coleção Monsters, aplica o passe de forma e o mid poly e devolve o nome."""
+    c = collection('Monsters')
+    r = cavaleiro_hibernal(c)
+    r.location = (59, 10, 0)
+    shape_pass(r)
+    midpoly(r, level=0, sharp_deg=70)
+    return r.name

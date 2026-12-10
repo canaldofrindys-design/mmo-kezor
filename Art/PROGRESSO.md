@@ -33,6 +33,7 @@ Para recriar, execute no Blender os .py na ordem acima, no mesmo namespace (`exe
 | Lince da Geada (Direção 2.0, `kezor_monsters2.py`, id 13; Body → Head, Leg0..Leg3) | Monsters/LinceGeada.fbx | 9 856 |
 | Escorpião de Sal (Direção 2.0, `kezor_monsters2.py`, id 25; Body → Leg0..Leg7) | Monsters/EscorpiaoSal.fbx | 8 890 |
 | Harpia da Nevasca (Direção 2.0, `kezor_monsters2.py`, id 21; Body → Head, WingL, WingR) | Monsters/HarpiaNevasca.fbx | 8 294 |
+| Cavaleiro Hibernal (Direção 2.0, `kezor_monsters2.py`, id 24; humanoide) | Monsters/CavaleiroHibernal.fbx | 8 384 |
 | Bancada de ofícios (Direção 2.0, `kezor_oficios.py`) | Environment/BancadaOficios.fbx | 7 130 |
 | Mestra Oriel, dos Ofícios (Direção 2.0, `kezor_oficios.py`, anatomia v3 + mid poly) | Npcs/MestraOficios.fbx | 10 232 |
 | Lodo Musgoso | Monsters/LodoMusgoso.fbx | 272 |
@@ -493,3 +494,6 @@ subdivisão. Prévia: `Art/previews/escorpiao_sal.png`.
 Harpia da Nevasca (`build_harpia()` + `export_v2(['HarpiaNevasca'])`): antes uma mariposa recolorida. Ave de rapina com
 cabeça de coruja, crista de penas de gelo, garras penduradas, asas em leque com agulhas de gelo; hierarquia da mariposa
 (WingL/WingR batem no cliente). Prévia: `Art/previews/harpia_nevasca.png`.
+Cavaleiro Hibernal (`build_cavaleiro()` + `export_v2(['CavaleiroHibernal'])`): antes a sentinela de vidro recolorida.
+Corpo v3 com couraça, ombreiras com geada, saia de placas, elmo fechado com fresta acesa, manto rasgado com pingentes de gelo
+e montante de gelo. Prévia: `Art/previews/cavaleiro_hibernal.png`.
